@@ -4,13 +4,13 @@
 
 <!-- GENERATED FILE: DO NOT EDIT DIRECTLY -->
 
-<!-- Source: 30_DEVSTACK/instruction_system + 30_DEVSTACK/instruction_system/projects/PRJ-AI-InstructionOverlay-ccc-fusion.md -->
+<!-- Source: 30_DEVSTACK/surface_system + 30_DEVSTACK/surface_system/projects/PRJ-AI-InstructionOverlay-ccc-fusion.md -->
 
-<!-- Source canon: 30_DEVSTACK/instruction_system -->
+<!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 87f418663514e736 -->
+<!-- Build ID: 558b111978500450 -->
 
-<!-- Regenerate with: instruction-system build -->
+<!-- Regenerate with: surface-roots build -->
 
 <!-- Regenerate from vault source instead of editing this file directly. -->
 
@@ -30,7 +30,7 @@ Ryan's local stack is a Tailscale/LAN-connected Mac/NAS environment: the M5 Max 
 
 - `CLAUDE.md` and `AGENTS.md` are AI-facing, self-contained control layers for the active assistant.
 - Their job is to steer how the agent thinks, prioritizes, routes, and uses tools, skills, and workflows.
-- They are not primary human operator manuals; use [[30_DEVSTACK/instruction_system/REF-HUM-InstructionSystemGuide|Instruction System Guide]] when explanation is the goal.
+- They are not primary human operator manuals; use [[30_DEVSTACK/surface_system/REF-HUM-SurfaceSystemGuide|Surface System Guide]] when explanation is the goal.
 - Keep durable behavior, strategic guidance, tool awareness, workflow defaults, and safety rules in the roots.
 
 ### Instruction Order
@@ -130,14 +130,14 @@ Examples rule of thumb: project-local generated cleanup after preview can procee
 
 ### Git And Repo Management
 
-Applies to non-vault code repos unless a project-local rule is stricter. It does not apply to `/Users/ryanpappal/01_VAULT/KnR-Vault`, whose overlay permits only read-only Git inspection and the narrow instruction-system install transaction below.
+Applies to non-vault code repos unless a project-local rule is stricter. It does not apply to `/Users/ryanpappal/01_VAULT/KnR-Vault`, whose overlay permits only read-only Git inspection and the narrow Surface System roots install transaction below.
 
 - **Default-deny:** an unlisted `git`, `gh`, or `gh api` outcome is at least consult-gated; anything that can discard local work, commits, reflog, stashes, refs, or repos is gated even if unlisted.
 - **Outcome-based:** aliases, refspecs, `git -c`, `gh api`, and `--admin` inherit the gate for the outcome they produce.
 - **Advisory layer:** prose does not enforce these rules. Verify hooks, deny rules, and branch protection before claiming runtime enforcement.
 - **Shared branch:** `main`, `master`, the default branch, or a branch with an open PR, second worktree, or possible external consumer. When uncertain, treat it as shared.
 
-**Vault guard (hard).** Before an intended Git/GitHub action, first run only `git rev-parse --show-toplevel`. If the resolved root is or is under `KnR-Vault`, abort unless executing the official instruction-system transaction. Never branch, worktree, generally commit, push, merge, rebase, or reset the vault.
+**Vault guard (hard).** Before an intended Git/GitHub action, first run only `git rev-parse --show-toplevel`. If the resolved root is or is under `KnR-Vault`, abort unless executing the official Surface System roots transaction. Never branch, worktree, generally commit, push, merge, rebase, or reset the vault.
 
 #### Outcome Gates
 
@@ -182,7 +182,7 @@ If the wrong category is assumed, the agent will treat advisory guards as suffic
 ### Enforced Runtime Gates
 
 - **AgentSecrets cwd binding** — `.agentsecrets/project.json` binds tool access to the current working directory. AgentSecrets may list names or broker authenticated calls, but never expose secret values. If binding refuses access, halt and rebind explicitly through the approved path; do not infer credentials from a different project.
-- **Hindsight bank admission guard, where configured** — the current laptop Hindsight service loads a custom operation validator that rejects missing or non-admitted banks for retain, recall, reflect, and consolidate. Verify the exact live allowlist and chosen bank before a write. This gate proves coarse admission only; it does not prove that an admitted bank is semantically correct.
+- **Hindsight bank admission guard, where configured** — the current production Hindsight service on the M2 Max loads a custom operation validator that rejects missing or non-admitted banks for retain, recall, reflect, and consolidate. Verify the exact live allowlist and chosen bank before a write. This gate proves coarse admission only; it does not prove that an admitted bank is semantically correct.
 
 ### Advisory Guards
 
@@ -299,15 +299,15 @@ The permanent kernel remains authoritative for safety. Use the deterministic `in
 Basic safe routing stays in the kernel; use direct evidence first, `agy-bridge` for Gemini consultation, and `codex-mcp-server` only under its read-only consultation policy.
 Claude, Codex, and remote workers that cannot invoke the selector may match the same strong triggers from this catalog and read committed pack files directly. Only an unavailable non-safety reference pack may degrade to kernel-only; unavailable safety or required non-reference packs fail closed, and risky work stays blocked when declared safety context is unavailable.
 
-- `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~2314 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
+- `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~2271 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/AGENTS.md/PK-DATA--data-handling.md`.
-- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~5972 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
+- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~5960 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive; cost: ~18658 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
-- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~4225 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
-- `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4123 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
+- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~4213 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
+- `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~14987 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~8700 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~9189 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3223 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~6039 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
-- `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6582 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.
-- `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance; cost: ~15567 B; read `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`.
+- `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.
+- `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance; cost: ~15563 B; read `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`.

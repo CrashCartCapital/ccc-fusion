@@ -85,7 +85,7 @@ Read this generated pack only after the compact root catalog identifies a strong
 - Never run an unbounded recursive `find` against `/tmp`, `$TMPDIR`, `/var/folders`, or their canonical `/private` forms. Inspect only a known task prefix or one bounded directory level.
 - Disposable PostgreSQL fixtures must use a fresh task-specific directory and verified-free loopback port, never reuse an unrelated live database, and stop only the exact process they created. Preserve redacted evidence on failure when the wave contract requires it.
 - Compilation and validation perform zero task-store, workflow-store, artifact-store, provider, or action-adapter writes. Only the explicit transactional import path may mutate the disposable/project PostgreSQL target.
-- Generated `CLAUDE.md`, `AGENTS.md`, `instruction-pack-manifest.json`, `packs/**`, and `.claude/_compiled/**` are instruction-system products. Change the canonical overlay or shared source and regenerate; never hand-edit generated output. Manifest, lockfile, dependency, native-build, remote-write, merge, publication, release, and broad-cleanup actions remain bound to the exact campaign authority.
+- Generated `CLAUDE.md`, `AGENTS.md`, `instruction-pack-manifest.json`, `packs/**`, and `.claude/_compiled/**` are Surface System products. Change the canonical overlay or shared source and regenerate; never hand-edit generated output. Manifest, lockfile, dependency, native-build, remote-write, merge, publication, release, and broad-cleanup actions remain bound to the exact campaign authority.
 
 ### Optional Local Notes
 

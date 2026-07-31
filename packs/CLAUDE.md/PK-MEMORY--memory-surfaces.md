@@ -15,7 +15,7 @@ Read this generated pack only after the compact root catalog identifies a strong
 Current truth anchors:
 
 - Use [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]] for current memory/knowledge-surface health, rejected/retired status, and live-empty/stale distinctions.
-- Hindsight banks, models, tags, hooks, and operating rules are governed by [[30_DEVSTACK/instruction_system/REF-AI-HindsightRuntimeSSOT-2026-07-15|Hindsight Runtime SSOT]].
+- Hindsight banks, models, tags, hooks, and operating rules are governed by [[30_DEVSTACK/config/REF-AI-HindsightRuntimeSSOT-2026-07-15|Hindsight Runtime SSOT]].
 - Treat qmd, mdidx, and llm-wiki-compiler as potentially live-empty, and treat Kwipu as corpus-bound/source-dated unless fresh proof says otherwise.
 
 ### Surface Map
