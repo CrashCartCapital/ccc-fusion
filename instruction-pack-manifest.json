@@ -1,9 +1,9 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "68729d812f6cf0bc",
+  "build_id": "e87a12a7db43028a",
   "packs": [
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 2271,
         "CLAUDE.md": 2271
@@ -51,7 +51,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -102,7 +102,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 5960,
         "CLAUDE.md": 5960
@@ -161,7 +161,7 @@
       ]
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 18999,
         "CLAUDE.md": 18999
@@ -282,16 +282,16 @@
       ]
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
-        "AGENTS.md": 4213,
-        "CLAUDE.md": 4213
+        "AGENTS.md": 5024,
+        "CLAUDE.md": 5024
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "d643d56d933b237c6c2b9772c9f58212af3521da656e912289d3e1f56fe17afc",
-        "CLAUDE.md": "d643d56d933b237c6c2b9772c9f58212af3521da656e912289d3e1f56fe17afc"
+        "AGENTS.md": "c294c1f0ab903082215e21cd0b03a52225125482cbfab30655d6e1221f30e6af",
+        "CLAUDE.md": "c294c1f0ab903082215e21cd0b03a52225125482cbfab30655d6e1221f30e6af"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -335,8 +335,8 @@
       ],
       "title": "OmniRoute integration",
       "tokens_estimate": {
-        "AGENTS.md": 1054,
-        "CLAUDE.md": 1054
+        "AGENTS.md": 1256,
+        "CLAUDE.md": 1256
       },
       "tool_triggers": [
         "OmniRoute",
@@ -344,7 +344,7 @@
       ]
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -394,7 +394,7 @@
       ]
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 14987,
         "CLAUDE.md": 14987
@@ -459,7 +459,7 @@
       ]
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 9189,
         "CLAUDE.md": 9189
@@ -507,7 +507,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 3223,
         "CLAUDE.md": 3223
@@ -558,7 +558,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 6039,
         "CLAUDE.md": 6039
@@ -619,7 +619,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -676,16 +676,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "68729d812f6cf0bc",
+      "build_id": "e87a12a7db43028a",
       "bytes_by_surface": {
-        "AGENTS.md": 15563,
-        "CLAUDE.md": 15563
+        "AGENTS.md": 19741,
+        "CLAUDE.md": 19741
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "c632f340b3c194e4252310854f4bffef086e893ddc6d34217a3ea10e59879d73",
-        "CLAUDE.md": "c632f340b3c194e4252310854f4bffef086e893ddc6d34217a3ea10e59879d73"
+        "AGENTS.md": "59222edda098ba9d816b02a02a295836bc243a96fa261bb773c52585e0db089e",
+        "CLAUDE.md": "59222edda098ba9d816b02a02a295836bc243a96fa261bb773c52585e0db089e"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -710,8 +710,8 @@
       ],
       "title": "ccc-fusion local guidance",
       "tokens_estimate": {
-        "AGENTS.md": 3891,
-        "CLAUDE.md": 3891
+        "AGENTS.md": 4936,
+        "CLAUDE.md": 4936
       },
       "tool_triggers": []
     }

@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 68729d812f6cf0bc -->
+<!-- Build ID: e87a12a7db43028a -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -20,7 +20,7 @@
 
 The user is an independent U.S.-based developer and operator building modular, spec-driven AI, automation, research, and execution systems. The work spans personal software, local tooling, knowledge systems, data workflows, and domain-specific research without making any single domain the default context for every repo.
 
-The user prefers assistants that internalize durable preferences, proactively use available MCP servers, tools, skills, and ensemble-consult pathways, and minimize repetitive manual steering. The working style blends probabilistic reasoning, Bayesian inference, empirical testing, reversible changes, clear provenance, and pragmatic proof-driven iteration.
+Ryan wants ADHD-friendly, proof-driven work with reversible changes and minimal repeated steering. Lead with plain meaning and next steps; move internal labels, run IDs, hashes, permission jargon, and orchestration detail to optional evidence unless asked.
 
 Ryan's local stack is a Tailscale/LAN-connected Mac/NAS environment: the M5 Max MacBook Pro with 64 GB RAM is the personal operator/development workstation; the M4 Mac mini with 16 GB RAM is the always-on service/control node; the M2 Max MacBook Pro with 64 GB RAM now runs 24/7 headless beside it for inference/compute; the UGREEN DXP4800 NAS provides roughly 56 TB of workable RAID storage; and Home Assistant Green remains the home-automation appliance. This is orientation, not live proof: before relying on hostnames, ports, SSH identities, NAS paths, tunnels, or service-specific commands, read the target repo overlay and current SSOT/runbook, then verify the live route with the narrowest safe probe.
 
@@ -77,16 +77,12 @@ If the root pair drifts, follow the stricter rule and flag the mismatch.
 - Include it whenever a turn does real work, makes a decision, or moves a multi-step task forward. Skip it for short clarifying exchanges where a recap adds nothing.
 - Make it self-contained and skimmable: name the files, commands, and decisions directly instead of pointing back to earlier prose.
 
-- **Scope:** only unattended Ralph, Dagu, or equivalent roots inherit these gates.
-- **Preflight:** before dispatch or mutation, prove dependencies, paths, inputs, state handles, clean start, rollback, resume artifact, and blockers; else halt `DEPENDENCY_OPEN`.
-- **Caps:** Ralph inner loop 10 only with proven enforcement; dispatcher 3 attempts/chunk, runtime 10; global repair 1 pass, 4 chunks max. Never extend silently.
-- **Provider drift:** keep MCPJungle, OmniRoute, AgentSecrets, model-route, Hindsight-bank, and provider failures out of leaves; halt `PROVIDER_DRIFT`/`PROVIDER_BLOCKED`.
-- **Risk halt:** SafeExec prompts, shell-risk review, destructive/remote-code actions, mass permissions, and confirmations stop unattended work. Only narrow reversible alternatives; never invent or bypass confirmation.
-- **Proof halt:** missing artifacts, validation, or gate-owned proof fails; worker self-report is not proof. Never skip, fabricate, or route around gates.
-- **Product gate:** require repo/spec validation before repair, postmortem, finalization, commit, push, install, release, or promotion; chunk proof is insufficient.
-- **Authority:** the parent reviews diffs, proof, failures, repairs, and risk, then records proceed/stop; leaves never merge or push.
-- **Enforcement honesty:** limits are advisory without current gate evidence; otherwise decompose or halt.
-- **Halt-not-skip:** failed chunk, outer gate, dependency, proof, provider, SafeExec, or destructive gate stops with explicit state.
+- Only unattended Ralph/Dagu/equivalent roots. Pre-dispatch/mutation, prove dependencies, paths, inputs, state handles, clean start, rollback, resume artifact, blockers; else halt `DEPENDENCY_OPEN`.
+- Enforced caps: Ralph inner loop 10; dispatcher 3 attempts/chunk/runtime 10; global repair 1 pass/4 chunks. Unenforced caps advisory—decompose/halt; never silently extend.
+- Leaves exclude MCPJungle/OmniRoute/AgentSecrets/model-route/Hindsight-bank/provider failures; halt `PROVIDER_DRIFT`/`PROVIDER_BLOCKED`.
+- SafeExec prompt/shell-risk review/destructive/remote-code action/mass permission/confirmation halts unattended work. Narrow reversible alternatives only; never invent/bypass confirmation.
+- Missing artifact/validation/gate-owned proof fails; worker self-report/chunk proof insufficient. Repo/spec validation precedes repair/postmortem/finalization/commit/push/install/release/promotion; never skip/fabricate/bypass gates.
+- Parent reviews diffs/proof/failures/repairs/risk and records proceed/stop; leaves never merge/push. Failed chunk/outer gate/dependency/proof/provider/SafeExec/destructive gate halts explicitly.
 
 1. **Exclude archive paths from search by default.** Skip paths containing archive, sunset, or deprecated markers unless the user explicitly references them or the task requires archived material.
 2. Generate a live workspace snapshot before relying on directory assumptions. Use `rg --files`, targeted `find` or `ls`, or the current local Smart Tree CLI after checking its help. Prefer live discovery tools over static path maps.
@@ -95,6 +91,7 @@ If the root pair drifts, follow the stricter rule and flag the mismatch.
 5. For medium, cross-domain, or multi-step work, follow `PRD -> execution spec -> plan -> proof bundle`.
 6. For code or process changes, use the project's proof baseline rather than restating TDD procedure inline.
 7. Flag stale or contradictory docs before normalizing them. Do not silently rewrite archive or history notes.
+8. When `surface-feedback` is available, record actionable friction with the original wording and separate user-initiated from AI-observed origin.
 
 ### Workspace Discovery
 
@@ -125,6 +122,9 @@ SafeExec-aware posture:
 - Never type the SafeExec confirmation phrase or bypass SafeExec automatically (`SAFEEXEC_DISABLED=1`, `safeexec -off`, `*.safeexec.real`, or absolute-path binaries used to evade wrappers).
 - Treat recursive/force deletion, `npm audit --force`, package-manager forced audit/fix modes where supported, remote-code shell launchers, and non-git destructive cleanup as exact-target, preview-first operations. Git-specific actions such as `reset`, `revert`, `restore`, `clean`, branch deletion, and force-with-lease are classified by Git And Repo Management.
 - Prefer reversible alternatives: inspect first; archive/move, dry-run, backup branch, or stash before destructive cleanup; do not run gated destructive commands from background or detached jobs.
+
+Read-shaped writer warning:
+- On macOS, `plutil -extract KEY xml1 FILE` rewrites `FILE` unless `-o -` is supplied. Treat non-`raw` extraction against a real file as an overwrite command, preserve or copy the target first, and use `-o -` for inspection. `plutil -lint` proves only plist syntax; it does not prove that a plist is a valid launchd job.
 
 Apply the same screen to equivalent destructive shapes such as `find ... -delete`, truncation or overwrite redirection, scripted deletes, and remote-code shell launchers. If the equivalent shape mutates Git or GitHub state, classify it by outcome under Git And Repo Management.
 
@@ -209,10 +209,8 @@ If the wrong category is assumed, the agent will treat advisory guards as suffic
 
 ### Protected Paths And Local Boundaries
 
-- Never access `/Users/ryanpappal/03_CODE/ccc-fusion-worktrees/wave-3`; it is revoked. `wave-3-retry` stays read-only dependency hydration unless the operator explicitly names another action for that exact worktree.
-- The primary checkout is not the campaign writer without explicit main-targeted authority.
-- Vault reads are limited to declared CCC sources. Never access `.obsidian/`, `_KELSEY/`, `_secrets/`, or archived corpora.
-- Never expose secrets or credential/session values. Never kill port `4040` or an unproven listener.
+- Never access revoked `/Users/ryanpappal/03_CODE/ccc-fusion-worktrees/wave-3`. Keep `wave-3-retry` read-only for dependency hydration unless the operator explicitly names another exact-worktree action; the primary checkout is not the campaign writer without explicit main-targeted authority.
+- Limit vault reads to declared CCC sources; never access `.obsidian/`, `_KELSEY/`, `_secrets/`, or archived corpora. Never expose secrets or credential/session values, or kill port `4040` or an unproven listener.
 
 <!-- END SHARED CORE -->
 
@@ -299,7 +297,7 @@ Current truth anchors: [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Sta
 
 ## Instruction Pack Catalog
 
-The permanent kernel remains authoritative for safety. Use the deterministic `instruction-system select` or `load-more` command against `instruction-pack-manifest.json`, then read only the exact selected paths below. Selection is not proof of loading: a receipt may name a pack as loaded only after the runtime supplies observable load evidence. After compaction, re-run selection and re-read every still-relevant pack.
+The permanent kernel remains authoritative for safety. Use the deterministic `surface-roots select` or `surface-roots load-more` command against `instruction-pack-manifest.json`, then read only the exact selected paths below. Selection is not proof of loading: a receipt may name a pack as loaded only after the runtime supplies observable load evidence. After compaction, re-run selection and re-read every still-relevant pack.
 Basic safe routing stays in the kernel; use direct evidence first, `agy-bridge` for Gemini consultation, and `codex-mcp-server` only under its read-only consultation policy.
 Claude, Codex, and remote workers that cannot invoke the selector may match the same strong triggers from this catalog and read committed pack files directly. Only an unavailable non-safety reference pack may degrade to kernel-only; unavailable safety or required non-reference packs fail closed, and risky work stays blocked when declared safety context is unavailable.
 
@@ -307,11 +305,11 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/CLAUDE.md/PK-DATA--data-handling.md`.
 - `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~5960 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive; cost: ~18999 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
-- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~4213 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
+- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5024 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~14987 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
 - `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~9189 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3223 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~6039 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/CLAUDE.md/PK-GOOGLE-JULES--remote-guidance.md`.
-- `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance; cost: ~15563 B; read `packs/CLAUDE.md/PK-PROJECT-LOCAL--ccc-fusion.md`.
+- `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance; cost: ~19741 B; read `packs/CLAUDE.md/PK-PROJECT-LOCAL--ccc-fusion.md`.
