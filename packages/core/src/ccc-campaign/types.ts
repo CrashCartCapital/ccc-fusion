@@ -30,6 +30,12 @@ export const CCC_CAMPAIGN_EXECUTION_AUTHORIZATION_MODE_PER_TASK_V1 =
   "per_task_v1" as const;
 export const CCC_CAMPAIGN_EXECUTION_AUTHORIZATION_MODE_SEALED_BUNDLE_V1 =
   "sealed_bundle_v1" as const;
+export const CCC_CAMPAIGN_EXECUTION_BUNDLE_SCHEMA_VERSION =
+  "ccc-campaign.execution-bundle.v1" as const;
+export const CCC_CAMPAIGN_EXECUTION_BUNDLE_MEMBER_SCHEMA_VERSION =
+  "ccc-campaign.execution-bundle-member.v1" as const;
+export const CCC_CAMPAIGN_EXECUTION_BUNDLE_MEMBER_SET_SCHEMA_VERSION =
+  "ccc-campaign.execution-bundle-member-set.v1" as const;
 export const CCC_CAMPAIGN_CONTEXT_SCHEMA_VERSION =
   "ccc-campaign.context.v1" as const;
 
@@ -652,3 +658,220 @@ export type CccCampaignTaskContext = CccCampaignContext & {
     routeSha256: string;
   }>;
 };
+
+export type CccCampaignExecutionBundleMemberInput = Readonly<{
+  ordinal: number;
+  nativeTaskId: string;
+  semanticTaskId: string;
+  actionId: string;
+  actionTarget: string;
+  providerId: string;
+  modelId: string;
+  transport: CccCampaignTransport;
+  routeSha256: string;
+  bindingHash: string;
+  taskDeadlineAt: string;
+}>;
+export type CccCampaignExecutionBundleMember =
+  CccCampaignExecutionBundleMemberInput & Readonly<{
+    memberDigest: string;
+  }>;
+export type CccCampaignExecutionBundleInput = Readonly<{
+  projectId: string;
+  importId: string;
+  campaignId: string;
+  idempotencyKey: string;
+  workflowId: string;
+  workItemId: string;
+  workflowIrHash: string;
+  packetHash: string;
+  sidecarHash: string;
+  bundleHash: string;
+  manifestHash: string;
+  executionPolicySha256: string;
+  targetRepository: string;
+  targetBase: string;
+  members: readonly CccCampaignExecutionBundleMemberInput[];
+}>;
+export type CccCampaignExecutionBundle = Readonly<{
+  schemaVersion: typeof CCC_CAMPAIGN_EXECUTION_BUNDLE_SCHEMA_VERSION;
+  bundleId: string;
+  confirmationDigest: string;
+  memberSetHash: string;
+  projectId: string;
+  importId: string;
+  campaignId: string;
+  idempotencyKey: string;
+  workflowId: string;
+  workItemId: string;
+  workflowIrHash: string;
+  packetHash: string;
+  sidecarHash: string;
+  bundleHash: string;
+  manifestHash: string;
+  executionPolicySha256: string;
+  targetRepository: string;
+  targetBase: string;
+  bundleExpiresAt: string;
+  members: readonly CccCampaignExecutionBundleMember[];
+}>;
+
+export type CccCampaignExecutionBundleClaimMemberStatus = "unclaimed" | "claimed";
+export type CccCampaignExecutionBundleClaimStoreMember = Readonly<{
+  baseTreeSha: string;
+  bindingHash: string;
+  status: CccCampaignExecutionBundleClaimMemberStatus;
+  claimToken?: string;
+}>;
+export type CccCampaignExecutionBundleClaimReason =
+  | "member-already-claimed"
+  | "member-stale-base"
+  | "member-digest-mismatch"
+  | "member-not-in-bundle"
+  | "bundle-expired"
+  | "duplicate-required-member"
+  | "missing-required-member";
+export type CccCampaignExecutionBundleClaimInput = Readonly<{
+  claimToken: string;
+  claimant: string;
+  requiredMemberNativeTaskIds?: readonly string[];
+}>;
+export type CccCampaignExecutionBundleClaimedMember = Readonly<{
+  ordinal: number;
+  nativeTaskId: string;
+  semanticTaskId: string;
+  bindingHash: string;
+  claimToken: string;
+}>;
+export type CccCampaignExecutionBundleClaimRefusal = Readonly<{
+  kind: "refused";
+  reason: CccCampaignExecutionBundleClaimReason;
+  refusedMemberOrdinal: number | null;
+  refusedMemberNativeTaskId: string | null;
+  rolledBackMemberCount: number;
+}>;
+export type CccCampaignExecutionBundleClaimSuccess = Readonly<{
+  kind: "claimed";
+  bundleId: string;
+  confirmationDigest: string;
+  claimToken: string;
+  claimedMembers: readonly CccCampaignExecutionBundleClaimedMember[];
+}>;
+export type CccCampaignExecutionBundleClaimResult =
+  | CccCampaignExecutionBundleClaimSuccess
+  | CccCampaignExecutionBundleClaimRefusal;
+
+// --- S03 (W1 Tasks 3+4): bundle status surface + consumed custody ---
+// Additive section: nothing above this line is modified by S03.
+
+/**
+ * Surfaced per-member custody state. Extends the S02 claim statuses with
+ * the T4 consumption states; `unknown` surfaces a member whose live row is
+ * absent or in an unrecognized status — never silently coerced.
+ */
+export type CccCampaignExecutionBundleMemberStatus =
+  | "unclaimed"
+  | "claimed"
+  | "executing"
+  | "done"
+  | "refused"
+  | "unknown";
+
+export type CccCampaignExecutionBundleMemberCustodyOutcome = Readonly<{
+  custody: "done" | "refused";
+  consumedAt: string | null;
+}>;
+
+export type CccCampaignExecutionBundleMemberStatusEntry = Readonly<{
+  ordinal: number;
+  nativeTaskId: string;
+  semanticTaskId: string;
+  actionId: string;
+  custody: CccCampaignExecutionBundleMemberStatus;
+  refusalReason: string | null;
+  outcome: CccCampaignExecutionBundleMemberCustodyOutcome | null;
+}>;
+
+export type CccCampaignExecutionBundleStatusSummary = Readonly<{
+  total: number;
+  unclaimed: number;
+  claimed: number;
+  executing: number;
+  done: number;
+  refused: number;
+}>;
+
+export type CccCampaignExecutionBundleStatus = Readonly<{
+  kind: "status";
+  bundleId: string;
+  campaignId: string;
+  /** Exactly ONE confirmation digest is surfaced: the bundle's. */
+  confirmationDigest: string;
+  memberSetHash: string;
+  bundleExpiresAt: string;
+  claimed: boolean;
+  members: readonly CccCampaignExecutionBundleMemberStatusEntry[];
+  summary: CccCampaignExecutionBundleStatusSummary;
+}>;
+
+export type CccCampaignExecutionBundleStatusRefusal = Readonly<{
+  kind: "refused";
+  reason: "unknown-bundle";
+  bundleId: string;
+}>;
+
+export type CccCampaignExecutionBundleStatusResult =
+  | CccCampaignExecutionBundleStatus
+  | CccCampaignExecutionBundleStatusRefusal;
+
+/**
+ * Store row after consumption. The S02 claim row extended with the T4
+ * custody states and consumption metadata; the claim store remains the
+ * writer of `unclaimed`/`claimed`, the custody store of the rest.
+ */
+export type CccCampaignExecutionBundleCustodyStoreMember = Readonly<{
+  baseTreeSha: string;
+  bindingHash: string;
+  status: CccCampaignExecutionBundleMemberStatus;
+  claimToken?: string;
+  consumedAt?: string;
+  refusalReason?: string;
+}>;
+
+export type CccCampaignExecutionBundleCustodyOutcomeName =
+  | "executing"
+  | "done"
+  | "refused";
+
+export type CccCampaignExecutionBundleCustodyInput = Readonly<{
+  nativeTaskId: string;
+  memberDigest: string;
+  claimToken: string;
+  outcome: CccCampaignExecutionBundleCustodyOutcomeName;
+  refusalReason?: string;
+}>;
+
+export type CccCampaignExecutionBundleCustodyConsumed = Readonly<{
+  kind: "consumed";
+  bundleId: string;
+  nativeTaskId: string;
+  custody: CccCampaignExecutionBundleCustodyOutcomeName;
+}>;
+
+export type CccCampaignExecutionBundleCustodyRefusalReason =
+  | "unknown-bundle"
+  | "member-not-in-bundle"
+  | "member-digest-mismatch"
+  | "member-not-claimed"
+  | "member-already-consumed"
+  | "claim-token-mismatch";
+
+export type CccCampaignExecutionBundleCustodyRefusal = Readonly<{
+  kind: "refused";
+  reason: CccCampaignExecutionBundleCustodyRefusalReason;
+  nativeTaskId: string;
+}>;
+
+export type CccCampaignExecutionBundleCustodyResult =
+  | CccCampaignExecutionBundleCustodyConsumed
+  | CccCampaignExecutionBundleCustodyRefusal;

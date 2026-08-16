@@ -1,0 +1,1 @@
+{"clauseResults": [], "negativeControlResults": [{"controlId": "control.garbage", "passed": true}], "positiveCaseResults": [{"caseId": "case.parses_plain_port", "passed": true}]}
