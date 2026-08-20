@@ -471,6 +471,13 @@ pgDescribe("CCC PRD product status (PostgreSQL)", () => {
         approvalRequestId: member.approvalRequestId,
         bindingHash: member.bindingHash,
       })),
+      memberCustody: issued.members.map((member) => ({
+        ordinal: member.ordinal,
+        semanticTaskId: member.semanticTaskId,
+        nativeTaskId: member.nativeTaskId,
+        approvalRequestId: member.approvalRequestId,
+        status: "issued",
+      })),
     });
     expect(issuedStatus?.approvals).toEqual(expect.arrayContaining(
       issued.members.map((member) => expect.objectContaining({
@@ -507,6 +514,13 @@ pgDescribe("CCC PRD product status (PostgreSQL)", () => {
     expect(claimedStatus?.executionAuthorization).toMatchObject({
       authorizationId: issued.authorizationId,
       status: "claimed",
+      memberCustody: issued.members.map((member) => ({
+        ordinal: member.ordinal,
+        semanticTaskId: member.semanticTaskId,
+        nativeTaskId: member.nativeTaskId,
+        approvalRequestId: member.approvalRequestId,
+        status: "claimed",
+      })),
     });
     expect(claimedStatus?.approvals).toEqual(expect.arrayContaining(
       issued.members.map((member) => expect.objectContaining({
@@ -588,6 +602,45 @@ pgDescribe("CCC PRD product status (PostgreSQL)", () => {
     } finally {
       laggingAppClock.mockRestore();
     }
+  });
+
+  it("RED-W1-status-custody: refuses sealed parent status when a child approval binding drifts", async () => {
+    const { source, imported } = await importAdmittedProduct(
+      "product-status-live-custody-drift",
+      "product-status-live-custody-drift",
+      withLiveExecutionAction,
+    );
+    const codingTaskId = await nativeTaskIdForImport(
+      imported.importId,
+      source.tasks[0]!.id,
+    );
+    const campaign = await h.store().getCccCampaignContextForTask(codingTaskId);
+    if (!campaign) throw new Error("missing live-execution campaign context");
+    const issued = await issueCccCampaignExecutionAuthorization(h.layer(), {
+      authorityStore: h.store(),
+      rootDir: h.rootDir(),
+      taskId: codingTaskId,
+      requester: {
+        actorId: "runtime-product-status-live-custody-drift",
+        actorType: "agent",
+        actorName: "Runtime",
+      },
+      notBeforeAt: campaign.campaignStartedAt,
+      expiresAt: campaign.campaignDeadlineAt,
+    });
+    await h.layer().db.execute(sql`
+      UPDATE project.approval_requests
+      SET task_id = 'drifted-child-task'
+      WHERE id = ${issued.members[0]!.approvalRequestId}
+    `);
+
+    await expect(inspectCccPrdProductStatus({
+      idempotencyKey: "product-status-live-custody-drift",
+      layer: h.layer(),
+      rootDir: h.rootDir(),
+    })).rejects.toMatchObject({
+      code: "CCC_PRD_IMPORT_CAMPAIGN_CUSTODY_REFUSED",
+    });
   });
 
   it("keeps manifest-v1 imports on their exact per-task approval status contract", async () => {

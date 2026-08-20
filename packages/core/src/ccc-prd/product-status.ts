@@ -234,7 +234,32 @@ export type CccPrdProductApprovalStatus = Readonly<
 
 export type CccPrdProductExecutionAuthorizationStatus = Readonly<
   Omit<CccCampaignExecutionAuthorization, "claimToken">
+  & {
+    memberCustody: readonly CccPrdProductExecutionAuthorizationMemberCustody[];
+  }
 >;
+
+export type CccPrdProductExecutionAuthorizationMemberCustodyStatus =
+  | "issued"
+  | "claimed"
+  | "consumed"
+  | "expired"
+  | "denied";
+
+export type CccPrdProductExecutionAuthorizationMemberCustody = Readonly<{
+  ordinal: number;
+  semanticTaskId: string;
+  nativeTaskId: string;
+  actionId: string;
+  actionTarget: string;
+  bindingHash: string;
+  approvalRequestId: string;
+  status: CccPrdProductExecutionAuthorizationMemberCustodyStatus;
+  approvalTaskId: string | null;
+  approvalRunId: string | null;
+  expiresAt: string;
+  claimedAt?: string;
+}>;
 
 export type CccPrdProductLandingMetadata = Readonly<{
   schema: string | null;
@@ -327,6 +352,75 @@ export type CccPrdProductRequestBudgetStatus = Readonly<{
   headroomAboveMinimum: number;
   completionAdequacy: "unproven";
 }>;
+
+function isExecutionAuthorizationMemberCustodyStatus(
+  status: CoreApprovalRequest["status"],
+): status is CccPrdProductExecutionAuthorizationMemberCustodyStatus {
+  return status === "issued"
+    || status === "claimed"
+    || status === "consumed"
+    || status === "expired"
+    || status === "denied";
+}
+
+export function joinCccPrdProductExecutionAuthorizationMemberCustody(
+  authorization: Omit<CccCampaignExecutionAuthorization, "claimToken">,
+  approvals: readonly CccPrdProductApprovalStatus[],
+): readonly CccPrdProductExecutionAuthorizationMemberCustody[] {
+  const approvalsById = new Map<string, CccPrdProductApprovalStatus[]>();
+  for (const approval of approvals) {
+    const current = approvalsById.get(approval.id) ?? [];
+    current.push(approval);
+    approvalsById.set(approval.id, current);
+  }
+
+  return authorization.members.map((member) => {
+    const matches = approvalsById.get(member.approvalRequestId) ?? [];
+    if (matches.length !== 1) {
+      throw new CccPrdImportError(
+        "CCC_PRD_IMPORT_CAMPAIGN_CUSTODY_REFUSED",
+        `CCC PRD execution authorization member ${member.approvalRequestId} has ${matches.length === 0 ? "no" : "ambiguous"} child approval custody`,
+      );
+    }
+    const approval = matches[0]!;
+    if (!isExecutionAuthorizationMemberCustodyStatus(approval.status)) {
+      throw new CccPrdImportError(
+        "CCC_PRD_IMPORT_CAMPAIGN_CUSTODY_REFUSED",
+        `CCC PRD execution authorization member ${member.approvalRequestId} has non-campaign child approval status ${approval.status}`,
+      );
+    }
+    if (
+      (approval.taskId ?? null) !== member.nativeTaskId
+      || approval.actionId !== member.actionId
+      || approval.actionTarget !== member.actionTarget
+      || approval.campaign.binding.taskId !== member.nativeTaskId
+      || approval.campaign.binding.actionId !== member.actionId
+      || approval.campaign.binding.actionTarget !== member.actionTarget
+      || approval.campaign.binding.bindingHash !== member.bindingHash
+    ) {
+      throw new CccPrdImportError(
+        "CCC_PRD_IMPORT_CAMPAIGN_CUSTODY_REFUSED",
+        `CCC PRD execution authorization member ${member.approvalRequestId} drifted from child approval custody`,
+      );
+    }
+    return {
+      ordinal: member.ordinal,
+      semanticTaskId: member.semanticTaskId,
+      nativeTaskId: member.nativeTaskId,
+      actionId: member.actionId,
+      actionTarget: member.actionTarget,
+      bindingHash: member.bindingHash,
+      approvalRequestId: member.approvalRequestId,
+      status: approval.status,
+      approvalTaskId: approval.taskId ?? null,
+      approvalRunId: approval.runId ?? null,
+      expiresAt: approval.campaign.expiresAt,
+      ...(approval.campaign.claimedAt === undefined
+        ? {}
+        : { claimedAt: approval.campaign.claimedAt }),
+    };
+  });
+}
 
 export type InspectCccPrdProductStatusInput = Readonly<{
   idempotencyKey: string;
@@ -1663,7 +1757,13 @@ export async function inspectCccPrdProductStatus(
           );
         }
         const { claimToken: _claimToken, ...redacted } = persistedExecutionAuthorization;
-        return redacted;
+        return {
+          ...redacted,
+          memberCustody: joinCccPrdProductExecutionAuthorizationMemberCustody(
+            redacted,
+            approvals,
+          ),
+        };
       })()
       : null;
 

@@ -1889,7 +1889,23 @@ describe("prd command exit contract", () => {
 
   it("shows one sealed execution-authorization confirmation while retaining child diagnostics", async () => {
     const confirmation = "8".repeat(64);
-    const authorization = sealedExecutionAuthorization();
+    const baseAuthorization = sealedExecutionAuthorization();
+    const authorization = {
+      ...baseAuthorization,
+      memberCustody: baseAuthorization.members.map((member) => ({
+        ordinal: member.ordinal,
+        semanticTaskId: member.semanticTaskId,
+        nativeTaskId: member.nativeTaskId,
+        actionId: member.actionId,
+        actionTarget: member.actionTarget,
+        bindingHash: member.bindingHash,
+        approvalRequestId: member.approvalRequestId,
+        status: "issued",
+        approvalTaskId: member.nativeTaskId,
+        approvalRunId: "RUN-product",
+        expiresAt: "2026-07-31T01:00:00.000Z",
+      })),
+    };
     const childApprovals = [
       diagnosticLiveApproval(authorization.members[0]!.approvalRequestId, "TASK-coding"),
       diagnosticLiveApproval(authorization.members[1]!.approvalRequestId, "TASK-review"),
@@ -1953,6 +1969,18 @@ describe("prd command exit contract", () => {
           members: [
             { approvalRequestId: authorization.members[0]!.approvalRequestId },
             { approvalRequestId: authorization.members[1]!.approvalRequestId },
+          ],
+          memberCustody: [
+            {
+              ordinal: authorization.members[0]!.ordinal,
+              approvalRequestId: authorization.members[0]!.approvalRequestId,
+              status: "issued",
+            },
+            {
+              ordinal: authorization.members[1]!.ordinal,
+              approvalRequestId: authorization.members[1]!.approvalRequestId,
+              status: "issued",
+            },
           ],
         },
         approvals: [
