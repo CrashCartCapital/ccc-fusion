@@ -30,9 +30,87 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
+  # Build the shared dist corpus once, publish it completely, then let the
+  # shard matrix fan out. Four independent cold builds can exhaust the shared
+  # local Docker VM before any test runs.
+  prepare-test-artifacts:
+    name: Prepare test artifacts
+    runs-on: [self-hosted, linux, ARM64, ccc-fusion]
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+        with:
+          # This producer already publishes the dist corpus. Saving its 659 MB
+          # pnpm store can exhaust the job budget on the self-hosted uplink.
+          skip-install: "true"
+
+      - name: Install dependencies without pnpm store upload
+        run: pnpm install --frozen-lockfile
+
+      - name: Compute dist source hash
+        id: dist-hash
+        run: echo "hash=$(node scripts/ensure-test-artifacts.mjs --print-source-hash)" >> "$GITHUB_OUTPUT"
+
+      # Versioned key forces one honest cold build after this topology change.
+      # Exact-match only: partial or stale dist is worse than a clean miss.
+      - name: Restore built dist artifacts
+        id: dist-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            packages/core/dist
+            packages/dashboard/dist
+            packages/engine/dist
+            packages/cli/dist
+            packages/plugin-sdk/dist
+            plugins/fusion-plugin-dependency-graph/dist
+            plugins/fusion-plugin-hermes-runtime/dist
+            plugins/fusion-plugin-openclaw-runtime/dist
+            plugins/fusion-plugin-paperclip-runtime/dist
+            plugins/fusion-plugin-compound-engineering/dist
+          key: fusion-dist-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.dist-hash.outputs.hash }}
+
+      - name: Assert restored cache is complete
+        if: steps.dist-cache.outputs.cache-hit == 'true'
+        run: node scripts/ensure-test-artifacts.mjs --assert-artifacts-present
+
+      - name: Seed artifact hash-cache on cache hit
+        if: steps.dist-cache.outputs.cache-hit == 'true'
+        run: node scripts/ensure-test-artifacts.mjs --seed-artifact-cache
+
+      - name: Build or validate test artifacts
+        run: node scripts/ensure-test-artifacts.mjs
+        env:
+          NODE_OPTIONS: "--max-old-space-size=1792"
+
+      - name: Assert prepared artifacts are complete
+        run: node scripts/ensure-test-artifacts.mjs --assert-artifacts-present
+
+      - name: Save built dist artifacts
+        if: steps.dist-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            packages/core/dist
+            packages/dashboard/dist
+            packages/engine/dist
+            packages/cli/dist
+            packages/plugin-sdk/dist
+            plugins/fusion-plugin-dependency-graph/dist
+            plugins/fusion-plugin-hermes-runtime/dist
+            plugins/fusion-plugin-openclaw-runtime/dist
+            plugins/fusion-plugin-paperclip-runtime/dist
+            plugins/fusion-plugin-compound-engineering/dist
+          key: fusion-dist-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.dist-hash.outputs.hash }}
+
   test-shards:
     name: Test shard ${{ matrix.shard }}/4
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, ARM64, ccc-fusion]
+    needs: prepare-test-artifacts
     # FNXC:FixPgTestsAndCi 2026-06-26-09:10:
     # Provision a PostgreSQL service container so the postgres/*.pg.test.ts
     # suites run in the non-blocking full suite too (parity with the gate).
@@ -45,15 +123,12 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: postgres
         ports:
-          - 5432:5432
+          - 5432/tcp
         options: >-
           --health-cmd "pg_isready -h localhost -p 5432 -U postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-    env:
-      FUSION_PG_TEST_URL_BASE: "postgresql://postgres:postgres@localhost:5432"
-      PGPASSWORD: "postgres"
     # Backstop for a wedged shard. The per-invocation watchdog (L2,
     # scripts/lib/run-vitest-watchdog.mjs) kills any single hung invocation at
     # its budget ceiling (<=30min), so this job budget only fires if L2 itself
@@ -63,6 +138,10 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      # All four self-hosted runners share one 8-CPU/31-GiB Docker VM. Two
+      # shards at a time keeps the matrix parallel without recreating the
+      # observed cross-container OOM pressure from four simultaneous shards.
+      max-parallel: 2
       matrix:
         shard: [1, 2, 3, 4]
 
@@ -79,45 +158,50 @@ jobs:
       - name: Setup Node.js and pnpm
         uses: ./.github/actions/setup-node-pnpm
 
-      # Dist-artifact cache (L1): ensureTestArtifacts otherwise rebuilds dist/
-      # for 8 packages (~71s) on every shard because CI starts with no dist.
-      # Key on a stable, pre-build, git-based hash of ALL build packages' source
-      # inputs. Exact-match only — NO restore-keys: a partial/stale dist hit is
-      # the exact failure mode this repo has been bitten by (FN-4232/FN-4605),
-      # and ensureTestArtifacts still validates/rebuilds anything missing-or-stale
-      # after restore, so a miss is safe but a wrong-content hit would not be.
-      # NEVER add node_modules here (breaks Windows pnpm junctions elsewhere).
+      # Restore the exact complete corpus published by prepare-test-artifacts.
+      # A consumer miss fails instead of launching another workspace build.
       - name: Compute dist source hash
         id: dist-hash
         run: echo "hash=$(node scripts/ensure-test-artifacts.mjs --print-source-hash)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache built dist artifacts
+      - name: Restore built dist artifacts
         id: dist-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             packages/core/dist
             packages/dashboard/dist
             packages/engine/dist
+            packages/cli/dist
             packages/plugin-sdk/dist
             plugins/fusion-plugin-dependency-graph/dist
             plugins/fusion-plugin-hermes-runtime/dist
             plugins/fusion-plugin-openclaw-runtime/dist
             plugins/fusion-plugin-paperclip-runtime/dist
-          key: dist-${{ runner.os }}-${{ steps.dist-hash.outputs.hash }}
+            plugins/fusion-plugin-compound-engineering/dist
+          key: fusion-dist-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.dist-hash.outputs.hash }}
+          fail-on-cache-miss: true
 
-      # On a cache HIT, restored dist files carry their save-time mtimes while
+      - name: Assert restored artifacts are complete
+        run: node scripts/ensure-test-artifacts.mjs --assert-artifacts-present
+
+      # Restored dist files carry their save-time mtimes while
       # checkout rewrites src mtimes to "now" (src newer than dist), which would
       # make ensureTestArtifacts' mtime fallback rebuild everything and defeat
-      # the cache. Seed the per-package content-hash cache so its content-hash
-      # short-circuit fires instead. ensureTestArtifacts still runs (inside
-      # test:ci:shard) and rebuilds anything genuinely missing/changed.
-      - name: Seed artifact hash-cache on cache hit
-        if: steps.dist-cache.outputs.cache-hit == 'true'
+      # the cache. Seed the package content hashes before the test bootstrap.
+      - name: Seed artifact hash-cache
         run: node scripts/ensure-test-artifacts.mjs --seed-artifact-cache
 
       - name: Test (deterministic shard)
         run: pnpm test:ci:shard --shard ${{ matrix.shard }} --total 4
+        env:
+          # One package lane with one Vitest worker per active shard. With
+          # matrix max-parallel=2 this bounds the shared VM to two test
+          # workers plus service containers and runner overhead.
+          FUSION_TEST_TOTAL_WORKERS: "1"
+          FUSION_TEST_CONCURRENCY: "1"
+          FUSION_PG_TEST_URL_BASE: "postgresql://postgres:postgres@host.docker.internal:${{ job.services.postgres.ports[5432] }}"
+          PGPASSWORD: "postgres"
 
       # Each shard emits per-file vitest JSON timing reporter output under
       # .timings/. Upload as an artifact so the timing snapshot can be
@@ -146,7 +230,8 @@ jobs:
   # `vitest list`, not the tests.
   test-inventory-guard:
     name: Dashboard curated-gate guard
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, ARM64, ccc-fusion]
+    needs: prepare-test-artifacts
     # Runs only `vitest list` (no tests execute), so this is generous headroom,
     # not a tight bound — but no CI job should be able to hang to the 6h ceiling.
     timeout-minutes: 20
@@ -157,31 +242,32 @@ jobs:
       - name: Setup Node.js and pnpm
         uses: ./.github/actions/setup-node-pnpm
 
-      # Same dist-artifact cache as test-shards (L1): the curated-gate guard runs
-      # `vitest list`, whose config resolution can touch built dist, so it also
-      # pays the cold-dist rebuild. Exact-match key on the pre-build source hash;
-      # NO restore-keys (stale dist is the failure mode), NO node_modules.
       - name: Compute dist source hash
         id: dist-hash
         run: echo "hash=$(node scripts/ensure-test-artifacts.mjs --print-source-hash)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache built dist artifacts
+      - name: Restore built dist artifacts
         id: dist-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             packages/core/dist
             packages/dashboard/dist
             packages/engine/dist
+            packages/cli/dist
             packages/plugin-sdk/dist
             plugins/fusion-plugin-dependency-graph/dist
             plugins/fusion-plugin-hermes-runtime/dist
             plugins/fusion-plugin-openclaw-runtime/dist
             plugins/fusion-plugin-paperclip-runtime/dist
-          key: dist-${{ runner.os }}-${{ steps.dist-hash.outputs.hash }}
+            plugins/fusion-plugin-compound-engineering/dist
+          key: fusion-dist-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.dist-hash.outputs.hash }}
+          fail-on-cache-miss: true
 
-      - name: Seed artifact hash-cache on cache hit
-        if: steps.dist-cache.outputs.cache-hit == 'true'
+      - name: Assert restored artifacts are complete
+        run: node scripts/ensure-test-artifacts.mjs --assert-artifacts-present
+
+      - name: Seed artifact hash-cache
         run: node scripts/ensure-test-artifacts.mjs --seed-artifact-cache
 
       - name: Assert every dashboard test file is gated or skip-listed
@@ -189,29 +275,43 @@ jobs:
 
   line-count-audit:
     name: Line-count audit
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, ARM64, ccc-fusion]
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js and pnpm
-        uses: ./.github/actions/setup-node-pnpm
+      # This audit uses Node built-ins only. The full pnpm bootstrap adds no
+      # value here, and its post-job cache upload can consume the whole timeout.
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          package-manager-cache: false
 
       # FNXC:TestInfrastructure 2026-06-21-10:26:
       # Keep line-count drift visible in automated post-merge signal without restoring it to the blocking PR gate.
       # The guard is intentionally absent from pretest/pr-checks so task verification and merge progress are not blocked by file-size cleanup work.
       - name: Run line-count audit
         continue-on-error: true
-        run: pnpm check:line-count
+        run: node scripts/check-file-line-count.mjs
 
-  # The engine-slow tier (src/**/*.slow.test.ts) runs here with a non-empty
-  # execution assertion, so a glob/config drift that silently empties the tier
-  # fails this workflow instead of passing vacuously. Engine slow tests do real
-  # git operations, so a full clone (fetch-depth: 0) is required.
+  # The heavyweight product route and engine-slow tier run serially against one
+  # disposable PostgreSQL service. Product acceptance consumes the exact built
+  # proof host prepared above; slow tests retain their non-empty assertion.
   test-slow:
-    name: Engine slow tier
-    runs-on: ubuntu-latest
+    name: Product route + engine slow
+    # Runs the verifier-confinement readiness probe and the serialized product
+    # acceptance, so it needs the bwrap-capable runner lane (see pr-checks.yml
+    # gate job for the rationale).
+    runs-on: [self-hosted, linux, ARM64, ccc-fusion-bwrap]
+    # This host pool shares one Docker VM. Wait for every shard to release its
+    # test workers and PostgreSQL service before starting the heavyweight
+    # product route and engine-slow lane.
+    needs: [prepare-test-artifacts, test-shards]
+    # Preserve the independent product-route signal even when a shard is red,
+    # while still refusing to run after cancellation or missing build output.
+    if: ${{ !cancelled() && needs.prepare-test-artifacts.result == 'success' }}
     # FNXC:FixPgTestsAndCi 2026-07-14-00:00:
     # Provision a PostgreSQL service container so reliability-interaction test
     # helpers (which now require a PG-backed TaskStore after SQLite removal
@@ -224,15 +324,12 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: postgres
         ports:
-          - 5432:5432
+          - 5432/tcp
         options: >-
           --health-cmd "pg_isready -h localhost -p 5432 -U postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-    env:
-      FUSION_PG_TEST_URL_BASE: "postgresql://postgres:postgres@localhost:5432"
-      PGPASSWORD: "postgres"
     # Real-git slow suites; same backstop rationale as test-shards. Sits above
     # the L2 per-invocation ceiling so the watchdog fires first on a single hang.
     timeout-minutes: 60
@@ -245,5 +342,95 @@ jobs:
       - name: Setup Node.js and pnpm
         uses: ./.github/actions/setup-node-pnpm
 
+      - name: Compute dist source hash
+        id: dist-hash
+        run: echo "hash=$(node scripts/ensure-test-artifacts.mjs --print-source-hash)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore built dist artifacts
+        id: dist-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            packages/core/dist
+            packages/dashboard/dist
+            packages/engine/dist
+            packages/cli/dist
+            packages/plugin-sdk/dist
+            plugins/fusion-plugin-dependency-graph/dist
+            plugins/fusion-plugin-hermes-runtime/dist
+            plugins/fusion-plugin-openclaw-runtime/dist
+            plugins/fusion-plugin-paperclip-runtime/dist
+            plugins/fusion-plugin-compound-engineering/dist
+          key: fusion-dist-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.dist-hash.outputs.hash }}
+          fail-on-cache-miss: true
+
+      - name: Assert restored artifacts are complete
+        run: node scripts/ensure-test-artifacts.mjs --assert-artifacts-present
+
+      - name: Seed artifact hash-cache
+        run: node scripts/ensure-test-artifacts.mjs --seed-artifact-cache
+
+      # Same toolchain contract as the pr-checks gate job: the readiness probe
+      # fails closed without Go Task on PATH and bubblewrap at /usr/bin/bwrap.
+      - name: Install verifier toolchain (Go Task + bubblewrap)
+        run: |
+          npm install -g --prefix "$RUNNER_TEMP/go-task" @go-task/cli@3.52.0
+          echo "$RUNNER_TEMP/go-task/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/go-task/bin/task" --version
+          if ! command -v bwrap >/dev/null 2>&1; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y -qq bubblewrap
+          fi
+          bwrap --version
+
+      - name: Verifier confinement readiness
+        run: node scripts/check-verifier-confinement.mjs
+
+      - name: Verify PostgreSQL service on runner host network
+        id: postgres-route
+        run: |
+          set -euo pipefail
+
+          postgres_port="${{ job.services.postgres.ports[5432] }}"
+          if [ -z "$postgres_port" ]; then
+            echo "GitHub did not expose the PostgreSQL service host port" >&2
+            exit 1
+          fi
+
+          candidate_hosts=("127.0.0.1" "host.docker.internal")
+          gateway_hex="$(awk '$2 == "00000000" && $3 != "00000000" { print $3; exit }' /proc/net/route)"
+          if [[ "$gateway_hex" =~ ^[0-9A-Fa-f]{8}$ ]]; then
+            candidate_hosts+=("$((16#${gateway_hex:6:2})).$((16#${gateway_hex:4:2})).$((16#${gateway_hex:2:2})).$((16#${gateway_hex:0:2}))")
+          fi
+
+          selected_host=""
+          for candidate_host in "${candidate_hosts[@]}"; do
+            if PGCONNECT_TIMEOUT=5 psql -X -w \
+              "postgresql://postgres@${candidate_host}:${postgres_port}/postgres?sslmode=disable" \
+              -v ON_ERROR_STOP=1 \
+              -c "SELECT 1"; then
+              selected_host="$candidate_host"
+              break
+            fi
+          done
+
+          if [ -z "$selected_host" ]; then
+            echo "No reachable PostgreSQL service host candidate" >&2
+            exit 1
+          fi
+
+          echo "host=${selected_host}" >> "$GITHUB_OUTPUT"
+        env:
+          PGPASSWORD: "postgres"
+
+      - name: Run serialized product-route acceptance
+        run: pnpm --filter @fusion/engine test:product-route
+        env:
+          FUSION_PG_TEST_URL_BASE: "postgresql://postgres:postgres@${{ steps.postgres-route.outputs.host }}:${{ job.services.postgres.ports[5432] }}"
+          PGPASSWORD: "postgres"
+
       - name: Run engine-slow with non-empty-execution assertion
         run: node scripts/assert-engine-slow-nonempty.mjs
+        env:
+          FUSION_PG_TEST_URL_BASE: "postgresql://postgres:postgres@${{ steps.postgres-route.outputs.host }}:${{ job.services.postgres.ports[5432] }}"
+          PGPASSWORD: "postgres"

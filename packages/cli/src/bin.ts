@@ -153,6 +153,8 @@ async function loadCommandHandlers() {
   const { runSkillsSearch, runSkillsInstall } = await import("./commands/skills.js");
   const { runResearchCreate, runResearchList, runResearchShow, runResearchExport, runResearchCancel, runResearchRetry } = await import("./commands/research.js");
   const { runExperimentFinalize } = await import("./commands/experiment-finalize.js");
+  const { runPrdCommand } = await import("./commands/prd.js");
+  const { runProviderCommand } = await import("./commands/provider.js");
   const { dispatchUpdateCliArgs } = await import("./commands/update.js");
 
   return {
@@ -289,6 +291,8 @@ async function loadCommandHandlers() {
     runResearchCancel,
     runResearchRetry,
     runExperimentFinalize,
+    runPrdCommand,
+    runProviderCommand,
     dispatchUpdateCliArgs,
     runChatInteractive,
     parseChatCliArgs,
@@ -300,6 +304,54 @@ fn — AI-orchestrated task board
 
 Usage:
   fn                                  Launch the dashboard (same as fn dashboard)
+  fn prd author <root-dir> <manifest-path> <sidecar-output> --target <repository> --base <40-hex-commit> --provider <provider> --model <model> --max-requests <n> --max-duration-ms <n> --max-concurrency <n> --max-prompt-bytes <n> --max-response-bytes <n> --max-review-items <n>
+                                      Generate a traceable candidate sidecar from an admitted packet through native bounded authoring
+  fn prd author <root-dir> <manifest-path> <proposal-path> <sidecar-output>
+                                      Compatibility fixture authoring path for deterministic tests
+  fn prd understand <root-dir> <manifest-path> <review-output> --provider <provider> --model <model> --max-duration-ms <n> --max-prompt-bytes <n> --max-response-bytes <n> --max-review-items <n>
+                                      Extract a cited, non-executable review before implementation facts are approved
+  fn prd corpus <active-projects-root>
+                                      Build a private-safe current-PRD manifest with hashes and blocking questions
+  fn prd discover <active-projects-root>
+                                      Select the current PRD inside each project using project-local lineage
+  fn prd freeze <active-projects-root> <selected-prd-path> <output-dir>
+                                      Freeze the selected PRD and recursive support packet outside its source tree
+  fn prd freeze <active-projects-root> <selected-prd-path> <output-dir> --target <repository> --base <40-hex-commit> --owned-path <path> --write-root <path> --write-purpose <purpose> --max-requests <n> --max-duration-ms <n> --max-concurrency <n>
+                                      Freeze with reviewed operator facts; repeat owned/write path flags as needed
+  fn prd freeze <active-projects-root> <selected-prd-path> <output-dir> --context-stdin
+                                      Read the same typed operator-context contract from standard input
+  fn prd policy <root-dir> <manifest-path> <sidecar-path> <expected-target> <expected-base> <output-path> --provider <provider> --model <model> --transport <pi|cli> [--cli-adapter <id>]
+                                      Generate a hash-bound coding route plan without hand-written policy JSON
+  fn prd template                     Print the optional future-PRD intake template
+  fn prd lint <prd-path>              Report missing implementation facts without rewriting the PRD
+  fn prd validate <root-dir> <manifest-path> <sidecar-path> <expected-target> <expected-base>
+                                      Validate custody and semantics; emit diagnostics only
+  fn prd compile <root-dir> <manifest-path> <sidecar-path> <expected-target> <expected-base>
+                                      Compile a validated sidecar into the complete deterministic semantic bundle
+  fn prd preview <root-dir> <manifest-path> <sidecar-path> <execution-plan-path> <expected-target> <expected-base> [--project <id|name>] [--json]
+                                      Show the exact hash-bound product import, coding routes, paths, proof, and approval contract
+  fn prd import <root-dir> <manifest-path> <sidecar-path> <execution-plan-path> <expected-target> <expected-base> <idempotency-key> --confirm <preview-digest> [--project <id|name>] [--json]
+                                      Recheck the preview identity and transactionally admit the campaign
+  fn prd inspect <idempotency-key> [--project <id|name>] [--json]
+                                      Inspect durable PRD import and recovery state
+  fn prd reconcile <idempotency-key> [--project <id|name>] [--json]
+                                      Resume an incomplete transactional projection without replaying uncertain effects
+  fn prd status <idempotency-key> [--project <id|name>] [--json]
+                                      Show tasks, routes, worktrees, proofs, approvals, recovery state, and fresh operator confirmations
+  fn prd pause <idempotency-key> --confirm <status-digest> [--project <id|name>] [--json]
+                                      Park an unleased campaign at its current safe boundary
+  fn prd resume <idempotency-key> --confirm <status-digest> [--project <id|name>] [--json]
+                                      Resume a campaign held by the exact operator pause receipt
+  fn prd stop <idempotency-key> --reason <reason> --confirm <status-digest> [--project <id|name>] [--json]
+                                      Terminally stop a campaign while preserving worktrees, receipts, and uncertain-effect evidence
+  fn prd resolve-proof <idempotency-key> <attempt-key> <evidence-path> [--confirm <resolution-digest>] [--project <id|name>] [--json]
+                                      Settle an uncertain verifier from reviewed external evidence without rerunning it
+  fn prd resolve-provider <idempotency-key> <attempt-key> <committed|proved-failed> <observer-id> <evidence-sha256> [--confirm <resolution-digest>] [--project <id|name>] [--json]
+                                      Settle an uncertain PI/workflow provider effect; native CLI attempts retain their held-session fence
+  fn prd approve-execution <idempotency-key> <execution-authorization-or-legacy-approval-id> --confirm <approval-digest> [--project <id|name>] [--json]
+                                      Claim the single sealed campaign authorization, or an exact legacy per-task approval
+  fn prd approve-merge <idempotency-key> <approval-request-id> --confirm <approval-digest> [--project <id|name>] [--json]
+                                      Land only the exact proof-bound campaign commit after human approval
   fn init [opts]                      Initialize a new fn project (--name, --path, --git)
   fn onboard [--force] [--skip-onboarding]
                                       Run onboarding on demand; auto-launch runs before interactive commands when central DB is missing,
@@ -427,6 +479,11 @@ PR:
                                       Export Fusion MCP JSON with secret references only
   fn mcp validate [--scope <global|project|effective>] [--json]
                                       Validate MCP definitions without revealing secrets
+  fn provider list [--json]           List custom AI providers with the registry key to pass as --provider
+  fn provider add --name <name> --base-url <url> [--api-type <type>] [--model <id>[:<name>]]... [--max-tokens <n>] [--context-window <n>] [--api-key-stdin] [--allow-remote]
+                                      Register a custom provider; loopback-only unless --allow-remote, API key read from stdin only
+  fn provider remove <registry-key|id> [--yes]
+                                      Remove a custom provider by registry key or id
   fn workflow validate <id> | --file <path> [--json]
                                       Dry-run validate a workflow IR without creating or mutating it
 
@@ -455,7 +512,7 @@ PR:
   fn message read <id>              Read a specific message
   fn message delete <id>            Delete a message
   fn chat <agent-id> [message…] [--once] [--non-interactive] [--poll-ms <n>] [--reply-timeout-ms <n>] [--conversation-id <id>]
-                                    Named mailbox conversation with deadline-bounded inbox replies
+                                    Named mailbox conversation; delivers to agent inbox with deadline-bounded replies
   fn backup --create         Create a database backup immediately
   fn backup --list           List all database backups
   fn backup --restore <file> Restore database from a backup file
@@ -816,6 +873,8 @@ async function main() {
     runResearchCancel,
     runResearchRetry,
     runExperimentFinalize,
+    runPrdCommand,
+    runProviderCommand,
     dispatchUpdateCliArgs,
     runChatInteractive,
     parseChatCliArgs,
@@ -823,6 +882,22 @@ async function main() {
 
   try {
     switch (command) {
+      case "prd": {
+        process.exitCode = await runPrdCommand(
+          args.slice(1),
+          undefined,
+          undefined,
+          { projectName },
+        );
+        break;
+      }
+
+      case "provider": {
+        // Custom providers are global, not project-scoped, so no projectName.
+        process.exitCode = await runProviderCommand(args.slice(1));
+        break;
+      }
+
       case "init": {
         // Parse init options
         const nameIdx = args.indexOf("--name");
@@ -2058,7 +2133,11 @@ async function main() {
               console.error("Usage: fn message inbox [--user <cli|dashboard>]");
               process.exit(1);
             }
-            await runMessageInbox(projectName, inboxUser);
+            if (inboxUser === undefined) {
+              await runMessageInbox(projectName);
+            } else {
+              await runMessageInbox(projectName, inboxUser);
+            }
             break;
           }
           case "outbox": {
@@ -2307,6 +2386,17 @@ async function main() {
         console.log(HELP);
         process.exit(1);
     }
+    /*
+     * FNXC:ConfigVersioning 2026-08-03-10:40:
+     * Task #7: a settings-write command (e.g. `fn provider add`) lazily starts
+     * an embedded-PostgreSQL revision layer whose shutdown handle nothing else
+     * reaches. Close it here so the process exits on its own instead of
+     * hanging until an external `gtimeout` kills it. A no-op for commands that
+     * never opened one, and for serve/daemon/dashboard this only runs once
+     * their own long-running call has already returned (i.e. after shutdown).
+     */
+    const { closeDirectGlobalRevisionLayers } = await import("@fusion/core");
+    await closeDirectGlobalRevisionLayers();
   } catch (err) {
     console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
     const { isPostgresUniqueError, ProjectPartitionRekeyError, FUSION_NON_RETRYABLE_EXIT_CODE } = await import("@fusion/core");

@@ -19,11 +19,14 @@
  */
 
 import { superviseSpawn, type SupervisedChild } from "@fusion/core";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative } from "node:path";
+import { accessSync, constants as fsConstants, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, type Dirent } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { tmpdir } from "node:os";
 import { Type, type Static } from "@earendil-works/pi-ai";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { executorLog } from "./logger.js";
+import type { BwrapDetectResult } from "./sandbox/bubblewrap-detect.js";
+import { policyToBwrapArgs } from "./sandbox/bubblewrap-policy.js";
 import { withVerificationSlot } from "./verification-concurrency.js";
 
 // ---------------------------------------------------------------------------
@@ -34,9 +37,587 @@ const MAX_OUTPUT_BYTES = 200 * 1024; // 200 KB
 const QUIET_HEARTBEAT_INTERVAL_MS = 60_000; // emit synthetic heartbeat after 60s silence
 const SIGKILL_GRACE_MS = 10_000;
 const NORMAL_EXIT_REAP_GRACE_MS = 500;
+const CALLER_ABORT_WARNING = "Verification aborted by caller signal";
 export const DEFAULT_TIMEOUT_PACKAGE_SEC = 300;
 export const DEFAULT_TIMEOUT_WORKSPACE_SEC = 900;
 export const MAX_TIMEOUT_SEC = 1800;
+
+/*
+ * Verifier commands are agent-authored. Give them only the stable local
+ * execution context needed by Node/package managers/Git; never forward the
+ * controller's credential, broker, database, provider, or shell-control env.
+ */
+const VERIFICATION_CHILD_ENV_ALLOWLIST = [
+  "PATH",
+  "HOME",
+  "SHELL",
+  "LANG",
+  "LC_ALL",
+  "LC_CTYPE",
+  "TMPDIR",
+  "TERM",
+  "NODE_ENV",
+  "PNPM_HOME",
+  "COREPACK_HOME",
+  // Windows shell, executable lookup, temp, and user-cache roots.
+  "SystemRoot",
+  "SYSTEMROOT",
+  "WINDIR",
+  "ComSpec",
+  "COMSPEC",
+  "PATHEXT",
+  "TEMP",
+  "TMP",
+  "USERPROFILE",
+  "APPDATA",
+  "LOCALAPPDATA",
+] as const;
+
+const UNSAFE_VERIFICATION_ENV_KEYS = new Set([
+  "BASH_ENV",
+  "BASHOPTS",
+  "CDPATH",
+  "ENV",
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_ASKPASS",
+  "GIT_COMMON_DIR",
+  "GIT_CONFIG_COUNT",
+  "GIT_DIR",
+  "GIT_INDEX_FILE",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_SSH",
+  "GIT_SSH_COMMAND",
+  "GIT_WORK_TREE",
+  "JAVA_TOOL_OPTIONS",
+  "NODE_OPTIONS",
+  "NODE_PATH",
+  "NPM_CONFIG_USERCONFIG",
+  "PERL5OPT",
+  "PROMPT_COMMAND",
+  "PYTHONHOME",
+  "PYTHONPATH",
+  "RUBYOPT",
+  "SHELLOPTS",
+  "SSH_ASKPASS",
+]);
+
+const MIN_EXACT_REDACTION_LENGTH = 8;
+const SANDBOX_EXEC_PATH = "/usr/bin/sandbox-exec";
+const PROTECTED_DIRECTORY_SBPL_REGEX =
+  '#".*/(\\\\.agentsecrets|\\\\.obsidian|_secrets|_KELSEY)(/.*)?$"';
+
+interface VerificationSandboxLaunch {
+  command: string;
+  args: string[];
+  shell: boolean;
+  env: NodeJS.ProcessEnv;
+  warning?: string;
+  cleanup: () => void;
+}
+
+interface VerificationSandboxProbe {
+  platform: NodeJS.Platform;
+  bubblewrap?: BwrapDetectResult;
+}
+
+function buildVerificationChildEnv(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {};
+  for (const key of VERIFICATION_CHILD_ENV_ALLOWLIST) {
+    const value = source[key];
+    if (value !== undefined) env[key] = value;
+  }
+  return {
+    ...env,
+    CI: "1",
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
+    GIT_TERMINAL_PROMPT: "0",
+    GCM_INTERACTIVE: "never",
+  };
+}
+
+function isSensitiveVerificationEnvKey(key: string): boolean {
+  const normalized = key.toUpperCase();
+  return UNSAFE_VERIFICATION_ENV_KEYS.has(normalized)
+    || /(?:^|_)(?:API_?KEY|ACCESS_?KEY|AUTH(?:ORIZATION)?|CREDENTIALS?|COOKIE|OAUTH|PRIVATE_?KEY|SESSION|SECRET|TOKEN|PASS(?:WORD|WD)?)(?:_|$)/u.test(normalized)
+    || /^(?:DATABASE|DB|MARIADB|MONGO(?:DB)?|MYSQL|POSTGRES(?:QL)?|REDIS)(?:_[A-Z0-9]+)*_(?:DSN|URI|URL)(?:_|$)/u.test(normalized)
+    || normalized === "PGPASSFILE"
+    || normalized === "PGPASSWORD"
+    || normalized.startsWith("DYLD_")
+    || normalized.startsWith("LD_PRELOAD");
+}
+
+function collectExcludedSensitiveValues(
+  source: NodeJS.ProcessEnv,
+  childEnv: NodeJS.ProcessEnv,
+): readonly string[] {
+  const values = new Set<string>();
+  for (const [key, value] of Object.entries(source)) {
+    if (
+      value === undefined
+      || value.length < MIN_EXACT_REDACTION_LENGTH
+      || value === "[REDACTED]"
+      || Object.hasOwn(childEnv, key)
+      || !isSensitiveVerificationEnvKey(key)
+    ) {
+      continue;
+    }
+    values.add(value);
+  }
+  return [...values].sort((left, right) => right.length - left.length);
+}
+
+function redactExcludedSensitiveValues(
+  text: string,
+  sensitiveValues: readonly string[],
+): string {
+  /*
+   * Redact only exact values collected from excluded sensitive env keys.
+   * Generic opaque-string/entropy redaction would corrupt legitimate commit and
+   * content digests in proof output.
+   */
+  let redacted = text;
+  for (const value of sensitiveValues) {
+    redacted = redacted.split(value).join("[REDACTED]");
+  }
+  return redacted;
+}
+
+function shellSingleQuote(value: string): string {
+  return `'${value.replace(/'/g, "'\\''")}'`;
+}
+
+function shellEnvAssignments(env: NodeJS.ProcessEnv): string {
+  return Object.entries(env)
+    .filter((entry): entry is [string, string] => entry[1] !== undefined)
+    .map(([key, value]) => `${key}=${shellSingleQuote(value)}`)
+    .join(" ");
+}
+
+function sbplString(value: string): string {
+  const bytes = Buffer.from(value, "utf8");
+  let escaped = "";
+  for (const byte of bytes) {
+    if (byte === 0x22) escaped += '\\"';
+    else if (byte === 0x5c) escaped += "\\\\";
+    else if (byte >= 0x20 && byte <= 0x7e) escaped += String.fromCharCode(byte);
+    else escaped += `\\x${byte.toString(16).padStart(2, "0")}`;
+  }
+  return `"${escaped}"`;
+}
+
+function sbplSubpath(path: string): string {
+  return `(subpath ${sbplString(path)})`;
+}
+
+function sbplLiteral(path: string): string {
+  return `(literal ${sbplString(path)})`;
+}
+
+function uniqueResolvedPaths(paths: readonly string[]): string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const path of paths) {
+    const resolved = resolve(path);
+    if (seen.has(resolved)) continue;
+    seen.add(resolved);
+    result.push(resolved);
+  }
+  return result;
+}
+
+function maybeRealpath(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return resolve(path);
+  }
+}
+
+function resolveCanonicalVerificationCwd(
+  worktreePath: string,
+  requestedCwd?: string,
+): string {
+  const canonicalWorktree = realpathSync(worktreePath);
+  const candidate = requestedCwd
+    ? isAbsolute(requestedCwd)
+      ? resolve(requestedCwd)
+      : resolve(canonicalWorktree, requestedCwd)
+    : canonicalWorktree;
+  let canonicalCandidate: string;
+  try {
+    canonicalCandidate = realpathSync(candidate);
+  } catch {
+    throw new Error(
+      `Verification cwd is missing or cannot be resolved inside the canonical worktree: ${requestedCwd ?? worktreePath}`,
+    );
+  }
+  const fromWorktree = relative(canonicalWorktree, canonicalCandidate);
+  if (
+    fromWorktree === ".."
+    || fromWorktree.startsWith(`..${sep}`)
+    || isAbsolute(fromWorktree)
+  ) {
+    throw new Error(
+      `Verification cwd is outside the canonical worktree: ${requestedCwd ?? canonicalCandidate}`,
+    );
+  }
+  return canonicalCandidate;
+}
+
+function buildStrictDarwinVerifierProfile(input: {
+  cwd: string;
+  sandboxHome: string;
+  sandboxTmp: string;
+  hostHome?: string;
+}): string {
+  const cwd = maybeRealpath(input.cwd);
+  const sandboxHome = maybeRealpath(input.sandboxHome);
+  const sandboxTmp = maybeRealpath(input.sandboxTmp);
+  const hostHome = input.hostHome ? maybeRealpath(input.hostHome) : undefined;
+  const writablePaths = uniqueResolvedPaths([cwd, sandboxHome, sandboxTmp]);
+  const protectedReadPaths = uniqueResolvedPaths([
+    ...(hostHome && cwd !== hostHome && !cwd.startsWith(`${hostHome}/`) ? [hostHome] : []),
+    ...(hostHome
+      ? [
+        join(hostHome, ".agentsecrets"),
+        join(hostHome, ".aws"),
+        join(hostHome, ".azure"),
+        join(hostHome, ".config", "gh"),
+        join(hostHome, ".gnupg"),
+        join(hostHome, ".netrc"),
+        join(hostHome, ".npmrc"),
+        join(hostHome, ".pypirc"),
+        join(hostHome, ".ssh"),
+        join(hostHome, "_secrets"),
+        join(hostHome, "_KELSEY"),
+      ]
+      : []),
+    join(cwd, ".agentsecrets"),
+    join(cwd, ".env"),
+    join(cwd, "_secrets"),
+    join(cwd, "_KELSEY"),
+  ]);
+
+  const lines = [
+    "(version 1)",
+    "(deny default)",
+    "(allow process*)",
+    "(allow signal (target self))",
+    "(allow sysctl-read)",
+    `(allow file-write* ${sbplLiteral("/dev/null")})`,
+  ];
+
+  for (const protectedReadPath of protectedReadPaths) {
+    lines.push(`(deny file-read* ${sbplSubpath(protectedReadPath)})`);
+  }
+  lines.push(
+    `(deny file-read* (regex ${PROTECTED_DIRECTORY_SBPL_REGEX}))`,
+    `(deny file-write* (regex ${PROTECTED_DIRECTORY_SBPL_REGEX}))`,
+  );
+
+  lines.push("(allow file-read*)");
+
+  for (const writePath of writablePaths) {
+    lines.push(`(allow file-write* ${sbplSubpath(writePath)})`);
+  }
+
+  lines.push("(deny network*)");
+  return `${lines.join("\n")}\n`;
+}
+
+interface VerificationSandboxInput {
+  command: string;
+  cwd: string;
+  childEnv: NodeJS.ProcessEnv;
+}
+
+const PROTECTED_VERIFIER_ENTRY_NAMES = new Set([
+  ".agentsecrets",
+  ".obsidian",
+  "_secrets",
+  "_KELSEY",
+]);
+const TRUSTED_VERIFIER_BWRAP_PATHS = ["/usr/bin/bwrap", "/bin/bwrap"] as const;
+const MAX_VERIFIER_OVERLAY_SCAN_DIRECTORIES = 100_000;
+
+interface VerificationPathOverlay {
+  kind: "empty-directory" | "empty-file" | "read-only";
+  path: string;
+}
+
+function resolveVerificationReadRoot(cwd: string): string {
+  const canonicalCwd = maybeRealpath(cwd);
+  let candidate = canonicalCwd;
+  while (true) {
+    if (existsSync(join(candidate, ".git"))) return candidate;
+    const parent = dirname(candidate);
+    if (parent === candidate) return canonicalCwd;
+    candidate = parent;
+  }
+}
+
+function collectVerificationPathOverlays(readRoot: string): VerificationPathOverlay[] {
+  const overlays: VerificationPathOverlay[] = [];
+  let scannedDirectories = 0;
+  const readEntries = (directory: string): Dirent<string>[] | undefined => {
+    try {
+      return readdirSync(directory, { withFileTypes: true, encoding: "utf8" });
+    } catch {
+      return undefined;
+    }
+  };
+  const visit = (directory: string): void => {
+    scannedDirectories += 1;
+    if (scannedDirectories > MAX_VERIFIER_OVERLAY_SCAN_DIRECTORIES) {
+      throw new Error(
+        `verifier protected-path scan exceeded ${MAX_VERIFIER_OVERLAY_SCAN_DIRECTORIES} directories`,
+      );
+    }
+    const entries = readEntries(directory);
+    if (!entries) return;
+    for (const entry of entries) {
+      const path = join(directory, entry.name);
+      if (PROTECTED_VERIFIER_ENTRY_NAMES.has(entry.name)) {
+        overlays.push({
+          kind: entry.isDirectory() ? "empty-directory" : "empty-file",
+          path,
+        });
+        continue;
+      }
+      if (entry.name === ".env") {
+        overlays.push({ kind: "empty-file", path });
+        continue;
+      }
+      if (entry.name === ".git" || entry.name === ".fusion") {
+        overlays.push({ kind: "read-only", path });
+        continue;
+      }
+      if (entry.isDirectory()) {
+        visit(path);
+      }
+    }
+  };
+  visit(readRoot);
+  return overlays;
+}
+
+function packageRootForExecutable(path: string): string | undefined {
+  const marker = `${sep}node_modules${sep}`;
+  const markerIndex = path.lastIndexOf(marker);
+  if (markerIndex === -1) return undefined;
+  const packageStart = markerIndex + marker.length;
+  const segments = path.slice(packageStart).split(sep);
+  const packageSegmentCount = segments[0]?.startsWith("@") ? 2 : 1;
+  if (segments.length < packageSegmentCount) return undefined;
+  return path.slice(0, packageStart + segments.slice(0, packageSegmentCount).join(sep).length);
+}
+
+function verificationRuntimeReadPaths(childEnv: NodeJS.ProcessEnv): string[] {
+  const paths: string[] = [];
+  for (const pathEntry of (childEnv.PATH ?? "").split(process.platform === "win32" ? ";" : ":")) {
+    if (!pathEntry || !existsSync(pathEntry)) continue;
+    paths.push(pathEntry);
+    for (const executable of ["node", "pnpm", "git", "sh", "task"]) {
+      const candidate = join(pathEntry, executable);
+      if (!existsSync(candidate)) continue;
+      const canonicalExecutable = maybeRealpath(candidate);
+      paths.push(dirname(canonicalExecutable));
+      const packageRoot = packageRootForExecutable(canonicalExecutable);
+      if (packageRoot) paths.push(packageRoot);
+    }
+  }
+  paths.push(dirname(maybeRealpath(process.execPath)));
+  return uniqueResolvedPaths(paths);
+}
+
+function detectTrustedVerifierBwrap(): BwrapDetectResult {
+  for (const candidate of TRUSTED_VERIFIER_BWRAP_PATHS) {
+    try {
+      accessSync(candidate, fsConstants.X_OK);
+      const canonical = realpathSync(candidate);
+      if (!TRUSTED_VERIFIER_BWRAP_PATHS.includes(
+        canonical as (typeof TRUSTED_VERIFIER_BWRAP_PATHS)[number],
+      )) {
+        continue;
+      }
+      return { available: true, path: canonical };
+    } catch {
+      // Try the next fixed system location. Ambient PATH is never consulted.
+    }
+  }
+  return { available: false, reason: "not-installed-at-trusted-system-path" };
+}
+
+function buildStrictLinuxVerifierLaunch(
+  input: VerificationSandboxInput,
+  bubblewrap: BwrapDetectResult,
+): VerificationSandboxLaunch | { error: string } {
+  if (!bubblewrap.available || !bubblewrap.path) {
+    return {
+      error:
+        `bubblewrap is required for verifier confinement on Linux (${bubblewrap.reason ?? "unavailable"}); refusing to run verification natively.`,
+    };
+  }
+
+  const cwd = maybeRealpath(input.cwd);
+  const readRoot = resolveVerificationReadRoot(cwd);
+  const scratchRoot = mkdtempSync(join(maybeRealpath(tmpdir()), "fusion-verifier-bwrap-"));
+  const maskRoot = mkdtempSync(join(maybeRealpath(tmpdir()), "fusion-verifier-mask-"));
+  const sandboxHome = join(scratchRoot, "home");
+  const sandboxTmp = join(scratchRoot, "tmp");
+  const sandboxStore = join(scratchRoot, "pnpm-store");
+  const emptyProtectedDirectory = join(maskRoot, "empty");
+  for (const path of [sandboxHome, sandboxTmp, sandboxStore, emptyProtectedDirectory]) {
+    mkdirSync(path, { recursive: true });
+  }
+
+  const env: NodeJS.ProcessEnv = {
+    ...input.childEnv,
+    HOME: sandboxHome,
+    TMPDIR: sandboxTmp,
+    npm_config_cache: join(sandboxTmp, "npm-cache"),
+    PNPM_HOME: input.childEnv.PNPM_HOME ?? join(sandboxHome, ".local", "share", "pnpm"),
+    COREPACK_HOME: input.childEnv.COREPACK_HOME ?? join(sandboxHome, ".cache", "node", "corepack"),
+  };
+
+  let args: string[];
+  try {
+    args = policyToBwrapArgs(
+      {
+        allowNetwork: false,
+        allowedReadPaths: [readRoot, ...verificationRuntimeReadPaths(input.childEnv)],
+        allowedWritePaths: [cwd, scratchRoot],
+      },
+      {
+        worktreePath: cwd,
+        repoRootPath: readRoot,
+        pnpmStorePath: sandboxStore,
+        nodeBinPath: maybeRealpath(process.execPath),
+        homeDir: sandboxHome,
+        tmpDirOverride: "/tmp",
+        pathExists: existsSync,
+        envSource: {},
+      },
+    );
+
+    if (args.at(-2) === "--chdir" && args.at(-1) === cwd) {
+      args.splice(-2, 2);
+    }
+    // policyToBwrapArgs emits writable mounts before read-only mounts. Rebind
+    // the writable roots after their read-only ancestors so a package cwd
+    // remains writable when the repository root is mounted read-only.
+    args.push("--bind", cwd, cwd, "--bind", scratchRoot, scratchRoot);
+
+    for (const overlay of collectVerificationPathOverlays(readRoot)) {
+      if (overlay.kind === "read-only") {
+        args.push("--ro-bind", overlay.path, overlay.path);
+      } else if (overlay.kind === "empty-directory") {
+        args.push("--ro-bind", emptyProtectedDirectory, overlay.path);
+      } else {
+        args.push("--ro-bind", "/dev/null", overlay.path);
+      }
+    }
+    for (const [key, value] of Object.entries(env)) {
+      if (value !== undefined) args.push("--setenv", key, value);
+    }
+    args.push("--chdir", cwd);
+  } catch (error) {
+    rmSync(scratchRoot, { recursive: true, force: true });
+    rmSync(maskRoot, { recursive: true, force: true });
+    return {
+      error: `failed to build Linux verifier sandbox policy (${error instanceof Error ? error.message : String(error)}); refusing to run verification natively.`,
+    };
+  }
+
+  args.push("--", "/bin/sh", "-c", input.command);
+  return {
+    command: bubblewrap.path,
+    args,
+    shell: false,
+    env,
+    warning: "verification command ran under bubblewrap with network disabled and isolated HOME/TMPDIR",
+    cleanup: () => {
+      rmSync(scratchRoot, { recursive: true, force: true });
+      rmSync(maskRoot, { recursive: true, force: true });
+    },
+  };
+}
+
+async function buildVerificationSandboxLaunch(
+  input: VerificationSandboxInput,
+  probe?: VerificationSandboxProbe,
+): Promise<VerificationSandboxLaunch | { error: string }> {
+  const platform = probe?.platform ?? process.platform;
+  if (platform === "linux") {
+    const bubblewrap = probe?.bubblewrap ?? detectTrustedVerifierBwrap();
+    return buildStrictLinuxVerifierLaunch(input, bubblewrap);
+  }
+  if (platform !== "darwin") {
+    return {
+      error:
+        `No enforced verifier sandbox backend is available on platform ${platform}; refusing to run verification natively.`,
+    };
+  }
+  if (!existsSync(SANDBOX_EXEC_PATH)) {
+    return {
+      error:
+        "sandbox-exec is required for verifier confinement on this host but was not found; refusing to run verification natively.",
+    };
+  }
+
+  const scratchRoot = mkdtempSync(join(maybeRealpath(tmpdir()), "fusion-verifier-sandbox-"));
+  const sandboxHome = join(scratchRoot, "home");
+  const sandboxTmp = join(scratchRoot, "tmp");
+  mkdtempSync(`${sandboxHome}-`);
+  mkdtempSync(`${sandboxTmp}-`);
+  const actualHome = readdirSync(scratchRoot)
+    .map((entry) => join(scratchRoot, entry))
+    .find((entry) => entry.startsWith(sandboxHome));
+  const actualTmp = readdirSync(scratchRoot)
+    .map((entry) => join(scratchRoot, entry))
+    .find((entry) => entry.startsWith(sandboxTmp));
+  if (!actualHome || !actualTmp) {
+    rmSync(scratchRoot, { recursive: true, force: true });
+    return { error: "failed to create isolated verifier HOME/TMPDIR; refusing to run verification" };
+  }
+
+  const env = {
+    ...input.childEnv,
+    HOME: actualHome,
+    TMPDIR: actualTmp,
+    npm_config_cache: join(actualTmp, "npm-cache"),
+    PNPM_HOME: input.childEnv.PNPM_HOME ?? join(actualHome, ".local", "share", "pnpm"),
+    COREPACK_HOME: input.childEnv.COREPACK_HOME ?? join(actualHome, ".cache", "node", "corepack"),
+  };
+  const profile = buildStrictDarwinVerifierProfile({
+    cwd: input.cwd,
+    sandboxHome: actualHome,
+    sandboxTmp: actualTmp,
+    hostHome: input.childEnv.HOME,
+  });
+
+  return {
+    command: `${SANDBOX_EXEC_PATH} -p ${shellSingleQuote(profile)} /usr/bin/env -i ${shellEnvAssignments(env)} /bin/sh -c ${shellSingleQuote(input.command)}`,
+    args: [],
+    shell: true,
+    env,
+    warning: "verification command ran under sandbox-exec with network disabled and isolated HOME/TMPDIR",
+    cleanup: () => {
+      rmSync(scratchRoot, { recursive: true, force: true });
+    },
+  };
+}
+
+export async function __testOnlyBuildVerificationSandboxLaunch(
+  input: VerificationSandboxInput,
+  probe: VerificationSandboxProbe,
+): Promise<VerificationSandboxLaunch | { error: string }> {
+  return buildVerificationSandboxLaunch(input, probe);
+}
+
+export function __testOnlyDetectTrustedVerifierBwrap(): BwrapDetectResult {
+  return detectTrustedVerifierBwrap();
+}
 
 /*
 FNXC:Verification 2026-06-21-12:05:
@@ -390,10 +971,40 @@ export interface VerificationResult {
   stdout: string;
   stderr: string;
   timedOut: boolean;
+  /** True when Fusion deliberately sent a termination signal to the verifier process group. */
   killed: boolean;
   command: string;
   cwd: string;
   warnings: string[];
+}
+
+export interface VerifierConfinementReadiness {
+  ready: boolean;
+  backend: "sandbox-exec" | "bubblewrap" | null;
+  code: string;
+  message: string;
+  trustedPaths: readonly string[];
+  detail?: string;
+}
+
+export function isAdmittedVerifierConfinementBackend(
+  value: unknown,
+): value is Exclude<VerifierConfinementReadiness["backend"], null> {
+  return value === "sandbox-exec" || value === "bubblewrap";
+}
+
+export function isVerifierConfinementReady(
+  value: unknown,
+): value is VerifierConfinementReadiness & {
+  ready: true;
+  backend: Exclude<VerifierConfinementReadiness["backend"], null>;
+} {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  const readiness = value as { ready?: unknown; backend?: unknown };
+  return readiness.ready === true
+    && isAdmittedVerifierConfinementBackend(readiness.backend);
 }
 
 // ---------------------------------------------------------------------------
@@ -472,6 +1083,24 @@ export interface RunVerificationOptions {
   signal?: AbortSignal;
 }
 
+function createCallerAbortedVerificationResult(
+  opts: Pick<RunVerificationOptions, "command" | "cwd">,
+  startMs: number,
+): VerificationResult {
+  return {
+    success: false,
+    exitCode: null,
+    durationMs: Date.now() - startMs,
+    stdout: "",
+    stderr: "",
+    timedOut: false,
+    killed: false,
+    command: opts.command,
+    cwd: opts.cwd,
+    warnings: [CALLER_ABORT_WARNING],
+  };
+}
+
 /**
  * Spawns a shell command with heartbeat protection, quiet-interval synthetic
  * heartbeats, and hard timeout enforcement.
@@ -489,10 +1118,88 @@ export interface RunVerificationOptions {
 export async function runVerificationCommand(
   opts: RunVerificationOptions,
 ): Promise<VerificationResult> {
+  if (opts.signal?.aborted) {
+    return createCallerAbortedVerificationResult(opts, Date.now());
+  }
   if (opts.bypassVerificationSlot) {
     return runVerificationCommandUnlocked(opts);
   }
   return withVerificationSlot(() => runVerificationCommandUnlocked(opts), opts.signal);
+}
+
+/**
+ * Proves that the host's trusted verifier-confinement backend can actually
+ * execute an isolated command. Package presence alone is insufficient: Linux
+ * container policy can make an installed bubblewrap binary unusable.
+ */
+export async function inspectVerifierConfinementReadiness(): Promise<VerifierConfinementReadiness> {
+  const backend = process.platform === "darwin"
+    ? "sandbox-exec" as const
+    : process.platform === "linux"
+      ? "bubblewrap" as const
+      : null;
+  const trustedPaths = backend === "sandbox-exec"
+    ? [SANDBOX_EXEC_PATH] as const
+    : backend === "bubblewrap"
+      ? TRUSTED_VERIFIER_BWRAP_PATHS
+      : [] as const;
+
+  if (backend === null) {
+    return {
+      ready: false,
+      backend,
+      code: "VERIFIER_CONFINEMENT_UNAVAILABLE",
+      message: `No enforced verifier confinement backend is supported on platform ${process.platform}.`,
+      trustedPaths,
+      detail: "verification was not executed because the host platform has no admitted backend",
+    };
+  }
+
+  let probeRoot: string | undefined;
+  try {
+    probeRoot = mkdtempSync(join(maybeRealpath(tmpdir()), "fusion-verifier-readiness-"));
+    const result = await runVerificationCommand({
+      command: "exit 0",
+      cwd: probeRoot,
+      timeoutMs: 10_000,
+      onHeartbeat: () => undefined,
+    });
+    const backendEvidence = result.warnings.find((warning) => warning.includes(backend));
+    if (result.success && result.exitCode === 0 && backendEvidence) {
+      return {
+        ready: true,
+        backend,
+        code: "VERIFIER_CONFINEMENT_READY",
+        message: `Verifier confinement is ready; an isolated no-op executed under ${backend}.`,
+        trustedPaths,
+        detail: backendEvidence,
+      };
+    }
+
+    const detail = [result.stderr, ...result.warnings]
+      .filter((value) => value.length > 0)
+      .join("\n")
+      .slice(0, 2_000);
+    return {
+      ready: false,
+      backend,
+      code: "VERIFIER_CONFINEMENT_UNAVAILABLE",
+      message: `Verifier confinement is unavailable; the isolated ${backend} readiness probe failed.`,
+      trustedPaths,
+      detail: detail || `readiness probe exited ${result.exitCode ?? "without an exit code"}`,
+    };
+  } catch (error) {
+    return {
+      ready: false,
+      backend,
+      code: "VERIFIER_CONFINEMENT_PROBE_FAILED",
+      message: `Verifier confinement readiness could not be established under ${backend}.`,
+      trustedPaths,
+      detail: (error instanceof Error ? error.message : String(error)).slice(0, 2_000),
+    };
+  } finally {
+    if (probeRoot) rmSync(probeRoot, { recursive: true, force: true });
+  }
 }
 
 async function runVerificationCommandUnlocked(
@@ -501,22 +1208,50 @@ async function runVerificationCommandUnlocked(
   const { command, cwd, timeoutMs, expectFailure = false, onHeartbeat, onLine } = opts;
   const startMs = Date.now();
   const warnings: string[] = [];
+  const commandDiagnostic = `verifier command (${Buffer.byteLength(command, "utf8")} bytes)`;
+
+  if (opts.signal?.aborted) {
+    return createCallerAbortedVerificationResult(opts, startMs);
+  }
 
   const stdoutBuf = createBuffer();
   const stderrBuf = createBuffer();
+  const childEnv = buildVerificationChildEnv(process.env);
+  const sensitiveValues = collectExcludedSensitiveValues(process.env, childEnv);
+  const redactCapturedText = (text: string): string =>
+    redactExcludedSensitiveValues(text, sensitiveValues);
+  const launch = await buildVerificationSandboxLaunch({ command, cwd, childEnv });
+  if ("error" in launch) {
+    return {
+      success: false,
+      exitCode: null,
+      durationMs: Date.now() - startMs,
+      stdout: "",
+      stderr: launch.error,
+      timedOut: false,
+      killed: false,
+      command,
+      cwd,
+      warnings: [launch.error],
+    };
+  }
+  if (launch.warning) {
+    warnings.push(launch.warning);
+  }
 
   return new Promise<VerificationResult>((resolve) => {
-    const supervised = superviseSpawn(command, [], {
+    let cleanupCalled = false;
+    const cleanup = () => {
+      if (cleanupCalled) return;
+      cleanupCalled = true;
+      launch.cleanup();
+    };
+    const supervised = superviseSpawn(launch.command, launch.args, {
       cwd,
       stdio: ["ignore", "pipe", "pipe"],
-      env: {
-        ...process.env,
-        // Corepack otherwise prompts interactively before fetching a pinned
-        // packageManager version, which hangs the non-TTY child until the
-        // hard timeout. Disable the prompt so it proceeds (or errors fast).
-        COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
-      },
-      shell: true,
+      env: launch.env,
+      shell: launch.shell,
+      diagnosticLabel: launch.shell ? SANDBOX_EXEC_PATH : launch.command,
       killGraceMs: SIGKILL_GRACE_MS,
       maxLifetimeMs: timeoutMs > 0 ? timeoutMs + SIGKILL_GRACE_MS + 1_000 : undefined,
     });
@@ -525,6 +1260,17 @@ async function runVerificationCommandUnlocked(
     let timedOut = false;
     let killed = false;
     let settled = false;
+    let aborted = false;
+    let abortListener: (() => void) | undefined;
+    let terminationReason: "running" | "timeout" | "abort" = "running";
+    let terminationSignal: NodeJS.Signals | null = null;
+
+    const detachAbortListener = () => {
+      if (abortListener) {
+        opts.signal?.removeEventListener("abort", abortListener);
+        abortListener = undefined;
+      }
+    };
 
     // ── Quiet-interval synthetic heartbeat ──────────────────────────────────
     let lastLineMs = Date.now();
@@ -532,7 +1278,7 @@ async function runVerificationCommandUnlocked(
       const silenceMs = Date.now() - lastLineMs;
       if (silenceMs >= QUIET_HEARTBEAT_INTERVAL_MS) {
         executorLog.log(
-          `[fn_run_verification] command quiet for ${Math.round(silenceMs / 1000)}s, still running... (${command})`,
+          `[fn_run_verification] ${commandDiagnostic} quiet for ${Math.round(silenceMs / 1000)}s, still running...`,
         );
         onHeartbeat();
       }
@@ -540,24 +1286,81 @@ async function runVerificationCommandUnlocked(
 
     // ── Hard timeout ────────────────────────────────────────────────────────
     let killTimer: ReturnType<typeof setTimeout> | null = null;
+    let forcedSettleTimer: ReturnType<typeof setTimeout> | null = null;
+    const clearKillTimer = () => {
+      if (killTimer) {
+        clearTimeout(killTimer);
+        killTimer = null;
+      }
+    };
+    const clearForcedSettleTimer = () => {
+      if (forcedSettleTimer) {
+        clearTimeout(forcedSettleTimer);
+        forcedSettleTimer = null;
+      }
+    };
+    const scheduleForcedSettle = () => {
+      if (forcedSettleTimer) return;
+      forcedSettleTimer = setTimeout(() => {
+        if (settled) return;
+        warnings.push("Verifier process did not report close after termination; settling from supervisor termination path");
+        finalizeClose(null, terminationSignal ?? "SIGTERM");
+      }, SIGKILL_GRACE_MS + NORMAL_EXIT_REAP_GRACE_MS);
+      forcedSettleTimer.unref?.();
+    };
     const hardTimer = setTimeout(() => {
-      if (settled) return;
+      if (settled || terminationReason !== "running") return;
+      terminationReason = "timeout";
       timedOut = true;
+      killed = true;
+      terminationSignal = "SIGTERM";
       executorLog.warn(
-        `[fn_run_verification] hard timeout (${timeoutMs / 1000}s) — sending SIGTERM to: ${command}`,
+        `[fn_run_verification] hard timeout (${timeoutMs / 1000}s) — sending SIGTERM to ${commandDiagnostic}`,
       );
       killVerificationProcess(supervised, "SIGTERM");
+      scheduleForcedSettle();
 
       killTimer = setTimeout(() => {
         if (!settled) {
           executorLog.warn(
-            `[fn_run_verification] SIGTERM ignored — sending SIGKILL to: ${command}`,
+            `[fn_run_verification] SIGTERM ignored — sending SIGKILL to ${commandDiagnostic}`,
           );
           killVerificationProcess(supervised, "SIGKILL");
           killed = true;
+          terminationSignal = "SIGKILL";
         }
       }, SIGKILL_GRACE_MS);
     }, timeoutMs);
+
+    if (opts.signal) {
+      abortListener = () => {
+        if (settled || terminationReason !== "running") return;
+        terminationReason = "abort";
+        aborted = true;
+        killed = true;
+        terminationSignal = "SIGTERM";
+        clearTimeout(hardTimer);
+        warnings.push(CALLER_ABORT_WARNING);
+        executorLog.warn(
+          "[fn_run_verification] caller abort — sending SIGTERM to verifier process group",
+        );
+        killVerificationProcess(supervised, "SIGTERM");
+        scheduleForcedSettle();
+        if (!killTimer) {
+          killTimer = setTimeout(() => {
+            if (!settled) {
+              executorLog.warn(
+                "[fn_run_verification] caller abort SIGTERM ignored — sending SIGKILL to verifier process group",
+              );
+              killVerificationProcess(supervised, "SIGKILL");
+              terminationSignal = "SIGKILL";
+            }
+          }, SIGKILL_GRACE_MS);
+        }
+      };
+      opts.signal.addEventListener("abort", abortListener, { once: true });
+      if (opts.signal.aborted) abortListener();
+    }
 
     // ── stdout ───────────────────────────────────────────────────────────────
     let stdoutRemainder = "";
@@ -566,7 +1369,7 @@ async function runVerificationCommandUnlocked(
       const lines = text.split("\n");
       stdoutRemainder = lines.pop() ?? "";
       for (const line of lines) {
-        const lineWithNewline = line + "\n";
+        const lineWithNewline = redactCapturedText(line + "\n");
         appendToBuffer(stdoutBuf, lineWithNewline);
         lastLineMs = Date.now();
         onHeartbeat();
@@ -581,7 +1384,7 @@ async function runVerificationCommandUnlocked(
       const lines = text.split("\n");
       stderrRemainder = lines.pop() ?? "";
       for (const line of lines) {
-        const lineWithNewline = line + "\n";
+        const lineWithNewline = redactCapturedText(line + "\n");
         appendToBuffer(stderrBuf, lineWithNewline);
         lastLineMs = Date.now();
         onHeartbeat();
@@ -590,30 +1393,33 @@ async function runVerificationCommandUnlocked(
     });
 
     // ── Process exit ─────────────────────────────────────────────────────────
-    child.on("close", (code, signal) => {
+    function finalizeClose(code: number | null, signal: NodeJS.Signals | null) {
       if (settled) return;
       settled = true;
       clearInterval(quietTimer);
       clearTimeout(hardTimer);
-      if (killTimer) clearTimeout(killTimer);
+      clearKillTimer();
+      clearForcedSettleTimer();
+      detachAbortListener();
 
       // Flush remainders
-      if (stdoutRemainder) appendToBuffer(stdoutBuf, stdoutRemainder);
-      if (stderrRemainder) appendToBuffer(stderrBuf, stderrRemainder);
+      if (stdoutRemainder) appendToBuffer(stdoutBuf, redactCapturedText(stdoutRemainder));
+      if (stderrRemainder) appendToBuffer(stderrBuf, redactCapturedText(stderrRemainder));
 
       const exitCode = code ?? null;
       const durationMs = Date.now() - startMs;
       const zeroExit = exitCode === 0;
-      const success = expectFailure ? true : zeroExit;
+      const success = !aborted && !timedOut && (expectFailure ? true : zeroExit);
 
       if (!success && !timedOut) {
         executorLog.warn(
-          `[fn_run_verification] command failed (exit=${exitCode}, signal=${signal ?? "none"}): ${command}`,
+          `[fn_run_verification] ${commandDiagnostic} failed (exit=${exitCode}, signal=${signal ?? "none"})`,
         );
       }
       if (!timedOut) {
         reapVerificationProcessGroup(supervised);
       }
+      cleanup();
 
       resolve({
         success,
@@ -625,29 +1431,36 @@ async function runVerificationCommandUnlocked(
         killed,
         command,
         cwd,
-        warnings,
+        warnings: warnings.map(redactCapturedText),
       });
-    });
+    }
+
+    child.on("close", finalizeClose);
 
     child.on("error", (err) => {
       if (settled) return;
       settled = true;
       clearInterval(quietTimer);
       clearTimeout(hardTimer);
-      if (killTimer) clearTimeout(killTimer);
+      clearKillTimer();
+      clearForcedSettleTimer();
+      detachAbortListener();
       const durationMs = Date.now() - startMs;
       warnings.push(`Spawn error: ${err.message}`);
+      const stdout = redactCapturedText(flattenBuffer(stdoutBuf));
+      const spawnError = redactCapturedText(`Spawn error: ${err.message}`);
+      cleanup();
       resolve({
         success: false,
         exitCode: null,
         durationMs,
-        stdout: flattenBuffer(stdoutBuf),
-        stderr: flattenBuffer(stderrBuf) + `\nSpawn error: ${err.message}`,
+        stdout,
+        stderr: redactCapturedText(flattenBuffer(stderrBuf)) + `\n${spawnError}`,
         timedOut: false,
-        killed: false,
+        killed: aborted,
         command,
         cwd,
-        warnings,
+        warnings: warnings.map(redactCapturedText),
       });
     });
   });
@@ -732,14 +1545,10 @@ export function createRunVerificationTool(
       }
 
       // ── Resolve cwd ───────────────────────────────────────────────────────
-      let resolvedCwd: string;
-      if (params.cwd && isAbsolute(params.cwd)) {
-        resolvedCwd = params.cwd;
-      } else if (params.cwd) {
-        resolvedCwd = join(worktreePath, params.cwd);
-      } else {
-        resolvedCwd = worktreePath;
-      }
+      const resolvedCwd = resolveCanonicalVerificationCwd(
+        worktreePath,
+        params.cwd,
+      );
 
       // ── Resolve timeout ───────────────────────────────────────────────────
       /*
@@ -800,8 +1609,10 @@ export function createRunVerificationTool(
         }
       }
 
+      const effectiveCommandDiagnostic =
+        `verifier command (${Buffer.byteLength(effectiveCommand, "utf8")} bytes)`;
       log.info(
-        `[fn_run_verification] ${taskId}: scope=${scope} timeout=${timeoutSec}s cwd=${resolvedCwd} cmd=${effectiveCommand}`,
+        `[fn_run_verification] ${taskId}: scope=${scope} timeout=${timeoutSec}s cwd=${resolvedCwd} cmd=${effectiveCommandDiagnostic}`,
       );
 
       // ── Run ───────────────────────────────────────────────────────────────
@@ -832,7 +1643,7 @@ export function createRunVerificationTool(
 
       if (result.timedOut) {
         lines.push(
-          `Command timed out after ${timeoutSec}s and was ${result.killed ? "killed (SIGKILL)" : "terminated (SIGTERM)"}.\n`,
+          `Command timed out after ${timeoutSec}s and was terminated by Fusion.\n`,
         );
       }
 

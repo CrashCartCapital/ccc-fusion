@@ -40,8 +40,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { Worker } from "node:worker_threads";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe as vitestDescribe } from "vitest";
@@ -66,122 +65,38 @@ import {
   centralTableNames,
   archiveTableNames,
 } from "../postgres/schema/index.js";
+import {
+  FUSION_PG_TEST_AVAILABLE_ENV,
+  isPgTestAvailable,
+  PG_TEST_URL_BASE,
+} from "./pg-test-availability.js";
+export {
+  hasPsqlClient,
+  probePsqlReady,
+  PG_TEST_URL_BASE,
+} from "./pg-test-availability.js";
 
-/**
- * Base URL for the test PostgreSQL server. Defaults to the local Homebrew
- * instance on localhost:5432. Override via FUSION_PG_TEST_URL_BASE.
- */
-export const PG_TEST_URL_BASE =
-  process.env.FUSION_PG_TEST_URL_BASE ?? "postgresql://localhost:5432";
-
-/**
- * FNXC:FixPgTestsAndCi 2026-06-26-09:00:
- * Parse the host/port out of PG_TEST_URL_BASE so a synchronous TCP probe can
- * detect whether the test PostgreSQL server is actually reachable. Returns a
- * sane default (localhost:5432) when the URL is malformed or has no port.
- */
-function parseProbeTarget(url: string): { host: string; port: number } {
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname || "localhost";
-    const port = parsed.port ? Number.parseInt(parsed.port, 10) : 5432;
-    return { host, port: Number.isFinite(port) ? port : 5432 };
-  } catch {
-    return { host: "localhost", port: 5432 };
-  }
+function redactPgDiagnostic(value: unknown): string {
+  return String(value)
+    .replace(/postgres(?:ql)?:\/\/[^\s"']+/gi, "[redacted-postgresql-url]")
+    .replace(/password=[^\s&]+/gi, "password=[redacted]");
 }
 
 /**
- * FNXC:FixPgTestsAndCi 2026-06-26-09:00:
- * Synchronous TCP reachability probe. Returns true if a TCP connection to
- * (host, port) succeeds within a short timeout. This MUST be synchronous
- * because `PG_AVAILABLE` is consumed at module-load time by conditional
- * `describe` calls (vitest's describe is synchronous).
- *
- * Implementation: spawns a Worker thread that performs the async connect. The
- * worker writes the outcome (1=connected, 2=failed) into a SharedArrayBuffer
- * and calls Atomics.notify; the main thread blocks on Atomics.wait. This is
- * the only way to bridge async I/O into a synchronous result in Node without
- * a native blocking socket addon.
- *
- * Why not just check env vars? The prior probe was
- *   `process.env.FUSION_PG_TEST_SKIP !== "1" && Boolean(PG_TEST_URL_BASE)`
- * which is ALWAYS truthy because PG_TEST_URL_BASE defaults non-empty and
- * FUSION_PG_TEST_SKIP is never set in CI — so the 57 pgDescribe suites tried
- * to run in CI without PostgreSQL and failed with ECONNREFUSED, or were
- * silently dead. The real check must verify reachability.
- *
- * Why not the `pg_isready` binary via execSync? execSync is banned by
- * AGENTS.md for non-git-plumbing, and pg_isready may be absent from some CI
- * images. The worker-thread probe has no external binary dependency.
+ * Whether PostgreSQL-backed tests should run. The canonical decision requires
+ * the psql binary plus a real read-only query, so an unrelated TCP listener
+ * cannot turn the PostgreSQL suites on.
  */
-
-function probeTcpReachable(host: string, port: number, timeoutMs = 1500): boolean {
-  const shared = new SharedArrayBuffer(4);
-  const view = new Int32Array(shared);
-  view[0] = 0; // 0 = pending, 1 = connected, 2 = failed
-
-  let worker: Worker | null = null;
-  try {
-    // Spawn a worker that performs the async connect and signals the SAB.
-    // The worker source is inline (no temp file) and tiny.
-    const workerCode = `
-      const { parentPort } = require("node:worker_threads");
-      const { Socket } = require("node:net");
-      parentPort.on("message", (msg) => {
-        const { host, port, timeoutMs, buf } = msg;
-        const view = new Int32Array(buf);
-        const socket = new Socket();
-        socket.setTimeout(timeoutMs);
-        socket.once("connect", () => { view[0] = 1; Atomics.notify(view, 0); socket.destroy(); });
-        const fail = () => { if (view[0] === 0) { view[0] = 2; Atomics.notify(view, 0); } socket.destroy(); };
-        socket.once("error", fail);
-        socket.once("timeout", fail);
-        socket.connect(port, host);
-      });
-    `;
-    worker = new Worker(workerCode, { eval: true });
-    worker.postMessage({ host, port, timeoutMs, buf: shared });
-  } catch {
-    // If worker threads are unavailable (rare), treat as unreachable so the
-    // suite skips rather than hangs.
-    return false;
-  }
-
-  // Block until the worker signals or we exceed the deadline.
-  const deadline = Date.now() + timeoutMs + 500;
-  while (view[0] === 0 && Date.now() < deadline) {
-    Atomics.wait(view, 0, 0, 100);
-  }
-
-  // Tear down the worker asynchronously; don't block on it.
-  void worker.terminate().catch(() => {});
-
-  return view[0] === 1;
-}
-
-/**
- * FNXC:FixPgTestsAndCi 2026-06-26-09:00:
- * Whether PostgreSQL-backed tests should run.
- *
- * A test suite is gated to run only when ALL of the following hold:
- *   1. FUSION_PG_TEST_SKIP is not "1" (explicit opt-out).
- *   2. PG_TEST_URL_BASE is set and non-empty (not disabled entirely).
- *   3. The target host:port is actually accepting TCP connections.
- *
- * The reachability probe (#3) is what was missing: previously PG_AVAILABLE
- * was always truthy because the URL default is non-empty and the skip flag is
- * never set in CI, so pgDescribe suites ran (and failed) in environments
- * without PostgreSQL. Now they correctly skip via describe.skip.
- */
-function computePgAvailable(): boolean {
-  if (process.env.FUSION_PG_TEST_SKIP === "1") return false;
-  if (!PG_TEST_URL_BASE) return false;
-  const { host, port } = parseProbeTarget(PG_TEST_URL_BASE);
-  return probeTcpReachable(host, port);
-}
-
-export const PG_AVAILABLE = computePgAvailable();
+const publishedPgAvailability =
+  process.env[FUSION_PG_TEST_AVAILABLE_ENV];
+export const PG_AVAILABLE =
+  process.env.FUSION_PG_TEST_SKIP === "1"
+    ? false
+    : publishedPgAvailability === "1"
+      ? true
+      : publishedPgAvailability === "0"
+        ? false
+        : isPgTestAvailable(PG_TEST_URL_BASE);
 
 /**
  * A conditional `describe` that runs when PG is available and skips otherwise.
@@ -682,6 +597,10 @@ export async function createTaskStoreForTest(options?: {
   readonly poolMax?: number;
   readonly prefix?: string;
   readonly copyFromGolden?: boolean;
+  /** Test-only deterministic teardown fault used to prove retained diagnostics. */
+  readonly teardownFault?: "store-close" | "remove-root-dir";
+  /** Test-only diagnostic write fault; the original teardown error must survive it. */
+  readonly diagnosticWriteFault?: boolean;
 }): Promise<PgTestHarness> {
   const poolMax = options?.poolMax ?? 5;
   const prefix = options?.prefix ?? "fusion_test";
@@ -775,36 +694,81 @@ export async function createTaskStoreForTest(options?: {
   const teardown = async (): Promise<void> => {
     if (tornDown) return;
     tornDown = true;
+    let teardownFailure: { stage: string; error: unknown } | undefined;
+    const recordFailure = (stage: string, error: unknown): void => {
+      teardownFailure ??= { stage, error };
+    };
     try {
       store.stopWatching();
-    } catch {
-      // best-effort
+    } catch (error) {
+      recordFailure("stop-watching", error);
     }
     try {
+      if (options?.teardownFault === "store-close") {
+        throw new Error("injected test teardown failure before store close");
+      }
       await store.close();
-    } catch {
-      // best-effort
+    } catch (error) {
+      recordFailure("store-close", error);
     }
     try {
       await layer.close();
-    } catch {
-      // best-effort
+    } catch (error) {
+      recordFailure("layer-close", error);
     }
     try {
       await adminSql.end({ timeout: 5 });
-    } catch {
-      // best-effort
+    } catch (error) {
+      recordFailure("admin-close", error);
     }
     try {
       // FNXC:PgTestHarness 2026-07-18-17:27: FORCE so open pool sockets cannot block drop after close races.
       await adminExecAsync(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
-    } catch {
-      // best-effort
+    } catch (error) {
+      recordFailure("drop-database", error);
     }
-    try {
-      await rm(rootDir, { recursive: true, force: true });
-    } catch {
-      // best-effort
+    if (!teardownFailure) {
+      try {
+        if (options?.teardownFault === "remove-root-dir") {
+          throw new Error("injected test teardown failure before root-dir removal");
+        }
+        await rm(rootDir, { recursive: true, force: true });
+      } catch (error) {
+        recordFailure("remove-root-dir", error);
+      }
+    }
+    if (teardownFailure) {
+      /*
+      FNXC:PgTestHarness 2026-07-24-12:05:
+      A failed disposable-PG teardown is diagnostic evidence, not routine
+      cleanup noise. Preserve a redacted packet under the isolated root and
+      surface failure to the test so CI retains the exact stage without ever
+      serializing a connection URL or password.
+      */
+      const errorText = teardownFailure.error instanceof Error
+        ? teardownFailure.error.message
+        : String(teardownFailure.error);
+      const packet = {
+        kind: "fusion-pg-test-teardown-diagnostic",
+        dbName,
+        stage: teardownFailure.stage,
+        error: redactPgDiagnostic(errorText),
+      };
+      let diagnosticWriteError: unknown;
+      try {
+        if (options?.diagnosticWriteFault) throw new Error("injected test diagnostic packet write failure");
+        await writeFile(join(rootDir, "pg-teardown-diagnostic.json"), `${JSON.stringify(packet, null, 2)}\n`);
+      } catch (error) {
+        diagnosticWriteError = error;
+      }
+      const originalMessage = `PostgreSQL test harness teardown failed at ${teardownFailure.stage}; retained redacted diagnostic packet`;
+      if (diagnosticWriteError) {
+        const diagnosticMessage = diagnosticWriteError instanceof Error
+          ? diagnosticWriteError.message
+          : String(diagnosticWriteError);
+        throw new Error(`${originalMessage}; diagnostic packet write also failed: ${redactPgDiagnostic(diagnosticMessage)}`, { cause: new Error(redactPgDiagnostic(errorText)) });
+      }
+      throw new Error(originalMessage, { cause: new Error(redactPgDiagnostic(errorText)) });
     }
   };
 
@@ -986,6 +950,20 @@ export function createSharedPgTaskStoreTestHarness(options?: {
       if (!harness || !store) throw new Error("SharedPgTaskStoreHarness: beforeAll not called yet");
       // Wipe all application data and reset sequences in one statement.
       await harness.adminDb.execute(sql.raw(TRUNCATE_ALL_SQL));
+      // FNXC:PgTestHarness 2026-07-31:
+      // The shared database reset must have a matching filesystem reset. Native
+      // task allocation can reuse KB-001 after TRUNCATE, so stale canonical
+      // projections would otherwise trigger the importer's intentional
+      // byte-conflict refusal in the next test.
+      const sharedFilesystemRoots = [
+        join(harness.rootDir, ".fusion", "tasks"),
+        join(harness.rootDir, ".fusion", "artifacts"),
+        join(harness.rootDir, ".fusion", "ccc-prd-import-staging"),
+      ];
+      await Promise.all(sharedFilesystemRoots.map((path) =>
+        rm(path, { recursive: true, force: true })));
+      await Promise.all(sharedFilesystemRoots.map((path) =>
+        mkdir(path, { recursive: true })));
       // Re-seed the singleton config row with default project settings so the
       // store sees a clean project on every test.
       const defaults = await ensureDefaults();
@@ -1064,4 +1042,3 @@ export function createSharedPgTaskStoreTestHarness(options?: {
     },
   };
 }
-

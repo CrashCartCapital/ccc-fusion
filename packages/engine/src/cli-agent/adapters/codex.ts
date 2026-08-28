@@ -55,6 +55,7 @@
  *     also tolerates the snake_case / camelCase variants in case a version drifts.
  */
 
+import type { ResolvedMcpServerDefinition } from "@fusion/core";
 import type {
   CliAdapterCapabilities,
   CliAdapterLaunchContext,
@@ -65,6 +66,11 @@ import type {
   CliReadinessDetector,
 } from "../adapter.js";
 import { stripAnsiControl, type TelemetryEvent } from "../telemetry-hub.js";
+import {
+  cccFusionEnvAllowlist,
+  isCccFusionProfile,
+} from "../ccc-subscription-policy.js";
+import { resolveCccNativeMcpServers } from "../ccc-native-mcp-policy.js";
 
 // ── Capabilities ────────────────────────────────────────────────────────────
 
@@ -82,6 +88,28 @@ export const CODEX_CAPABILITIES: CliAdapterCapabilities = {
 // ── Launch settings ───────────────────────────────────────────────────────────
 
 const DEFAULT_COMMAND = "codex";
+const CCC_CODEX_PERMISSION_PROFILE = "ccc_fusion";
+const CCC_CODEX_FILESYSTEM_PROFILE =
+  'permissions.ccc_fusion.filesystem={":minimal"="read",":workspace_roots"={"."="write","**/_secrets/**"="deny","**/_KELSEY/**"="deny","**/.agentsecrets/**"="deny","**/.env"="deny","**/.env.*"="deny"}}';
+const CCC_CODEX_PERMISSION_ARGS = [
+  "-c",
+  CCC_CODEX_FILESYSTEM_PROFILE,
+  "-c",
+  `permissions.${CCC_CODEX_PERMISSION_PROFILE}.network.enabled=false`,
+  "-c",
+  `default_permissions=${JSON.stringify(CCC_CODEX_PERMISSION_PROFILE)}`,
+  "--ask-for-approval",
+  "never",
+] as const;
+
+export class CccCodexSandboxPolicyError extends Error {
+  readonly code = "CCC_CODEX_SANDBOX_POLICY_REFUSED";
+
+  constructor(reason: string) {
+    super(`CCC Fusion Codex sandbox policy refused: ${reason}`);
+    this.name = "CccCodexSandboxPolicyError";
+  }
+}
 
 /**
  * Adapter-specific launch settings recognized by the Codex adapter. All optional
@@ -94,6 +122,8 @@ export interface CodexLaunchSettings {
   extraArgs?: readonly string[];
   /** Model override (`-c model=<id>`). */
   model?: string;
+  /** Resolved MCP servers forwarded through Codex's native MCP config. */
+  mcpServers?: readonly ResolvedMcpServerDefinition[];
   /**
    * Absolute path to the session-scoped notify program (from U17). When present
    * the adapter appends `-c notify=["<path>"]` so a turn-complete event is
@@ -132,6 +162,29 @@ export function buildNotifyOverrideArg(notifyProgram: string | undefined): strin
 }
 
 /**
+ * Build session-scoped Codex config overrides for resolved MCP servers.
+ *
+ * FNXC:CCCNativeMcp 2026-07-23-15:45:
+ * Keep MCP schemas, calls, and structured results on Codex's native MCP
+ * protocol seam. These argv assignments carry configuration only; tool traffic
+ * is never converted to prompt text or sent through the generic adapter.
+ */
+function buildNativeMcpOverrideArgs(
+  settings: CodexLaunchSettings,
+): string[] {
+  const args: string[] = [];
+  const servers = resolveCccNativeMcpServers(
+    settings as unknown as Record<string, unknown>,
+  );
+  for (const server of servers) {
+    const prefix = `mcp_servers.${JSON.stringify(server.name)}`;
+    args.push("-c", `${prefix}.url=${JSON.stringify(server.url)}`);
+    args.push("-c", `${prefix}.enabled=true`);
+  }
+  return args;
+}
+
+/**
  * Describe the layered session-scoped `CODEX_HOME` mechanism (the alternative to
  * `-c notify`). The caller materializes `dir` (copying/symlinking the user's
  * `auth.json` so the child stays authenticated) and writes a `config.toml` that
@@ -160,7 +213,39 @@ function buildBaseArgs(ctx: CliAdapterLaunchContext): { command: string; args: s
     args.push("-c", `model=${JSON.stringify(settings.model)}`);
   }
   args.push(...buildNotifyOverrideArg(settings.notifyProgram));
+  args.push(...buildNativeMcpOverrideArgs(settings));
   return { command, args };
+}
+
+/**
+ * The supported CCC coding lane is unattended only inside Codex's fixed
+ * ccc_fusion permission profile. It never accepts a command replacement,
+ * appended arguments, or the full-access autonomy shortcut: each can replace or
+ * expand the fixed permission/approval contract after admission.
+ *
+ * Path ownership remains the campaign's independent commit-bound fence. This
+ * launch boundary limits model-generated writes to the isolated task worktree;
+ * the commit fence then admits only the route's exact allowedWriteRoots.
+ */
+function appendCccSandboxContract(
+  args: string[],
+  ctx: CliAdapterLaunchContext,
+  settings: CodexLaunchSettings,
+): boolean {
+  if (!isCccFusionProfile(ctx.settings)) return false;
+  if (settings.command !== undefined && settings.command !== DEFAULT_COMMAND) {
+    throw new CccCodexSandboxPolicyError("command replacement is not allowed");
+  }
+  if (settings.extraArgs !== undefined && settings.extraArgs.length > 0) {
+    throw new CccCodexSandboxPolicyError("extra arguments are not allowed");
+  }
+  if (ctx.posture?.autoApprove === true) {
+    throw new CccCodexSandboxPolicyError(
+      "full-access autoApprove posture is not allowed",
+    );
+  }
+  args.push(...CCC_CODEX_PERMISSION_ARGS);
+  return true;
 }
 
 /** Append the autonomy posture's privileged flags, only when permitted. */
@@ -612,8 +697,11 @@ export const codexAdapter: CliAgentAdapter = {
   buildLaunch(ctx: CliAdapterLaunchContext): CliLaunchSpec {
     const settings = readSettings(ctx);
     const { command, args } = buildBaseArgs(ctx);
-    appendPostureFlags(args, ctx);
-    if (settings.extraArgs) args.push(...settings.extraArgs);
+    const cccSandboxed = appendCccSandboxContract(args, ctx, settings);
+    if (!cccSandboxed) {
+      appendPostureFlags(args, ctx);
+      if (settings.extraArgs) args.push(...settings.extraArgs);
+    }
     return { command, args };
   },
 
@@ -643,7 +731,7 @@ export const codexAdapter: CliAgentAdapter = {
       "OPENAI_BASE_URL",
     ];
     // When a layered CODEX_HOME scratch dir is configured the env carries it.
-    return settings.codexHome ? [...new Set([...base, "CODEX_HOME"])] : base;
+    return cccFusionEnvAllowlist(settings.codexHome ? [...new Set([...base, "CODEX_HOME"])] : base, ctx.settings);
   },
 
   createReadinessDetector(): CliReadinessDetector {
@@ -668,8 +756,12 @@ export const codexAdapter: CliAgentAdapter = {
       args.push("-c", `model=${JSON.stringify(settings.model)}`);
     }
     args.push(...buildNotifyOverrideArg(settings.notifyProgram));
-    appendPostureFlags(args, ctx);
-    if (settings.extraArgs) args.push(...settings.extraArgs);
+    args.push(...buildNativeMcpOverrideArgs(settings));
+    const cccSandboxed = appendCccSandboxContract(args, ctx, settings);
+    if (!cccSandboxed) {
+      appendPostureFlags(args, ctx);
+      if (settings.extraArgs) args.push(...settings.extraArgs);
+    }
     return { command, args };
   },
 };

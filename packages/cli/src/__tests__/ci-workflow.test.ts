@@ -1,5 +1,17 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { readFileSync, accessSync, constants, existsSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  accessSync,
+  constants,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
 
@@ -160,6 +172,46 @@ describe("Merge gate (.github/workflows/pr-checks.yml)", () => {
     expect(Object.keys(workflow.jobs ?? {}).sort()).toEqual(["build", "gate", "lint", "typecheck"]);
   });
 
+  it("routes every blocking job to the dedicated local Fusion runners", () => {
+    for (const jobName of ["lint", "typecheck", "build"]) {
+      expect(workflow.jobs?.[jobName]?.["runs-on"]).toEqual([
+        "self-hosted",
+        "linux",
+        "ARM64",
+        "ccc-fusion",
+      ]);
+    }
+    // The gate runs the verifier-confinement readiness probe, which needs a
+    // runner whose container permits full-capability unprivileged user
+    // namespaces for bubblewrap. Only the ccc-fusion-bwrap runner lane
+    // provides that; the general ccc-fusion lane refuses namespace creation.
+    expect(workflow.jobs?.gate?.["runs-on"]).toEqual([
+      "self-hosted",
+      "linux",
+      "ARM64",
+      "ccc-fusion-bwrap",
+    ]);
+    expect(content).not.toContain("ubuntu-latest");
+  });
+
+  it("keeps the Gate timeout bounded for cold constrained runners", () => {
+    expect(workflow.jobs?.gate?.["timeout-minutes"]).toBe(25);
+  });
+
+  it("does not enable setup-node pnpm cache when dependency install is skipped", () => {
+    const setupNodeSteps = (compositeAction.runs?.steps ?? []).filter(
+      (step: any) => step.uses === "actions/setup-node@v5",
+    );
+    const cachedSetup = setupNodeSteps.find((step: any) => step.with?.cache === "pnpm");
+    const uncachedSetup = setupNodeSteps.find((step: any) => step.with?.cache === undefined);
+
+    expect(cachedSetup?.if).toBe("${{ inputs.skip-install != 'true' }}");
+    expect(uncachedSetup?.if).toBe("${{ inputs.skip-install == 'true' }}");
+    expect(uncachedSetup?.with?.["package-manager-cache"]).toBe(false);
+    expect(uncachedSetup?.with?.["node-version"]).toBe("${{ inputs.node-version }}");
+    expect(uncachedSetup?.with?.["registry-url"]).toBe("${{ inputs.registry-url }}");
+  });
+
   it("contains no shard matrix or full-suite invocation (demoted to full-suite.yml)", () => {
     expect(workflow.jobs?.["test-shards"]).toBeUndefined();
     expect(workflow.jobs?.["test-slow"]).toBeUndefined();
@@ -185,12 +237,53 @@ describe("Merge gate (.github/workflows/pr-checks.yml)", () => {
     ).toBe(true);
   });
 
+  it("fails fast on real verifier confinement readiness after build and before acceptance", () => {
+    const gateSteps = workflow.jobs?.gate?.steps ?? [];
+    const buildIndex = gateSteps.findIndex((step: any) => step.name === "Build");
+    const readinessIndex = gateSteps.findIndex(
+      (step: any) => step.name === "Verifier confinement readiness",
+    );
+    const bootSmokeIndex = gateSteps.findIndex(
+      (step: any) => step.name === "Boot smoke (app starts and serves)",
+    );
+    const gateTestsIndex = gateSteps.findIndex(
+      (step: any) => step.name === "Gate tests (engine-core + CCC PRD safety + CI-shape)",
+    );
+
+    expect(readinessIndex).toBeGreaterThan(buildIndex);
+    expect(readinessIndex).toBeLessThan(bootSmokeIndex);
+    expect(readinessIndex).toBeLessThan(gateTestsIndex);
+    expect(gateSteps[readinessIndex]?.run).toBe(
+      "node scripts/check-verifier-confinement.mjs",
+    );
+
+    // The readiness probe fails closed without Go Task on PATH and bubblewrap
+    // at a trusted path; the runner image ships neither, so the job must
+    // install the toolchain after Build and before the probe.
+    const toolchainIndex = gateSteps.findIndex(
+      (step: any) => step.name === "Install verifier toolchain (Go Task + bubblewrap)",
+    );
+    expect(toolchainIndex).toBeGreaterThan(buildIndex);
+    expect(toolchainIndex).toBeLessThan(readinessIndex);
+  });
+
+  it("keeps the PostgreSQL service off the laptop's fixed 5432 tunnel", () => {
+    expect(workflow.jobs?.gate?.services?.postgres?.ports).toEqual(["5432/tcp"]);
+    const gateTestStep = (workflow.jobs?.gate?.steps ?? []).find(
+      (step: any) => step.name === "Gate tests (engine-core + CCC PRD safety + CI-shape)",
+    );
+    expect(gateTestStep?.env?.FUSION_PG_TEST_URL_BASE).toContain(
+      "host.docker.internal:${{ job.services.postgres.ports[5432] }}",
+    );
+  });
+
   /*
   FNXC:CITestGate 2026-06-26-06:40:
   The merge gate is the thin trusted CI surface. ci-workflow.test.ts must pin not only that the Gate job invokes `pnpm test:gate`, but also test:gate's internal composition (guards + engine test:core + cli test:ci-shape) and that engine test:core references the engine-core vitest project — otherwise a rename could hollow the gate while this CI-shape test stays green (FN-7059).
   */
   it("pins test:gate to the audited guard scripts and curated suites", () => {
     const testGateScript = rootPackageJson.scripts?.["test:gate"] ?? "";
+    const cccPrdSafetyScript = rootPackageJson.scripts?.["test:ccc-prd-safety"] ?? "";
 
     expect(testGateScript).toContain("node scripts/check-no-" + "no" + "hup" + ".mjs"); // process-supervisor-allowlist: asserts the gate wires the checker; not a real spawn
     expect(testGateScript).toContain("node scripts/check-no-kill-" + "40" + "40" + ".mjs"); // port-4040-allowlist: asserts the gate wires the checker; not a real port bind
@@ -199,6 +292,13 @@ describe("Merge gate (.github/workflows/pr-checks.yml)", () => {
     expect(testGateScript).toContain("pnpm --filter @fusion/engine test:core");
     expect(testGateScript).toContain("pnpm --filter @fusion/core test:pg-gate");
     expect(testGateScript).toContain("pnpm --filter @runfusion/fusion test:ci-shape");
+    expect(testGateScript).toContain("pnpm test:ccc-prd-safety");
+    expect(cccPrdSafetyScript).toContain("src/__tests__/process-supervisor.test.ts");
+    expect(cccPrdSafetyScript).toContain("src/__tests__/run-verification-command.test.ts");
+    expect(cccPrdSafetyScript).toContain("src/__tests__/ccc-campaign-proof-execution.test.ts");
+    expect(cccPrdSafetyScript).toContain("src/commands/__tests__/prd.test.ts");
+    expect(cccPrdSafetyScript).toContain("src/__tests__/postgres/ccc-prd-product-status.pg.test.ts");
+    expect(cccPrdSafetyScript).toContain("--config vitest.pg.config.ts");
   });
 
   it("pins engine test:core to the engine-core vitest project", () => {
@@ -213,6 +313,31 @@ describe("Merge gate (.github/workflows/pr-checks.yml)", () => {
     expect(content).not.toContain("run: pnpm install\n");
     expect(content).not.toContain("--no-frozen-lockfile");
     expect(compositeAction.inputs?.["install-args"]?.default).toBe("--frozen-lockfile");
+  });
+
+  it("caps memory only on the standalone Typecheck and Build command steps", () => {
+    const heapLimit = "--max-old-space-size=1664";
+    const typecheckStep = (workflow.jobs?.typecheck?.steps ?? []).find(
+      (step: any) => step.name === "Typecheck" && step.run === "pnpm typecheck",
+    );
+    const buildStep = (workflow.jobs?.build?.steps ?? []).find(
+      (step: any) => step.name === "Build" && step.run === "pnpm build",
+    );
+
+    expect(typecheckStep?.env?.NODE_OPTIONS).toBe(heapLimit);
+    expect(buildStep?.env?.NODE_OPTIONS).toBe(heapLimit);
+    expect(workflow.env?.NODE_OPTIONS).toBeUndefined();
+    expect(workflow.jobs?.typecheck?.env?.NODE_OPTIONS).toBeUndefined();
+    expect(workflow.jobs?.build?.env?.NODE_OPTIONS).toBeUndefined();
+
+    for (const jobName of ["lint", "gate"]) {
+      const job = workflow.jobs?.[jobName];
+      expect(job?.env?.NODE_OPTIONS, `${jobName} must not receive the build heap cap`).toBeUndefined();
+      expect(
+        (job?.steps ?? []).every((step: any) => step.env?.NODE_OPTIONS === undefined),
+        `${jobName} steps must not receive the build heap cap`,
+      ).toBe(true);
+    }
   });
 
   it("keeps lint as install + lint only, without Bun/setup build coupling", () => {
@@ -304,6 +429,115 @@ describe("Merge gate (.github/workflows/pr-checks.yml)", () => {
   });
 });
 
+describe("Canonical Fusion runner verifier contract", () => {
+  let dockerfile: string;
+  let readinessScript: string;
+
+  beforeAll(() => {
+    dockerfile = readFileSync(join(workspaceRoot, ".github", "runner", "Dockerfile"), "utf-8");
+    readinessScript = readFileSync(
+      join(workspaceRoot, "scripts", "check-verifier-confinement.mjs"),
+      "utf-8",
+    );
+  });
+
+  it("provisions bubblewrap and a checksum-bound ARM64 Go Task binary", () => {
+    expect(dockerfile).toMatch(/apt-get install[^;]*\bbubblewrap\b/s);
+    expect(dockerfile).toContain("ARG GO_TASK_VERSION=3.51.1");
+    expect(dockerfile).toContain(
+      "ARG GO_TASK_LINUX_ARM64_SHA256=49c58bb00eff2449a5553f3b3e694fc424e0dc04d5c669d8831126daee1000f8",
+    );
+    expect(dockerfile).toContain("task_linux_arm64.tar.gz");
+    expect(dockerfile).toContain("sha256sum -c -");
+    expect(dockerfile).toContain("task --version");
+    expect(dockerfile).not.toMatch(/curl[^\n]*\|\s*(?:ba)?sh/);
+  });
+
+  it("runs the built engine's functional readiness probe and fails closed", () => {
+    expect(readinessScript).toContain('../packages/engine/dist/index.js');
+    expect(readinessScript).toContain("inspectVerifierConfinementReadiness");
+    expect(readinessScript).toContain("JSON.stringify");
+    expect(readinessScript).toMatch(/process\.exitCode\s*=\s*1/);
+    expect(readinessScript).toMatch(/slice\(0,\s*\d+\)/);
+    expect(readinessScript).not.toContain("fallback");
+  });
+
+  it("functionally refuses a runner that lacks the required Go Task verifier", () => {
+    const result = spawnSync(
+      process.execPath,
+      [join(workspaceRoot, "scripts", "check-verifier-confinement.mjs")],
+      {
+        cwd: workspaceRoot,
+        encoding: "utf8",
+        env: { ...process.env, PATH: "/fusion-test-missing-verifier-toolchain" },
+        timeout: 15_000,
+      },
+    );
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toBe("");
+    expect(JSON.parse(result.stdout.trim())).toMatchObject({
+      kind: "fusion.verifier-confinement-readiness.v1",
+      ready: false,
+      backend: null,
+      code: "VERIFIER_TOOLCHAIN_UNAVAILABLE",
+      message: expect.stringMatching(/Go Task.*required/i),
+      taskVersion: "",
+    });
+  });
+
+  it("functionally refuses malformed engine readiness even when it claims ready", () => {
+    const fixtureRoot = mkdtempSync(join(tmpdir(), "fusion-verifier-preflight-"));
+    try {
+      const scriptDir = join(fixtureRoot, "scripts");
+      const engineDir = join(fixtureRoot, "packages", "engine", "dist");
+      const binDir = join(fixtureRoot, "bin");
+      mkdirSync(scriptDir, { recursive: true });
+      mkdirSync(engineDir, { recursive: true });
+      mkdirSync(binDir, { recursive: true });
+      writeFileSync(
+        join(scriptDir, "check-verifier-confinement.mjs"),
+        readinessScript,
+        "utf8",
+      );
+      writeFileSync(
+        join(engineDir, "index.js"),
+        "export async function inspectVerifierConfinementReadiness() { return { ready: true, backend: null, code: 'MALFORMED_READY', message: 'malformed fixture', trustedPaths: [] }; }\n",
+        "utf8",
+      );
+      const taskPath = join(binDir, "task");
+      writeFileSync(taskPath, "#!/bin/sh\necho 'Task version: v-test'\n", {
+        encoding: "utf8",
+        mode: 0o755,
+      });
+
+      const result = spawnSync(
+        process.execPath,
+        [join(scriptDir, "check-verifier-confinement.mjs")],
+        {
+          cwd: fixtureRoot,
+          encoding: "utf8",
+          env: { ...process.env, PATH: binDir },
+          timeout: 15_000,
+        },
+      );
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toBe("");
+      expect(JSON.parse(result.stdout.trim())).toMatchObject({
+        kind: "fusion.verifier-confinement-readiness.v1",
+        ready: false,
+        backend: null,
+        code: "MALFORMED_READY",
+        message: "malformed fixture",
+        taskVersion: "Task version: v-test",
+      });
+    } finally {
+      rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("Full suite workflow (.github/workflows/full-suite.yml)", () => {
   let workflow: any;
   let content: string;
@@ -324,11 +558,164 @@ describe("Full suite workflow (.github/workflows/full-suite.yml)", () => {
     expect(workflow.on?.pull_request).toBeUndefined();
   });
 
+  it("routes every post-merge job to the dedicated local Fusion runners", () => {
+    for (const [jobName, job] of Object.entries(workflow.jobs ?? {}) as [string, any][]) {
+      // test-slow runs the verifier-confinement readiness probe and the
+      // serialized product acceptance, so it needs the bwrap-capable lane.
+      expect(job?.["runs-on"]).toEqual([
+        "self-hosted",
+        "linux",
+        "ARM64",
+        jobName === "test-slow" ? "ccc-fusion-bwrap" : "ccc-fusion",
+      ]);
+    }
+    expect(content).not.toContain("ubuntu-latest");
+  });
+
   it("carries the demoted tier: 4-way shards, engine slow, inventory guard", () => {
     expect(workflow.jobs?.["test-shards"]?.strategy?.matrix?.shard).toEqual([1, 2, 3, 4]);
     expect(content).toContain("pnpm test:ci:shard --shard ${{ matrix.shard }} --total 4");
     expect(workflow.jobs?.["test-slow"]).toBeDefined();
     expect(workflow.jobs?.["test-inventory-guard"]).toBeDefined();
+  });
+
+  it("keeps deterministic shards on random host-port PostgreSQL routing", () => {
+    const shardJob = workflow.jobs?.["test-shards"];
+    const shardTestStep = (shardJob?.steps ?? []).find(
+      (step: { name?: string }) => step.name === "Test (deterministic shard)",
+    );
+
+    expect(shardJob?.services?.postgres?.ports).toEqual(["5432/tcp"]);
+    expect(shardTestStep?.env?.FUSION_PG_TEST_URL_BASE).toContain(
+      "host.docker.internal:${{ job.services.postgres.ports[5432] }}",
+    );
+  });
+
+  it("preflights the slow PostgreSQL service through a fail-closed host resolver", () => {
+    const slowJob = workflow.jobs?.["test-slow"];
+    const slowSteps = slowJob?.steps ?? [];
+    const seedIndex = slowSteps.findIndex(
+      (step: { name?: string }) => step.name === "Seed artifact hash-cache",
+    );
+    const routeIndex = slowSteps.findIndex(
+      (step: { id?: string }) => step.id === "postgres-route",
+    );
+    const productIndex = slowSteps.findIndex(
+      (step: { name?: string }) => step.name === "Run serialized product-route acceptance",
+    );
+    const engineSlowIndex = slowSteps.findIndex(
+      (step: { name?: string }) => step.name === "Run engine-slow with non-empty-execution assertion",
+    );
+    const routeStep = slowSteps[routeIndex];
+    const productStep = slowSteps[productIndex];
+    const engineSlowStep = slowSteps[engineSlowIndex];
+
+    expect(slowJob?.services?.postgres?.ports).toEqual(["5432/tcp"]);
+    expect(routeIndex).toBeGreaterThan(seedIndex);
+    expect(routeIndex).toBeLessThan(productIndex);
+    expect(routeStep?.name).toBe("Verify PostgreSQL service on runner host network");
+    expect(routeStep?.run).toContain("${{ job.services.postgres.ports[5432] }}");
+    expect(routeStep?.run).toContain('candidate_hosts=("127.0.0.1" "host.docker.internal")');
+    expect(routeStep?.run).toContain("/proc/net/route");
+    expect(routeStep?.run).toContain("selected_host=");
+    expect(routeStep?.run).toContain("psql -X -w");
+    expect(routeStep?.run).toContain("SELECT 1");
+    expect(routeStep?.run).toContain("PGCONNECT_TIMEOUT=5");
+    expect(routeStep?.run).toContain('echo "host=${selected_host}" >> "$GITHUB_OUTPUT"');
+    expect(routeStep?.run).toContain('if [ -z "$selected_host" ]');
+    expect(routeStep?.run).toContain("exit 1");
+    expect(routeStep?.run).toContain("No reachable PostgreSQL service host candidate");
+    expect(routeStep?.run).not.toContain("docker inspect");
+    expect(routeStep?.run).not.toContain("docker network connect");
+    expect(routeStep?.run).not.toContain("hostname");
+    expect(routeStep?.env?.PGPASSWORD).toBe("postgres");
+    expect(productStep?.env?.FUSION_PG_TEST_URL_BASE).not.toContain("host.docker.internal");
+    expect(productStep?.env?.FUSION_PG_TEST_URL_BASE).toBe(
+      "postgresql://postgres:postgres@${{ steps.postgres-route.outputs.host }}:${{ job.services.postgres.ports[5432] }}",
+    );
+    expect(engineSlowStep?.env?.FUSION_PG_TEST_URL_BASE).not.toContain("host.docker.internal");
+    expect(engineSlowStep?.env?.FUSION_PG_TEST_URL_BASE).toBe(
+      "postgresql://postgres:postgres@${{ steps.postgres-route.outputs.host }}:${{ job.services.postgres.ports[5432] }}",
+    );
+    expect(engineSlowIndex).toBeGreaterThan(productIndex);
+  });
+
+  it("caps full-suite fan-out to the measured shared-runner resource budget", () => {
+    const shardJob = workflow.jobs?.["test-shards"];
+    const shardSteps = workflow.jobs?.["test-shards"]?.steps ?? [];
+    const testStep = shardSteps.find(
+      (step: any) => step.name === "Test (deterministic shard)",
+    );
+
+    expect(shardJob?.strategy?.["max-parallel"]).toBe(2);
+    expect(testStep?.env?.FUSION_TEST_TOTAL_WORKERS).toBe("1");
+    expect(testStep?.env?.FUSION_TEST_CONCURRENCY).toBe("1");
+    expect(workflow.jobs?.["test-slow"]?.needs).toEqual([
+      "prepare-test-artifacts",
+      "test-shards",
+    ]);
+    const slowCondition = String(workflow.jobs?.["test-slow"]?.if ?? "");
+    expect(slowCondition).toContain("!cancelled()");
+    expect(slowCondition).toContain(
+      "needs.prepare-test-artifacts.result == 'success'",
+    );
+    expect(slowCondition).not.toContain("needs.test-shards.result");
+  });
+
+  it("caps the artifact bootstrap heap without widening the whole full suite", () => {
+    const prepareJob = workflow.jobs?.["prepare-test-artifacts"];
+    const buildStep = (prepareJob?.steps ?? []).find(
+      (step: any) => step.name === "Build or validate test artifacts",
+    );
+
+    expect(buildStep?.env?.NODE_OPTIONS).toBe("--max-old-space-size=1792");
+    expect(workflow.env?.NODE_OPTIONS).toBeUndefined();
+    expect(prepareJob?.env?.NODE_OPTIONS).toBeUndefined();
+  });
+
+  it("does not upload the pnpm store cache from the artifact producer", () => {
+    const prepareSteps = workflow.jobs?.["prepare-test-artifacts"]?.steps ?? [];
+    const setupIndex = prepareSteps.findIndex(
+      (step: any) => step.uses === "./.github/actions/setup-node-pnpm",
+    );
+    const installIndex = prepareSteps.findIndex(
+      (step: any) => step.run === "pnpm install --frozen-lockfile",
+    );
+
+    expect(prepareSteps[setupIndex]?.with?.["skip-install"]).toBe("true");
+    expect(installIndex).toBe(setupIndex + 1);
+  });
+
+  it("runs product-route real-PG acceptance in the serialized engine job", () => {
+    const slowJob = workflow.jobs?.["test-slow"];
+    const productStep = (slowJob?.steps ?? []).find(
+      (step: { name?: string }) => step.name === "Run serialized product-route acceptance",
+    );
+
+    expect(productStep?.run).toBe("pnpm --filter @fusion/engine test:product-route");
+    expect(productStep?.env?.FUSION_PG_TEST_URL_BASE).toBe(
+      "postgresql://postgres:postgres@${{ steps.postgres-route.outputs.host }}:${{ job.services.postgres.ports[5432] }}",
+    );
+    expect(productStep?.env?.PGPASSWORD).toBe("postgres");
+  });
+
+  it("fails fast on real verifier confinement readiness before product acceptance", () => {
+    const slowSteps = workflow.jobs?.["test-slow"]?.steps ?? [];
+    const seedIndex = slowSteps.findIndex(
+      (step: any) => step.name === "Seed artifact hash-cache",
+    );
+    const readinessIndex = slowSteps.findIndex(
+      (step: any) => step.name === "Verifier confinement readiness",
+    );
+    const productIndex = slowSteps.findIndex(
+      (step: any) => step.name === "Run serialized product-route acceptance",
+    );
+
+    expect(readinessIndex).toBeGreaterThan(seedIndex);
+    expect(readinessIndex).toBeLessThan(productIndex);
+    expect(slowSteps[readinessIndex]?.run).toBe(
+      "node scripts/check-verifier-confinement.mjs",
+    );
   });
 
   it("keeps full clones where real-git tests need history", () => {
@@ -345,13 +732,124 @@ describe("Full suite workflow (.github/workflows/full-suite.yml)", () => {
     expect(content).toContain("test-timings-shard-${{ matrix.shard }}");
   });
 
-  it("does not spend action minutes on a pre-test workspace build", () => {
-    const testSteps = workflow.jobs?.["test-shards"]?.steps ?? [];
+  it("builds all required dist artifacts once before fanning out test consumers", () => {
+    const requiredDistPaths = [
+      "packages/core/dist",
+      "packages/dashboard/dist",
+      "packages/engine/dist",
+      "packages/cli/dist",
+      "packages/plugin-sdk/dist",
+      "plugins/fusion-plugin-dependency-graph/dist",
+      "plugins/fusion-plugin-hermes-runtime/dist",
+      "plugins/fusion-plugin-openclaw-runtime/dist",
+      "plugins/fusion-plugin-paperclip-runtime/dist",
+      "plugins/fusion-plugin-compound-engineering/dist",
+    ];
+    const prepareJob = workflow.jobs?.["prepare-test-artifacts"];
+    expect(prepareJob).toBeDefined();
+
+    const allSteps = Object.values(workflow.jobs ?? {}).flatMap(
+      (job: any) => job?.steps ?? [],
+    ) as any[];
     expect(
-      testSteps.some(
-        (step: any) => step.name === "Build" || (typeof step.run === "string" && step.run.includes("pnpm build")),
+      allSteps.filter(
+        (step: any) => step.run === "node scripts/ensure-test-artifacts.mjs",
+      ),
+    ).toHaveLength(1);
+
+    const prepareRestore = (prepareJob.steps ?? []).find(
+      (step: any) => step.uses === "actions/cache/restore@v4",
+    );
+    const prepareSave = (prepareJob.steps ?? []).find(
+      (step: any) => step.uses === "actions/cache/save@v4",
+    );
+    for (const cacheStep of [prepareRestore, prepareSave]) {
+      expect(cacheStep).toBeDefined();
+      expect(cacheStep.with?.path.trim().split("\n")).toEqual(requiredDistPaths);
+      expect(cacheStep.with?.key).toContain("fusion-dist-v2-");
+      expect(cacheStep.with?.["restore-keys"]).toBeUndefined();
+      expect(cacheStep.with?.path).not.toContain("node_modules");
+    }
+    expect(prepareSave.with?.key).toBe(prepareRestore.with?.key);
+
+    for (const jobName of ["test-shards", "test-inventory-guard", "test-slow"]) {
+      const job = workflow.jobs?.[jobName];
+      const needs = Array.isArray(job?.needs) ? job.needs : [job?.needs];
+      expect(needs).toContain("prepare-test-artifacts");
+
+      const steps = job?.steps ?? [];
+      const restore = steps.find(
+        (step: any) => step.uses === "actions/cache/restore@v4",
+      );
+      expect(restore?.with?.path.trim().split("\n")).toEqual(requiredDistPaths);
+      expect(restore?.with?.key).toBe(prepareRestore.with?.key);
+      expect(restore?.with?.["fail-on-cache-miss"]).toBe(true);
+
+      const assertIndex = steps.findIndex(
+        (step: any) =>
+          step.run ===
+          "node scripts/ensure-test-artifacts.mjs --assert-artifacts-present",
+      );
+      const seedIndex = steps.findIndex(
+        (step: any) =>
+          step.run ===
+          "node scripts/ensure-test-artifacts.mjs --seed-artifact-cache",
+      );
+      const consumeIndex = steps.findIndex(
+        (step: any) =>
+          typeof step.run === "string" &&
+          (step.run.includes("pnpm test:ci:shard") ||
+            step.run.includes("check-test-inventory.mjs") ||
+            step.run.includes("test:product-route")),
+      );
+      expect(assertIndex).toBeGreaterThan(-1);
+      expect(seedIndex).toBeGreaterThan(assertIndex);
+      expect(consumeIndex).toBeGreaterThan(seedIndex);
+      expect(
+        steps.some(
+          (step: any) =>
+            step.name === "Build" ||
+            step.run === "node scripts/ensure-test-artifacts.mjs",
+        ),
+      ).toBe(false);
+    }
+
+    expect(workflow.jobs?.["line-count-audit"]?.needs).toBeUndefined();
+  });
+
+  it("runs the line-count audit without installing or remotely caching the workspace", () => {
+    const lineCountSteps = workflow.jobs?.["line-count-audit"]?.steps ?? [];
+    expect(findCompositeSetupStep(lineCountSteps)).toBeUndefined();
+    expect(
+      lineCountSteps.some(
+        (step: any) =>
+          step.uses === "pnpm/action-setup@v4" ||
+          (typeof step.uses === "string" && step.uses.startsWith("actions/cache@")) ||
+          (typeof step.run === "string" && step.run.includes("pnpm install")),
       ),
     ).toBe(false);
+
+    const setupNodeStep = lineCountSteps.find((step: any) => step.uses === "actions/setup-node@v5");
+    expect(setupNodeStep?.with?.["node-version"]).toBe("24");
+    expect(setupNodeStep?.with?.cache).toBeUndefined();
+    expect(setupNodeStep?.with?.["package-manager-cache"]).toBe(false);
+
+    const auditStep = lineCountSteps.find((step: any) => step.name === "Run line-count audit");
+    expect(auditStep?.run).toBe("node scripts/check-file-line-count.mjs");
+  });
+});
+
+describe("Desktop packaging workflow (.github/workflows/desktop-packaging.yml)", () => {
+  it("uses the dedicated local Fusion runners", () => {
+    const { content, parsed } = loadWorkflow("desktop-packaging.yml");
+
+    expect(parsed.jobs?.["desktop-pack"]?.["runs-on"]).toEqual([
+      "self-hosted",
+      "linux",
+      "ARM64",
+      "ccc-fusion",
+    ]);
+    expect(content).not.toContain("ubuntu-latest");
   });
 });
 

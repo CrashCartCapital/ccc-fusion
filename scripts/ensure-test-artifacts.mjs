@@ -28,6 +28,23 @@ export const REQUIRED_BUILD_PACKAGES = [
     staleAgainstGlobs: [{ sourcePath: "packages/engine/src" }],
   },
   {
+    // Clean-checkout CLI tests execute bin.mjs and copy the bundled native
+    // proof host. Build those test inputs before the recursive workspace run;
+    // otherwise test:full depends on untracked dist files from an earlier build.
+    name: "@runfusion/fusion",
+    requiredArtifacts: [
+      "packages/cli/dist/bin.js",
+      "packages/cli/dist/extension.js",
+      "packages/cli/dist/ccc-campaign-proof-admission.js",
+      "packages/cli/dist/plugins/fusion-native-proof-admission/manifest.json",
+    ],
+    staleAgainstGlobs: [
+      { sourcePath: "packages/cli/ccc-semantic-proof-host.mjs" },
+      { sourcePath: "packages/cli/src" },
+      { sourcePath: "packages/engine/src" },
+    ],
+  },
+  {
     name: "@fusion/plugin-sdk",
     requiredArtifacts: ["packages/plugin-sdk/dist/index.js"],
     sourceInputs: ["packages/plugin-sdk/src"],
@@ -301,6 +318,26 @@ export function detectMissingOrStaleArtifacts(
   });
 }
 
+/**
+ * Return every required repo-relative dist artifact that is absent.
+ *
+ * This deliberately derives from REQUIRED_BUILD_PACKAGES so CI cache
+ * validation cannot drift from the bootstrap registry.
+ *
+ * @param {string} rootDir
+ * @param {(p: string) => boolean} [existsFn]
+ * @returns {string[]}
+ */
+export function findMissingRequiredArtifacts(
+  rootDir = process.cwd(),
+  existsFn = existsSync,
+) {
+  const resolvedRootDir = resolveWorkspaceRoot(rootDir);
+  return REQUIRED_BUILD_PACKAGES.flatMap((pkg) => pkg.requiredArtifacts).filter(
+    (artifactPath) => !existsFn(path.join(resolvedRootDir, artifactPath)),
+  );
+}
+
 function classifyArtifactIssues(pkgEntry, rootDir, existsFn, statFn, readdirFn) {
   const missingPaths = pkgEntry.requiredArtifacts.filter((artifactPath) => !existsFn(path.join(rootDir, artifactPath)));
   if (missingPaths.length > 0) {
@@ -427,8 +464,9 @@ export function ensureTestArtifacts(
 
   const names = missingOrStale.map((pkg) => pkg.name);
   console.log(`[test-bootstrap] rebuilding workspace dist artifacts (missing or stale): ${names.join(", ")}`);
+  const buildArgs = ["--workspace-concurrency=1", ...names.flatMap((name) => ["--filter", name]), "build"];
   if (runFn === run) {
-    runFn("pnpm", [...names.flatMap((name) => ["--filter", name]), "build"], resolvedRootDir, {
+    runFn("pnpm", buildArgs, resolvedRootDir, {
       ...runOptions,
       pkgEntries: missingOrStale,
       existsFn,
@@ -436,7 +474,7 @@ export function ensureTestArtifacts(
       readdirFn,
     });
   } else {
-    runFn("pnpm", [...names.flatMap((name) => ["--filter", name]), "build"], resolvedRootDir);
+    runFn("pnpm", buildArgs, resolvedRootDir);
   }
 
   // Build succeeded (the real runner exits the process on failure, so reaching
@@ -489,6 +527,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   } else if (argv.includes("--seed-artifact-cache")) {
     const seeded = seedArtifactCache();
     process.stderr.write(`[test-bootstrap] seeded artifact hash-cache for: ${seeded.join(", ") || "(none)"}\n`);
+  } else if (argv.includes("--assert-artifacts-present")) {
+    const missing = findMissingRequiredArtifacts();
+    if (missing.length > 0) {
+      process.stderr.write("[test-bootstrap] required dist artifacts are missing:\n");
+      for (const artifactPath of missing) {
+        process.stderr.write(`[test-bootstrap] missing: ${artifactPath}\n`);
+      }
+      process.exitCode = 1;
+    } else {
+      process.stderr.write("[test-bootstrap] all required dist artifacts are present\n");
+    }
   } else {
     ensureTestArtifacts();
   }

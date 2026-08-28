@@ -15,6 +15,7 @@
  */
 
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { spawn } from "node:child_process";
 import {
   mkdtempSync,
   existsSync,
@@ -58,6 +59,8 @@ import {
 } from "../../postgres/embedded-lifecycle.js";
 
 const testRequire = createRequire(import.meta.url);
+const tsxPackageJsonPath = testRequire.resolve("tsx/package.json");
+const tsxCliPath = join(tsxPackageJsonPath, "..", "dist", "cli.mjs");
 
 const SKIP = process.env.FUSION_EMBEDDED_TEST_SKIP === "1";
 const embeddedDescribe = SKIP ? describe.skip : describe;
@@ -499,10 +502,12 @@ describe("embedded-lifecycle: macOS dylib compatibility links", () => {
       // requests the ABI-specific uc name rather than the unversioned link.
       writeFileSync(join(libDir, "libicui18n.68.2.dylib"), "");
       writeFileSync(join(libDir, "libicuuc.68.2.dylib"), "");
+      writeFileSync(join(libDir, "libicudata.68.2.dylib"), "");
 
       const created = normalizeMacosEmbeddedPostgresDylibSymlinks(nativeRoot);
 
       expect(created.map((link) => link.expected).sort()).toEqual([
+        "libicudata.68.dylib",
         "libicui18n.dylib",
         "libicuuc.68.dylib",
         "liblz4.1.dylib",
@@ -790,6 +795,61 @@ embeddedDescribe("embedded-lifecycle: real process (VAL-CONN-001, VAL-CONN-006, 
     REAL_PROCESS_TEST_TIMEOUT_MS,
   );
 
+  it.skipIf(process.platform === "win32")(
+    "restarts the same data directory after its exact owned postmaster is killed",
+    async () => {
+      const dataDir = makeDataDir();
+      const first = new EmbeddedPostgresLifecycle(baseOptions(dataDir));
+      let second: EmbeddedPostgresLifecycle | null = null;
+
+      try {
+        await first.start();
+        const pidPath = join(dataDir, "postmaster.pid");
+        const staleBytes = readFileSync(pidPath, "utf8");
+        const firstPid = Number(staleBytes.split("\n")[0]?.trim());
+        expect(Number.isInteger(firstPid) && firstPid > 0).toBe(true);
+
+        // This is the exact child owned by this disposable lifecycle and data dir.
+        process.kill(firstPid, "SIGKILL");
+        const deadline = Date.now() + 5_000;
+        for (;;) {
+          try {
+            process.kill(firstPid, 0);
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === "ESRCH") break;
+            throw error;
+          }
+          if (Date.now() >= deadline) throw new Error(`owned postmaster ${firstPid} did not exit`);
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+
+        first.detachWithoutStop();
+        expect(readFileSync(pidPath, "utf8")).toBe(staleBytes);
+
+        second = new EmbeddedPostgresLifecycle(baseOptions(dataDir));
+        await second.start();
+        expect(second.getOwnsProcess()).toBe(true);
+
+        const secondPid = Number(readFileSync(pidPath, "utf8").split("\n")[0]?.trim());
+        expect(secondPid).toBeGreaterThan(0);
+        expect(secondPid).not.toBe(firstPid);
+
+        const sql = postgres(second.getConnectionUrl(), { max: 1 });
+        try {
+          const rows = await sql`SELECT current_database() AS db`;
+          expect(rows[0].db).toBe("fusion");
+        } finally {
+          await sql.end({ timeout: 5 });
+        }
+      } finally {
+        first.detachWithoutStop();
+        if (second) await second.stop().catch(() => undefined);
+        rmSync(dataDir, { recursive: true, force: true });
+      }
+    },
+    REAL_PROCESS_TEST_TIMEOUT_MS,
+  );
+
   it(
     "start reports already-initialized reuse via the log when the dir exists",
     async () => {
@@ -835,7 +895,7 @@ describe("embedded-lifecycle: startup race (cross-process)", () => {
       async start() {
         writeFileSync(
           join(dataDir, "postmaster.pid"),
-          ["12345", dataDir, String(Date.now()), "55440", "/tmp", "localhost", "5432101", "ready"].join("\n") + "\n",
+          [String(process.pid), dataDir, String(Date.now()), "55440", "/tmp", "localhost", "5432101", "ready"].join("\n") + "\n",
         );
         throw new Error('lock file "postmaster.pid" already exists');
       }
@@ -867,10 +927,9 @@ FNXC:PostgresStartupRace 2026-07-15-20:45:
 Mocked ctor, no real Postgres — kept outside the real-process block so it runs under the
 gate/CI default (see the sibling startup-race block for why that placement matters).
 
-Pins the best-effort half of the join-path database verify: `isAlreadyRunning` joins
-optimistically without probing (a stale pid file from a crash still resolves to a port), so an
-unreachable joined instance must return the URL exactly as it did before the verify existed and
-let the connection layer report it. A hard throw here would turn every stale-pid start into a
+Pins the best-effort half of the join-path database verify: after PID ownership is classified as
+live or otherwise ambiguous, `isAlreadyRunning` still joins without requiring the endpoint to be
+reachable. A hard throw here would turn a real postmaster's pre-listen/recovery window into a
 startup failure.
 */
 /*
@@ -918,7 +977,7 @@ describe("embedded-lifecycle: startup race only joins on a lock collision", () =
       async start() {
         writeFileSync(
           join(dataDir, "postmaster.pid"),
-          ["12345", dataDir, String(Date.now()), "55444", "/tmp", "localhost", "5432101", "ready"].join("\n") + "\n",
+          [String(process.pid), dataDir, String(Date.now()), "55444", "/tmp", "localhost", "5432101", "ready"].join("\n") + "\n",
         );
         throw new Error('lock file "postmaster.pid" already exists');
       }
@@ -939,31 +998,73 @@ describe("embedded-lifecycle: startup race only joins on a lock collision", () =
 });
 
 describe("embedded-lifecycle: join-path database verify is best-effort", () => {
-  it("still resolves optimistically when the joined instance is unreachable", async () => {
+  it("starts an owned instance when a stable postmaster pid is provably dead", async () => {
     const dataDir = makeDataDir();
     writeFileSync(join(dataDir, "PG_VERSION"), "15\n");
-    // A port nothing is listening on: the verify's probe cannot succeed.
-    writeFileSync(
-      join(dataDir, "postmaster.pid"),
-      ["12345", dataDir, String(Date.now()), "55441", "/tmp", "localhost", "5432101", "ready"].join("\n") + "\n",
-    );
-    const logLines: string[] = [];
+    const deadPid = 999_999_999;
+    try {
+      process.kill(deadPid, 0);
+      throw new Error(`test requires absent pid ${deadPid}`);
+    } catch (error) {
+      expect((error as NodeJS.ErrnoException).code).toBe("ESRCH");
+    }
+
+    const pidPath = join(dataDir, "postmaster.pid");
+    const staleBytes =
+      [String(deadPid), dataDir, String(Date.now()), "55441", "/tmp", "localhost", "5432101", "ready"].join("\n") + "\n";
+    writeFileSync(pidPath, staleBytes);
+    const reachedOwnedStart = new Error("mock owned start reached");
+    const ctor = vi.fn();
+    class RecordingEmbeddedPostgres {
+      constructor() {
+        ctor();
+      }
+      initialise = vi.fn(async () => {});
+      start = vi.fn(async () => {
+        throw reachedOwnedStart;
+      });
+      stop = vi.fn(async () => {});
+    }
+    __setEmbeddedPostgresCtorForTests(RecordingEmbeddedPostgres as never);
 
     try {
       const lifecycle = new EmbeddedPostgresLifecycle({
         ...baseOptions(dataDir),
-        onLog: (message) => logLines.push(message),
+        startTimeoutMs: 0,
       });
 
-      await expect(lifecycle.start()).resolves.toMatchObject({
-        mode: "embedded",
-        runtimeUrl: expect.stringContaining(":55441/"),
-      });
-      expect(lifecycle.isRunning()).toBe(false);
-      expect(logLines.some((line) => /could not verify database/i.test(line))).toBe(true);
+      await expect(lifecycle.start()).rejects.toBe(reachedOwnedStart);
+      expect(ctor).toHaveBeenCalledOnce();
+      expect(readFileSync(pidPath, "utf8")).toBe(staleBytes);
     } finally {
       rmSync(dataDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("embedded-lifecycle: dependency listener custody", () => {
+  it("removes only listeners added while loading the real embedded-postgres dependency", async () => {
+    const fixturePath = join(import.meta.dirname, "fixtures", "embedded-listener-cleanup-fixture.mts");
+
+    const result = await new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+      const child = spawn(process.execPath, [tsxCliPath, fixturePath], {
+        cwd: join(import.meta.dirname, "../../.."),
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stdout = "";
+      let stderr = "";
+      child.stdout?.on("data", (chunk) => {
+        stdout += String(chunk);
+      });
+      child.stderr?.on("data", (chunk) => {
+        stderr += String(chunk);
+      });
+      child.once("error", reject);
+      child.once("close", (code) => resolve({ code, stdout, stderr }));
+    });
+
+    expect(result, result.stderr || result.stdout).toMatchObject({ code: 0 });
+    expect(JSON.parse(result.stdout)).toEqual({ listenersPreserved: true });
   });
 });
 
@@ -973,7 +1074,7 @@ Issue #2411 (beta.4 follow-up): an interrupted cluster listens during crash
 recovery but rejects every connection with 57P03 until redo completes. The
 owned start must WAIT that out (never stop the recovering postmaster), and the
 join path must retry the 57P03 signal — while socket-level failures keep the
-instant optimistic-join contract (a stale pid file must not add a wait).
+instant optimistic-join contract after PID ownership was retained.
 Mocked/stubbed, no real Postgres; runs under the gate/CI default.
 */
 describe("embedded-lifecycle: crash-recovery-aware connect classification (issue #2411)", () => {
@@ -1061,7 +1162,7 @@ describe("embedded-lifecycle: join path retries crash recovery (issue #2411)", (
     writeFileSync(join(dataDir, "PG_VERSION"), "15\n");
     writeFileSync(
       join(dataDir, "postmaster.pid"),
-      ["12345", dataDir, String(1784424901), "55446", "/tmp", "localhost", "5432101", "ready"].join("\n") + "\n",
+      [String(process.pid), dataDir, String(1784424901), "55446", "/tmp", "localhost", "5432101", "ready"].join("\n") + "\n",
     );
     const logLines: string[] = [];
     let attempts = 0;
@@ -1135,12 +1236,11 @@ describe("embedded-lifecycle: startup timeout (P1 #24)", () => {
     writeFileSync(join(dataDir, "PG_VERSION"), "15\n");
     let releaseStart!: () => void;
     const delayedStart = new Promise<void>((resolve) => { releaseStart = resolve; });
-    let resolveLateStop!: () => void;
-    const lateStop = new Promise<void>((resolve) => { resolveLateStop = resolve; });
     const running = { value: false };
+    let stopCalls = 0;
     const stop = vi.fn(async () => {
+      stopCalls += 1;
       running.value = false;
-      if (stop.mock.calls.length === 2) resolveLateStop();
     });
 
     class DelayedEmbeddedPostgres {
@@ -1148,6 +1248,7 @@ describe("embedded-lifecycle: startup timeout (P1 #24)", () => {
       async start() {
         await delayedStart;
         running.value = true;
+        writeFileSync(join(dataDir, "postmaster.pid"), `${process.pid}\n${dataDir}\n0\n55493\n`);
       }
       stop = stop;
       createDatabase = vi.fn(async () => {});
@@ -1164,7 +1265,7 @@ describe("embedded-lifecycle: startup timeout (P1 #24)", () => {
     const beforeExitListeners = process.listenerCount("beforeExit");
     const lifecycle = new EmbeddedPostgresLifecycle({
       ...baseOptions(dataDir),
-      port: 55439,
+      port: 55493,
       startTimeoutMs: 25,
     });
 
@@ -1172,16 +1273,58 @@ describe("embedded-lifecycle: startup timeout (P1 #24)", () => {
     const timeoutRejection = expect(start).rejects.toBeInstanceOf(EmbeddedStartTimeoutError);
     await vi.advanceTimersByTimeAsync(25);
     await timeoutRejection;
+    const stopCallsAtTimeout = stop.mock.calls.length;
     expect(running.value).toBe(false);
 
     releaseStart();
-    await lateStop;
+    await vi.advanceTimersByTimeAsync(0);
+    const stopCallsAfterLateStart = stop.mock.calls.length;
+    rmSync(dataDir, { recursive: true, force: true });
 
-    expect(stop).toHaveBeenCalledTimes(2);
+    expect(stopCallsAtTimeout).toBe(1);
+    expect(stopCallsAfterLateStart).toBe(2);
     expect(running.value).toBe(false);
     expect(lifecycle.isRunning()).toBe(false);
     expect(process.listenerCount("beforeExit")).toBe(beforeExitListeners);
-    rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  it("Wave 4 RED: an actual owned start clears its stale PID after confirmed stop", async () => {
+    const dataDir = makeDataDir();
+    writeFileSync(join(dataDir, "PG_VERSION"), "15\n");
+    const stop = vi.fn(async () => {});
+    class OwnedEmbeddedPostgres {
+      initialise = vi.fn(async () => {});
+      async start() {
+        writeFileSync(join(dataDir, "postmaster.pid"), `43210\n${dataDir}\n0\n55494\n`);
+      }
+      stop = stop;
+    }
+
+    __setEmbeddedPostgresCtorForTests(OwnedEmbeddedPostgres as never);
+    const ensureDatabase = vi.spyOn(EmbeddedPostgresLifecycle.prototype, "ensureDatabase").mockResolvedValue(undefined);
+    const lifecycle = new EmbeddedPostgresLifecycle({
+      ...baseOptions(dataDir),
+      port: 55494,
+      installShutdownHooks: false,
+    });
+    const realKill = process.kill;
+    const kill = vi.fn();
+    try {
+      await lifecycle.start();
+      expect(lifecycle.getOwnsProcess()).toBe(true);
+
+      await lifecycle.stop();
+      expect(stop).toHaveBeenCalledTimes(1);
+      expect(lifecycle.getOwnsProcess()).toBe(false);
+
+      (process as unknown as { kill: typeof process.kill }).kill = kill as typeof process.kill;
+      await lifecycle.terminateOwnedPostmaster();
+      expect(kill).not.toHaveBeenCalled();
+    } finally {
+      (process as unknown as { kill: typeof realKill }).kill = realKill;
+      ensureDatabase.mockRestore();
+      rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -1189,6 +1332,7 @@ describe("embedded-lifecycle: Windows fatal recovery", () => {
   it("restarts an owned cluster on its resolved port when no port was configured", async () => {
     const dataDir = makeDataDir();
     writeFileSync(join(dataDir, "PG_VERSION"), "15\n");
+    writeFileSync(join(dataDir, "postmaster.pid"), `${process.pid}\n${dataDir}\n0\n55491\n`);
     const records: Record<string, unknown>[] = [];
     const logs: string[] = [];
     class RecordingEmbeddedPostgres {
@@ -1381,7 +1525,7 @@ describe("embedded-lifecycle: postmaster.pid join safety", () => {
     try {
       writeFileSync(
         join(dataDir, "postmaster.pid"),
-        ["1866", dataDir, "1784424901", "34643", "/tmp", "localhost", "79484 2", "ready"].join("\n") + "\n",
+        [String(process.pid), dataDir, "1784424901", "34643", "/tmp", "localhost", "79484 2", "ready"].join("\n") + "\n",
       );
       const lifecycle = new EmbeddedPostgresLifecycle(baseOptions(dataDir));
 
@@ -1656,6 +1800,7 @@ describe("embedded-lifecycle: signal re-raise (P1 #23)", () => {
     // started a real cluster). The boundShutdown handler checks this.running.
     // We set it true to exercise the stop path, then stub stop to flip it.
     (lifecycle as unknown as { running: boolean }).running = true;
+    (lifecycle as unknown as { ownsProcess: boolean }).ownsProcess = true;
     const killCalls: string[] = [];
     const realKill = process.kill;
     const realExit = process.exit;
@@ -1686,5 +1831,50 @@ describe("embedded-lifecycle: signal re-raise (P1 #23)", () => {
       (process as unknown as { kill: typeof realKill }).kill = realKill;
       (process as unknown as { exit: typeof realExit }).exit = realExit;
     }
+  });
+});
+
+describe("embedded-lifecycle: proof-supervisor shutdown ownership", () => {
+  it("Wave 4 verification: owned postmaster liveness rejects EPERM instead of treating it as exit", async () => {
+    const lifecycle = new EmbeddedPostgresLifecycle({ ...baseOptions("/tmp/wave4-owned-eperm") });
+    (lifecycle as unknown as { ownsProcess: boolean }).ownsProcess = true;
+    (lifecycle as unknown as { ownedPostmasterPid: number | null }).ownedPostmasterPid = 424242;
+    const realKill = process.kill;
+    const kill = vi.fn((pid: number, signal?: string | number) => {
+      expect(pid).toBe(424242);
+      if (signal === 0) {
+        const error = Object.assign(new Error("permission denied"), { code: "EPERM" });
+        throw error;
+      }
+    });
+    try {
+      (process as unknown as { kill: typeof process.kill }).kill = kill as typeof process.kill;
+      await expect(lifecycle.terminateOwnedPostmaster()).rejects.toMatchObject({ code: "EPERM" });
+      expect(kill).toHaveBeenCalledWith(424242, "SIGTERM");
+      expect(kill).toHaveBeenCalledWith(424242, 0);
+      expect(kill).not.toHaveBeenCalledWith(424242, "SIGKILL");
+    } finally {
+      (process as unknown as { kill: typeof realKill }).kill = realKill;
+    }
+  });
+
+  it("Wave 4 RED: proof opt-in exposes a reported stop failure without installing lifecycle signal hooks", async () => {
+    const onError = vi.fn();
+    const lifecycle = new EmbeddedPostgresLifecycle({
+      ...baseOptions("/tmp/wave4-stop-failure"),
+      installShutdownHooks: false,
+      throwOnStopError: true,
+      onError,
+    });
+    const failure = new Error("synthetic stop failure");
+    (lifecycle as unknown as { pg: { stop: () => Promise<void> }; running: boolean }).pg = {
+      stop: async () => { throw failure; },
+    };
+    (lifecycle as unknown as { running: boolean }).running = true;
+    (lifecycle as unknown as { ownsProcess: boolean }).ownsProcess = true;
+
+    await expect(lifecycle.stop()).rejects.toBe(failure);
+    expect(onError).toHaveBeenCalledWith(expect.stringContaining("synthetic stop failure"));
+    expect((lifecycle as unknown as { shutdownHookInstalled: boolean }).shutdownHookInstalled).toBe(false);
   });
 });

@@ -19,8 +19,10 @@ export {
 } from "./provider-auth.js";
 export {
   resolveApiType,
+  resolveCustomProviderModelLimits,
   registerCustomProviders,
   reregisterCustomProviders,
+  type CustomProviderModelLimits,
 } from "./custom-provider-registry.js";
 export {
   seedDashboardProviders,
@@ -155,6 +157,9 @@ export {
   WorkflowGraphExecutor,
   type WorkflowGraphExecutorDeps,
   type WorkflowGraphExecutorResult,
+  type WorkflowMaterializedVisitIdentity,
+  type WorkflowNodeSealedExecution,
+  type WorkflowNodeProviderControllerResolverInput,
 } from "./workflow-graph-executor.js";
 export {
   runSplitJoin,
@@ -298,6 +303,52 @@ export {
   type WorkflowTaskRuntimeDisposition,
   type WorkflowTaskRuntimeResult,
 } from "./workflow-task-runtime.js";
+export {
+  isCccCampaignTask,
+  isImportedCccCampaignTask,
+} from "./ccc-campaign-routing.js";
+export {
+  CCC_CAMPAIGN_PROOF_ADMISSION_EXTENSION_ID,
+  CCC_CAMPAIGN_PROOF_ADMISSION_PLUGIN_ID,
+  CCC_CAMPAIGN_PROOF_ADMISSION_PLUGIN_VERSION,
+  CCC_CAMPAIGN_PROOF_ADMISSION_PROOF_VERSION,
+  CCC_CAMPAIGN_PROOF_ADMISSION_REGISTRY_ID,
+  computeCccCampaignProofAdmissionInputSha256,
+  createCccCampaignProofAdmissionEvaluatorInput,
+  evaluateCccCampaignProofAdmission,
+} from "./ccc-campaign-proof-admission.js";
+export {
+  bootstrapCccCampaignProofAdmissionHost,
+  type BootstrapCccCampaignProofAdmissionHostInput,
+} from "./ccc-campaign-proof-host.js";
+export {
+  admitAndMaterializeCccSemanticProof,
+  inspectCccSemanticProofExecutable,
+  verifyCccSemanticProofToolchainBeforeSpawn,
+  type CccSemanticProofMaterialization,
+  type CccSemanticProofMaterializationInput,
+} from "./ccc-campaign-proof-materialization.js";
+export {
+  buildCccSemanticProofDarwinProfile,
+  runCccSemanticProofSandboxedProcess,
+  type CccSemanticProofSandboxPolicyInput,
+  type CccSemanticProofSandboxedProcessResult,
+  type RunCccSemanticProofSandboxedProcessInput,
+} from "./ccc-campaign-proof-sandbox.js";
+export {
+  createCccCampaignProofNodeAdmission,
+  type CccCampaignProofNodeAdmission,
+  type CccCampaignProofWorkflowStore,
+  type CccCampaignProofWorkItemFence,
+  type CreateCccCampaignProofNodeAdmissionInput,
+  type CccCampaignProofAdmissionExecutionBinding,
+} from "./ccc-campaign-proof-workflow.js";
+export {
+  isAdmittedVerifierConfinementBackend,
+  isVerifierConfinementReady,
+  inspectVerifierConfinementReadiness,
+  type VerifierConfinementReadiness,
+} from "./run-verification-tool.js";
 export { collectTaskEvaluationEvidence } from "./evaluator-evidence.js";
 export { Scheduler, type SchedulerOptions } from "./scheduler.js";
 export {
@@ -347,6 +398,38 @@ export {
 // FNXC:MergerUnification 2026-06-21-19:05: runAiMerge is the sole merge path
 // (master-plan U0); exported for the CLI callers (fn task merge + UI-only merge).
 export { runAiMerge } from "./merger-ai.js";
+export {
+  CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED_CODE,
+  CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED_REASON,
+  CCC_CAMPAIGN_MERGE_APPROVAL_REQUIRED_CODE,
+  CCC_CAMPAIGN_MERGE_APPROVAL_REQUIRED_REASON,
+  approveCccCampaignLiveExecution,
+  approveCccCampaignMerge,
+  computeCccCampaignLiveExecutionApprovalConfirmation,
+  computeCccCampaignMergeApprovalConfirmation,
+  issueCccCampaignLiveExecutionApproval,
+  issueCccCampaignMergeApproval,
+  requireCccCampaignLiveExecutionApproval,
+  requireCccCampaignMergeApproval,
+  type ApproveCccCampaignLiveExecutionInput,
+  type ApproveCccCampaignMergeInput,
+  type CccCampaignLiveExecutionApprovalStatus,
+  type CccCampaignLiveExecutionAuthorizationStatus,
+  type IssueCccCampaignLiveExecutionApprovalInput,
+  type IssueCccCampaignMergeApprovalInput,
+} from "./ccc-campaign-product-control.js";
+export {
+  CCC_CAMPAIGN_OPERATOR_PAUSED_REASON,
+  CCC_CAMPAIGN_OPERATOR_STOPPED_PREFIX,
+  CccCampaignOperatorControlError,
+  applyCccCampaignOperatorControl,
+  computeCccCampaignOperatorControlConfirmation,
+  describeCccCampaignOperatorControls,
+  type ApplyCccCampaignOperatorControlInput,
+  type CccCampaignOperatorControlAction,
+  type CccCampaignOperatorControlDescriptor,
+  type CccCampaignOperatorControlResult,
+} from "./ccc-campaign-operator-control.js";
 // FNXC:Workspace 2026-06-22-14:10 (Phase D review G): canonical landed predicate now lives in its
 // own dependency-free module (self-healing ↔ merger-ai cycle dissolved). Public export preserved.
 export { isRepoLanded } from "./workspace-land-predicate.js";
@@ -1164,3 +1247,40 @@ export {
   type ResolvedCliExecutorConfig,
   type LaunchCliTaskSessionOptions,
 } from "./cli-agent/task-session.js";
+export {
+  CccCampaignLocalGitError,
+  inspectCccCampaignLocalGit,
+  recheckCccCampaignLocalGit,
+  type CccCampaignLocalGitSnapshot,
+  type InspectCccCampaignLocalGitInput,
+} from "./ccc-campaign-local-git.js";
+export {
+  preDispatchCccCampaignProviderFromEngine,
+} from "./ccc-campaign-provider-controller.js";
+export type {
+  CccCampaignEngineProviderControllerInput,
+} from "./ccc-campaign-provider-controller.js";
+export * from "./ccc-prd/index.js";
+export {
+  buildCccPrdCorpusManifest,
+  CccPrdIntakeError,
+  discoverCccPrdCandidates,
+  freezeCccPrdPacket,
+  type CccPrdCorpusManifest,
+  type CccPrdCorpusProject,
+  type CccPrdDiscoveryCandidate,
+  type CccPrdDiscoveryCandidateScore,
+  type CccPrdDiscoveryResult,
+  type CccPrdFreezeReceiptEntry,
+  type CccPrdFreezeResult,
+  type CccPrdFreezeUnresolvedReference,
+  type CccPrdProjectDiscovery,
+} from "./ccc-prd/intake.js";
+export {
+  CCC_PRD_INTAKE_CONTRACT_SCHEMA_VERSION,
+  lintCccPrdIntakeMarkdown,
+  renderCccPrdIntakeTemplate,
+  type CccPrdIntakeContractFinding,
+  type CccPrdIntakeLintResult,
+  type LintCccPrdIntakeMarkdownInput,
+} from "./ccc-prd/intake-contract.js";

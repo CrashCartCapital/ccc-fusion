@@ -7,6 +7,7 @@ import {
   computeCombinedSourceHash,
   detectMissingOrStaleArtifacts,
   ensureTestArtifacts,
+  findMissingRequiredArtifacts,
   isStale,
   packageSourceInputs,
   REQUIRED_BUILD_PACKAGES,
@@ -14,6 +15,17 @@ import {
 } from "../ensure-test-artifacts.mjs";
 
 const ENGINE_ENTRY = REQUIRED_BUILD_PACKAGES.find((pkg) => pkg.name === "@fusion/engine");
+const CLI_ENTRY = REQUIRED_BUILD_PACKAGES.find((pkg) => pkg.name === "@runfusion/fusion");
+
+test("CLI artifact custody includes the standalone semantic proof host source", () => {
+  assert.ok(CLI_ENTRY);
+  assert.ok(
+    CLI_ENTRY.staleAgainstGlobs.some(
+      ({ sourcePath }) => sourcePath === "packages/cli/ccc-semantic-proof-host.mjs",
+    ),
+    "proof-host source changes must invalidate the bundled CLI proof artifact",
+  );
+});
 
 /**
  * A git stub that returns a fixed blob sha for engine src, and reports it as a
@@ -32,6 +44,22 @@ test("detectMissingArtifacts returns missing package list", () => {
   const missing = detectMissingOrStaleArtifacts("/repo", () => false);
   assert.equal(missing.length, REQUIRED_BUILD_PACKAGES.length);
   assert.equal(missing[0].name, "@fusion/core");
+});
+
+test("findMissingRequiredArtifacts reports exact missing paths from the package registry", () => {
+  assert.deepEqual(findMissingRequiredArtifacts("/repo", () => true), []);
+
+  const expectedMissing = [
+    "packages/cli/dist/extension.js",
+    "plugins/fusion-plugin-compound-engineering/dist/session/orchestrator.js",
+  ];
+  const missing = findMissingRequiredArtifacts(
+    "/repo",
+    (candidatePath) =>
+      !expectedMissing.some((artifactPath) => candidatePath.endsWith(artifactPath)),
+  );
+
+  assert.deepEqual(missing, expectedMissing);
 });
 
 test("ensureTestArtifacts skips build when nothing is missing", () => {
@@ -81,7 +109,7 @@ test("ensureTestArtifacts builds only missing packages", () => {
   assert.deepEqual(built, ["@fusion-plugin-examples/openclaw-runtime"]);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].cmd, "pnpm");
-  assert.deepEqual(calls[0].args, ["--filter", "@fusion-plugin-examples/openclaw-runtime", "build"]);
+  assert.deepEqual(calls[0].args, ["--workspace-concurrency=1", "--filter", "@fusion-plugin-examples/openclaw-runtime", "build"]);
 });
 
 test("detectMissingArtifacts flags @fusion/dashboard when dist/index.js is missing", () => {
@@ -89,6 +117,21 @@ test("detectMissingArtifacts flags @fusion/dashboard when dist/index.js is missi
   const names = missing.map((pkg) => pkg.name);
 
   assert.ok(names.includes("@fusion/dashboard"));
+});
+
+test("registry includes CLI artifacts required by clean-checkout tests", () => {
+  assert.ok(CLI_ENTRY, "@runfusion/fusion must be bootstrapped before workspace tests");
+  assert.deepEqual(CLI_ENTRY.requiredArtifacts, [
+    "packages/cli/dist/bin.js",
+    "packages/cli/dist/extension.js",
+    "packages/cli/dist/ccc-campaign-proof-admission.js",
+    "packages/cli/dist/plugins/fusion-native-proof-admission/manifest.json",
+  ]);
+  assert.deepEqual(packageSourceInputs(CLI_ENTRY), [
+    "packages/cli/ccc-semantic-proof-host.mjs",
+    "packages/cli/src",
+    "packages/engine/src",
+  ]);
 });
 
 test("ensureTestArtifacts rebuilds @fusion/dashboard when its dist is missing", () => {
@@ -102,7 +145,7 @@ test("ensureTestArtifacts rebuilds @fusion/dashboard when its dist is missing", 
   assert.deepEqual(built, ["@fusion/dashboard"]);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].cmd, "pnpm");
-  assert.deepEqual(calls[0].args, ["--filter", "@fusion/dashboard", "build"]);
+  assert.deepEqual(calls[0].args, ["--workspace-concurrency=1", "--filter", "@fusion/dashboard", "build"]);
 });
 
 test("detectMissingArtifacts flags @fusion/engine when dist/index.js is missing", () => {
@@ -123,7 +166,7 @@ test("ensureTestArtifacts rebuilds @fusion/engine when dist is missing", () => {
   assert.deepEqual(built, ["@fusion/engine"]);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].cmd, "pnpm");
-  assert.deepEqual(calls[0].args, ["--filter", "@fusion/engine", "build"]);
+  assert.deepEqual(calls[0].args, ["--workspace-concurrency=1", "--filter", "@fusion/engine", "build"]);
 });
 
 test("detectMissingArtifacts flags dependency-graph when dist/dashboard-view.js is missing", () => {
@@ -147,7 +190,7 @@ test("ensureTestArtifacts rebuilds dependency-graph for incomplete dist artifact
   assert.deepEqual(built, ["@fusion-plugin-examples/dependency-graph"]);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].cmd, "pnpm");
-  assert.deepEqual(calls[0].args, ["--filter", "@fusion-plugin-examples/dependency-graph", "build"]);
+  assert.deepEqual(calls[0].args, ["--workspace-concurrency=1", "--filter", "@fusion-plugin-examples/dependency-graph", "build"]);
 });
 
 test("detectMissingArtifacts flags hermes when dist/index.js exists but dist/cli-spawn.js is missing", () => {
@@ -168,7 +211,7 @@ test("ensureTestArtifacts rebuilds hermes for incomplete dist artifacts", () => 
   assert.deepEqual(built, ["@fusion-plugin-examples/hermes-runtime"]);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].cmd, "pnpm");
-  assert.deepEqual(calls[0].args, ["--filter", "@fusion-plugin-examples/hermes-runtime", "build"]);
+  assert.deepEqual(calls[0].args, ["--workspace-concurrency=1", "--filter", "@fusion-plugin-examples/hermes-runtime", "build"]);
 });
 
 test("detectMissingArtifacts flags openclaw when dist/index.js exists but transitive files are missing", () => {
@@ -192,7 +235,7 @@ test("ensureTestArtifacts rebuilds openclaw for incomplete dist artifacts", () =
   assert.deepEqual(built, ["@fusion-plugin-examples/openclaw-runtime"]);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].cmd, "pnpm");
-  assert.deepEqual(calls[0].args, ["--filter", "@fusion-plugin-examples/openclaw-runtime", "build"]);
+  assert.deepEqual(calls[0].args, ["--workspace-concurrency=1", "--filter", "@fusion-plugin-examples/openclaw-runtime", "build"]);
 });
 
 function createStaleFsForPackage({ sourceDir, artifactPathFragment }, { artifactMtime = 1000, sourceMtime = 2000 } = {}) {
@@ -316,7 +359,7 @@ test("ensureTestArtifacts invokes rebuild command for stale package", () => {
 
   assert.ok(built.includes("@fusion-plugin-examples/hermes-runtime"));
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0].args, ["--filter", "@fusion-plugin-examples/hermes-runtime", "build"]);
+  assert.deepEqual(calls[0].args, ["--workspace-concurrency=1", "--filter", "@fusion-plugin-examples/hermes-runtime", "build"]);
 });
 
 test("ensureTestArtifacts writes detailed FN-4232/FN-4605 remediation block to stderr on rebuild failure", () => {
@@ -385,6 +428,22 @@ test("ensureTestArtifacts triggers a single pnpm invocation covering the full re
   }
 });
 
+test("ensureTestArtifacts serializes filtered rebuilds for bounded-memory runners", () => {
+  const calls = [];
+
+  ensureTestArtifacts(
+    "/repo",
+    (cmd, args, cwd) => calls.push({ cmd, args, cwd }),
+    () => false,
+  );
+
+  assert.equal(calls.length, 1);
+  const concurrencyArg = calls[0].args.indexOf("--workspace-concurrency=1");
+  const firstFilter = calls[0].args.indexOf("--filter");
+  assert.ok(concurrencyArg >= 0, `expected serial workspace build, got: ${calls[0].args.join(" ")}`);
+  assert.ok(concurrencyArg < firstFilter, "workspace concurrency must be a pnpm option before filters");
+});
+
 test("ensureTestArtifacts rebuilds only dependency-graph when only dashboard-view dist is missing", () => {
   const calls = [];
   const built = ensureTestArtifacts(
@@ -395,7 +454,7 @@ test("ensureTestArtifacts rebuilds only dependency-graph when only dashboard-vie
 
   assert.deepEqual(built, ["@fusion-plugin-examples/dependency-graph"]);
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0].args, ["--filter", "@fusion-plugin-examples/dependency-graph", "build"]);
+  assert.deepEqual(calls[0].args, ["--workspace-concurrency=1", "--filter", "@fusion-plugin-examples/dependency-graph", "build"]);
 });
 
 test("ensureTestArtifacts remediation labels missing artifact paths", () => {
@@ -572,7 +631,7 @@ test("seedArtifactCache: records hashes for staleable packages when all artifact
     // All artifacts present.
     const seeded = seedArtifactCache(root, () => true, fakeGitForAllSources());
     // recordArtifactBuild only writes entries for packages with source globs
-    // (engine + the 4 plugins); the mtime-immune core/dashboard/plugin-sdk are
+    // (engine + CLI + the 5 plugins); the mtime-immune core/dashboard/plugin-sdk are
     // returned as "present" but contribute no cache entry.
     assert.ok(seeded.includes("@fusion/engine"));
     assert.ok(seeded.includes("@fusion-plugin-examples/hermes-runtime"));

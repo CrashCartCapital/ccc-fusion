@@ -49,8 +49,16 @@ FNXC:TaskWedgeNotifications 2026-10-19-00:00:
 Advance the PostgreSQL schema ceiling for the durable wedge episode column. The
 forward migration must run before TaskStore writes the new field on fresh and
 upgraded databases.
+
+FNXC:CCCCampaignExecutionAuthorization 2026-08-12:
+Advance the ceiling to 0039 for the sealed parent launch authorization and its
+exact child-approval membership map.
+
+FNXC:CCCCampaignSemanticProofV2 2026-08-12:
+Advance the ceiling to 0040 for phase-bound verifier-owned proof receipts while
+preserving every existing v1 receipt and deterministic key.
 */
-export const SCHEMA_BASELINE_VERSION = "0033";
+export const SCHEMA_BASELINE_VERSION = "0040";
 /** FNXC:SymbolLock 2026-07-31-10:00: upgrades need durable task declarations before admission resolves symbols. */
 export const TASK_DECLARED_SYMBOLS_VERSION = "0028";
 const INITIAL_SCHEMA_VERSION = "0000";
@@ -146,6 +154,20 @@ export const WORKFLOW_TASK_CONTINUATIONS_VERSION = "0031";
 export const LEGACY_ADOPTION_DRAINED_MARKER_RUNTIME_GRANTS_VERSION = "0032";
 /** FNXC:TaskWedgeNotifications 2026-10-19-00:00: manually register the durable wedge episode migration for PostgreSQL upgrades. */
 export const TASK_WEDGE_NOTIFICATION_VERSION = "0033";
+/** FNXC:CCCEffectReceipts 2026-07-23-21:42: transactional v2 receipt rows must exist before CCC dispatch. */
+export const CCC_EFFECT_RECEIPTS_VERSION = "0034";
+/** FNXC:CCCPrdImport 2026-07-24: import-owned DB/filesystem reconciliation needs durable identity and custody rows. */
+export const CCC_PRD_IMPORTS_VERSION = "0035";
+/** FNXC:CCCCampaignNative 2026-07-24: immutable campaign policy and runtime-bound custody for existing 0035 imports. */
+export const CCC_CAMPAIGN_NATIVE_ENFORCEMENT_VERSION = "0036";
+/** FNXC:CCCCampaignGovernance 2026-07-25: quarantine legacy unadmitted imports before native execution resumes. */
+export const CCC_CAMPAIGN_GOVERNANCE_VERSION = "0037";
+/** Exact-commit campaign proof commands need crash-safe process receipts before dispatch. */
+export const CCC_CAMPAIGN_PROOF_ATTEMPTS_VERSION = "0038";
+/** One sealed campaign launch needs an immutable parent and exact child membership map. */
+export const CCC_CAMPAIGN_EXECUTION_AUTHORIZATION_VERSION = "0039";
+/** Phase-bound semantic proof receipts and canonical verifier evidence. */
+export const CCC_CAMPAIGN_SEMANTIC_PROOF_V2_VERSION = "0040";
 
 /** SECURITY DEFINER helper that only inserts LEGACY_ADOPTION_DRAINED_MARKER. */
 export const LEGACY_ADOPTION_DRAINED_MARKER_FUNCTION = "fusion_mark_legacy_adoption_drained";
@@ -350,6 +372,28 @@ const TASK_WEDGE_NOTIFICATION_MIGRATION_PATH = join(
   MIGRATIONS_DIR,
   "0033_fn-8505_wedge_notification.sql",
 );
+const CCC_EFFECT_RECEIPTS_MIGRATION_PATH = join(MIGRATIONS_DIR, "0034_ccc_effect_receipts.sql");
+const CCC_PRD_IMPORTS_MIGRATION_PATH = join(MIGRATIONS_DIR, "0035_ccc_prd_imports.sql");
+const CCC_CAMPAIGN_NATIVE_ENFORCEMENT_MIGRATION_PATH = join(
+  MIGRATIONS_DIR,
+  "0036_ccc_campaign_native_enforcement.sql",
+);
+const CCC_CAMPAIGN_GOVERNANCE_MIGRATION_PATH = join(
+  MIGRATIONS_DIR,
+  "0037_ccc_campaign_governance.sql",
+);
+const CCC_CAMPAIGN_PROOF_ATTEMPTS_MIGRATION_PATH = join(
+  MIGRATIONS_DIR,
+  "0038_ccc_campaign_proof_attempts.sql",
+);
+const CCC_CAMPAIGN_EXECUTION_AUTHORIZATION_MIGRATION_PATH = join(
+  MIGRATIONS_DIR,
+  "0039_ccc_campaign_execution_authorization.sql",
+);
+const CCC_CAMPAIGN_SEMANTIC_PROOF_V2_MIGRATION_PATH = join(
+  MIGRATIONS_DIR,
+  "0040_ccc_campaign_semantic_proof_v2.sql",
+);
 
 /**
  * Ensure the migration bookkeeping table exists. Lives in the public schema so
@@ -453,6 +497,23 @@ export async function applySchemaBaseline(
       LEGACY_ADOPTION_DRAINED_MARKER_RUNTIME_GRANTS_VERSION,
     );
     const taskWedgeNotificationAlreadyApplied = applied.includes(TASK_WEDGE_NOTIFICATION_VERSION);
+    const cccEffectReceiptsAlreadyApplied = applied.includes(CCC_EFFECT_RECEIPTS_VERSION);
+    const cccPrdImportsAlreadyApplied = applied.includes(CCC_PRD_IMPORTS_VERSION);
+    const cccCampaignNativeEnforcementAlreadyApplied = applied.includes(
+      CCC_CAMPAIGN_NATIVE_ENFORCEMENT_VERSION,
+    );
+    const cccCampaignGovernanceAlreadyApplied = applied.includes(
+      CCC_CAMPAIGN_GOVERNANCE_VERSION,
+    );
+    const cccCampaignProofAttemptsAlreadyApplied = applied.includes(
+      CCC_CAMPAIGN_PROOF_ATTEMPTS_VERSION,
+    );
+    const cccCampaignExecutionAuthorizationAlreadyApplied = applied.includes(
+      CCC_CAMPAIGN_EXECUTION_AUTHORIZATION_VERSION,
+    );
+    const cccCampaignSemanticProofV2AlreadyApplied = applied.includes(
+      CCC_CAMPAIGN_SEMANTIC_PROOF_V2_VERSION,
+    );
     assertBinaryNotOlderThanDatabase(applied);
     let schemaChanged = false;
 
@@ -935,6 +996,89 @@ export async function applySchemaBaseline(
       await tx.execute(sql.raw(migrationSql));
       await tx.execute(
         sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${TASK_WEDGE_NOTIFICATION_VERSION}) ON CONFLICT (version) DO NOTHING`,
+      );
+      schemaChanged = true;
+    }
+
+    /*
+    FNXC:CCCEffectReceipts 2026-07-23-21:42:
+    Never discover receipt migrations by filename. Existing clusters need the
+    durable v2 state-machine table before any controller can reserve a tool.
+    */
+    if (!cccEffectReceiptsAlreadyApplied) {
+      const migrationSql = await readFile(CCC_EFFECT_RECEIPTS_MIGRATION_PATH, "utf8");
+      await tx.execute(sql.raw(migrationSql));
+      await tx.execute(
+        sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${CCC_EFFECT_RECEIPTS_VERSION}) ON CONFLICT (version) DO NOTHING`,
+      );
+      schemaChanged = true;
+    }
+
+    if (!cccPrdImportsAlreadyApplied) {
+      const migrationSql = await readFile(CCC_PRD_IMPORTS_MIGRATION_PATH, "utf8");
+      await tx.execute(sql.raw(migrationSql));
+      await tx.execute(
+        sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${CCC_PRD_IMPORTS_VERSION}) ON CONFLICT (version) DO NOTHING`,
+      );
+      schemaChanged = true;
+    }
+
+    if (!cccCampaignNativeEnforcementAlreadyApplied) {
+      const migrationSql = await readFile(
+        CCC_CAMPAIGN_NATIVE_ENFORCEMENT_MIGRATION_PATH,
+        "utf8",
+      );
+      await tx.execute(sql.raw(migrationSql));
+      await tx.execute(
+        sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${CCC_CAMPAIGN_NATIVE_ENFORCEMENT_VERSION}) ON CONFLICT (version) DO NOTHING`,
+      );
+      schemaChanged = true;
+    }
+
+    if (!cccCampaignGovernanceAlreadyApplied) {
+      const migrationSql = await readFile(
+        CCC_CAMPAIGN_GOVERNANCE_MIGRATION_PATH,
+        "utf8",
+      );
+      await tx.execute(sql.raw(migrationSql));
+      await tx.execute(
+        sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${CCC_CAMPAIGN_GOVERNANCE_VERSION}) ON CONFLICT (version) DO NOTHING`,
+      );
+      schemaChanged = true;
+    }
+
+    if (!cccCampaignProofAttemptsAlreadyApplied) {
+      const migrationSql = await readFile(
+        CCC_CAMPAIGN_PROOF_ATTEMPTS_MIGRATION_PATH,
+        "utf8",
+      );
+      await tx.execute(sql.raw(migrationSql));
+      await tx.execute(
+        sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${CCC_CAMPAIGN_PROOF_ATTEMPTS_VERSION}) ON CONFLICT (version) DO NOTHING`,
+      );
+      schemaChanged = true;
+    }
+
+    if (!cccCampaignExecutionAuthorizationAlreadyApplied) {
+      const migrationSql = await readFile(
+        CCC_CAMPAIGN_EXECUTION_AUTHORIZATION_MIGRATION_PATH,
+        "utf8",
+      );
+      await tx.execute(sql.raw(migrationSql));
+      await tx.execute(
+        sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${CCC_CAMPAIGN_EXECUTION_AUTHORIZATION_VERSION}) ON CONFLICT (version) DO NOTHING`,
+      );
+      schemaChanged = true;
+    }
+
+    if (!cccCampaignSemanticProofV2AlreadyApplied) {
+      const migrationSql = await readFile(
+        CCC_CAMPAIGN_SEMANTIC_PROOF_V2_MIGRATION_PATH,
+        "utf8",
+      );
+      await tx.execute(sql.raw(migrationSql));
+      await tx.execute(
+        sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${CCC_CAMPAIGN_SEMANTIC_PROOF_V2_VERSION}) ON CONFLICT (version) DO NOTHING`,
       );
       schemaChanged = true;
     }

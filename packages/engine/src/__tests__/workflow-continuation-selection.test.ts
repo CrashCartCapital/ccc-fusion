@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
-import type { Task, WorkflowWorkItem } from "@fusion/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Task, TaskStore, WorkflowWorkItem } from "@fusion/core";
+import { executingTaskLock } from "../active-session-registry.js";
 import {
+  InProcessRuntime,
   isPlanningContinuationTaskDispatchable,
   resolvePlanningContinuationCandidate,
   selectActionablePlanningContinuations,
@@ -115,5 +117,251 @@ describe("selectActionablePlanningContinuations", () => {
       ["eligible", "T-1"],
       ["later-live", "FN-8471"],
     ]);
+  });
+});
+
+describe("InProcessRuntime campaign continuation dispatch", () => {
+  afterEach(() => {
+    executingTaskLock._clearForTest();
+  });
+
+  it("waits for startup recovery before selecting workflow continuations", async () => {
+    let releaseStartupRecovery!: () => void;
+    const startupRecovery = new Promise<void>((resolve) => {
+      releaseStartupRecovery = resolve;
+    });
+    const store = {
+      listDueWorkflowWorkItems: vi.fn(async () => []),
+    } as unknown as TaskStore;
+    const runtime = new InProcessRuntime({
+      projectId: "startup-recovery-fence",
+      workingDirectory: "/tmp/startup-recovery-fence",
+      isolationMode: "in-process",
+      maxConcurrent: 1,
+      maxWorktrees: 1,
+    } as never, {} as never) as InProcessRuntime & {
+      status: "active";
+      taskStore: TaskStore;
+      startupRecoveryPromise: Promise<void> | undefined;
+      drainWorkflowContinuations: () => Promise<void>;
+    };
+    runtime.status = "active";
+    runtime.taskStore = store;
+    runtime.startupRecoveryPromise = startupRecovery;
+
+    const drain = runtime.drainWorkflowContinuations();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(store.listDueWorkflowWorkItems).not.toHaveBeenCalled();
+
+    releaseStartupRecovery();
+    await drain;
+
+    expect(store.listDueWorkflowWorkItems).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the startup recovery sequence pending until self-healing settles", async () => {
+    let releaseSelfHealing!: () => void;
+    const selfHealing = new Promise<void>((resolve) => {
+      releaseSelfHealing = resolve;
+    });
+    const runtime = new InProcessRuntime({
+      projectId: "startup-recovery-sequence",
+      workingDirectory: "/tmp/startup-recovery-sequence",
+      isolationMode: "in-process",
+      maxConcurrent: 1,
+      maxWorktrees: 1,
+    } as never, {} as never) as InProcessRuntime & {
+      restartRecoveryCoordinator: { recoverInterruptedRuns: ReturnType<typeof vi.fn> };
+      selfHealingManager: { runStartupRecovery: ReturnType<typeof vi.fn> };
+      resumeStartupRecoverySequence: () => Promise<void>;
+    };
+    runtime.restartRecoveryCoordinator = {
+      recoverInterruptedRuns: vi.fn(async () => undefined),
+    };
+    runtime.selfHealingManager = {
+      runStartupRecovery: vi.fn(async () => selfHealing),
+    };
+
+    let settled = false;
+    const recovery = runtime.resumeStartupRecoverySequence().then(() => {
+      settled = true;
+    });
+    await vi.waitFor(() => {
+      expect(runtime.selfHealingManager.runStartupRecovery).toHaveBeenCalledTimes(1);
+    });
+
+    expect(settled).toBe(false);
+
+    releaseSelfHealing();
+    await recovery;
+    expect(settled).toBe(true);
+  });
+
+  it("keeps workflow dispatch blocked after startup recovery fails until a retry succeeds", async () => {
+    const startupFailure = new Error("restart recovery unavailable");
+    const store = {
+      listDueWorkflowWorkItems: vi.fn(async () => []),
+    } as unknown as TaskStore;
+    const runtime = new InProcessRuntime({
+      projectId: "startup-recovery-failure",
+      workingDirectory: "/tmp/startup-recovery-failure",
+      isolationMode: "in-process",
+      maxConcurrent: 1,
+      maxWorktrees: 1,
+    } as never, {} as never) as InProcessRuntime & {
+      status: "active";
+      taskStore: TaskStore;
+      restartRecoveryCoordinator: { recoverInterruptedRuns: ReturnType<typeof vi.fn> };
+      selfHealingManager: { runStartupRecovery: ReturnType<typeof vi.fn> };
+      beginStartupRecoverySequence: () => Promise<void>;
+      drainWorkflowContinuations: () => Promise<void>;
+    };
+    runtime.status = "active";
+    runtime.taskStore = store;
+    runtime.restartRecoveryCoordinator = {
+      recoverInterruptedRuns: vi.fn()
+        .mockRejectedValueOnce(startupFailure)
+        .mockResolvedValueOnce(undefined),
+    };
+    runtime.selfHealingManager = {
+      runStartupRecovery: vi.fn(async () => undefined),
+    };
+
+    await expect(runtime.beginStartupRecoverySequence()).rejects.toBe(startupFailure);
+    await runtime.drainWorkflowContinuations();
+    await runtime.drainWorkflowContinuations();
+
+    expect(store.listDueWorkflowWorkItems).not.toHaveBeenCalled();
+
+    await runtime.beginStartupRecoverySequence();
+    await runtime.drainWorkflowContinuations();
+
+    expect(runtime.restartRecoveryCoordinator.recoverInterruptedRuns).toHaveBeenCalledTimes(2);
+    expect(runtime.selfHealingManager.runStartupRecovery).toHaveBeenCalledTimes(1);
+    expect(store.listDueWorkflowWorkItems).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps workflow dispatch blocked after self-healing startup recovery fails until a retry succeeds", async () => {
+    const selfHealingFailure = new Error("self-healing recovery unavailable");
+    const store = {
+      listDueWorkflowWorkItems: vi.fn(async () => []),
+    } as unknown as TaskStore;
+    const runtime = new InProcessRuntime({
+      projectId: "self-healing-recovery-failure",
+      workingDirectory: "/tmp/self-healing-recovery-failure",
+      isolationMode: "in-process",
+      maxConcurrent: 1,
+      maxWorktrees: 1,
+    } as never, {} as never) as InProcessRuntime & {
+      status: "active";
+      taskStore: TaskStore;
+      restartRecoveryCoordinator: { recoverInterruptedRuns: ReturnType<typeof vi.fn> };
+      selfHealingManager: { runStartupRecovery: ReturnType<typeof vi.fn> };
+      beginStartupRecoverySequence: () => Promise<void>;
+      drainWorkflowContinuations: () => Promise<void>;
+    };
+    runtime.status = "active";
+    runtime.taskStore = store;
+    runtime.restartRecoveryCoordinator = {
+      recoverInterruptedRuns: vi.fn(async () => undefined),
+    };
+    runtime.selfHealingManager = {
+      runStartupRecovery: vi.fn()
+        .mockRejectedValueOnce(selfHealingFailure)
+        .mockResolvedValueOnce(undefined),
+    };
+
+    await expect(runtime.beginStartupRecoverySequence()).rejects.toBe(selfHealingFailure);
+    await runtime.drainWorkflowContinuations();
+    await runtime.drainWorkflowContinuations();
+
+    expect(store.listDueWorkflowWorkItems).not.toHaveBeenCalled();
+
+    await runtime.beginStartupRecoverySequence();
+    await runtime.drainWorkflowContinuations();
+
+    expect(runtime.restartRecoveryCoordinator.recoverInterruptedRuns).toHaveBeenCalledTimes(2);
+    expect(runtime.selfHealingManager.runStartupRecovery).toHaveBeenCalledTimes(2);
+    expect(store.listDueWorkflowWorkItems).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not dispatch the same exact candidate while its first claim is in flight", async () => {
+    const item = workItem("campaign-in-flight", "planning", {
+      runId: "run-campaign-in-flight",
+      kind: "task",
+      state: "runnable",
+      attempt: 0,
+    });
+    const liveTask = task(item.taskId);
+    let matchingClaimReads = 0;
+    let releaseFirstClaim!: () => void;
+    let reportFirstClaimStarted!: () => void;
+    const firstClaimStarted = new Promise<void>((resolve) => {
+      reportFirstClaimStarted = resolve;
+    });
+    const holdFirstClaim = new Promise<void>((resolve) => {
+      releaseFirstClaim = resolve;
+    });
+    const store = {
+      listDueWorkflowWorkItems: vi.fn(async () => [item]),
+      getTask: vi.fn(async () => liveTask),
+      getCccCampaignContextForTask: vi.fn(async () => ({ campaignId: "campaign-in-flight" })),
+      getSettings: vi.fn(async () => ({})),
+      transitionWorkflowWorkItem: vi.fn(),
+      acquireWorkflowWorkItemLease: vi.fn(),
+      getWorkflowWorkItem: vi.fn(async (id: string) => {
+        if (id === item.id) {
+          matchingClaimReads += 1;
+          if (matchingClaimReads === 1) {
+            reportFirstClaimStarted();
+            await holdFirstClaim;
+          }
+        }
+        return null;
+      }),
+    } as unknown as TaskStore;
+    const runtime = new InProcessRuntime({
+      projectId: "continuation-fence",
+      workingDirectory: "/tmp/continuation-fence",
+      isolationMode: "in-process",
+      maxConcurrent: 1,
+      maxWorktrees: 1,
+    } as never, {} as never) as InProcessRuntime & {
+      status: "active";
+      taskStore: TaskStore;
+      executor: {
+        execute: ReturnType<typeof vi.fn>;
+        tryBeginAuthoritativeWorkflowExecution: (taskId: string) => (() => void) | null;
+      };
+      cccCampaignWorkflowRuntime: object;
+      campaignWorkflowContinuationsInFlight: Set<string>;
+      drainWorkflowContinuations: () => Promise<void>;
+    };
+    runtime.status = "active";
+    runtime.taskStore = store;
+    runtime.executor = {
+      execute: vi.fn(),
+      tryBeginAuthoritativeWorkflowExecution: (taskId: string) => {
+        if (!executingTaskLock.tryClaim(taskId)) return null;
+        return () => executingTaskLock.release(taskId);
+      },
+    };
+    runtime.cccCampaignWorkflowRuntime = {};
+
+    await runtime.drainWorkflowContinuations();
+    await firstClaimStarted;
+    expect(executingTaskLock.has(item.taskId)).toBe(true);
+    await runtime.drainWorkflowContinuations();
+
+    expect(matchingClaimReads).toBe(1);
+    expect(store.acquireWorkflowWorkItemLease).not.toHaveBeenCalled();
+
+    releaseFirstClaim();
+    await vi.waitFor(() => {
+      expect(runtime.campaignWorkflowContinuationsInFlight.size).toBe(0);
+    });
+    expect(executingTaskLock.has(item.taskId)).toBe(false);
   });
 });

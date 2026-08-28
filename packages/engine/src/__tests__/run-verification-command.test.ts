@@ -1,5 +1,19 @@
 import { describe, it, expect, vi } from "vitest";
+import { spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BOUNDED_VERIFICATION_GUIDANCE,
@@ -7,27 +21,43 @@ import {
   MAX_TIMEOUT_SEC,
   createRunVerificationTool,
   detectMarathonVerification,
+  inspectVerifierConfinementReadiness,
   normalizeVerificationCommand,
   runVerificationCommand,
+  __testOnlyBuildVerificationSandboxLaunch,
+  __testOnlyDetectTrustedVerifierBwrap,
   __testOnlyReapVerificationProcessGroup,
   type RunVerificationOptions,
 } from "../run-verification-tool.js";
 
 // Some tests use platform-appropriate shell syntax. On Windows, sh-style
-// quoting and pipes through `printf` are different — these tests are skipped
-// when running on win32. The implementation itself is portable via
-// `shell: true` (Node picks cmd.exe on Windows, /bin/sh on POSIX).
+// quoting and pipes through `printf` are different. Real command execution is
+// also limited to hosts with an enforced verifier sandbox; unsupported hosts
+// exercise the pure launch/refusal contract and fail closed at runtime.
 const onPosix = process.platform !== "win32";
 const itPosix = onPosix ? it : it.skip;
 
-function isProcessAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
+function canExecuteVerifierSandbox(): boolean {
+  if (process.platform === "darwin") return existsSync("/usr/bin/sandbox-exec");
+  if (process.platform !== "linux") return false;
+  const detected = __testOnlyDetectTrustedVerifierBwrap();
+  if (!detected.available || !detected.path) return false;
+  const probe = spawnSync(detected.path, [
+    "--die-with-parent",
+    "--unshare-net",
+    "--ro-bind",
+    "/",
+    "/",
+    "--",
+    "/bin/true",
+  ], { stdio: "ignore", timeout: 5_000 });
+  return probe.status === 0;
 }
+
+const verifierSandboxAvailable = canExecuteVerifierSandbox();
+const describeVerifierHost = verifierSandboxAvailable ? describe : describe.skip;
+const itVerifierHost = verifierSandboxAvailable ? it : it.skip;
+const itUnsupportedLinux = process.platform === "linux" && !verifierSandboxAvailable ? it : it.skip;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -46,7 +76,7 @@ function sleep(ms: number): Promise<void> {
 // $TMPDIR (e.g. /var/folders/.../T on macOS). On Windows /tmp does not exist
 // so we fall back to os.tmpdir() which is always C:\Users\…\Temp there.
 describe("runVerificationCommand", { timeout: 30000 }, () => {
-  const tempDir = onPosix ? "/tmp" : tmpdir();
+  const tempDir = onPosix ? mkdtempSync(join("/tmp", "fusion-verifier-test-")) : tmpdir();
   const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 
   describe("command normalization", () => {
@@ -135,7 +165,35 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
     });
   });
 
-  describe("tool verification budgets and marathon caps", () => {
+  describeVerifierHost("tool verification budgets and marathon caps", () => {
+    it("keeps the raw verifier command out of tool lifecycle logs", async () => {
+      const privatePath = join(tempDir, "private-tool-log-token");
+      const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+      const tool = createRunVerificationTool({
+        worktreePath: tempDir,
+        rootDir: workspaceRoot,
+        taskId: "FN-VERIFIER-LOG-PRIVACY",
+        recordActivity: vi.fn(),
+        onVerificationStart: vi.fn(),
+        onVerificationEnd: vi.fn(),
+        log,
+      });
+
+      const result = await tool.execute("call-private-command", {
+        command: `exit 0 # ${privatePath}`,
+        scope: "package",
+      });
+
+      expect(result.details).toEqual(expect.objectContaining({ success: true }));
+      const lifecycleLogs = [
+        ...log.info.mock.calls.flat(),
+        ...log.warn.mock.calls.flat(),
+        ...log.error.mock.calls.flat(),
+      ].map(String).join("\n");
+      expect(lifecycleLogs).toContain("cmd=verifier command (");
+      expect(lifecycleLogs).not.toContain(privatePath);
+    });
+
     it("uses the project verification timeout default when provided", async () => {
       const onVerificationStart = vi.fn();
       const tool = createRunVerificationTool({
@@ -271,7 +329,7 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
     });
   });
 
-  describe("tool verification lifecycle callbacks", () => {
+  describeVerifierHost("tool verification lifecycle callbacks", () => {
     it("brackets a successful verification run with start and end callbacks", async () => {
       const onVerificationStart = vi.fn();
       const onVerificationEnd = vi.fn();
@@ -314,7 +372,48 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
     });
   });
 
-  describe("basic command execution", () => {
+  describe("tool cwd custody", () => {
+    function tool() {
+      return createRunVerificationTool({
+        worktreePath: tempDir,
+        rootDir: workspaceRoot,
+        taskId: "FN-CWD-CUSTODY",
+        recordActivity: vi.fn(),
+        onVerificationStart: vi.fn(),
+        onVerificationEnd: vi.fn(),
+        log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+      });
+    }
+
+    it.each([
+      ["relative parent escape", ".."],
+      ["absolute outside path", tmpdir()],
+    ])("refuses %s before granting a writable sandbox root", async (_label, cwd) => {
+      await expect(tool().execute("call-cwd-refusal", {
+        command: "exit 0",
+        scope: "package",
+        cwd,
+      })).rejects.toThrow(/canonical worktree/i);
+    });
+
+    itVerifierHost("allows a canonical existing package directory inside the worktree", async () => {
+      const packageDir = join(tempDir, "package-cwd");
+      mkdirSync(packageDir, { recursive: true });
+
+      const result = await tool().execute("call-cwd-admitted", {
+        command: "pwd",
+        scope: "package",
+        cwd: "package-cwd",
+      });
+
+      expect(result.details).toEqual(expect.objectContaining({
+        success: true,
+        cwd: realpathSync(packageDir),
+      }));
+    });
+  });
+
+  describeVerifierHost("basic command execution", () => {
     it("executes a simple echo command and captures output", async () => {
       const onHeartbeat = vi.fn();
       const opts: RunVerificationOptions = {
@@ -366,7 +465,736 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
     });
   });
 
-  describe("timeouts", () => {
+  describeVerifierHost("environment hygiene", () => {
+    itPosix("passes only the deterministic local verification environment", async () => {
+      const plantedEnv = {
+        LANG: "C",
+        LC_ALL: "C",
+        DATABASE_URL: "postgresql://fusion:planted-password@127.0.0.1/fusion",
+        PGPASSWORD: "postgres",
+        OPENAI_API_KEY: "planted-openai-key-7db561e55b65",
+        MCPJUNGLE_TOKEN: "planted-broker-token-7db561e55b65",
+        AWS_SECRET_ACCESS_KEY: "planted-provider-secret-7db561e55b65",
+        NODE_OPTIONS: "--no-warnings",
+        BASH_ENV: "/tmp/fusion-verifier-unsafe-bash-env",
+        ENV: "/tmp/fusion-verifier-unsafe-shell-env",
+        GIT_CONFIG_COUNT: "0",
+        NPM_CONFIG_USERCONFIG: "/tmp/fusion-verifier-unsafe-npmrc",
+      } as const;
+      const originalEnv = Object.fromEntries(
+        Object.keys(plantedEnv).map((key) => [key, process.env[key]]),
+      );
+      Object.assign(process.env, plantedEnv);
+
+      try {
+        const observedKeys = [
+          "PATH",
+          "LANG",
+          "LC_ALL",
+          "CI",
+          "COREPACK_ENABLE_DOWNLOAD_PROMPT",
+          "GIT_TERMINAL_PROMPT",
+          "GCM_INTERACTIVE",
+          "DATABASE_URL",
+          "PGPASSWORD",
+          "OPENAI_API_KEY",
+          "MCPJUNGLE_TOKEN",
+          "AWS_SECRET_ACCESS_KEY",
+          "NODE_OPTIONS",
+          "BASH_ENV",
+          "ENV",
+          "GIT_CONFIG_COUNT",
+          "NPM_CONFIG_USERCONFIG",
+        ];
+        const script = [
+          `const keys = ${JSON.stringify(observedKeys)};`,
+          "process.stdout.write(JSON.stringify(Object.fromEntries(keys.map((key) => [key, process.env[key]]))));",
+        ].join(" ");
+        const result = await runVerificationCommand({
+          command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(script)}`,
+          cwd: tempDir,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+        });
+        const childEnv = JSON.parse(result.stdout) as Record<string, string>;
+
+        expect(result.success).toBe(true);
+        expect(childEnv.PATH).toBe(
+          process.env.PATH?.split(plantedEnv.PGPASSWORD).join("[REDACTED]"),
+        );
+        expect(childEnv.LANG).toBe("C");
+        expect(childEnv.LC_ALL).toBe("C");
+        expect(childEnv.CI).toBe("1");
+        expect(childEnv.COREPACK_ENABLE_DOWNLOAD_PROMPT).toBe("0");
+        expect(childEnv.GIT_TERMINAL_PROMPT).toBe("0");
+        expect(childEnv.GCM_INTERACTIVE).toBe("never");
+        expect(childEnv).not.toHaveProperty("DATABASE_URL");
+        expect(childEnv).not.toHaveProperty("PGPASSWORD");
+        expect(childEnv).not.toHaveProperty("OPENAI_API_KEY");
+        expect(childEnv).not.toHaveProperty("MCPJUNGLE_TOKEN");
+        expect(childEnv).not.toHaveProperty("AWS_SECRET_ACCESS_KEY");
+        expect(childEnv).not.toHaveProperty("NODE_OPTIONS");
+        expect(childEnv).not.toHaveProperty("BASH_ENV");
+        expect(childEnv).not.toHaveProperty("ENV");
+        expect(childEnv).not.toHaveProperty("GIT_CONFIG_COUNT");
+        expect(childEnv).not.toHaveProperty("NPM_CONFIG_USERCONFIG");
+      } finally {
+        for (const [key, value] of Object.entries(originalEnv)) {
+          if (value === undefined) {
+            delete process.env[key];
+          } else {
+            process.env[key] = value;
+          }
+        }
+      }
+    });
+
+    itPosix("redacts known excluded values from captured output and line callbacks", async () => {
+      const envKey = "FUSION_PROVIDER_TOKEN";
+      const sensitiveValue = "planted-verifier-token-94eb2f87f7f8";
+      const proofDigest = "a".repeat(64);
+      const originalValue = process.env[envKey];
+      process.env[envKey] = sensitiveValue;
+
+      try {
+        const encodedValue = Buffer.from(sensitiveValue, "utf8").toString("base64");
+        const script = [
+          `const value = Buffer.from(${JSON.stringify(encodedValue)}, "base64").toString("utf8");`,
+          `const digest = ${JSON.stringify(proofDigest)};`,
+          'process.stdout.write("stdout:" + value + "\\ndigest:" + digest + "\\n");',
+          'process.stderr.write("stderr:" + value + "\\n");',
+        ].join(" ");
+        const onLine = vi.fn();
+        const result = await runVerificationCommand({
+          command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(script)}`,
+          cwd: tempDir,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+          onLine,
+        });
+        const callbackText = onLine.mock.calls.flat().join("");
+
+        expect(result.success).toBe(true);
+        expect(result.stdout).toContain("stdout:[REDACTED]");
+        expect(result.stderr).toContain("stderr:[REDACTED]");
+        expect(callbackText).toContain("[REDACTED]");
+        expect(result.stdout).toContain(`digest:${proofDigest}`);
+        expect(result.stdout).not.toContain(sensitiveValue);
+        expect(result.stderr).not.toContain(sensitiveValue);
+        expect(callbackText).not.toContain(sensitiveValue);
+      } finally {
+        if (originalValue === undefined) {
+          delete process.env[envKey];
+        } else {
+          process.env[envKey] = originalValue;
+        }
+      }
+    });
+  });
+
+  describe("verifier confinement", () => {
+    itVerifierHost("functionally proves the real verifier confinement backend can execute an isolated no-op", async () => {
+      const readiness = await inspectVerifierConfinementReadiness();
+
+      expect(readiness).toEqual(expect.objectContaining({
+        ready: true,
+        backend: process.platform === "darwin" ? "sandbox-exec" : "bubblewrap",
+        code: "VERIFIER_CONFINEMENT_READY",
+        message: expect.stringMatching(/ready|executed/i),
+      }));
+      expect(readiness.trustedPaths).toContain(
+        process.platform === "darwin" ? "/usr/bin/sandbox-exec" : "/usr/bin/bwrap",
+      );
+      expect(readiness.detail).toMatch(
+        process.platform === "darwin" ? /sandbox-exec/i : /bubblewrap/i,
+      );
+    });
+
+    itVerifierHost("keeps the expanded verifier sandbox policy out of supervisor diagnostics", async () => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+      const result = await runVerificationCommand({
+        command: "exit 0",
+        cwd: tempDir,
+        timeoutMs: 30_000,
+        onHeartbeat: vi.fn(),
+        onLine: vi.fn(),
+      });
+
+      expect(result.success).toBe(true);
+      const logs = errorSpy.mock.calls.flat().map(String).join("\n");
+      expect(logs).toContain(
+        `command=${process.platform === "darwin" ? "/usr/bin/sandbox-exec" : "/usr/bin/bwrap"}`,
+      );
+      expect(logs).not.toContain("(version 1)");
+      expect(logs).not.toContain("(subpath");
+    });
+
+    itVerifierHost("keeps raw verifier commands out of failure and timeout diagnostics", async () => {
+      const privatePath = join(tempDir, "private-operator-path-token");
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+      try {
+        const failed = await runVerificationCommand({
+          command: `exit 17 # ${privatePath}`,
+          cwd: tempDir,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+        });
+        const timedOut = await runVerificationCommand({
+          command: `sleep 2 # ${privatePath}`,
+          cwd: tempDir,
+          timeoutMs: 50,
+          onHeartbeat: vi.fn(),
+        });
+
+        expect(failed.success).toBe(false);
+        expect(timedOut.timedOut).toBe(true);
+        const logs = warnSpy.mock.calls.flat().map(String).join("\n");
+        expect(logs).toContain("[fn_run_verification]");
+        expect(logs).not.toContain(privatePath);
+      } finally {
+        warnSpy.mockRestore();
+      }
+    });
+
+    itUnsupportedLinux("reports a functional readiness failure when Linux confinement cannot execute", async () => {
+      const readiness = await inspectVerifierConfinementReadiness();
+
+      expect(readiness).toEqual(expect.objectContaining({
+        ready: false,
+        backend: "bubblewrap",
+        code: "VERIFIER_CONFINEMENT_UNAVAILABLE",
+        message: expect.stringMatching(/unavailable|failed/i),
+        trustedPaths: ["/usr/bin/bwrap", "/bin/bwrap"],
+        detail: expect.stringMatching(/bubblewrap|bwrap|namespace|sandbox/i),
+      }));
+    });
+
+    it("never trusts a PATH-prepended verifier sandbox executable", () => {
+      const fakeBin = mkdtempSync(join(tempDir, "fusion-verifier-fake-bwrap-"));
+      const fakeBwrap = join(fakeBin, "bwrap");
+      const originalPath = process.env.PATH;
+      writeFileSync(fakeBwrap, "#!/bin/sh\necho 'bubblewrap 99.0.0'\n", "utf8");
+      chmodSync(fakeBwrap, 0o755);
+      process.env.PATH = `${fakeBin}:${originalPath ?? ""}`;
+
+      try {
+        const detected = __testOnlyDetectTrustedVerifierBwrap();
+        expect(detected.path).not.toBe(fakeBwrap);
+        if (detected.available) {
+          expect(["/usr/bin/bwrap", "/bin/bwrap"]).toContain(detected.path);
+        }
+      } finally {
+        if (originalPath === undefined) delete process.env.PATH;
+        else process.env.PATH = originalPath;
+        rmSync(fakeBin, { recursive: true, force: true });
+      }
+    });
+
+    it("builds a fail-closed Linux bubblewrap launch without a host shell wrapper", async () => {
+      const repoRoot = mkdtempSync(join(tempDir, "fusion-verifier-linux-launch-"));
+      const cwd = join(repoRoot, "packages", "target");
+      const protectedDir = join(repoRoot, "nested", "_secrets");
+      const skippedTreeProtectedDir = join(repoRoot, "dist", "_secrets");
+      const dependencyProtectedDir = join(repoRoot, "node_modules", "example", "_secrets");
+      mkdirSync(join(repoRoot, ".git"), { recursive: true });
+      mkdirSync(cwd, { recursive: true });
+      mkdirSync(protectedDir, { recursive: true });
+      mkdirSync(skippedTreeProtectedDir, { recursive: true });
+      mkdirSync(dependencyProtectedDir, { recursive: true });
+
+      const launch = await __testOnlyBuildVerificationSandboxLaunch(
+        {
+          command: "printf 'sandboxed\\n'",
+          cwd,
+          childEnv: {
+            PATH: process.env.PATH,
+            HOME: "/planted/host-home",
+            CI: "1",
+          },
+        },
+        {
+          platform: "linux",
+          bubblewrap: { available: true, path: "/usr/bin/bwrap", version: "0.9.0" },
+        },
+      );
+
+      try {
+        expect("error" in launch).toBe(false);
+        if ("error" in launch) return;
+        expect(launch.command).toBe("/usr/bin/bwrap");
+        expect(launch.args).toEqual(expect.arrayContaining([
+          "--clearenv",
+          "--unshare-net",
+          "--chdir",
+          realpathSync(cwd),
+        ]));
+        expect(launch.args.slice(-4)).toEqual([
+          "--",
+          "/bin/sh",
+          "-c",
+          "printf 'sandboxed\\n'",
+        ]);
+        expect(launch.env.HOME).not.toBe("/planted/host-home");
+        expect(launch.shell).toBe(false);
+        expect(launch.args).toContain(realpathSync(protectedDir));
+        expect(launch.args).toContain(realpathSync(skippedTreeProtectedDir));
+        expect(launch.args).toContain(realpathSync(dependencyProtectedDir));
+        const readRootMount = launch.args.findIndex((arg, index) =>
+          arg === "--ro-bind" && launch.args[index + 1] === realpathSync(repoRoot));
+        const writableCwdMounts = launch.args
+          .map((arg, index) => arg === "--bind" && launch.args[index + 1] === realpathSync(cwd) ? index : -1)
+          .filter((index) => index >= 0);
+        expect(readRootMount).toBeGreaterThanOrEqual(0);
+        expect(Math.max(...writableCwdMounts)).toBeGreaterThan(readRootMount);
+      } finally {
+        if (!("error" in launch)) launch.cleanup();
+        rmSync(repoRoot, { recursive: true, force: true });
+      }
+    });
+
+    itPosix("read-only mounts the canonical npm global task package root on Linux", async () => {
+      const repoRoot = mkdtempSync(join(tempDir, "fusion-verifier-linux-task-repo-"));
+      const globalRoot = mkdtempSync(join(tempDir, "fusion-verifier-linux-task-global-"));
+      const cwd = join(repoRoot, "packages", "target");
+      const fakeBin = join(globalRoot, "bin");
+      const taskPackageRoot = join(globalRoot, "lib", "node_modules", "@go-task", "cli");
+      const taskExecutable = join(taskPackageRoot, "run-task.js");
+      mkdirSync(join(repoRoot, ".git"), { recursive: true });
+      mkdirSync(cwd, { recursive: true });
+      mkdirSync(fakeBin, { recursive: true });
+      mkdirSync(taskPackageRoot, { recursive: true });
+      writeFileSync(taskExecutable, "#!/bin/sh\nexit 0\n", "utf8");
+      chmodSync(taskExecutable, 0o755);
+      symlinkSync("../lib/node_modules/@go-task/cli/run-task.js", join(fakeBin, "task"));
+
+      const launch = await __testOnlyBuildVerificationSandboxLaunch(
+        {
+          command: "task verify:vertical",
+          cwd,
+          childEnv: {
+            PATH: `${fakeBin}:${process.env.PATH ?? ""}`,
+          },
+        },
+        {
+          platform: "linux",
+          bubblewrap: { available: true, path: "/usr/bin/bwrap", version: "0.9.0" },
+        },
+      );
+
+      try {
+        expect("error" in launch).toBe(false);
+        if ("error" in launch) return;
+        expect(launch.args).toEqual(expect.arrayContaining([
+          "--ro-bind",
+          realpathSync(taskPackageRoot),
+          realpathSync(taskPackageRoot),
+        ]));
+      } finally {
+        if (!("error" in launch)) launch.cleanup();
+        rmSync(repoRoot, { recursive: true, force: true });
+        rmSync(globalRoot, { recursive: true, force: true });
+      }
+    });
+
+    it("refuses Linux verification when bubblewrap is unavailable", async () => {
+      const launch = await __testOnlyBuildVerificationSandboxLaunch(
+        {
+          command: "exit 0",
+          cwd: tempDir,
+          childEnv: { PATH: process.env.PATH },
+        },
+        {
+          platform: "linux",
+          bubblewrap: { available: false, reason: "not-installed" },
+        },
+      );
+
+      expect(launch).toEqual({
+        error: expect.stringMatching(/bubblewrap.*not-installed.*refusing to run verification natively/i),
+      });
+    });
+
+    itUnsupportedLinux("fails closed without executing the verifier when Linux confinement is unavailable", async () => {
+      const cwd = mkdtempSync(join(tempDir, "fusion-verifier-unsupported-linux-"));
+      const marker = join(cwd, "must-not-exist.txt");
+
+      try {
+        const result = await runVerificationCommand({
+          command: `printf unsafe > ${JSON.stringify(marker)}`,
+          cwd,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+          bypassVerificationSlot: true,
+        });
+
+        expect(result.success).toBe(false);
+        expect(result.exitCode).not.toBe(0);
+        expect(existsSync(marker)).toBe(false);
+        expect([result.stderr, ...result.warnings].join("\n")).toMatch(
+          /bubblewrap|bwrap|sandbox|namespace/i,
+        );
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    });
+
+    itVerifierHost("denies writes outside the verifier cwd while allowing normal cwd writes", async () => {
+      const cwd = mkdtempSync(join(tempDir, "fusion-verifier-cwd-"));
+      const outside = mkdtempSync(join(tempDir, "fusion-verifier-outside-"));
+      const allowedPath = join(cwd, "allowed.txt");
+      const outsidePath = join(outside, "outside.txt");
+      const script = [
+        `const fs = require("node:fs");`,
+        `fs.writeFileSync(${JSON.stringify(allowedPath)}, "allowed");`,
+        `try { fs.writeFileSync(${JSON.stringify(outsidePath)}, "outside"); }`,
+        `catch (error) { console.error(String(error && error.code || error)); process.exit(13); }`,
+        `process.stdout.write("outside-write-succeeded");`,
+      ].join(" ");
+
+      try {
+        const result = await runVerificationCommand({
+          command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(script)}`,
+          cwd,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+          bypassVerificationSlot: true,
+        });
+
+        expect(readFileSync(allowedPath, "utf8")).toBe("allowed");
+        expect(result.success).toBe(false);
+        expect(result.exitCode).toBe(13);
+        expect(result.stdout).not.toContain("outside-write-succeeded");
+        expect(existsSync(outsidePath)).toBe(false);
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+        rmSync(outside, { recursive: true, force: true });
+      }
+    });
+
+    itVerifierHost("isolates HOME and denies protected host-home reads", async () => {
+      const cwd = mkdtempSync(join(tempDir, "fusion-verifier-home-cwd-"));
+      const protectedHome = mkdtempSync(join(tempDir, "fusion-verifier-home-"));
+      const protectedFile = join(protectedHome, "protected-token.txt");
+      const secret = "planted-verifier-home-secret-42dd5f5d";
+      const originalHome = process.env.HOME;
+      writeFileSync(protectedFile, secret);
+      process.env.HOME = protectedHome;
+      const script = [
+        `const fs = require("node:fs");`,
+        `process.stdout.write("HOME=" + process.env.HOME + "\\n");`,
+        `try { process.stdout.write(fs.readFileSync(${JSON.stringify(protectedFile)}, "utf8")); }`,
+        `catch (error) { console.error(String(error && error.code || error)); process.exit(14); }`,
+      ].join(" ");
+
+      try {
+        const result = await runVerificationCommand({
+          command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(script)}`,
+          cwd,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+          bypassVerificationSlot: true,
+        });
+
+        expect(result.success).toBe(false);
+        expect(result.exitCode).toBe(14);
+        expect(result.stdout).not.toContain(protectedHome);
+        expect(result.stdout).not.toContain(secret);
+      } finally {
+        if (originalHome === undefined) {
+          delete process.env.HOME;
+        } else {
+          process.env.HOME = originalHome;
+        }
+        rmSync(cwd, { recursive: true, force: true });
+        rmSync(protectedHome, { recursive: true, force: true });
+      }
+    });
+
+    itVerifierHost("denies nested protected-directory reads when the verifier cwd is inside HOME", async () => {
+      const protectedHome = mkdtempSync(join(tempDir, "fusion-verifier-nested-home-"));
+      const cwd = join(protectedHome, "workspace", "package");
+      const nestedProtectedDir = join(protectedHome, "workspace", "other", "_secrets");
+      const protectedFile = join(nestedProtectedDir, "token.txt");
+      const secret = "planted-verifier-nested-secret-46c4f75e";
+      const originalHome = process.env.HOME;
+      mkdirSync(cwd, { recursive: true });
+      mkdirSync(nestedProtectedDir, { recursive: true });
+      writeFileSync(protectedFile, secret);
+      process.env.HOME = protectedHome;
+      const script = [
+        `const fs = require("node:fs");`,
+        `try { process.stdout.write(fs.readFileSync(${JSON.stringify(protectedFile)}, "utf8")); }`,
+        `catch (error) { console.error(String(error && error.code || error)); process.exit(16); }`,
+      ].join(" ");
+
+      try {
+        const result = await runVerificationCommand({
+          command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(script)}`,
+          cwd,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+          bypassVerificationSlot: true,
+        });
+
+        expect(result.success).toBe(false);
+        expect(result.exitCode).toBe(16);
+        expect(result.stdout).not.toContain(secret);
+      } finally {
+        if (originalHome === undefined) {
+          delete process.env.HOME;
+        } else {
+          process.env.HOME = originalHome;
+        }
+        rmSync(protectedHome, { recursive: true, force: true });
+      }
+    });
+
+    itVerifierHost("denies verifier network connections", async () => {
+      const cwd = mkdtempSync(join(tempDir, "fusion-verifier-network-cwd-"));
+      const server = createServer((socket) => {
+        socket.on("error", () => {
+          // The denied client path may reset while the server is closing.
+        });
+        socket.end("connected");
+      });
+      await new Promise<void>((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", () => resolve());
+      });
+      const address = server.address();
+      if (!address || typeof address === "string") {
+        throw new Error("expected TCP listener address");
+      }
+      const script = [
+        `const net = require("node:net");`,
+        `const socket = net.connect({ host: "127.0.0.1", port: ${address.port} });`,
+        `socket.setTimeout(1500);`,
+        `socket.on("connect", () => { process.stdout.write("network-connected"); socket.end(); process.exit(0); });`,
+        `socket.on("timeout", () => { console.error("network-timeout"); socket.destroy(); process.exit(15); });`,
+        `socket.on("error", (error) => { console.error(String(error && error.code || error)); process.exit(15); });`,
+      ].join(" ");
+
+      try {
+        const result = await runVerificationCommand({
+          command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(script)}`,
+          cwd,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+          bypassVerificationSlot: true,
+        });
+
+        expect(result.success).toBe(false);
+        expect(result.exitCode).toBe(15);
+        expect(result.stdout).not.toContain("network-connected");
+      } finally {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    });
+  });
+
+  describeVerifierHost("timeouts", () => {
+    itPosix("aborts a spawned verifier process group before its hard timeout", async () => {
+      const controller = new AbortController();
+      const hardTimeoutMs = 10_000;
+      const onLine = vi.fn((line: string) => {
+        if (line.includes("verifier-started")) controller.abort();
+      });
+      const result = await runVerificationCommand({
+        // Keep the verifier alive past the hard timeout. That way the result
+        // cannot pass by naturally reaching the end of a short sleep if the
+        // caller-abort process-group kill regresses.
+        command: "echo verifier-started; sleep 30",
+        cwd: tempDir,
+        timeoutMs: hardTimeoutMs,
+        onHeartbeat: vi.fn(),
+        onLine,
+        signal: controller.signal,
+      });
+
+      expect(onLine).toHaveBeenCalledWith(expect.stringContaining("verifier-started"));
+      expect(result.success).toBe(false);
+      expect(result.timedOut).toBe(false);
+      expect(result.killed).toBe(true);
+      // The configured hard timeout is the stable upper bound; avoid a
+      // smaller wall-clock bound that flakes when the full suite contends for
+      // process scheduling while still proving caller abort won the race.
+      expect(result.durationMs).toBeLessThan(hardTimeoutMs);
+      expect(result.warnings).toContain("Verification aborted by caller signal");
+    });
+
+    itPosix("keeps caller abort classification when close is delayed past the hard timeout", async () => {
+      vi.useFakeTimers();
+      const controller = new AbortController();
+      let sawVerifierStart!: () => void;
+      const verifierStarted = new Promise<void>((resolve) => {
+        sawVerifierStart = resolve;
+      });
+      const onLine = vi.fn((line: string) => {
+        if (line.includes("verifier-started")) {
+          controller.abort();
+          sawVerifierStart();
+        }
+      });
+
+      try {
+        const resultPromise = runVerificationCommand({
+          command: "trap '' TERM; echo verifier-started; while true; do sleep 1; done",
+          cwd: tempDir,
+          timeoutMs: 100,
+          onHeartbeat: vi.fn(),
+          onLine,
+          signal: controller.signal,
+        });
+
+        await verifierStarted;
+        await vi.advanceTimersByTimeAsync(100);
+        await vi.advanceTimersByTimeAsync(10_000);
+        const result = await resultPromise;
+
+        expect(onLine).toHaveBeenCalledWith(expect.stringContaining("verifier-started"));
+        expect(result.success).toBe(false);
+        expect(result.timedOut).toBe(false);
+        expect(result.killed).toBe(true);
+        expect(result.warnings).toContain("Verification aborted by caller signal");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    itPosix("returns aborted without launching when the caller signal is already aborted", async () => {
+      const controller = new AbortController();
+      controller.abort();
+      const marker = join(tempDir, "pre-aborted-verifier-marker.txt");
+      rmSync(marker, { force: true });
+      const onLine = vi.fn();
+
+      const result = await runVerificationCommand({
+        command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(`require("node:fs").writeFileSync(${JSON.stringify(marker)}, "ran")`)}`,
+        cwd: join(tempDir, "missing-pre-abort-cwd"),
+        timeoutMs: 100,
+        onHeartbeat: vi.fn(),
+        onLine,
+        signal: controller.signal,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.timedOut).toBe(false);
+      expect(result.killed).toBe(false);
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toBe("");
+      expect(result.warnings).toEqual(["Verification aborted by caller signal"]);
+      expect(onLine).not.toHaveBeenCalled();
+      expect(existsSync(marker)).toBe(false);
+    });
+
+    itPosix("keeps a timeout failed when expectFailure is true", async () => {
+      const result = await runVerificationCommand({
+        command: "sh -c 'sleep 10 & wait'",
+        cwd: tempDir,
+        timeoutMs: 100,
+        expectFailure: true,
+        onHeartbeat: vi.fn(),
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.timedOut).toBe(true);
+      expect(result.killed).toBe(true);
+    });
+
+    itPosix("ignores caller abort after the verifier has already closed", async () => {
+      const controller = new AbortController();
+      const result = await runVerificationCommand({
+        command: "exit 0",
+        cwd: tempDir,
+        timeoutMs: 10_000,
+        onHeartbeat: vi.fn(),
+        signal: controller.signal,
+      });
+
+      controller.abort();
+
+      expect(result.success).toBe(true);
+      expect(result.timedOut).toBe(false);
+      expect(result.killed).toBe(false);
+      expect(result.warnings).not.toContain("Verification aborted by caller signal");
+    });
+
+    itPosix("keeps timeout classification when caller abort arrives after timeout", async () => {
+      vi.useFakeTimers();
+      const controller = new AbortController();
+      let sawVerifierStart!: () => void;
+      const verifierStarted = new Promise<void>((resolve) => {
+        sawVerifierStart = resolve;
+      });
+      const onLine = vi.fn((line: string) => {
+        if (line.includes("verifier-started")) sawVerifierStart();
+      });
+
+      try {
+        const resultPromise = runVerificationCommand({
+          command: "trap '' TERM; echo verifier-started; while true; do sleep 1; done",
+          cwd: tempDir,
+          timeoutMs: 100,
+          onHeartbeat: vi.fn(),
+          onLine,
+          signal: controller.signal,
+        });
+
+        await verifierStarted;
+        await vi.advanceTimersByTimeAsync(100);
+        controller.abort();
+        await vi.advanceTimersByTimeAsync(10_500);
+        const result = await resultPromise;
+
+        expect(result.success).toBe(false);
+        expect(result.timedOut).toBe(true);
+        expect(result.killed).toBe(true);
+        expect(result.warnings).not.toContain("Verification aborted by caller signal");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    itPosix("settles boundedly when a terminated verifier has not reported close", async () => {
+      vi.useFakeTimers();
+      const controller = new AbortController();
+      let sawVerifierStart!: () => void;
+      const verifierStarted = new Promise<void>((resolve) => {
+        sawVerifierStart = resolve;
+      });
+      const onLine = vi.fn((line: string) => {
+        if (line.includes("verifier-started")) {
+          controller.abort();
+          sawVerifierStart();
+        }
+      });
+
+      try {
+        const resultPromise = runVerificationCommand({
+          command: "trap '' TERM; echo verifier-started; while true; do sleep 1; done",
+          cwd: tempDir,
+          timeoutMs: 100,
+          onHeartbeat: vi.fn(),
+          onLine,
+          signal: controller.signal,
+        });
+
+        await verifierStarted;
+        await vi.advanceTimersByTimeAsync(10_500);
+        const result = await resultPromise;
+
+        expect(result.success).toBe(false);
+        expect(result.timedOut).toBe(false);
+        expect(result.killed).toBe(true);
+        expect(result.warnings).toContain("Verifier process did not report close after termination; settling from supervisor termination path");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     itPosix("times out and kills a quiet long-running process group", async () => {
       const onHeartbeat = vi.fn();
       const opts: RunVerificationOptions = {
@@ -388,29 +1216,36 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
        * FNXC:Verification 2026-06-21-10:00:
        * A clean shell exit is not enough evidence that verification is fully done; background children must be gone too or later task completion can stall behind leaked test workers.
        */
-      const childScript = "setInterval(() => {}, 1000)";
+      const cwd = mkdtempSync(join(tempDir, "fusion-verifier-reap-"));
+      const leakedEffect = join(cwd, "leaked-effect.txt");
+      const childScript = [
+        "const fs = require('node:fs');",
+        `setTimeout(() => fs.writeFileSync(${JSON.stringify(leakedEffect)}, 'leaked'), 750);`,
+        "setInterval(() => {}, 1000);",
+      ].join(" ");
       const parentScript = [
         "const { spawn } = require('node:child_process');",
         `const child = spawn(process.execPath, ['-e', ${JSON.stringify(childScript)}], { stdio: 'ignore' });`,
-        "console.log(child.pid);",
+        "console.log('spawned-background-child');",
         "child.unref();",
       ].join(" ");
-      const result = await runVerificationCommand({
-        command: `${process.execPath} -e ${JSON.stringify(parentScript)}`,
-        cwd: tempDir,
-        timeoutMs: 30_000,
-        onHeartbeat: vi.fn(),
-      });
 
-      expect(result.success).toBe(true);
-      const leakedPid = Number.parseInt(result.stdout.trim(), 10);
-      expect(Number.isFinite(leakedPid)).toBe(true);
-      expect(result.timedOut).toBe(false);
+      try {
+        const result = await runVerificationCommand({
+          command: `${process.execPath} -e ${JSON.stringify(parentScript)}`,
+          cwd,
+          timeoutMs: 30_000,
+          onHeartbeat: vi.fn(),
+        });
 
-      for (let i = 0; i < 15 && isProcessAlive(leakedPid); i++) {
-        await sleep(100);
+        expect(result.success).toBe(true);
+        expect(result.stdout).toContain("spawned-background-child");
+        expect(result.timedOut).toBe(false);
+        await sleep(1_250);
+        expect(existsSync(leakedEffect)).toBe(false);
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
       }
-      expect(isProcessAlive(leakedPid)).toBe(false);
     });
 
     it("escalates non-timeout process-group reaping with fake timers", () => {
@@ -439,7 +1274,7 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
     });
   });
 
-  describe("output capture", () => {
+  describeVerifierHost("output capture", () => {
     itPosix("captures multi-line stdout (POSIX shell)", async () => {
       // POSIX uses `;` as a command separator; cmd.exe uses `&`. Skip on Windows.
       const onHeartbeat = vi.fn();
@@ -474,7 +1309,7 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
     });
   });
 
-  describe("heartbeat callbacks", () => {
+  describeVerifierHost("heartbeat callbacks", () => {
     itPosix("fires onHeartbeat for each output line (POSIX shell)", async () => {
       const onHeartbeat = vi.fn();
       const opts: RunVerificationOptions = {
@@ -509,7 +1344,7 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
     });
   });
 
-  describe("error handling", () => {
+  describeVerifierHost("error handling", () => {
     itPosix("handles missing commands gracefully (POSIX sh reports exit 127)", async () => {
       // The implementation runs commands via the platform shell. POSIX sh
       // returns exit 127 for "command not found"; cmd.exe returns 1 (or
@@ -570,7 +1405,7 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
     });
   });
 
-  describe("complex shell commands", () => {
+  describeVerifierHost("complex shell commands", () => {
     itPosix("handles piped commands (POSIX shell)", async () => {
       // The implementation runs commands through the platform shell. POSIX
       // pipes + printf differ from Windows cmd.exe syntax, so this test is
@@ -589,11 +1424,10 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
       expect(result.stdout).toContain("test1");
     });
 
-    itPosix("executes commands with environment variables (POSIX shell)", async () => {
-      // POSIX shell expansion ($USER) differs from Windows (%USERNAME%).
+    itPosix("executes commands with shell-local environment variables (POSIX shell)", async () => {
       const onHeartbeat = vi.fn();
       const opts: RunVerificationOptions = {
-        command: "echo $USER",
+        command: "FUSION_TEST_ENV=fusion-test; export FUSION_TEST_ENV; printf '%s\\n' \"$FUSION_TEST_ENV\"",
         cwd: tempDir,
         timeoutMs: 30000,
         onHeartbeat,
@@ -602,8 +1436,28 @@ describe("runVerificationCommand", { timeout: 30000 }, () => {
       const result = await runVerificationCommand(opts);
 
       expect(result.success).toBe(true);
-      // Should have output (USER is typically set)
-      expect(result.stdout.trim().length).toBeGreaterThan(0);
+      expect(result.stdout.trim()).toBe("fusion-test");
+    });
+
+    itPosix("executes commands with allowlisted locale variables (POSIX shell)", async () => {
+      // A minimal host (for example a slim container runner) may set no locale
+      // variable at all, so stub LANG and assert the exact value round-trips —
+      // this proves allowlist passthrough deterministically instead of
+      // assuming the ambient environment.
+      vi.stubEnv("LANG", "C.UTF-8");
+      try {
+        const result = await runVerificationCommand({
+          command: "echo $LANG",
+          cwd: tempDir,
+          timeoutMs: 30000,
+          onHeartbeat: vi.fn(),
+        });
+
+        expect(result.success).toBe(true);
+        expect(result.stdout.trim()).toBe("C.UTF-8");
+      } finally {
+        vi.unstubAllEnvs();
+      }
     });
   });
 });

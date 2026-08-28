@@ -1,5 +1,6 @@
 // port-4040-allowlist: this file embeds the "never kill port 4040" rule in the executor prompt.
-import { exec, execFile, execSync } from "node:child_process";
+import { exec, execFile } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
 import { promisify } from "node:util";
 import { setImmediate as setImmediateCb } from "node:timers";
 
@@ -9,24 +10,56 @@ const execFileAsync = promisify(execFile);
 
 const WORKFLOW_THINKING_LEVEL_SET: ReadonlySet<string> = new Set(THINKING_LEVELS);
 
-import { basename, delimiter, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
-import { existsSync, lstatSync, realpathSync } from "node:fs";
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve as resolvePath } from "node:path";
+import { existsSync, lstatSync, realpathSync, statSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import type { TaskStore, Task, TaskDetail, TaskTokenUsage, StepStatus, Settings, WorkflowStep, MissionStore, AsyncMissionStore, Slice, AgentState, AgentCapability, RunMutationContext, AgentHeartbeatConfig, Agent, AgentMemoryInclusionMode, ProjectSettings, MergeResult, WorkflowIrNode, WorkflowIrNodeKind, WorkflowStepResult as CoreWorkflowStepResult, ThinkingLevel } from "@fusion/core";
 import { getUnmetSchedulingDependencies } from "./scheduler.js";
-import { RetryStormError, serializeRetryStormError, evaluateCompletedPromotionFailureProvenance, evaluateSkipBypassTaint, resolveWorkflowIrForTask, resolveCompleteColumn, resolveMergeOrchestrationColumn, resolveReboundTarget, resolveColumnAgentBinding, resolveEffectiveAgent, instanceNodeId, getWorkflowExtensionRegistry, getBuiltinWorkflow, parseNoOpCompletionMarker, allowsAutoMergeProcessing, resolveEffectiveAutoMerge, isLiveSharedBranchGroupMemberIntegration, resolveMaxAutoMergeRetries, resolveMaxConsecutiveToolFailureRetries, resolveConsecutiveToolFailureRetryBackoffMs, resolveConsecutiveToolFailureThreshold, resolveExecutorEscalationTarget, resolveOptionalStepRevisionBudget, resolveOptionalReviewRevisionBudget, COMPLETION_SUMMARY_NODE_ID, upsertWorkflowStepResult, AWAITING_APPROVAL_PAUSE_REASON, THINKING_LEVELS, ACTIVE_WORKFLOW_WORK_ITEM_STATES, AgentStore, resolveExecutorFallbackModel } from "@fusion/core";
+import { CCC_EFFECT_RECEIPT_CONTRACT } from "@fusion/core";
+import { RetryStormError, TaskDeletedError, serializeRetryStormError, evaluateCompletedPromotionFailureProvenance, evaluateSkipBypassTaint, resolveWorkflowIrForTask, resolveCompleteColumn, resolveMergeOrchestrationColumn, resolveReboundTarget, resolveColumnAgentBinding, resolveEffectiveAgent, instanceNodeId, getWorkflowExtensionRegistry, getBuiltinWorkflow, parseNoOpCompletionMarker, allowsAutoMergeProcessing, resolveEffectiveAutoMerge, isLiveSharedBranchGroupMemberIntegration, resolveMaxAutoMergeRetries, resolveMaxConsecutiveToolFailureRetries, resolveConsecutiveToolFailureRetryBackoffMs, resolveConsecutiveToolFailureThreshold, resolveExecutorEscalationTarget, resolveOptionalStepRevisionBudget, resolveOptionalReviewRevisionBudget, COMPLETION_SUMMARY_NODE_ID, upsertWorkflowStepResult, AWAITING_APPROVAL_PAUSE_REASON, THINKING_LEVELS, ACTIVE_WORKFLOW_WORK_ITEM_STATES, AgentStore, resolveExecutorFallbackModel } from "@fusion/core";
 import { finalizeProvenAutoMergeTask } from "./auto-merge-finalization.js";
 import { mergeEffectiveSettings } from "./effective-settings.js";
 import { generateFeatureVideo, type GenerateFeatureVideoOptions } from "./review-artifacts/feature-video.js";
 import { moveTaskToReplanColumn, resolveReplanTargetColumn } from "./replan-target.js";
 import type { TaskStep, WorkflowIr, WorkflowFieldDefinition, WorkflowColumnAgent, EffectiveAgentInput, WorkflowWorkEngineDispatchResult, WorkflowWorkItem } from "@fusion/core";
 import { WorkflowGraphTaskRunner, type WorkflowGraphTaskRunResult, type WorkflowColumnBoundaryHooks } from "./workflow-graph-task-runner.js";
+import {
+  isCccCampaignTask,
+  isImportedCccCampaignTask,
+  isImportedCccCampaignWorkItem,
+} from "./ccc-campaign-routing.js";
+import { EngineError, PermanentError } from "./engine-errors.js";
+import {
+  CCC_CAMPAIGN_REQUEST_BUDGET_EXHAUSTED_CODE,
+  CCC_PRD_EXECUTION_PROMPT_V1_SCHEMA_VERSION,
+  CCC_PRD_EXECUTION_PROMPT_V2_SCHEMA_VERSION,
+} from "@fusion/core";
+import { matchesCccCampaignMergeControl, resolveCccCampaignMergeCustody } from "./ccc-campaign-merge-control.js";
+import {
+  requireCccCampaignLiveExecutionApproval,
+  requireCccCampaignMergeApproval,
+} from "./ccc-campaign-product-control.js";
+import {
+  assertCccCampaignRejectedTurnCustody,
+  assertCccCampaignRequiredCommitCandidate,
+  CCC_CAMPAIGN_REQUIRED_COMMIT_REFUSED_CODE,
+  enforceCccCampaignRequiredCommitAfterNode,
+} from "./ccc-campaign-required-commit.js";
+import {
+  createCccCampaignReadyTool,
+  fingerprintCccCampaignAllowedCandidate,
+  renderCccCampaignRepairFeedback,
+  resolveCccCampaignReadyTimeoutMs,
+  verifyCccCampaignReadyCandidate,
+} from "./ccc-campaign-ready.js";
+import type { CccCampaignReadyCommitHandoff } from "./ccc-campaign-ready.js";
+import { decideCccPhaseTransition } from "./ccc-phase-machine.js";
 import { createStoreIrPinPersistence, type WorkflowIrPinStoreSurface } from "./workflow-column-boundary.js";
 import { ensureWorkflowCompletionSummary } from "./workflow-completion-summary.js";
 import { createCodeNodeRunner } from "./code-node-runner.js";
 import { getTaskReviewCheckoutPath, resolveReviewCheckoutCwd } from "./review-checkout.js";
 import { getActiveNotificationService } from "./notifier.js";
-import type { ParseStepsHandlerDeps, CodeNodeRunner } from "./workflow-node-handlers.js";
+import type { ParseStepsHandlerDeps, CodeNodeRunner, WorkflowCustomNodeRunner } from "./workflow-node-handlers.js";
 import type { WorkflowBranchPersistence, WorkflowBranchRunState } from "./workflow-graph-branches.js";
 import type {
   WorkflowStepInstancePersistence,
@@ -43,12 +76,20 @@ import {
 } from "./workflow-node-handlers.js";
 import {
   MERGE_REGION_KINDS,
+  CCC_BRANCH_PERSISTENCE_FAILURE_CONTEXT_KEY,
+  CCC_RETRY_ATTEMPT_CONTEXT_KEY,
+  CCC_RETRY_CLASSIFICATION_CONTEXT_KEY,
   PLAN_REVIEW_PROVIDER_FAILURE_HOLD_VALUE,
   WORKFLOW_DRIFT_PARK_CONTEXT_KEY,
   WORKFLOW_NODE_ENGINE_PAUSE_ABORT_KIND,
   WORKFLOW_OPTIONAL_GROUP_CONTEXT_KEY,
 } from "./workflow-graph-executor.js";
-import type { WorkflowNodePreparationRequirement, WorkflowNodeResult } from "./workflow-graph-executor.js";
+import type {
+  WorkflowGraphExecutorDeps,
+  WorkflowNodeExecutionContext,
+  WorkflowNodePreparationRequirement,
+  WorkflowNodeResult,
+} from "./workflow-graph-executor.js";
 import { workflowNodeRequiresWorktree } from "./workflow-node-execution-needs.js";
 import type {
   AuditPrimitiveInput,
@@ -60,6 +101,11 @@ import { createWorkflowRuntimePrimitiveProvider } from "./workflow-runtime-primi
 import { WorkflowCustomNodeExecutionService } from "./workflow-custom-node-execution.js";
 import { WorkflowReviewService } from "./workflow-review-service.js";
 import { WorkflowPlanningService } from "./workflow-planning-service.js";
+import {
+  createCccCampaignProviderAttemptBinding,
+  requireCccCampaignWorkItemLeaseOwner,
+} from "./ccc-campaign-provider-controller.js";
+import type { WorkflowNodeProviderControllerResolverInput } from "./workflow-graph-executor.js";
 import {
   buildPlanVerifiedMessage,
   buildReviewUnavailableMessage,
@@ -91,10 +137,21 @@ import {
   VERIFICATION_LOG_MAX_CHARS,
   type VerificationResult,
 } from "./verification-utils.js";
+import {
+  ensureCccCampaignJoinBaseBranch,
+  type CccCampaignJoinBasePredecessor,
+} from "./ccc-campaign-join-base.js";
 import { canonicalFusionBranchName, canonicalStepInstanceBranchName, generateWorktreeName, resolveTaskWorkingBranch } from "./worktree-names.js";
 import { resolveTaskWorktreePath, resolveWorktreesDir } from "./worktree-paths.js";
 import { Type, type Static } from "@earendil-works/pi-ai";
-import { describeModel, formatModelMarkerDetails, promptWithFallback, compactSessionContext } from "./pi.js";
+import {
+  CCC_AWAIT_OWNED_TRANSPORT_CLOSURE,
+  describeModel,
+  formatModelMarkerDetails,
+  isCccCampaignDiscoveryToolCall,
+  promptWithFallback,
+  compactSessionContext,
+} from "./pi.js";
 import { buildAgentGatedActionSummary } from "./permanent-agent-gating.js";
 import { accumulateSessionTokenUsage, captureSessionTokenBaseline, mergeTokenUsagePerModel, resetSessionTokenBaseline } from "./session-token-usage.js";
 import { finalizePlanningSegment, startPlanningSegment } from "@fusion/core";
@@ -110,6 +167,7 @@ import {
 } from "./agent-session-helpers.js";
 import { buildSessionSkillContext } from "./session-skill-context.js";
 import { resolveMcpServersForStore } from "./mcp-resolution.js";
+import { CCC_FUSION_PROFILE } from "./cli-agent/ccc-subscription-policy.js";
 import { proseSignalsClearApproval, extractJsonObjectCandidates, type ReviewVerdict, type ReviewResult } from "./reviewer.js";
 import { buildUserCommentsPromptSection, selectUserCommentsForAgentContext } from "./agent-user-comments.js";
 import { resolveSandboxBackend } from "./sandbox/index.js";
@@ -139,17 +197,37 @@ import {
 } from "./active-session-registry.js";
 // CLI Agent Executor (U7): task ↔ CLI session orchestration seam.
 import {
-  CliTaskSession,
   launchCliTaskSession,
   killLiveTaskSessions,
   type CliTaskOutcome,
+  type CliTaskSession,
   type ResolvedCliExecutorConfig,
 } from "./cli-agent/task-session.js";
 import type { CliSessionManager } from "./cli-agent/session-manager.js";
-import { CliConcurrencyLimitError } from "./cli-agent/session-manager.js";
+import { CliConcurrencyLimitError, DEFAULT_CLI_CANCELLATION_TIMEOUT_MS } from "./cli-agent/session-manager.js";
 import type { TelemetryHub } from "./cli-agent/telemetry-hub.js";
 import type { CliAdapterRegistry } from "./cli-agent/adapter.js";
-import type { CliSessionStore } from "@fusion/core";
+import {
+  assertCanonicalCccNativeCliText,
+  assertCanonicalCccNativeCliTurnKey,
+  buildCccNativeCliSessionPolicy,
+  CCC_NATIVE_CLI_DISPATCH_KEY,
+  CCC_NATIVE_CLI_OBSERVER_ID,
+  CCC_NATIVE_CLI_PRE_PROVIDER_OBSERVER_ID,
+  CCC_NATIVE_CLI_TRANSPORT,
+  CccNativeCliBindingRefusedError,
+  type CccNativeCliBindingResolver,
+  type CccNativeCliBinding,
+  type CccNativeCliRoute,
+  validateCccNativeCliBinding,
+  validateCccNativeCliHoldScope,
+  validateCccNativeCliHeldClosureReceipt,
+  validateCccNativeCliObservation,
+  validateCccNativeCliPermitScope,
+  validateCccNativeCliTerminalScope,
+  restoreCccNativeCliHeldClosureReceipt,
+} from "./cli-agent/ccc-native-cli-binding.js";
+import type { CccProviderAttemptScope, CliSession, CliSessionStore } from "@fusion/core";
 import {
   StaleWorktreeIndexLockError,
   classifyStaleLock,
@@ -157,6 +235,79 @@ import {
   tryRemoveStaleLock,
 } from "./worktree-stale-lock.js";
 import { parseStaleRegistrationPath, recoverStaleRegistration } from "./worktree-stale-registration.js";
+
+enum CccNativeCliPreProviderPhase {
+  McpResolution = "mcp-resolution",
+  PriorSessionKill = "prior-session-kill",
+  Launch = "launch",
+  PtyCapacity = "pty-capacity",
+}
+
+function createCccNativeCliPreProviderEvidenceDigest(
+  phase: CccNativeCliPreProviderPhase,
+  permitScope: CccProviderAttemptScope,
+  binding: CccNativeCliBinding,
+): string {
+  return createHash("sha256").update(JSON.stringify({
+    version: 1,
+    phase,
+    permit: {
+      attemptKey: permitScope.attemptKey,
+      controllerToken: permitScope.controllerToken,
+      taskId: permitScope.taskId,
+      turnKey: permitScope.turnKey,
+      dispatchKey: permitScope.dispatchKey,
+    },
+    binding: {
+      authorityBindingHash: binding.authorityBindingHash,
+    },
+  })).digest("hex");
+}
+
+function selectCccNativeCliHeldClosureReceipt(
+  store: Pick<CliSessionStore, "listByTask">,
+  scope: CccProviderAttemptScope,
+  binding: CccNativeCliBinding,
+  adapterId: string,
+  worktreePath: string,
+) {
+  const matches = store.listByTask(scope.taskId).filter((session) => {
+    const posture = session.autonomyPosture;
+    return session.taskId === scope.taskId
+      && session.purpose === "execute"
+      && session.adapterId === adapterId
+      && session.worktreePath === worktreePath
+      && session.agentState === "needsAttention"
+      && session.terminationReason === null
+      && posture?.cccNativeCliOneShot === true
+      && posture.cccProviderAttemptKey === scope.attemptKey
+      && posture.cccProviderAttemptControllerToken === scope.controllerToken
+      && posture.cccControllerGeneration === scope.controllerToken
+      && posture.cccControllerFenced === false
+      && posture.cccAuthorityBindingHash === binding.authorityBindingHash
+      && posture.cccNativeCliTurnKey === scope.turnKey
+      && posture.cccNativeCliDispatchKey === scope.dispatchKey
+      && posture.cccNativeCliClosureState === "held-closed";
+  });
+  if (matches.length !== 1) {
+    throw new CccNativeCliBindingRefusedError(
+      `CCC native CLI dispatched-unknown restart requires exactly one durable held-closed session receipt; found ${matches.length}. The provider request was not replayed; inspect campaign status and explicitly settle or stop the campaign.`,
+    );
+  }
+  const session = matches[0]!;
+  return restoreCccNativeCliHeldClosureReceipt(
+    session.autonomyPosture?.cccNativeCliHeldClosureEvidence,
+    {
+      sessionId: session.id,
+      attemptKey: scope.attemptKey,
+      controllerToken: scope.controllerToken,
+      taskId: scope.taskId,
+      authorityBindingHash: binding.authorityBindingHash,
+      turnKey: scope.turnKey,
+      dispatchKey: CCC_NATIVE_CLI_DISPATCH_KEY,
+    },
+  );
+}
 import {
   BranchConflictError,
   BranchCrossContaminationError,
@@ -207,7 +358,12 @@ import {
   type RunTaskStepResult,
 } from "./step-runner.js";
 // FNXC:MergerUnification 2026-06-21-19:05: the foundation branch imported `acquireWorkspaceRepoWorktree` here but never used it in executor.ts (the agent tool wraps it via agent-tools.ts), which fails lint on the inherited base. Removed until master-plan U1 re-adds it together with its per-repo acquisition usage.
-import { acquireTaskWorktree, type AcquireTaskWorktreeResult } from "./worktree-acquisition.js";
+import {
+  acquireTaskWorktree,
+  assertCccCampaignEntryFrozenBaseCustody,
+  CCC_CAMPAIGN_FROZEN_BASE_REFUSED_CODE,
+  type AcquireTaskWorktreeResult,
+} from "./worktree-acquisition.js";
 import { resolveCapturedBaseCommitSha } from "./base-commit-capture.js";
 import { installTaskWorktreeIdentityGuard } from "./worktree-hooks.js";
 import {
@@ -551,14 +707,22 @@ function detectPendingReviewBlock(
   task: Task,
   _codeReviewVerdicts: Map<number, ReviewVerdict>,
 ): PendingReviewBlockResult {
-  const inProgressStepIndices: number[] = [];
+  const reviewableStepIndices: number[] = [];
   for (let stepIndex = 0; stepIndex < task.steps.length; stepIndex++) {
-    if (task.steps[stepIndex]?.status === "in-progress") {
-      inProgressStepIndices.push(stepIndex);
+    const status = task.steps[stepIndex]?.status;
+    /*
+     * The workflow graph re-parses PROMPT.md at run entry and projects an
+     * existing step back to `pending` before the implementation seam starts.
+     * A durable review request from the prior session still blocks that step;
+     * requiring `in-progress` here made the executor miss the request, burn all
+     * no-fn_task_done retries, and requeue instead of parking cleanly in review.
+     */
+    if (status === "pending" || status === "in-progress") {
+      reviewableStepIndices.push(stepIndex);
     }
   }
 
-  if (inProgressStepIndices.length === 0) {
+  if (reviewableStepIndices.length === 0) {
     return { blocked: false };
   }
 
@@ -567,7 +731,7 @@ function detectPendingReviewBlock(
     .map((entry) => entry.action?.trim())
     .filter((action): action is string => Boolean(action));
 
-  for (const stepIndex of inProgressStepIndices) {
+  for (const stepIndex of reviewableStepIndices) {
     const stepDisplay = stepIndex;
     const codeRequest = `code review requested for Step ${stepDisplay}`;
     const planRequest = `plan review requested for Step ${stepDisplay}`;
@@ -1632,6 +1796,8 @@ export interface TaskExecutorOptions {
    * PTY manager + telemetry hub + adapter registry + hook endpoint together.
    */
   cliAgentRuntime?: CliAgentRuntime;
+  /** Bound for a real AgentSession abort plus its owned CCC transport closure. */
+  cancellationTimeoutMs?: number;
 }
 
 /** Bundled CLI Agent Executor runtime dependencies (U7). */
@@ -1653,11 +1819,105 @@ export interface CliAgentRuntime {
   hookEndpointUrl: string;
   /** Optional override for the hook scratch-dir root (tests). */
   hookDirRoot?: string;
+  /** Host-owned fenced campaign CLI binding resolver. */
+  resolveCccNativeCliBinding?: CccNativeCliBindingResolver;
+}
+
+/**
+ * A CCC executor receipt ledger is reusable only for the exact task execution
+ * contract. Keeping this check at the production controller seam prevents a
+ * restarted controller from borrowing a different model, provider, worktree,
+ * or profile's effects merely because that task once had a CLI row.
+ */
+function matchesCccExecutorReceiptLedger(
+  session: CliSession,
+  taskId: string,
+  provider: string | undefined,
+  modelId: string | undefined,
+  worktreePath: string,
+  authority: unknown,
+): boolean {
+  return matchesCccExecutorReceiptLedgerPosture(session, taskId, provider, modelId, worktreePath)
+    && canonicalCccExecutionAuthorityJson(session.autonomyPosture?.cccExecutionAuthority ?? null) === canonicalCccExecutionAuthorityJson(authority);
+}
+
+function matchesCccExecutorReceiptLedgerPosture(
+  session: CliSession,
+  taskId: string,
+  provider: string | undefined,
+  modelId: string | undefined,
+  worktreePath: string,
+): boolean {
+  const posture = session.autonomyPosture;
+  return session.taskId === taskId
+    && session.adapterId === "pi"
+    && session.purpose === "execute"
+    && session.worktreePath === worktreePath
+    && posture?.cccFusionProfile === CCC_FUSION_PROFILE
+    && posture?.cccFusionProvider === provider
+    && posture?.cccFusionModel === modelId
+    && posture?.cccEffectReceiptContract === CCC_EFFECT_RECEIPT_CONTRACT;
+}
+
+function canonicalCccExecutionAuthorityJson(value: unknown, seen = new Set<object>()): string {
+  if (value === null || value === undefined) return "null";
+  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "boolean") return value ? "true" : "false";
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error("CCC execution authority must be JSON-serializable");
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) return `[${value.map((entry) => canonicalCccExecutionAuthorityJson(entry, seen)).join(",")}]`;
+  if (typeof value === "object") {
+    if (seen.has(value)) throw new Error("CCC execution authority must not be circular");
+    seen.add(value);
+    const serialized = `{${Object.entries(value)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${canonicalCccExecutionAuthorityJson(entry, seen)}`)
+      .join(",")}}`;
+    seen.delete(value);
+    return serialized;
+  }
+  throw new Error("CCC execution authority must be JSON-serializable");
+}
+
+function selectCccExecutorReceiptLedger(
+  store: Pick<CliSessionStore, "listByTask">,
+  taskId: string,
+  provider: string | undefined,
+  modelId: string | undefined,
+  worktreePath: string,
+  authority: unknown,
+): CliSession | undefined {
+  const matching = store.listByTask(taskId)
+    .filter((session) => matchesCccExecutorReceiptLedger(session, taskId, provider, modelId, worktreePath, authority))
+    .filter((session) => session.terminationReason === null && session.agentState !== "dead" && session.agentState !== "done")
+    .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  return matching[0];
+}
+
+function selectCccFencedEngineDeathLedger(
+  store: Pick<CliSessionStore, "listByTask">,
+  taskId: string,
+  provider: string | undefined,
+  modelId: string | undefined,
+  worktreePath: string,
+  authority: unknown,
+): CliSession | undefined {
+  return store.listByTask(taskId)
+    .filter((session) => matchesCccExecutorReceiptLedger(session, taskId, provider, modelId, worktreePath, authority))
+    .filter((session) => session.agentState === "dead" && session.terminationReason === "engineDeath")
+    .filter((session) => session.autonomyPosture?.cccControllerFenced === true)
+    .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))[0];
 }
 
 interface ActiveExecutorSessionState {
   session: AgentSession;
   seenSteeringIds: Set<string>;
+  /** One owned async disposal per execution generation. */
+  disposeCompletion?: Promise<void>;
+  /** Durable CCC record retained until abort, stream closure, and flush all confirm. */
+  cccDurableSession?: { store: CliSessionStore; sessionId: string; controllerToken: string };
   lastResolvedModelProvider?: string;
   lastResolvedModelId?: string;
   lastTaskModelProvider?: string | null;
@@ -1708,12 +1968,99 @@ docs/plans/2026-07-19-002-u5e-remaining-deletions-handoff.md.
 */
 export type GraphCompletionCallback = (info: { modifiedFiles: string[] }) => void;
 
+/** A cancellation did not confirm that the task-owned execution surface closed. */
+export class TaskCancellationAbortError extends Error {
+  constructor(
+    public readonly taskId: string,
+    public readonly surface: "agent-session" | "cli-agent-session",
+    public readonly code: "TASK_CANCELLATION_ABORT_FAILED" | "TASK_CANCELLATION_DISPOSE_FAILED" | "TASK_CANCELLATION_PERSISTENCE_FAILED" | "TASK_CANCELLATION_TIMEOUT",
+    options?: { cause?: unknown },
+  ) {
+    super(`Task cancellation could not close ${surface}: ${taskId}`, options);
+    this.name = "TaskCancellationAbortError";
+  }
+}
+
+const LOWER_HEX_SHA256_PATTERN = /^[0-9a-f]{64}$/u;
+
+/*
+FNXC:CccCampaignFastModeRefusal 2026-08-27-00:00:
+A sealed CCC campaign implementation node (isExactFencedCccCampaignImplementationNode)
+skipped by fast mode returns a success-shaped "workflow-step-skipped" result with no
+provider turn. The post-node required-commit fence then reports the misleading "no
+campaign-created commit" instead of the real cause. Fail closed and loud instead: refuse
+fast mode outright for sealed campaign implementation nodes before the generic
+prompt/script/gate skip can fire.
+*/
+const CCC_CAMPAIGN_FAST_MODE_REFUSED_CODE = "CCC_CAMPAIGN_FAST_MODE_REFUSED";
+
+function isExactFencedCccCampaignImplementationNode(
+  node: WorkflowIrNode,
+  execution: WorkflowNodeExecutionContext["execution"],
+): boolean {
+  const cfg = node.config;
+  if (!cfg || !execution?.executionFence) return false;
+  return node.kind === "prompt"
+    && Object.isFrozen(execution)
+    && Object.isFrozen(execution.executionFence)
+    && cfg.executor === "model"
+    && cfg.cccExecutionTransport === "pi"
+    && typeof cfg.cccPrdTaskId === "string"
+    && cfg.cccPrdTaskId.length > 0
+    && cfg.cccPrdTaskId === cfg.cccPrdTaskId.trim()
+    && cfg.cccPrdTaskId === execution.semanticTaskId
+    && typeof cfg.cccNativeTaskId === "string"
+    && cfg.cccNativeTaskId.length > 0
+    && cfg.cccNativeTaskId === cfg.cccNativeTaskId.trim()
+    && cfg.cccNativeTaskId === execution.nativeTaskId
+    && (
+      cfg.cccExecutionPromptSchema === CCC_PRD_EXECUTION_PROMPT_V1_SCHEMA_VERSION
+      || cfg.cccExecutionPromptSchema === CCC_PRD_EXECUTION_PROMPT_V2_SCHEMA_VERSION
+    )
+    && typeof cfg.cccExecutionPromptSha256 === "string"
+    && LOWER_HEX_SHA256_PATTERN.test(cfg.cccExecutionPromptSha256)
+    && typeof cfg.cccExecutionProviderId === "string"
+    && cfg.cccExecutionProviderId.trim().length > 0
+    && typeof cfg.cccExecutionModelId === "string"
+    && cfg.cccExecutionModelId.trim().length > 0
+    && typeof cfg.cccExecutionRouteSha256 === "string"
+    && LOWER_HEX_SHA256_PATTERN.test(cfg.cccExecutionRouteSha256)
+    && cfg.toolMode === "coding"
+    && cfg.worktreeMode === "isolated"
+    && Array.isArray(cfg.ownedPaths)
+    && cfg.ownedPaths.every((path) => typeof path === "string")
+    && Array.isArray(cfg.allowedWriteRoots)
+    && cfg.allowedWriteRoots.every((path) => typeof path === "string")
+    && cfg.commitPolicy === "required"
+    && cfg.gateMode === "gate";
+}
+
 export class TaskExecutor {
   /*
   FNXC:Workspace 2026-06-21-12:00:
   activeWorktrees tracks the worktree paths a task currently holds for liveness/owner checks. In workspace mode a single task acquires N sub-repo worktrees (foundation `task.workspaceWorktrees`), so the value is a SET of paths, not one path. A non-workspace (single-repo) task holds a one-element set — every consumer is converted to membership semantics so the single-repo path is byte-for-byte unchanged (KTD2). Helpers below add/remove/iterate the set.
   */
   private activeWorktrees = new Map<string, Set<string>>();
+  private cccPhaseVerifiedCandidateHandoffs = new Map<
+    string,
+    CccCampaignReadyCommitHandoff
+  >();
+
+  private cccPhaseVerificationKey(
+    executionContext?: WorkflowNodeExecutionContext,
+  ): string | undefined {
+    const execution = executionContext?.execution;
+    const fence = execution?.executionFence;
+    if (!execution || !fence || !execution.providerAttemptTurnKey) return undefined;
+    return [
+      execution.nativeTaskId,
+      execution.runId,
+      fence.workItemId,
+      fence.leaseOwner,
+      String(fence.attempt),
+      execution.providerAttemptTurnKey,
+    ].join("\0");
+  }
 
   /**
    * FNXC:Workspace 2026-06-21-12:00: Register a worktree path under a task's active set, creating the set on first add (KTD2). Single-repo tasks call this once → one-element set.
@@ -1734,6 +2081,8 @@ export class TaskExecutor {
   private executing = new Set<string>();
   /** Tasks currently being prepared for unpause resume, before execute() has registered them. */
   private resumingUnpaused = new Set<string>();
+  /** Startup-only dispatch marker; enables fenced engine-death receipt recovery. */
+  private resumingOrphaned = new Set<string>();
   /** Tasks whose active session was intentionally suspended by an action gate. */
   private approvalSuspended = new Set<string>();
   /** Approval decisions received while the old execute() lifecycle is still unwinding. */
@@ -1770,6 +2119,16 @@ export class TaskExecutor {
   private unregisterArchiveWorkspaceWorktreeDisposer: (() => void) | undefined;
   /** Active agent sessions per task, used to terminate on pause and inject steering. */
   private activeSessions = new Map<string, ActiveExecutorSessionState>();
+  /*
+  FNXC:CCCFusionCancellation 2026-07-23-17:34:
+  A custom-provider stream retains its active-session and worktree ownership until
+  abort and dispose have settled. This promise map claims the cancellation without
+  clearing the visible owner, so concurrent hard-cancel callers await one teardown
+  instead of double-aborting or admitting a replacement session too early.
+  */
+  private activeSessionAbortCompletions = new Map<string, Promise<void>>();
+  /** CLI sessions share the same ownership rule but use their task-session kill seam. */
+  private activeCliSessionAbortCompletions = new Map<string, Promise<void>>();
   /** Active step-session executors per task (mutually exclusive with activeSessions). */
   private activeStepExecutors = new Map<string, StepSessionExecutor>();
   /** Steering comments already observed for active step-session executor runs. */
@@ -1981,6 +2340,9 @@ export class TaskExecutor {
   }
 
   private setActiveSession(taskId: string, sessionState: ActiveExecutorSessionState, worktreePath: string): void {
+    // A new registered session is a new execution generation. A prior timed-out
+    // cancellation stays idempotently failed only for its original generation.
+    this.activeSessionAbortCompletions.delete(taskId);
     this.activeSessions.set(taskId, sessionState);
     activeSessionRegistry.registerPath(this.sessionRegistryPath(taskId, worktreePath), { taskId, kind: "executor", ownerKey: taskId });
   }
@@ -2522,6 +2884,27 @@ export class TaskExecutor {
   }
 
   /**
+   * Claim process-wide execution ownership for a native workflow processor.
+   *
+   * Imported CCC campaigns bypass {@link execute} and drive the authoritative
+   * workflow runtime directly. They still create executor-owned worktrees, so
+   * self-healing must see the task as live for the entire processor attempt.
+   * The returned release is idempotent; a null result means another executor
+   * already owns this task and the durable work item should remain retryable.
+   */
+  tryBeginAuthoritativeWorkflowExecution(taskId: string): (() => void) | null {
+    if (!executingTaskLock.tryClaim(taskId)) return null;
+    this.executing.add(taskId);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      this.executing.delete(taskId);
+      executingTaskLock.release(taskId);
+    };
+  }
+
+  /**
    * FNXC:TaskTiming 2026-08-01-12:00:
    * A planning segment has one owner: a graph Plan Review session is live only
    * while both its session registration and planning ownership marker remain.
@@ -2725,11 +3108,17 @@ export class TaskExecutor {
     // abort. Without this, two concurrent disposal calls for the same task
     // (e.g., task:moved-away followed immediately by task:deleted) both pass
     // the `has(taskId)` guards and double-call abort/dispose.
-    const claimedSession = this.activeSessions.get(taskId);
-    if (claimedSession) {
+    let waitForClaimedSessionAbort: Promise<void> | undefined;
+    const activeSession = this.activeSessions.get(taskId);
+    if (activeSession) {
       hadActiveSurface = true;
-      abortedSurfaces.push("agent-session");
-      this.deleteActiveSession(taskId);
+      const existingAbort = this.activeSessionAbortCompletions.get(taskId);
+      if (existingAbort) {
+        waitForClaimedSessionAbort = existingAbort;
+      } else {
+        waitForClaimedSessionAbort = this.startAgentSessionCancellation(taskId, activeSession, options.userCanceled === true);
+        abortedSurfaces.push("agent-session");
+      }
     }
     const claimedStepExecutor = this.activeStepExecutors.get(taskId);
     if (claimedStepExecutor) {
@@ -2770,27 +3159,15 @@ export class TaskExecutor {
     // `killed` (never resume-eligible) — the same dispose/abort contract API
     // sessions honor. moveTask(in-progress→todo) routes here (AGENTS.md hard
     // cancel), so this is what guarantees the PTY tree is reaped on column exit.
+    let waitForClaimedCliSessionAbort: Promise<void> | undefined;
     const claimedCliSession = this.activeCliTaskSessions.get(taskId);
     if (claimedCliSession) {
       hadActiveSurface = true;
       abortedSurfaces.push("cli-agent-session");
-      this.activeCliTaskSessions.delete(taskId);
+      waitForClaimedCliSessionAbort = this.startCliSessionCancellation(taskId, claimedCliSession);
     }
 
-    if (claimedSession) {
-      const { session } = claimedSession;
-      const sessionWithAbort = session as AgentSession & { abort?: () => Promise<void> };
-      if (typeof sessionWithAbort.abort === "function") {
-        await sessionWithAbort.abort().catch((err) => {
-          executorLog.warn(`Failed to abort agent session for ${taskId}: ${err}`);
-        });
-      }
-      try {
-        session.dispose();
-      } catch (err) {
-        executorLog.warn(`Failed to dispose agent session for ${taskId}: ${err}`);
-      }
-    }
+    if (waitForClaimedSessionAbort) await waitForClaimedSessionAbort;
 
     if (claimedStepExecutor) {
       const stepExecutorWithAbort = claimedStepExecutor as StepSessionExecutor & { abortAllSessionBash?: () => void };
@@ -2820,10 +3197,17 @@ export class TaskExecutor {
       }
     }
 
-    if (claimedCliSession) {
-      await claimedCliSession.kill("killed").catch((err) => {
-        executorLog.warn(`Failed to kill CLI agent session for ${taskId}: ${err}`);
-      });
+    if (waitForClaimedCliSessionAbort) await waitForClaimedCliSessionAbort;
+
+    /*
+    FNXC:CCCFusionCancellation 2026-07-23-19:34:
+    A user cancellation acknowledges only after its task-owned resources have
+    closed and any CCC durable cancellation record has flushed. Release the
+    task worktree lease at that same proven boundary; an abort/flush failure
+    throws above and intentionally leaves the lease owned for attention.
+    */
+    if (options.userCanceled) {
+      this.activeWorktrees.delete(taskId);
     }
 
     this.loopRecoveryState.delete(taskId);
@@ -2836,6 +3220,252 @@ export class TaskExecutor {
         `Pause abort cleanup completed: reason=${reason}; surfaces=${abortedSurfaces.join(", ") || "none"}`,
       );
     }
+  }
+
+  private startAgentSessionCancellation(
+    taskId: string,
+    state: ActiveExecutorSessionState,
+    releaseWorktreeAfterConfirmedClose: boolean,
+  ): Promise<void> {
+    const completion = this.abortAndReleaseAgentSession(taskId, state, releaseWorktreeAfterConfirmedClose);
+    this.activeSessionAbortCompletions.set(taskId, completion);
+    void completion.then(() => {
+      if (this.activeSessionAbortCompletions.get(taskId) === completion) {
+        this.activeSessionAbortCompletions.delete(taskId);
+      }
+    }, () => {
+      // Keep a rejected completion as the single-flight result. Repeated cancel
+      // calls must return the same typed failure without releasing ownership.
+    });
+    return completion;
+  }
+
+  private async abortAndReleaseAgentSession(
+    taskId: string,
+    state: ActiveExecutorSessionState,
+    releaseWorktreeAfterConfirmedClose: boolean,
+  ): Promise<void> {
+    const { session } = state;
+    const sessionWithAbort = session as AgentSession & { abort?: () => Promise<void> };
+    try {
+      await this.awaitAgentSessionClosure(taskId, state, sessionWithAbort, releaseWorktreeAfterConfirmedClose);
+    } catch (cause) {
+      await this.persistCccCancellationAttention(state).catch((persistenceCause) => {
+        throw new TaskCancellationAbortError(
+          taskId,
+          "agent-session",
+          "TASK_CANCELLATION_PERSISTENCE_FAILED",
+          { cause: persistenceCause },
+        );
+      });
+      if (cause instanceof TaskCancellationAbortError) throw cause;
+      throw new TaskCancellationAbortError(taskId, "agent-session", "TASK_CANCELLATION_ABORT_FAILED", { cause });
+    }
+
+    try {
+      await this.persistCccCancellationConfirmed(state);
+    } catch (cause) {
+      await this.persistCccCancellationAttention(state).catch(() => undefined);
+      throw new TaskCancellationAbortError(
+        taskId,
+        "agent-session",
+        "TASK_CANCELLATION_PERSISTENCE_FAILED",
+        { cause },
+      );
+    }
+
+    try {
+      await this.disposeAgentSessionOnce(state);
+    } catch (cause) {
+      await this.persistCccCancellationAttention(state).catch(() => undefined);
+      throw new TaskCancellationAbortError(taskId, "agent-session", "TASK_CANCELLATION_DISPOSE_FAILED", { cause });
+    }
+
+    if (this.activeSessions.get(taskId)?.session === session) {
+      this.deleteActiveSession(taskId);
+    }
+  }
+
+  /**
+   * AgentSession declares a synchronous disposer, but PI custom-provider
+   * sessions own async transports. Memoize that close per generation so every
+   * cancellation/retry path observes one result before it releases ownership.
+   */
+  private disposeAgentSessionOnce(state: ActiveExecutorSessionState): Promise<void> {
+    if (!state.disposeCompletion) {
+      state.disposeCompletion = Promise.resolve().then(() => state.session.dispose());
+    }
+    return state.disposeCompletion;
+  }
+
+  private async awaitAgentSessionClosure(
+    taskId: string,
+    state: ActiveExecutorSessionState,
+    sessionWithAbort: AgentSession & { abort?: () => Promise<void> },
+    releaseWorktreeAfterConfirmedClose: boolean,
+  ): Promise<void> {
+    const close = async () => {
+      if (typeof sessionWithAbort.abort !== "function") {
+        // Pre-CCC mock/legacy sessions did not expose an abort acknowledgement;
+        // preserve their predecessor dispose path while enforcing closure proof on
+        // the real custom-provider transport.
+        if (state.lastResolvedModelProvider === "custom-provider-pi") {
+          throw new Error("custom-provider session has no abort acknowledgement");
+        }
+        return;
+      }
+      await sessionWithAbort.abort();
+      const awaitTransport = (state.session as AgentSession & {
+        [CCC_AWAIT_OWNED_TRANSPORT_CLOSURE]?: () => Promise<void>;
+      })[CCC_AWAIT_OWNED_TRANSPORT_CLOSURE];
+      if (awaitTransport) await awaitTransport();
+    };
+    const timeoutMs = this.options.cancellationTimeoutMs ?? DEFAULT_CLI_CANCELLATION_TIMEOUT_MS;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const closePromise = close();
+    try {
+      await Promise.race([
+        closePromise,
+        new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => reject(new TaskCancellationAbortError(
+            taskId,
+            "agent-session",
+            "TASK_CANCELLATION_TIMEOUT",
+          )), timeoutMs);
+          timer.unref?.();
+        }),
+      ]);
+    } catch (cause) {
+      if (cause instanceof TaskCancellationAbortError && cause.code === "TASK_CANCELLATION_TIMEOUT") {
+        /*
+        FNXC:CCCFusionCancellation 2026-07-23-20:36:
+        A timeout is an honest failure acknowledgement, not proof that the
+        custom-provider transport will never close. Observe that original
+        close promise without calling abort twice; if it later proves closed,
+        finalize only the same execution generation after a durable flush.
+        */
+        void closePromise.then(
+          () => this.finalizeLateAgentSessionCancellation(taskId, state, releaseWorktreeAfterConfirmedClose),
+          () => undefined,
+        );
+      }
+      throw cause;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  /** Complete a late proven close without allowing it to touch a replacement session generation. */
+  private async finalizeLateAgentSessionCancellation(
+    taskId: string,
+    state: ActiveExecutorSessionState,
+    releaseWorktreeAfterConfirmedClose: boolean,
+  ): Promise<void> {
+    const { session } = state;
+    if (this.activeSessions.get(taskId)?.session !== session) return;
+    try {
+      await this.persistCccCancellationConfirmed(state);
+      if (this.activeSessions.get(taskId)?.session !== session) return;
+      await this.disposeAgentSessionOnce(state);
+      if (this.activeSessions.get(taskId)?.session === session) {
+        this.deleteActiveSession(taskId);
+        if (releaseWorktreeAfterConfirmedClose) this.activeWorktrees.delete(taskId);
+      }
+    } catch {
+      await this.persistCccCancellationAttention(state).catch(() => undefined);
+      // The original caller already received the typed failure. Keep ownership
+      // visible when a late durable finalization cannot be proven.
+    }
+  }
+
+  /**
+   * The AgentSession abort acknowledgement plus the owned custom-provider
+   * stream-close barrier must resolve before a CCC receipt session becomes
+   * terminal; a failed close remains visible and owns its worktree.
+   */
+  private async persistCccCancellationConfirmed(state: ActiveExecutorSessionState): Promise<void> {
+    const durable = state.cccDurableSession;
+    if (!durable) return;
+    const guardedStore = durable.store as CliSessionStore & {
+      updateCccSessionForController?: CliSessionStore["updateCccSessionForController"];
+    };
+    const updated = typeof guardedStore.updateCccSessionForController === "function"
+      ? await guardedStore.updateCccSessionForController(durable.sessionId, durable.controllerToken, {
+          agentState: "dead",
+          terminationReason: "killed",
+          controllerFenced: true,
+          cancellationState: "CANCELLED",
+        })
+      : (() => {
+          const current = durable.store.getSession(durable.sessionId);
+          if (!current) throw new Error(`CCC durable session missing: ${durable.sessionId}`);
+          return durable.store.updateSession(durable.sessionId, {
+            agentState: "dead",
+            terminationReason: "killed",
+            autonomyPosture: {
+              ...(current.autonomyPosture ?? {}),
+              cccControllerFenced: true,
+              cccCancellationState: "CANCELLED",
+            },
+          });
+        })();
+    // A replacement controller owns this durable row now. Late finalizers may
+    // still dispose their own transport, but must not mutate that replacement.
+    if (updated) await durable.store.flush();
+  }
+
+  /** Keep a truthfully non-terminal record when abort or persistence is unconfirmed. */
+  private async persistCccCancellationAttention(state: ActiveExecutorSessionState): Promise<void> {
+    const durable = state.cccDurableSession;
+    if (!durable) return;
+    const guardedStore = durable.store as CliSessionStore & {
+      updateCccSessionForController?: CliSessionStore["updateCccSessionForController"];
+    };
+    const updated = typeof guardedStore.updateCccSessionForController === "function"
+      ? await guardedStore.updateCccSessionForController(durable.sessionId, durable.controllerToken, {
+          agentState: "needsAttention",
+          terminationReason: null,
+          controllerFenced: false,
+          cancellationState: "CANCELLATION_UNCONFIRMED",
+        })
+      : (() => {
+          const current = durable.store.getSession(durable.sessionId);
+          if (!current) throw new Error(`CCC durable session missing: ${durable.sessionId}`);
+          return durable.store.updateSession(durable.sessionId, {
+            agentState: "needsAttention",
+            terminationReason: null,
+            autonomyPosture: {
+              ...(current.autonomyPosture ?? {}),
+              cccControllerFenced: false,
+              cccCancellationState: "CANCELLATION_UNCONFIRMED",
+            },
+          });
+        })();
+    if (updated) await durable.store.flush();
+  }
+
+  private startCliSessionCancellation(taskId: string, session: CliTaskSession): Promise<void> {
+    const existing = this.activeCliSessionAbortCompletions.get(taskId);
+    if (existing) return existing;
+    const completion = (async () => {
+      try {
+        await session.kill("killed");
+      } catch (cause) {
+        throw new TaskCancellationAbortError(taskId, "cli-agent-session", "TASK_CANCELLATION_ABORT_FAILED", { cause });
+      }
+      if (this.activeCliTaskSessions.get(taskId) === session) {
+        this.activeCliTaskSessions.delete(taskId);
+      }
+    })();
+    this.activeCliSessionAbortCompletions.set(taskId, completion);
+    void completion.then(() => {
+      if (this.activeCliSessionAbortCompletions.get(taskId) === completion) {
+        this.activeCliSessionAbortCompletions.delete(taskId);
+      }
+    }, () => {
+      // Retain the failed single-flight cancellation and the live CLI owner.
+    });
+    return completion;
   }
 
   async abortAllInFlight(reason: string): Promise<void> {
@@ -5411,9 +6041,10 @@ export class TaskExecutor {
         executorLog.error(`Failed to write resume log for ${task.id}:`, err);
       }
       scheduleResume(() => {
-        this.execute(task).catch((err) =>
-          executorLog.error(`Failed to resume ${task.id}:`, err),
-        );
+        this.resumingOrphaned.add(task.id);
+        this.execute(task)
+          .catch((err) => executorLog.error(`Failed to resume ${task.id}:`, err))
+          .finally(() => this.resumingOrphaned.delete(task.id));
       });
     }
   }
@@ -5597,6 +6228,37 @@ export class TaskExecutor {
    * Returns true when the graph owned the task to a terminal disposition
    * (completed or failed); false when the legacy pipeline should run.
    */
+  private async shouldDeferGenericCccCampaignExecution(task: Task): Promise<boolean> {
+    const importedCampaignTask = isImportedCccCampaignTask(task);
+    const getCampaignContext = this.store.getCccCampaignContextForTask;
+    if (typeof getCampaignContext !== "function") {
+      if (importedCampaignTask) {
+        executorLog.warn(`[workflow-graph] ${task.id} deferring imported CCC campaign task: custody lookup is unwired`);
+        return true;
+      }
+      return false;
+    }
+    try {
+      const campaignContext = await getCampaignContext.call(this.store, task.id);
+      if (campaignContext) {
+        executorLog.warn(`[workflow-graph] ${task.id} deferring CCC campaign task to native workflow work processor`);
+        return true;
+      }
+      if (importedCampaignTask) {
+        executorLog.warn(`[workflow-graph] ${task.id} deferring imported CCC campaign task: custody is missing`);
+        return true;
+      }
+      return false;
+    } catch (err) {
+      if (importedCampaignTask) {
+        executorLog.warn(`[workflow-graph] ${task.id} deferring imported CCC campaign task: custody lookup failed (${err instanceof Error ? err.message : String(err)})`);
+        return true;
+      }
+      executorLog.warn(`[workflow-graph] ${task.id} preserving ordinary graph dispatch after CCC custody lookup failed (${err instanceof Error ? err.message : String(err)})`);
+      return false;
+    }
+  }
+
   private async executeWorkflowGraph(task: Task, opts?: { alreadyClaimed?: boolean }): Promise<void> {
     // Claim synchronously before any await so concurrent execute() calls for
     // the same task cannot both enter graph routing (mirrors executingTaskLock).
@@ -5614,6 +6276,7 @@ export class TaskExecutor {
       this.outerConcurrencyClaims.add(task.id);
     }
     try {
+      if (await this.shouldDeferGenericCccCampaignExecution(task)) return;
       let settings: Settings;
       try {
         settings = await this.store.getSettings();
@@ -5781,8 +6444,15 @@ export class TaskExecutor {
       graphAbortController = new AbortController();
       this.activeWorkflowGraphAbortControllers.set(task.id, graphAbortController);
       const customNodeExecution = new WorkflowCustomNodeExecutionService({
-        execute: (node, nodeTask, nodeSettings, columnBinding, context) =>
-          this.runGraphCustomNode(node, nodeTask, nodeSettings, columnBinding, context),
+        execute: (node, nodeTask, nodeSettings, columnBinding, context, executionContext) =>
+          this.runGraphCustomNodeWithRequiredCommitFence(
+            node,
+            nodeTask,
+            nodeSettings,
+            columnBinding,
+            context,
+            executionContext,
+          ),
         resolveColumnBinding: resolveBindingForNode,
       });
       const runner = new WorkflowGraphTaskRunner({
@@ -5805,8 +6475,15 @@ export class TaskExecutor {
         prepareNodeExecution: (node, nodeTask, requirement) =>
           this.prepareGraphNodeExecution(node, nodeTask, settings, requirement),
         runCustomNode: customNodeExecution.runner(settings),
-        publishTaskProjection: async (taskId, patch) => {
+        publishTaskProjection: async (taskId, patch, _source, signal) => {
           await this.store.updateTaskAtomic(taskId, (liveTask) => {
+            /*
+            FNXC:CccWave4Projection 2026-07-24-19:10:
+            The branch may abort after projection persistence starts but before
+            the atomic updater owns the task lock. Recheck at that commit
+            boundary so a losing normal or plugin node produces no task patch.
+            */
+            if (signal?.aborted) return undefined;
             const update: Parameters<TaskStore["updateTask"]>[1] = {};
             if (patch.modifiedFiles) {
               const merged = [...new Set([...(liveTask.modifiedFiles ?? []), ...patch.modifiedFiles])].sort();
@@ -5915,6 +6592,11 @@ export class TaskExecutor {
             break;
           }
         }
+        if (continuation && isImportedCccCampaignWorkItem(continuation)) {
+          executorLog.warn(`[workflow-graph] ${task.id} deferring imported CCC campaign work item ${continuation.id} to native workflow work processor`);
+          return;
+        }
+        if (await this.shouldDeferGenericCccCampaignExecution(task)) return;
         if (continuation && continuation.state !== "running") {
           continuation = await this.store.transitionWorkflowWorkItem(continuation.id, "running", {
             leaseOwner: `executor:${task.id}`,
@@ -5956,12 +6638,175 @@ export class TaskExecutor {
         return;
       }
       if (result.disposition === "failed") {
+        const branchPersistenceFailure = result.context?.[CCC_BRANCH_PERSISTENCE_FAILURE_CONTEXT_KEY];
+        const retryClassification = result.context?.[CCC_RETRY_CLASSIFICATION_CONTEXT_KEY];
+        const terminalAttempt = typeof result.context?.[CCC_RETRY_ATTEMPT_CONTEXT_KEY] === "number"
+          ? result.context[CCC_RETRY_ATTEMPT_CONTEXT_KEY] as number
+          : undefined;
+        const terminalCccBranchPersistenceFailure = isCccCampaignTask(task)
+          && typeof branchPersistenceFailure === "string"
+          && branchPersistenceFailure.startsWith("ccc-branch-persistence-");
+        const terminalCccPermanentFailure = isCccCampaignTask(task)
+          && typeof retryClassification === "string"
+          && retryClassification.startsWith("ccc-permanent:");
+        const terminalCccTransientExhaustion = isCccCampaignTask(task)
+          && typeof retryClassification === "string"
+          && retryClassification.startsWith("ccc-transient-retry-exhausted:");
+        const terminalCccFailure = terminalCccBranchPersistenceFailure || terminalCccPermanentFailure || terminalCccTransientExhaustion;
+        if (terminalCccFailure && !continuation) {
+          /*
+          FNXC:CCCFusionCancellation 2026-07-27-04:50:
+          A first-run terminal result races with user move cancellation because
+          there is no continuation row for the move disposer to cancel yet.
+          Serialize its entire publication with the move boundary, then refetch
+          through the non-locking reader so a committed Todo/user pause wins.
+          */
+          await this.store.withTaskLock(task.id, async () => {
+            let liveTask: Task;
+            try {
+              liveTask = await this.store.readTaskForMove(task.id);
+            } catch (error) {
+              const missingTask = error instanceof Error
+                && (
+                  error.message === `Task ${task.id} not found`
+                  || ("code" in error && error.code === "ENOENT")
+                );
+              if (error instanceof TaskDeletedError || missingTask) {
+                return;
+              }
+              throw error;
+            }
+            if (
+              liveTask.deletedAt
+              || liveTask.column === "todo"
+              || liveTask.paused
+              || liveTask.userPaused
+            ) {
+              return;
+            }
+
+            const terminalContinuation = await this.store.upsertWorkflowWorkItem({
+              runId: resolvedRunId ?? `${task.id}:${selection.workflowId}`,
+              taskId: task.id,
+              nodeId: terminalCccBranchPersistenceFailure ? "ccc-branch-persistence" : "ccc-retry-classification",
+              kind: "task",
+              state: "running",
+              attempt: terminalCccPermanentFailure || terminalCccTransientExhaustion
+                ? (terminalAttempt ?? 1)
+                : 1,
+            });
+            const terminalReason = terminalCccBranchPersistenceFailure
+              ? branchPersistenceFailure as string
+              : retryClassification as string;
+            const terminalState = terminalCccTransientExhaustion ? "exhausted" : "manual-required";
+            await this.store.transitionWorkflowWorkItem(terminalContinuation.id, terminalState, {
+              ...((terminalCccPermanentFailure || terminalCccTransientExhaustion) && terminalAttempt !== undefined
+                ? { attempt: terminalAttempt }
+                : {}),
+              leaseOwner: null,
+              leaseExpiresAt: null,
+              lastError: terminalReason,
+              blockedReason: terminalReason,
+            });
+            if (terminalCccPermanentFailure) {
+              await this.store.recordRunAuditEvent({
+                taskId: task.id,
+                agentId: "task-executor",
+                runId: terminalContinuation.runId,
+                domain: "database",
+                mutationType: "workflow:work-item-transition",
+                target: terminalContinuation.id,
+                metadata: {
+                  state: "manual-required",
+                  attempt: terminalAttempt ?? terminalContinuation.attempt,
+                  classification: "ccc-permanent",
+                },
+              });
+            }
+            if (terminalCccTransientExhaustion) {
+              await this.store.recordRunAuditEvent({
+                taskId: task.id,
+                agentId: "task-executor",
+                runId: terminalContinuation.runId,
+                domain: "database",
+                mutationType: "workflow:work-item-transition",
+                target: terminalContinuation.id,
+                metadata: {
+                  state: "exhausted",
+                  attempt: terminalAttempt ?? terminalContinuation.attempt,
+                  classification: "ccc-transient-exhausted",
+                },
+              });
+            }
+          });
+          return;
+        }
         if (continuation) {
-          await this.store.transitionWorkflowWorkItem(continuation.id, "failed", {
+          /*
+          FNXC:CccBranchPersistence 2026-07-24-12:07:
+          A CCC branch whose terminal checkpoint was not durably recorded must
+          not look like an ordinary retryable graph failure. The existing native
+          work item is the operator-facing recovery contract, so park it
+          manual-required with the stable persistence reason before graph
+          teardown can schedule anything else.
+          */
+          const terminalReason = terminalCccBranchPersistenceFailure
+            ? branchPersistenceFailure as string
+            : terminalCccFailure
+              ? retryClassification as string
+              : undefined;
+          const terminalState = terminalCccTransientExhaustion ? "exhausted" : terminalCccFailure ? "manual-required" : "failed";
+          /*
+          FNXC:CccWave4Retry 2026-07-24-19:15:
+          The graph's terminal count is authoritative for both one-shot
+          permanent failures and exhausted transient failures. Replace any
+          stale continuation count in the durable transition and audit.
+          */
+          await this.store.transitionWorkflowWorkItem(continuation.id, terminalState, {
+            ...((terminalCccPermanentFailure || terminalCccTransientExhaustion) && terminalAttempt !== undefined
+              ? { attempt: terminalAttempt }
+              : {}),
             leaseOwner: null,
             leaseExpiresAt: null,
-            lastError: "workflow-continuation-failed",
+            lastError: terminalCccFailure
+              ? terminalReason
+              : "workflow-continuation-failed",
+            ...(terminalCccFailure ? { blockedReason: terminalReason } : {}),
           });
+          if (terminalCccPermanentFailure) {
+            await this.store.recordRunAuditEvent({
+              taskId: task.id,
+              agentId: "task-executor",
+              runId: continuation.runId,
+              domain: "database",
+              mutationType: "workflow:work-item-transition",
+              target: continuation.id,
+              metadata: {
+                state: "manual-required",
+                attempt: terminalAttempt ?? continuation.attempt,
+                classification: "ccc-permanent",
+              },
+            });
+          }
+          if (terminalCccTransientExhaustion) {
+            await this.store.recordRunAuditEvent({
+              taskId: task.id,
+              agentId: "task-executor",
+              runId: continuation.runId,
+              domain: "database",
+              mutationType: "workflow:work-item-transition",
+              target: continuation.id,
+              metadata: { state: "exhausted", attempt: terminalAttempt ?? continuation.attempt, classification: "ccc-transient-exhausted" },
+            });
+          }
+          if (terminalCccFailure) {
+            /*
+            FNXC:CccWave4TerminalPark 2026-07-24-16:00: once the native work
+            item is durably parked, never enter generic graph-failure routing;
+            that router may rehome executable review work for ordinary retries.
+            */
+            return;
+          }
         }
         await this.handleGraphFailure(task, result);
       } else if (result.disposition === "completed") {
@@ -7020,6 +7865,103 @@ export class TaskExecutor {
     ).create(settings);
   }
 
+  /** Public custom-node runner seam for authoritative workflow runtimes. */
+  public createAuthoritativeWorkflowCustomNodeRunner(settings: Settings): WorkflowCustomNodeRunner {
+    return (node, task, context, executionContext) =>
+      this.runGraphCustomNodeWithRequiredCommitFence(
+        node,
+        task,
+        settings,
+        undefined,
+        context,
+        executionContext,
+      );
+  }
+
+  /** Public node-preparation seam for authoritative workflow runtimes. */
+  public createAuthoritativeWorkflowNodePreparation(
+    settings: Settings,
+  ): NonNullable<WorkflowGraphExecutorDeps["prepareNodeExecution"]> {
+    return (node, task, requirement) =>
+      this.prepareGraphNodeExecution(node, task, settings, requirement);
+  }
+
+  /** Public store-backed branch frontier used by the native campaign runtime. */
+  public createAuthoritativeWorkflowBranchPersistence(): WorkflowBranchPersistence | undefined {
+    return this.buildBranchPersistence();
+  }
+
+  /** The sole production scoped-provider resolver for fenced campaign graph nodes. */
+  public createCccCampaignWorkflowNodeProviderControllerResolver() {
+    return async (input: WorkflowNodeProviderControllerResolverInput) => {
+      const turnKey = input.execution.providerAttemptTurnKey;
+      const executionFence = input.execution.executionFence;
+      if (!turnKey || !executionFence) {
+        throw new Error("CCC workflow provider controller requires sealed provider attempt turn and work-item fence identity");
+      }
+      const workItemFence = Object.freeze({
+        workItemId: executionFence.workItemId,
+        runId: executionFence.runId,
+        attempt: executionFence.attempt,
+      });
+      const workItemLeaseOwner = requireCccCampaignWorkItemLeaseOwner(executionFence.leaseOwner);
+      const layer = this.store.getAsyncLayer();
+      if (!layer) throw new Error("CCC workflow provider controller requires PostgreSQL TaskStore");
+      const binding = await createCccCampaignProviderAttemptBinding({
+        layer,
+        rootDir: this.rootDir,
+        authorityStore: this.store,
+        originTaskId: input.execution.originTaskId,
+        semanticTaskId: input.execution.semanticTaskId,
+        nativeTaskId: input.execution.nativeTaskId,
+        turnKey,
+        workItemFence,
+        workItemLeaseOwner,
+        expectedRoute: Object.freeze({
+          transport: "workflow" as const,
+          workflowExtensionId: input.extensionId,
+        }),
+        workflowProviderBinding: true,
+        signal: input.signal,
+      });
+      return binding;
+    };
+  }
+
+  private async createCccProviderAttemptBindingForWorkflowStep(input: {
+    execution: NonNullable<WorkflowNodeExecutionContext["execution"]>;
+    provider: string | undefined;
+    modelId: string | undefined;
+    signal?: AbortSignal;
+  }) {
+    const turnKey = input.execution.providerAttemptTurnKey;
+    const executionFence = input.execution.executionFence;
+    if (!turnKey || !executionFence || !input.provider || !input.modelId) {
+      throw new Error("CCC workflow model node requires sealed turn and work-item fence identity plus resolved provider/model before PI session creation");
+    }
+    const workItemFence = Object.freeze({
+      workItemId: executionFence.workItemId,
+      runId: executionFence.runId,
+      attempt: executionFence.attempt,
+    });
+    const workItemLeaseOwner = requireCccCampaignWorkItemLeaseOwner(executionFence.leaseOwner);
+    const layer = this.store.getAsyncLayer();
+    if (!layer) throw new Error("CCC workflow model node requires PostgreSQL TaskStore");
+    return createCccCampaignProviderAttemptBinding({
+      layer,
+      rootDir: this.rootDir,
+      authorityStore: this.store,
+      originTaskId: input.execution.originTaskId,
+      semanticTaskId: input.execution.semanticTaskId,
+      nativeTaskId: input.execution.nativeTaskId,
+      turnKey,
+      workItemFence,
+      workItemLeaseOwner,
+      expectedRoute: Object.freeze({ providerId: input.provider, modelId: input.modelId, transport: "pi" as const }),
+      signal: input.signal,
+    });
+  }
+
   private createAuthoritativeWorkflowPrimitivesFromExecutor(settings: Settings): WorkflowRuntimePrimitives {
     const logAudit = async (taskId: string | undefined, input: AuditPrimitiveInput): Promise<void> => {
       if (!taskId) return;
@@ -7242,7 +8184,13 @@ export class TaskExecutor {
         return { outcome: "success", value: input.reason };
       },
       requestMerge: async (ctx, task) => {
-        if (!this.mergeRequester) {
+        let campaignCustody;
+        try {
+          campaignCustody = await resolveCccCampaignMergeCustody(this.store, task);
+        } catch (error) {
+          return { outcome: "failure", value: error instanceof Error ? error.message : "ccc-campaign-custody-refused" };
+        }
+        if (!this.mergeRequester && campaignCustody.kind !== "campaign") {
           return { outcome: "failure", value: "merge-unavailable", data: { status: "failed", reason: "merge-unavailable" } };
         }
         /*
@@ -7252,12 +8200,14 @@ export class TaskExecutor {
         if (ctx.signal?.aborted) {
           return { outcome: "failure", value: "merge-cancelled" };
         }
-        const mergeTask = await this.ensureWorkflowMergeBoundaryTask(task, {
-          reason: "workflow-merge-boundary",
-          nodeId: ctx.node.node.id,
-          workflowId: ctx.run.workflowId,
-          runId: ctx.run.runId,
-        });
+        const mergeTask = campaignCustody.kind === "campaign"
+          ? task
+          : await this.ensureWorkflowMergeBoundaryTask(task, {
+              reason: "workflow-merge-boundary",
+              nodeId: ctx.node.node.id,
+              workflowId: ctx.run.workflowId,
+              runId: ctx.run.runId,
+            });
         /*
         FNXC:WorkflowMerge 2026-06-29-23:18:
         FN-7261 reached the merge node in fast mode with every legacy implementation step still pending, producing a no-op merge proof for work that never ran. A graph-native workflow may project its checklist at the merge boundary only when node workflow results prove implementation completed; otherwise incomplete legacy steps are authoritative and merge must fail before the merger can create stale no-op proof.
@@ -7292,6 +8242,17 @@ export class TaskExecutor {
             data: { status: "failed", reason: "implementation-incomplete" },
           };
         }
+        if (campaignCustody.kind === "campaign") {
+          await requireCccCampaignMergeApproval({
+            store: this.store,
+            rootDir: this.rootDir,
+            taskId: mergeTask.id,
+            runId: ctx.run.runId,
+          });
+        }
+        if (!this.mergeRequester) {
+          return { outcome: "failure", value: "merge-unavailable", data: { status: "failed", reason: "merge-unavailable" } };
+        }
         /*
         FNXC:WorkflowCancellation 2026-07-15-10:42:
         The timeout bounds a wedged merge queue; it is NOT the cancellation path. `ctx.signal` (graph abort) is linked in via `AbortSignal.any` so a hard-cancel collapses the merge node immediately instead of after the full timeout, and is raced separately so the walk returns rather than waiting on a requester that may not settle on abort. Keep both signals live: dropping the timeout re-strands the walk behind a wedged queue, dropping the cancel link restores the 30-minute stall.
@@ -7323,11 +8284,24 @@ export class TaskExecutor {
             executorLog.warn(`${mergeTask.id}: workflow merge primitive timed out after ${GRAPH_MERGE_TIMEOUT_MS}ms`);
             return { outcome: "failure", value: "merge-timeout", data: { status: "timeout" } };
           }
+          if (
+            campaignCustody.kind === "campaign"
+            && !matchesCccCampaignMergeControl(result.campaignControlled, campaignCustody.context)
+          ) {
+            return { outcome: "failure", value: "ccc-campaign-merge-authority-mismatch", data: { status: "failed", reason: "ccc-campaign-merge-authority-mismatch" } };
+          }
           if (result.merged || result.noOp) {
             /*
             FNXC:WorkflowMerge 2026-06-29-09:24:
             The workflow merge primitive owns the normal lifecycle transition after a graph merge node succeeds. Finalize the proven landed task here so `mergeConfirmed` cannot strand a card in `in-progress`; executor preflight recovery is only a fallback for rows already stranded by older runs.
             */
+            if (campaignCustody.kind === "campaign") {
+              return {
+                outcome: "success",
+                value: result.noOp ? "merge-noop" : "merged",
+                data: { status: "merged", noOp: result.noOp },
+              };
+            }
             const finalization = await finalizeProvenAutoMergeTask({
               store: this.store,
               taskId: mergeTask.id,
@@ -7630,6 +8604,18 @@ export class TaskExecutor {
         return { outcome: "success", value: "in-review" };
       },
       merge: async (seamTask, _context, signal) => {
+        let campaignCustody;
+        try {
+          campaignCustody = await resolveCccCampaignMergeCustody(this.store, seamTask);
+        } catch (error) {
+          return { outcome: "failure", value: error instanceof Error ? error.message : "ccc-campaign-custody-refused" };
+        }
+        if (campaignCustody.kind === "campaign") {
+          return {
+            outcome: "failure",
+            value: "ccc-campaign-authoritative-merge-required",
+          };
+        }
         if (!this.mergeRequester) {
           return { outcome: "failure", value: "merge-unavailable" };
         }
@@ -8375,6 +9361,86 @@ export class TaskExecutor {
     }
   }
 
+  /*
+  FNXC:CccCampaignChainedWorktrees 2026-08-01-00:00:
+  A multi-task campaign import links its native tasks through `dependencies` and M1 executes that
+  chain serially. Worktree acquisition pins the entry task to the sealed base; this resolver pins
+  every successor to its predecessor's exact result branch so the campaign proof gate can prove
+  the full ancestry without replaying or rewriting earlier commits.
+  An unresolvable predecessor is a REFUSAL, never an integration-branch fallback: falling back
+  silently produces a worktree whose history is missing prior task work, and the defect would
+  resurface much later as an opaque proof-integration failure with no pointer back to this choice.
+  */
+  private async resolveCccCampaignChainedStartBranch(task: TaskDetail): Promise<string | null> {
+    if (!isImportedCccCampaignTask(task)) return null;
+    const dependencies = (task.dependencies ?? []).filter((id): id is string =>
+      typeof id === "string" && id.length > 0);
+    if (dependencies.length === 0) return null;
+    if (dependencies.length > 1) {
+      /*
+      FNXC:CccCampaignJoinWorktrees 2026-08-12-00:00:
+      A fan-in join task (series-parallel campaign) starts from a controller-owned
+      branch that merges EVERY predecessor's result branch — starting from any single
+      predecessor drops the sibling branches' history and the campaign proof gate's
+      per-task ancestry loop refuses the whole campaign at proof time. Predecessors
+      are ordered by native task id so the merge is deterministic across retries and
+      crash-resume; the merge itself (scratch worktree, conflict refusal, idempotent
+      reuse) lives in ccc-campaign-join-base.ts.
+      */
+      const orderedPredecessorIds = [...dependencies].sort();
+      const predecessors: CccCampaignJoinBasePredecessor[] = [];
+      for (const predecessorId of orderedPredecessorIds) {
+        const predecessor = await this.store.getTask(predecessorId).catch(() => null);
+        if (!predecessor) {
+          throw new PermanentError(
+            `CCC campaign task ${task.id} cannot load its dependency predecessor ${predecessorId}`,
+            "CCC_CAMPAIGN_CHAINED_WORKTREE_REFUSED",
+          );
+        }
+        const predecessorBranch = resolveTaskWorkingBranch(predecessor);
+        if (await this.resolveWorktreeStartPoint(predecessorBranch, task.id) === null) {
+          throw new PermanentError(
+            `CCC campaign task ${task.id} predecessor ${predecessorId} has no resolvable working branch "${predecessorBranch}"`,
+            "CCC_CAMPAIGN_CHAINED_WORKTREE_REFUSED",
+          );
+        }
+        predecessors.push({ taskId: predecessorId, branch: predecessorBranch });
+      }
+      return await this.ensureCccCampaignJoinBaseBranch(task, predecessors);
+    }
+    const predecessorId = dependencies[0]!;
+    const predecessor = await this.store.getTask(predecessorId).catch(() => null);
+    if (!predecessor) {
+      throw new PermanentError(
+        `CCC campaign task ${task.id} cannot load its dependency predecessor ${predecessorId}`,
+        "CCC_CAMPAIGN_CHAINED_WORKTREE_REFUSED",
+      );
+    }
+    const branch = resolveTaskWorkingBranch(predecessor);
+    if (await this.resolveWorktreeStartPoint(branch, task.id) === null) {
+      throw new PermanentError(
+        `CCC campaign task ${task.id} predecessor ${predecessorId} has no resolvable working branch "${branch}"`,
+        "CCC_CAMPAIGN_CHAINED_WORKTREE_REFUSED",
+      );
+    }
+    return branch;
+  }
+
+  /**
+   * Thin seam over the join-base merge mechanics so worktree-choice unit tests
+   * can pin the executor's decision without shelling out to git.
+   */
+  private async ensureCccCampaignJoinBaseBranch(
+    task: TaskDetail,
+    predecessors: readonly CccCampaignJoinBasePredecessor[],
+  ): Promise<string> {
+    return await ensureCccCampaignJoinBaseBranch({
+      rootDir: this.rootDir,
+      taskId: task.id,
+      predecessors,
+    });
+  }
+
   private async prepareGraphNodeExecution(
     node: WorkflowIrNode,
     nodeTask: TaskDetail,
@@ -8383,10 +9449,17 @@ export class TaskExecutor {
   ): Promise<void> {
     if (!requirement.requiresWorktree) return;
     const live = await this.store.getTask(nodeTask.id);
-    if (live.worktree && existsSync(live.worktree)) return;
-    const taskForAcquisition = live.worktree
+    if (live.worktree && existsSync(live.worktree)) {
+      await assertCccCampaignEntryFrozenBaseCustody(live, this.store, live.worktree);
+      return;
+    }
+    const chainedStartBranch = await this.resolveCccCampaignChainedStartBranch(live);
+    const acquisitionBase = live.worktree
       ? ({ ...live, worktree: undefined, sessionFile: undefined } as TaskDetail)
       : live;
+    const taskForAcquisition = chainedStartBranch
+      ? ({ ...acquisitionBase, executionStartBranch: chainedStartBranch } as TaskDetail)
+      : acquisitionBase;
     if (live.worktree) {
       /*
       FNXC:WorkflowExecution 2026-06-29-15:28:
@@ -8465,6 +9538,107 @@ export class TaskExecutor {
     return true;
   }
 
+  private async runGraphCustomNodeWithRequiredCommitFence(
+    node: WorkflowIrNode,
+    nodeTask: TaskDetail,
+    settings: Settings,
+    columnBinding?: WorkflowColumnAgent,
+    graphContext?: Record<string, unknown>,
+    executionContext?: WorkflowNodeExecutionContext,
+  ): Promise<WorkflowNodeResult> {
+    const phaseVerificationKey = this.cccPhaseVerificationKey(executionContext);
+    const semanticTaskId = executionContext?.execution?.semanticTaskId;
+    const executorKind = node.config?.executor;
+    if (
+      executionContext?.execution?.executionFence
+      && typeof semanticTaskId === "string"
+      && node.config?.cccPrdTaskId === semanticTaskId
+      && node.config?.toolMode === "coding"
+      && (executorKind === "model" || executorKind === "cli-agent")
+    ) {
+      await requireCccCampaignLiveExecutionApproval({
+        store: this.store,
+        rootDir: this.rootDir,
+        taskId: executionContext.execution.nativeTaskId,
+        runId: executionContext.execution.runId,
+      });
+    }
+    let result: WorkflowNodeResult;
+    try {
+      result = await this.runGraphCustomNode(
+        node,
+        nodeTask,
+        settings,
+        columnBinding,
+        graphContext,
+        executionContext,
+      );
+    } catch (error) {
+      if (phaseVerificationKey) {
+        this.cccPhaseVerifiedCandidateHandoffs.delete(phaseVerificationKey);
+      }
+      /*
+      FNXC:CccCampaignRequiredCommitFence 2026-08-25-00:00:
+      A REJECTED runGraphCustomNode call used to skip the fence entirely — the one
+      gate that inspects a dirty diff before committing it. Rejected required-commit
+      turns now receive a controller-owned custody assertion which validates any
+      surviving dirty candidate without staging, verifying, committing, or cleaning
+      it. Resolved failure results receive the same assertion below before returning.
+      An already-classified `EngineError` (PermanentError/TransientError/etc.) is a
+      distinct failure shape: some other seam already decided what it means (e.g.
+      the graph's own ccc-retry-classification park/retry bookkeeping keys off that
+      error's own code and TransientError-vs-PermanentError type). Relabeling it here
+      would erase that classification for its real owner, so it bare-rethrows
+      unchanged after custody is established. An UNCLASSIFIED rejection becomes a
+      permanent custody refusal whose honest message says "before commit custody
+      could be established" and whose original error survives as `.cause`.
+      */
+      await assertCccCampaignRejectedTurnCustody({
+        rootDir: this.rootDir,
+        store: this.store,
+        taskId: nodeTask.id,
+        executionContext,
+      });
+      if (error instanceof EngineError) throw error;
+      throw new PermanentError(
+        `CCC campaign task ${nodeTask.id} turn rejected before commit custody could `
+          + "be established",
+        CCC_CAMPAIGN_REQUIRED_COMMIT_REFUSED_CODE,
+        { worktree: nodeTask.worktree },
+        error instanceof Error ? error : undefined,
+      );
+    }
+    try {
+      if (result.outcome !== "success") {
+        await assertCccCampaignRejectedTurnCustody({
+          rootDir: this.rootDir,
+          store: this.store,
+          taskId: nodeTask.id,
+          executionContext,
+        });
+      }
+      await enforceCccCampaignRequiredCommitAfterNode({
+        rootDir: this.rootDir,
+        store: this.store,
+        taskId: nodeTask.id,
+        result,
+        executionContext,
+        verifiedCandidateHandoff: phaseVerificationKey
+          ? this.cccPhaseVerifiedCandidateHandoffs.get(phaseVerificationKey)
+          : undefined,
+        verificationCommandTimeoutMs: settings.verificationCommandTimeoutMs,
+        onVerificationHeartbeat: () => executorLog.log(
+          `${nodeTask.id}: final controller-owned campaign readiness verifier still running`,
+        ),
+      });
+    } finally {
+      if (phaseVerificationKey) {
+        this.cccPhaseVerifiedCandidateHandoffs.delete(phaseVerificationKey);
+      }
+    }
+    return result;
+  }
+
   /** Run a custom (non-seam) graph node on the proven WorkflowStep machinery.
    *
    *  `columnBinding` (plan U3) is the agent binding governing this node's
@@ -8478,8 +9652,40 @@ export class TaskExecutor {
     settings: Settings,
     columnBinding?: WorkflowColumnAgent,
     graphContext?: Record<string, unknown>,
+    executionContext?: WorkflowNodeExecutionContext,
   ): Promise<WorkflowNodeResult> {
     const cfg = node.config ?? {};
+    const executorKind = typeof cfg.executor === "string" ? cfg.executor : "model";
+    const sealedExecution = executionContext?.execution;
+    /*
+     * FNXC:CCCCampaignImplementation 2026-08-12-18:50:
+     * Imported product tasks are prompt nodes so they can retain the sealed Pi
+     * provider-attempt binding below. They are implementation nodes, not review
+     * gates: routing them through the generic workflow-step reviewer prompt made
+     * a real coding model inspect an empty worktree and return REVISE. Derive the
+     * implementation posture only from the complete, frozen campaign custody
+     * shape. A caller-controlled prompt flag can never opt an ordinary node in.
+     */
+    const cccCampaignImplementation = isExactFencedCccCampaignImplementationNode(
+      node,
+      sealedExecution,
+    );
+
+    if (executorKind === "cli-agent" && executionContext?.execution?.executionFence) {
+      // Node preparation may have created the semantic task worktree after the
+      // graph resolved its immutable execution identity. Re-read the task row
+      // before enforcing the native CLI fence so we validate the prepared
+      // worktree and current sealed route, not the pre-preparation snapshot.
+      const live = await this.store.getTask(nodeTask.id);
+      return this.runCliAgentNode(
+        node,
+        live,
+        cfg,
+        columnBinding,
+        executionContext,
+      );
+    }
+
     let live = await this.store.getTask(nodeTask.id);
 
     const staleInput = await this.resolveWorkflowInputMarkerForGraphNode(live, node.id);
@@ -8531,14 +9737,18 @@ export class TaskExecutor {
       await this.store.logEntry(live.id, `Workflow input received for step '${node.id}' — resuming`, undefined, this.getRunContextFor(live.id));
     }
 
-    const executorKind = typeof cfg.executor === "string" ? cfg.executor : "model";
-
     // CLI Agent Executor (U7): a `cli-agent` node drives an engine-owned CLI
     // session through the task-session orchestration — NOT through the
     // executeWorkflowStep / model machinery. It is write-capable (the agent edits
     // the worktree), so it requires a task worktree like any coding node.
     if (executorKind === "cli-agent") {
-      return this.runCliAgentNode(node, await this.store.getTask(live.id), cfg);
+      return this.runCliAgentNode(
+        node,
+        await this.store.getTask(live.id),
+        cfg,
+        columnBinding,
+        executionContext,
+      );
     }
 
     // Fast mode bypasses pre-merge automated review/validation gates. Custom
@@ -8558,6 +9768,13 @@ export class TaskExecutor {
     FNXC:WorkflowCompletion 2026-07-01-18:42:
     Fast mode skips review/validation work, not the agent-authored completion summary. FN-7335 reached review with "Fast mode — custom graph node 'completion-summary' skipped"; keep summary nodes executable so fast tasks still produce the same review/done card summary as standard tasks.
     */
+    if (live.executionMode === "fast" && cccCampaignImplementation) {
+      throw new PermanentError(
+        `CCC campaign sealed implementation node ${node.id} for task ${live.id} `
+          + "cannot run under fast execution mode",
+        CCC_CAMPAIGN_FAST_MODE_REFUSED_CODE,
+      );
+    }
     if (live.executionMode === "fast" && !isCompletionSummaryNode && !optionalGroupId && !cfg.seam && (node.kind === "prompt" || node.kind === "script" || node.kind === "gate")) {
       executorLog.log(`${live.id}: fast mode — skipping custom graph node '${node.id}'`);
       await this.store.logEntry(
@@ -8829,7 +10046,13 @@ export class TaskExecutor {
 
     const outcome = mode === "script"
       ? await this.executeScriptWorkflowStep(live, step, worktreePath, settings, nodeEnv)
-      : await this.executeWorkflowStep(live, step, worktreePath, settings, nodeEnv, { unattended });
+      : await this.executeWorkflowStep(live, step, worktreePath, settings, nodeEnv, {
+          unattended,
+          execution: sealedExecution,
+          executionContext,
+          signal: executionContext?.signal,
+          cccCampaignImplementation,
+        });
 
     // Skill-emitted await-input (U6): if the skill asked the user a blocking
     // question via the ===FUSION_AWAIT_INPUT=== sentinel, park the task
@@ -8868,6 +10091,44 @@ export class TaskExecutor {
     const contextPatch: Record<string, unknown> = {};
     if (typeof stepOutput === "string") contextPatch.output = stepOutput;
     if (typeof stepNotes === "string" && stepNotes) contextPatch.notes = stepNotes;
+    /*
+     * FNXC:WorkflowStepDiagnosis 2026-08-02-00:00:
+     * A step that FAILS WITHOUT THROWING reports its cause only as
+     * `outcome.error`, and the node result below carries just a routing `value`
+     * (`"failed"`). That string was the sole surviving trace: `graphFailureReason`
+     * (workflow-task-runtime) falls back to `workflow-node-failed:<node>:failed`,
+     * the work item records that as `lastError`, and the operator gets a terminal
+     * failure with no reason and no step rows — the silent-failure signature that
+     * hid a fail-closed campaign refusal ("provider attempt reconciliation
+     * terminal evidence mismatch") behind a bare `failed`. `executeNodeWithRetries`
+     * already publishes thrown-exception text under `node:<id>:error`, so record
+     * the non-throwing equivalent on the same key: `graphFailureReason` then
+     * prefers it (`workflow-node-error:<node>:<cause>`) and
+     * `synthesizeNonVerdictFailureOutput` can surface it as the step's `output`.
+     * Scoped to genuine non-verdict failures so reviewer verdicts, which own their
+     * own routing and feedback, are untouched.
+     */
+    const stepError = (outcome as { error?: string }).error;
+    if (!outcome.success && !verdict && typeof stepError === "string" && stepError.trim()) {
+      contextPatch[`node:${node.id}:error`] = stepError.trim();
+    }
+    const stepFailureValue = (outcome as WorkflowStepOutcome).failureValue;
+    if (
+      !outcome.success
+      && stepFailureValue === `ccc-permanent:${CCC_CAMPAIGN_REQUEST_BUDGET_EXHAUSTED_CODE}`
+      && Boolean(sealedExecution?.executionFence)
+      && Object.isFrozen(sealedExecution?.executionFence)
+    ) {
+      /*
+       * FNXC:CCCCampaignBudget 2026-08-12-21:00:
+       * Pi retains provider failures as strings. A sealed campaign restores the
+       * typed PermanentError before this workflow-step layer, so carry its
+       * stable classification through the non-throwing step outcome as graph
+       * context. Without this, WorkflowTaskRuntime sees only node-error text
+       * and terminally fails instead of parking the immutable campaign.
+       */
+      contextPatch[CCC_RETRY_CLASSIFICATION_CONTEXT_KEY] = stepFailureValue;
+    }
     if (cfg.summaryTarget === "task" && typeof stepOutput === "string" && stepOutput.trim()) {
       /*
        * FNXC:WorkflowCompletion 2026-06-29-11:09:
@@ -8886,14 +10147,22 @@ export class TaskExecutor {
      * one; `advisory_failure` preserves visibility without inventing feedback.
      */
     const malformed = (outcome as { malformed?: boolean }).malformed === true;
-    const advisoryFailureValue = malformed ? "advisory_failure" : "failed";
+    const cccPrdTaskId = typeof cfg.cccPrdTaskId === "string" ? cfg.cccPrdTaskId.trim() : "";
+    const fencedBlockingCccSemanticGate = malformed
+      && blocking
+      && cfg.gateMode === "gate"
+      && cccPrdTaskId.length > 0
+      && cfg.cccPrdTaskId === cccPrdTaskId
+      && Boolean(executionContext?.execution?.executionFence)
+      && Object.isFrozen(executionContext?.execution?.executionFence);
+    const advisoryFailureValue = malformed && !fencedBlockingCccSemanticGate ? "advisory_failure" : "failed";
     /*
-    FNXC:ReviewLeniency 2026-07-02-00:30:
-    Malformed review output (no parseable verdict, even after the fallback-model retry in executeWorkflowStep) is treated as a NON-BLOCKING advisory rather than a hard gate failure. Operators asked that an unparseable reviewer response not block a task in review — a genuine REVISE (parsed verdict) still blocks, and the advisory_failure value keeps the malformed result visible on the Workflow tab. Only `malformed` relaxes a gate; every parsed non-pass verdict continues to block exactly as before.
-    */
+     * FNXC:ReviewLeniency 2026-07-02-00:30:
+     * Generic malformed review output (no parseable verdict, even after the fallback-model retry in executeWorkflowStep) remains a NON-BLOCKING advisory rather than a hard gate failure. Sealed imported CCC semantic task gates are the narrow exception: when they carry a canonical `cccPrdTaskId`, `gateMode: "gate"`, and a frozen execution fence, malformed output fails closed as `failed`. A genuine REVISE (parsed verdict) still blocks, and `advisory_failure` keeps generic malformed results visible on the Workflow tab.
+     */
     return {
-      outcome: outcome.success || !blocking || malformed ? "success" : "failure",
-      value: (outcome as WorkflowStepOutcome).failureValue ?? verdict ?? (outcome.success ? "passed" : advisoryFailureValue),
+      outcome: outcome.success || !blocking || (malformed && !fencedBlockingCccSemanticGate) ? "success" : "failure",
+      value: stepFailureValue ?? verdict ?? (outcome.success ? "passed" : advisoryFailureValue),
       ...(Object.keys(contextPatch).length > 0 ? { contextPatch } : {}),
     };
   }
@@ -8946,7 +10215,185 @@ export class TaskExecutor {
     node: WorkflowIrNode,
     live: TaskDetail,
     cfg: Record<string, unknown>,
+    columnBinding?: WorkflowColumnAgent,
+    executionContext?: WorkflowNodeExecutionContext,
   ): Promise<WorkflowNodeResult> {
+    let fencedCliConfig: ResolvedCliExecutorConfig | undefined;
+    let nativeCliBinding: CccNativeCliBinding | undefined;
+    let nativeCliPermitScope: CccProviderAttemptScope | undefined;
+    let nativeCliSessionPolicy: ReturnType<typeof buildCccNativeCliSessionPolicy> | undefined;
+    if (executionContext?.execution?.executionFence) {
+      const runtime = this.options.cliAgentRuntime;
+      if (!runtime?.resolveCccNativeCliBinding) {
+        throw new CccNativeCliBindingRefusedError(
+          `Workflow node '${node.id}' uses the cli-agent executor in a fenced campaign execution, but no host-native CLI binding route exists yet`,
+        );
+      }
+      if (typeof live.worktree !== "string" || live.worktree.trim().length === 0) {
+        throw new CccNativeCliBindingRefusedError(
+          `Workflow node '${node.id}' uses the cli-agent executor in a fenced campaign execution, but no task worktree exists`,
+        );
+      }
+      if (executionContext.signal?.aborted) {
+        throw new CccNativeCliBindingRefusedError(
+          `Workflow node '${node.id}' uses the cli-agent executor in an already aborted fenced campaign execution`,
+        );
+      }
+      const resolvedConfig = this.resolveCliExecutorConfig(cfg);
+      if (!resolvedConfig) {
+        throw new CccNativeCliBindingRefusedError(
+          `Workflow node '${node.id}' uses the cli-agent executor in a fenced campaign execution, but no CLI executor config is available`,
+        );
+      }
+      const stableCliSettings = Object.freeze({ ...(resolvedConfig.settings ?? {}) });
+      if (stableCliSettings.profile !== CCC_FUSION_PROFILE) {
+        throw new CccNativeCliBindingRefusedError(
+          `Workflow node '${node.id}' uses the cli-agent executor in a fenced campaign execution, but CLI profile is not ${CCC_FUSION_PROFILE}`,
+        );
+      }
+      const execution = executionContext.execution;
+      const executionFence = execution.executionFence;
+      if (!executionFence) {
+        throw new CccNativeCliBindingRefusedError("CCC native CLI executionFence is required");
+      }
+      const turnKey = assertCanonicalCccNativeCliTurnKey(execution.providerAttemptTurnKey, "providerAttemptTurnKey");
+      const adapterId = assertCanonicalCccNativeCliText(resolvedConfig.cliAdapterId, "adapterId");
+      const providerId = assertCanonicalCccNativeCliText(
+        typeof cfg.modelProvider === "string" ? cfg.modelProvider : live.modelProvider,
+        "providerId",
+      );
+      const modelId = assertCanonicalCccNativeCliText(
+        typeof cfg.modelId === "string" ? cfg.modelId : live.modelId,
+        "modelId",
+      );
+      if (stableCliSettings.providerId !== providerId) {
+        throw new CccNativeCliBindingRefusedError(
+          `Workflow node '${node.id}' CLI settings providerId '${String(stableCliSettings.providerId)}' does not match execution route providerId '${providerId}'`,
+        );
+      }
+      if (stableCliSettings.model !== modelId) {
+        throw new CccNativeCliBindingRefusedError(
+          `Workflow node '${node.id}' CLI settings model '${String(stableCliSettings.model)}' does not match execution route modelId '${modelId}'`,
+        );
+      }
+      if (!Object.isFrozen(executionFence)) {
+        throw new CccNativeCliBindingRefusedError("CCC native CLI executionFence must be frozen");
+      }
+      if (!Object.isFrozen(execution.visitIdentity)) {
+        throw new CccNativeCliBindingRefusedError("CCC native CLI visitIdentity must be frozen");
+      }
+      const expectedRoute: CccNativeCliRoute = Object.freeze({
+        adapterId,
+        providerId,
+        modelId,
+        transport: CCC_NATIVE_CLI_TRANSPORT,
+      });
+      await runtime.manager.preflightPtyRuntime();
+      const resolverInput = Object.freeze({
+        nodeId: node.id,
+        originTaskId: execution.originTaskId,
+        semanticTaskId: execution.semanticTaskId,
+        nativeTaskId: execution.nativeTaskId,
+        executionFence,
+        visitIdentity: execution.visitIdentity,
+        turnKey,
+        expectedRoute,
+        ...(executionContext.signal ? { signal: executionContext.signal } : {}),
+      });
+      const binding = validateCccNativeCliBinding(await runtime.resolveCccNativeCliBinding(resolverInput), {
+        turnKey,
+        dispatchKey: CCC_NATIVE_CLI_DISPATCH_KEY,
+        route: expectedRoute,
+      });
+      nativeCliBinding = binding;
+      const dispatchRequest = Object.freeze({
+        turnKey,
+        dispatchKey: CCC_NATIVE_CLI_DISPATCH_KEY,
+        providerId,
+        modelId,
+        transport: CCC_NATIVE_CLI_TRANSPORT,
+      });
+      const preDispatchDecision = await binding.controller.preDispatch(dispatchRequest);
+      if (preDispatchDecision.kind === "hold") {
+        const heldScope = validateCccNativeCliHoldScope(preDispatchDecision.scope, {
+          dispatchRequest,
+          semanticTaskId: execution.semanticTaskId,
+          nativeTaskId: execution.nativeTaskId,
+          authorityBindingHash: binding.authorityBindingHash,
+          executionFence,
+        });
+        if (preDispatchDecision.reason === "terminal") {
+          if (heldScope.state !== "committed" && heldScope.state !== "proved_failed") {
+            throw new CccNativeCliBindingRefusedError(
+              "CCC native CLI terminal hold did not contain an exact terminal provider attempt",
+            );
+          }
+          return heldScope.state === "committed"
+            ? { outcome: "success", value: "cli-agent-done" }
+            : { outcome: "failure", value: "cli-agent-proved-failed" };
+        }
+        if (heldScope.state !== "dispatched_unknown") {
+          throw new CccNativeCliBindingRefusedError(
+            "CCC native CLI dispatched-unknown hold contained a terminal provider attempt",
+          );
+        }
+        const receipt = selectCccNativeCliHeldClosureReceipt(
+          runtime.store,
+          heldScope,
+          binding,
+          adapterId,
+          live.worktree,
+        );
+        const observation = validateCccNativeCliObservation(await binding.observer.observe(Object.freeze({
+          receipt,
+          permitScope: heldScope,
+        })));
+        const cancelled = observation.outcome === "proved_failed"
+          && (receipt.trigger === "cancel" || receipt.trigger === "lifetime");
+        validateCccNativeCliTerminalScope(await binding.controller.reconcile(Object.freeze({
+          taskId: heldScope.taskId,
+          attemptKey: heldScope.attemptKey,
+          controllerToken: heldScope.controllerToken,
+          outcome: observation.outcome,
+          evidenceDigest: observation.evidenceDigest,
+          observerId: CCC_NATIVE_CLI_OBSERVER_ID,
+          terminationReason: observation.outcome === "committed" ? "completed" : cancelled ? "killed" : "crashed",
+          cancellationState: cancelled ? "CANCELLED" : null,
+          // Honest "this is what we launched" identity, not an independent
+          // confirmation — the CLI adapter has no usage/cost telemetry.
+          effectiveRoute: {
+            effectiveProvider: binding.route.providerId,
+            effectiveModel: binding.route.modelId,
+            usage: null,
+            cost: { kind: "unknown" as const, reason: "cli-adapter-observes-no-usage-or-identity-telemetry" },
+            receiptSource: "none" as const,
+          },
+        })), {
+          permitScope: heldScope,
+          observation,
+        });
+        return observation.outcome === "committed"
+          ? { outcome: "success", value: "cli-agent-done" }
+          : { outcome: "failure", value: "cli-agent-proved-failed" };
+      }
+      nativeCliPermitScope = validateCccNativeCliPermitScope(preDispatchDecision.scope, {
+        dispatchRequest,
+        semanticTaskId: execution.semanticTaskId,
+        nativeTaskId: execution.nativeTaskId,
+        authorityBindingHash: binding.authorityBindingHash,
+        executionFence,
+      });
+      fencedCliConfig = Object.freeze({
+        ...resolvedConfig,
+        settings: Object.freeze({
+          ...stableCliSettings,
+          subscriptionReady: true as const,
+        }),
+      });
+      const observedAtMs = Date.now();
+      nativeCliSessionPolicy = buildCccNativeCliSessionPolicy(binding, nativeCliPermitScope, observedAtMs);
+    }
+
     const runtime = this.options.cliAgentRuntime;
     if (!runtime) {
       await this.store.logEntry(
@@ -8966,7 +10413,7 @@ export class TaskExecutor {
       );
       return { outcome: "failure", value: "no-worktree-for-write-node" };
     }
-    const config = this.resolveCliExecutorConfig(cfg);
+    const config = fencedCliConfig ?? this.resolveCliExecutorConfig(cfg);
     if (!config) {
       await this.store.logEntry(
         live.id,
@@ -8978,28 +10425,109 @@ export class TaskExecutor {
     }
 
     const prompt = typeof cfg.prompt === "string" ? cfg.prompt : (live.prompt ?? "");
+    /*
+    FNXC:CCCNativeMcp 2026-07-23-16:10:
+    Native CLI MCP resolution uses the same effective-agent precedence as model
+    nodes. Resolve only for the ccc profile, immediately before task-session
+    construction, so ordinary profiles neither materialize nor forward MCP data.
+    */
+    const ownAgentId = typeof cfg.agentId === "string" && cfg.agentId.trim()
+      ? cfg.agentId.trim()
+      : typeof live.assignedAgentId === "string" && live.assignedAgentId.trim()
+        ? live.assignedAgentId.trim()
+        : undefined;
+    const cfgModelComplete = Boolean(
+      typeof cfg.modelProvider === "string"
+      && cfg.modelProvider.trim()
+      && typeof cfg.modelId === "string"
+      && cfg.modelId.trim(),
+    );
+    const effectiveIdentity = resolveEffectiveAgent({
+      binding: columnBinding,
+      ownAgentId,
+      ownModelProvider: cfgModelComplete
+        ? (cfg.modelProvider as string).trim()
+        : live.modelProvider ?? undefined,
+      ownModelId: cfgModelComplete
+        ? (cfg.modelId as string).trim()
+        : live.modelId ?? undefined,
+    });
+    const effectiveAgentId = effectiveIdentity.source === "column-agent"
+      ? effectiveIdentity.agentId
+      : ownAgentId;
+    let mcpServers: Awaited<ReturnType<TaskExecutor["resolveMcpServers"]>> | undefined;
+
+    const reconcileNativeCliPreProviderFailure = async (
+      phase: CccNativeCliPreProviderPhase.McpResolution
+        | CccNativeCliPreProviderPhase.PriorSessionKill
+        | CccNativeCliPreProviderPhase.PtyCapacity,
+    ): Promise<void> => {
+      if (!nativeCliBinding || !nativeCliPermitScope) return;
+      const evidenceDigest = createCccNativeCliPreProviderEvidenceDigest(phase, nativeCliPermitScope, nativeCliBinding);
+      const observation = Object.freeze({
+        kind: "ccc-fusion.native-cli-observation" as const,
+        version: 1 as const,
+        outcome: "proved_failed" as const,
+        evidenceDigest,
+      });
+      const terminalScope = await nativeCliBinding.controller.reconcile(Object.freeze({
+        taskId: nativeCliPermitScope.taskId,
+        attemptKey: nativeCliPermitScope.attemptKey,
+        controllerToken: nativeCliPermitScope.controllerToken,
+        outcome: "proved_failed" as const,
+        evidenceDigest,
+        observerId: CCC_NATIVE_CLI_PRE_PROVIDER_OBSERVER_ID,
+        terminationReason: "crashed" as const,
+        cancellationState: null,
+      }));
+      validateCccNativeCliTerminalScope(terminalScope, {
+        permitScope: nativeCliPermitScope,
+        observation,
+        observerId: CCC_NATIVE_CLI_PRE_PROVIDER_OBSERVER_ID,
+      });
+    };
 
     // Re-entry: kill any prior LIVE session for this task (RETHINK/replan context
     // reset) before launching fresh.
-    killLiveTaskSessions(live.id, runtime.manager, runtime.store);
-
     let session: CliTaskSession;
+    let preProviderPhase = CccNativeCliPreProviderPhase.McpResolution;
     try {
+      mcpServers = config.settings?.profile === CCC_FUSION_PROFILE
+        ? await this.resolveMcpServers(effectiveAgentId)
+        : undefined;
+      preProviderPhase = CccNativeCliPreProviderPhase.PriorSessionKill;
+      await killLiveTaskSessions(live.id, runtime.manager, runtime.store);
+      preProviderPhase = CccNativeCliPreProviderPhase.Launch;
       session = await launchCliTaskSession({
         taskId: live.id,
         projectId: runtime.projectId,
         worktreePath: live.worktree,
         prompt,
         config,
+        ...(mcpServers ? { mcpServers } : {}),
         manager: runtime.manager,
         hub: runtime.hub,
         registry: runtime.registry,
         hookEndpointUrl: runtime.hookEndpointUrl,
         hookDirRoot: runtime.hookDirRoot,
+        ...(nativeCliSessionPolicy
+          ? {
+              cccNativeCli: nativeCliSessionPolicy,
+            }
+          : {}),
         log: (msg) => executorLog.log(`[cli-agent] ${msg}`),
       });
     } catch (err) {
-      if (err instanceof CliConcurrencyLimitError) {
+      if (preProviderPhase === CccNativeCliPreProviderPhase.McpResolution) {
+        await reconcileNativeCliPreProviderFailure(CccNativeCliPreProviderPhase.McpResolution);
+        throw err;
+      }
+      if (preProviderPhase === CccNativeCliPreProviderPhase.PriorSessionKill) {
+        await reconcileNativeCliPreProviderFailure(CccNativeCliPreProviderPhase.PriorSessionKill);
+        throw err;
+      }
+      if (preProviderPhase === CccNativeCliPreProviderPhase.Launch && err instanceof CliConcurrencyLimitError) {
+        await reconcileNativeCliPreProviderFailure(CccNativeCliPreProviderPhase.PtyCapacity);
         await this.store.logEntry(
           live.id,
           `cli-agent session for node '${node.id}' rejected at PTY pool ceiling (${err.active}/${err.ceiling}) — queued`,
@@ -9017,15 +10545,69 @@ export class TaskExecutor {
     let outcome: CliTaskOutcome;
     try {
       outcome = await session.result();
-    } finally {
-      // Detach the live-session handle. Reaping (success) / killing (cancel) is
-      // handled per-outcome below or by the abort path.
+    } catch (err) {
+      if (!nativeCliSessionPolicy && this.activeCliTaskSessions.get(live.id) === session) {
+        this.activeCliTaskSessions.delete(live.id);
+      }
+      throw err;
+    }
+    if (!nativeCliSessionPolicy && outcome.kind !== "ccc-native-held-closed") {
+      // Ordinary CLI sessions retain their prior detach behavior. Native held
+      // closures and unexpected native failure outcomes remain owned until their
+      // campaign settlement path has resolved.
       if (this.activeCliTaskSessions.get(live.id) === session) {
         this.activeCliTaskSessions.delete(live.id);
       }
     }
 
     switch (outcome.kind) {
+      case "ccc-native-held-closed": {
+        if (!nativeCliBinding || !nativeCliPermitScope || !nativeCliSessionPolicy || !outcome.nativeCliHeldClosureReceipt) {
+          throw new CccNativeCliBindingRefusedError("CCC native CLI held close missing binding, permit, policy, or receipt");
+        }
+        if (outcome.sessionId !== session.sessionId) {
+          throw new CccNativeCliBindingRefusedError("CCC native CLI held close sessionId does not match launched session");
+        }
+        const receipt = validateCccNativeCliHeldClosureReceipt(outcome.nativeCliHeldClosureReceipt, {
+          sessionId: session.sessionId,
+          policy: nativeCliSessionPolicy,
+        });
+        const observation = validateCccNativeCliObservation(await nativeCliBinding.observer.observe(Object.freeze({
+          receipt,
+          permitScope: nativeCliPermitScope,
+        })));
+        const cancelled = observation.outcome === "proved_failed"
+          && (receipt.trigger === "cancel" || receipt.trigger === "lifetime");
+        const terminalScope = validateCccNativeCliTerminalScope(await nativeCliBinding.controller.reconcile(Object.freeze({
+          taskId: nativeCliPermitScope.taskId,
+          attemptKey: nativeCliPermitScope.attemptKey,
+          controllerToken: nativeCliPermitScope.controllerToken,
+          outcome: observation.outcome,
+          evidenceDigest: observation.evidenceDigest,
+          observerId: CCC_NATIVE_CLI_OBSERVER_ID,
+          terminationReason: observation.outcome === "committed" ? "completed" : cancelled ? "killed" : "crashed",
+          cancellationState: cancelled ? "CANCELLED" : null,
+          // Honest "this is what we launched" identity, not an independent
+          // confirmation — the CLI adapter has no usage/cost telemetry.
+          effectiveRoute: {
+            effectiveProvider: nativeCliBinding.route.providerId,
+            effectiveModel: nativeCliBinding.route.modelId,
+            usage: null,
+            cost: { kind: "unknown" as const, reason: "cli-adapter-observes-no-usage-or-identity-telemetry" },
+            receiptSource: "none" as const,
+          },
+        })), {
+          permitScope: nativeCliPermitScope,
+          observation,
+        });
+        await session.releaseCccNativeCli(receipt, terminalScope);
+        if (this.activeCliTaskSessions.get(live.id) === session) {
+          this.activeCliTaskSessions.delete(live.id);
+        }
+        return observation.outcome === "committed"
+          ? { outcome: "success", value: "cli-agent-done" }
+          : { outcome: "failure", value: "cli-agent-proved-failed" };
+      }
       case "success":
         // Reap the PTY at the execute→in-review handoff (autoMerge:false tasks
         // don't hold slots): graceful kill, record terminationReason "completed".
@@ -9775,22 +11357,39 @@ export class TaskExecutor {
     result: WorkflowGraphTaskRunResult,
     abortProvenance: "global-pause" | "merge-seam" | "hard-cancel" | "completion-finalize" | undefined,
   ): Promise<boolean> {
-    if (!this.mergeRequester) return false;
     /* FNXC:WorkflowMerge 2026-07-12-17:38: FN-1165 defense in depth — implementation-incomplete merge graph failures must never reach the merge requester, because a no-branch task can otherwise be finalized as an intentional no-op. */
     if (this.graphFailureValue(result) === "implementation-incomplete") return false;
     const failedNode = result.visitedNodeIds[result.visitedNodeIds.length - 1] ?? "unknown";
-    const message = `Workflow graph merge failure at node '${failedNode}' routed to bounded auto-merge retry${abortProvenance === "merge-seam" ? " after merge-seam abort" : abortProvenance === "hard-cancel" || abortProvenance === undefined ? " after benign pause/resume abort" : ""}`;
-    executorLog.warn(`${live.id}: ${message}`);
-    await this.store.logEntry(live.id, message, undefined, this.getRunContextFor(live.id));
+    let campaignCustody;
     try {
-      const mergeTask = await this.ensureWorkflowMergeBoundaryTask(live, {
-        reason: "workflow-merge-retry-boundary",
-        nodeId: failedNode,
-        workflowId: result.context?.["workflow:id"] as string | undefined ?? "workflow-graph",
-        runId: this.getRunContextFor(live.id)?.runId ?? "graph-merge-retry",
-      });
-      await this.mergeRequester(mergeTask.id);
+      campaignCustody = await resolveCccCampaignMergeCustody(this.store, live);
+    } catch {
+      return false;
+    }
+    if (!this.mergeRequester) return false;
+    const message = `Workflow graph merge failure at node '${failedNode}' routed to bounded auto-merge retry${abortProvenance === "merge-seam" ? " after merge-seam abort" : abortProvenance === "hard-cancel" || abortProvenance === undefined ? " after benign pause/resume abort" : ""}`;
+    if (campaignCustody.kind !== "campaign") {
+      executorLog.warn(`${live.id}: ${message}`);
+      await this.store.logEntry(live.id, message, undefined, this.getRunContextFor(live.id));
+    }
+    try {
+      const mergeTask = campaignCustody.kind === "campaign"
+        ? live
+        : await this.ensureWorkflowMergeBoundaryTask(live, {
+            reason: "workflow-merge-retry-boundary",
+            nodeId: failedNode,
+            workflowId: result.context?.["workflow:id"] as string | undefined ?? "workflow-graph",
+            runId: this.getRunContextFor(live.id)?.runId ?? "graph-merge-retry",
+          });
+      const mergeResult = await this.mergeRequester(mergeTask.id);
+      if (
+        campaignCustody.kind === "campaign"
+        && !matchesCccCampaignMergeControl(mergeResult.campaignControlled, campaignCustody.context)
+      ) {
+        throw new Error("CCC campaign retry merge result is missing an exact persisted custody authority");
+      }
     } catch (error) {
+      if (campaignCustody.kind === "campaign") throw error;
       executorLog.warn(`${live.id}: bounded auto-merge retry request failed after graph merge failure: ${error instanceof Error ? error.message : String(error)}`);
     }
     await this.persistTokenUsage(live.id);
@@ -11025,6 +12624,7 @@ export class TaskExecutor {
   invocation to exclude and the gates are unconditional.
   */
   private async executeCore(task: Task): Promise<void> {
+    if (await this.shouldDeferGenericCccCampaignExecution(task)) return;
     this.completionFinalizedTaskIds.delete(task.id);
     /*
     FNXC:ExecutorSoftDelete 2026-07-20-23:30:
@@ -12618,6 +14218,136 @@ export class TaskExecutor {
         // sessionFile must be let because it's assigned before downstream retry-session reassignment.
         let session: AgentSession;
         let sessionFile: string | null | undefined;
+        const cccFusionExecutor = settings.profile === CCC_FUSION_PROFILE;
+        const cccRuntime = this.options.cliAgentRuntime;
+        if (cccFusionExecutor && !cccRuntime) {
+          throw new Error("CCC Fusion executor requires the CLI session runtime for durable effect receipts");
+        }
+        /*
+        FNXC:CCCDurableEffects 2026-07-23-19:20:
+        The generic PI/custom-provider executor owns the actual synthetic tool
+        boundary. Give that live AgentSession a durable CliSessionStore record
+        before it can execute any tool so a process restart can suppress a
+        receipt that was committed before its acknowledgement returned.
+        */
+        let cccDurableSession: CliSession | undefined;
+        let cccEffectReceiptControllerToken: string | undefined;
+        let cccReceiptBindingPromise: Promise<{
+          store: CliSessionStore;
+          sessionId: string;
+          controllerToken: string;
+          keepTurnOpen: boolean;
+        }> | undefined;
+        const cccEffectReceiptBinder = cccFusionExecutor && cccRuntime
+          ? async (toolScope: readonly { authority: string; parametersSha256: string }[]) => {
+              if (!cccReceiptBindingPromise) {
+                cccReceiptBindingPromise = (async () => {
+                  const cccExecutionAuthority = {
+                    actorId: identityAgent?.id ?? `executor-${task.id}`,
+                    permissionPolicy: resolveEffectiveAgentPermissionPolicy(
+                      identityAgent?.permissionPolicy,
+                      settings.defaultAgentPermissionPolicy,
+                    ),
+                    effectTurnMode: "keep-open" as const,
+                    toolScope,
+                  };
+                  const unfencedEngineDeath = this.resumingOrphaned.has(task.id)
+                    && cccRuntime.store.listByTask(task.id).some((session) => (
+                      matchesCccExecutorReceiptLedgerPosture(
+                        session,
+                        task.id,
+                        executorProvider,
+                        executorModelId,
+                        worktreePath,
+                      )
+                      && session.agentState === "dead"
+                      && session.terminationReason === "engineDeath"
+                      && session.autonomyPosture?.cccControllerFenced !== true
+                    ));
+                  if (unfencedEngineDeath) {
+                    throw new Error("CCC engine-death receipt recovery requires a durable controller fence");
+                  }
+                  const existingLedger = selectCccExecutorReceiptLedger(
+                    cccRuntime.store,
+                    task.id,
+                    executorProvider,
+                    executorModelId,
+                    worktreePath,
+                    cccExecutionAuthority,
+                  );
+                  if (existingLedger) {
+                    const token = existingLedger.autonomyPosture?.cccControllerGeneration;
+                    if (typeof token !== "string") throw new Error("CCC reusable receipt ledger is missing its controller generation");
+                    cccDurableSession = await cccRuntime.store.updateCccSessionForController(existingLedger.id, token, {
+                      agentState: "starting",
+                      terminationReason: null,
+                      controllerFenced: false,
+                    });
+                    if (!cccDurableSession) throw new Error("CCC durable receipt ledger changed before exact-authority reuse");
+                    cccEffectReceiptControllerToken = token;
+                  } else {
+                    const recoveryLedger = this.resumingOrphaned.has(task.id)
+                      ? selectCccFencedEngineDeathLedger(
+                          cccRuntime.store,
+                          task.id,
+                          executorProvider,
+                          executorModelId,
+                          worktreePath,
+                          cccExecutionAuthority,
+                        )
+                      : undefined;
+                    if (recoveryLedger) {
+                      const oldToken = recoveryLedger.autonomyPosture?.cccControllerGeneration;
+                      if (typeof oldToken !== "string") throw new Error("CCC fenced engine-death ledger is missing its controller generation");
+                      const freshToken = randomUUID();
+                      // The durable turn takeover validates the old dead/fenced owner before this
+                      // controller can make the session row live under a new generation.
+                      await cccRuntime.store.openCccEffectTurn(recoveryLedger.id, freshToken);
+                      cccDurableSession = await cccRuntime.store.updateCccSessionForController(recoveryLedger.id, oldToken, {
+                        agentState: "starting",
+                        terminationReason: null,
+                        controllerToken: freshToken,
+                        controllerFenced: false,
+                        cancellationState: null,
+                      });
+                      if (!cccDurableSession) throw new Error("CCC fenced engine-death ledger changed before recovery admission");
+                      cccEffectReceiptControllerToken = freshToken;
+                    } else {
+                      cccEffectReceiptControllerToken = randomUUID();
+                      cccDurableSession = cccRuntime.store.createSession({
+                        projectId: cccRuntime.projectId,
+                        adapterId: "pi",
+                        purpose: "execute",
+                        taskId: task.id,
+                        worktreePath,
+                        autonomyPosture: {
+                          cccFusionProfile: CCC_FUSION_PROFILE,
+                          cccFusionProvider: executorProvider,
+                          cccFusionModel: executorModelId,
+                          cccEffectReceiptContract: CCC_EFFECT_RECEIPT_CONTRACT,
+                          cccExecutionAuthority,
+                          cccControllerGeneration: cccEffectReceiptControllerToken,
+                          cccControllerFenced: false,
+                        },
+                        agentState: "starting",
+                      });
+                      await cccRuntime.store.flush();
+                    }
+                  }
+                  if (!cccDurableSession || !cccEffectReceiptControllerToken) {
+                    throw new Error("CCC durable receipt admission did not produce a session generation");
+                  }
+                  return {
+                    store: cccRuntime.store,
+                    sessionId: cccDurableSession.id,
+                    controllerToken: cccEffectReceiptControllerToken,
+                    keepTurnOpen: true,
+                  };
+                })();
+              }
+              return cccReceiptBindingPromise;
+            }
+          : undefined;
         try {
           const createdSession = await createResolvedAgentSession({
             sessionPurpose: "executor",
@@ -12656,6 +14386,11 @@ export class TaskExecutor {
             permanentAgentGating: this.buildPermanentAgentGatingContext(task.id, identityAgent, settings.defaultAgentPermissionPolicy),
             taskId: task.id,
             taskTitle: detail.title,
+            ...(cccEffectReceiptBinder ? {
+              profile: CCC_FUSION_PROFILE,
+              subscriptionReady: true as const,
+              cccEffectReceiptBinder,
+            } : {}),
             onFallbackModelUsed: createFallbackModelObserver({
               agent: "executor",
               label: "executor",
@@ -12666,6 +14401,15 @@ export class TaskExecutor {
           });
           session = createdSession.session;
           sessionFile = createdSession.sessionFile;
+          if (cccDurableSession && cccEffectReceiptControllerToken) {
+            const updated = await cccRuntime!.store.updateCccSessionForController(cccDurableSession.id, cccEffectReceiptControllerToken, {
+              agentState: "busy",
+              terminationReason: null,
+              ...(sessionFile ? { nativeSessionId: sessionFile } : {}),
+            });
+            if (!updated) throw new Error(`CCC durable session disappeared: ${cccDurableSession.id}`);
+            await cccRuntime!.store.flush();
+          }
         } catch (sessionStartError) {
           if (await this.recoverMissingWorktreeSessionStartFailure(task, worktreePath, sessionStartError, audit)) {
             return;
@@ -12707,6 +14451,13 @@ export class TaskExecutor {
           lastResolvedModelId: executorModelId,
           lastTaskModelProvider: detail.modelProvider,
           lastTaskModelId: detail.modelId,
+          ...(cccDurableSession && cccEffectReceiptControllerToken ? {
+            cccDurableSession: {
+              store: cccRuntime!.store,
+              sessionId: cccDurableSession.id,
+              controllerToken: cccEffectReceiptControllerToken,
+            },
+          } : {}),
           lastAssignedAgentId: detail.assignedAgentId ?? null,
           // U5 (R7): the effective column-agent governing this session (null when no
           // binding governs — legacy path). The watcher re-resolves this for graph-
@@ -13086,6 +14837,11 @@ export class TaskExecutor {
                   // X-Session-Id/X-Session-Affinity as the primary session, keeping the
                   // task's LLM requests grouped under one stable routing/observability id.
                   taskId: task.id,
+                  ...(cccEffectReceiptBinder ? {
+                    profile: CCC_FUSION_PROFILE,
+                    subscriptionReady: true as const,
+                    cccEffectReceiptBinder,
+                  } : {}),
                 });
                 retrySession = createdRetrySession.session;
                 await this.captureExecutorTokenUsageBaseline(task.id, retrySession);
@@ -13106,6 +14862,13 @@ export class TaskExecutor {
                   lastResolvedModelId: executorModelId,
                   lastTaskModelProvider: detail.modelProvider,
                   lastTaskModelId: detail.modelId,
+                  ...(cccDurableSession && cccEffectReceiptControllerToken ? {
+                    cccDurableSession: {
+                      store: cccRuntime!.store,
+                      sessionId: cccDurableSession.id,
+                      controllerToken: cccEffectReceiptControllerToken,
+                    },
+                  } : {}),
                   lastAssignedAgentId: detail.assignedAgentId ?? null,
                   // U5 (R7): preserve the effective column-agent across the retry.
                   lastEffectiveColumnAgentId: columnAgentSeam?.agent.id ?? null,
@@ -15093,7 +16856,8 @@ export class TaskExecutor {
     settings: Settings,
     audit?: RunAuditor,
   ): Promise<{ blocked: false } | { blocked: true; message: string }> {
-    if (task.scopeOverride === true) {
+    const cccFusionTask = isCccCampaignTask(task);
+    if (task.scopeOverride === true && !cccFusionTask) {
       executorLog.log(`${task.id}: scope-leak guard bypassed (scopeOverride=true)`);
       await this.store.logEntry(task.id, "[scope-leak] scope guard bypassed via task.scopeOverride", undefined, this.getRunContextFor(task.id));
       return { blocked: false };
@@ -15101,12 +16865,20 @@ export class TaskExecutor {
 
     const declaredScope = await this.store.parseFileScopeFromPrompt(task.id).catch(() => [] as string[]);
     if (declaredScope.length === 0) {
+      if (cccFusionTask) {
+        const message = "CCC Fusion scope verification requires a declared File Scope before fn_task_done.";
+        executorLog.warn(`${task.id}: [scope-leak] ${message}`);
+        await this.store.logEntry(task.id, `[scope-leak] ${message}`, undefined, this.getRunContextFor(task.id));
+        return { blocked: true, message };
+      }
       return { blocked: false };
     }
 
     const reviewLevel = parseReviewLevelFromPrompt(promptContent);
     const configuredMode = settings.planOnlyScopeLeakEnforcement ?? "warn";
-    const enforcementMode: "off" | "warn" | "block" = reviewLevel === 1
+    const enforcementMode: "off" | "warn" | "block" = cccFusionTask
+      ? "block"
+      : reviewLevel === 1
       ? configuredMode
       : "warn";
 
@@ -15586,8 +17358,20 @@ export class TaskExecutor {
         // workflow values. Behavior-inert by default.
         const settings = await mergeEffectiveSettings(store, task, await store.getSettings());
         const scopeLeakCheck = await this.evaluateTaskDoneScopeLeak(task, worktreePath, promptContent, settings, audit)
-          .catch((error: unknown) => {
+          .catch(async (error: unknown) => {
             const errorMessage = error instanceof Error ? error.message : String(error);
+            if (isCccCampaignTask(task)) {
+              /*
+              FNXC:CCCScopeVerification 2026-07-23-13:15:
+              Wave 1 makes only the explicit ccc-fusion task profile fail closed
+              when scope verification throws. Existing Fusion tasks keep their
+              compatibility fail-open behavior until their own policy changes.
+              */
+              const message = "CCC Fusion scope verification unavailable — fn_task_done blocked to preserve ccc-fusion scope safety.";
+              executorLog.warn(`${taskId}: [scope-leak] ${message}`);
+              await store.logEntry(taskId, `[scope-leak] ${message}`, undefined, this.getRunContextFor(task.id));
+              return { blocked: true, message } as const;
+            }
             executorLog.warn(`${taskId}: scope-leak guard failed open: ${errorMessage}`);
             return { blocked: false } as const;
           });
@@ -16281,6 +18065,54 @@ ${scopeGuard}
     options: { isResume: boolean } = { isResume: false },
   ): Promise<void> {
     try {
+      /*
+       * FNXC:CCCCampaignFrozenBaseCapture 2026-08-24-14:42:
+       * Imported campaign tasks are projected with the sealed target base in
+       * baseCommitSha. Their isolated worktree can intentionally fork behind
+       * local main, so generic `merge-base HEAD main` recaptures an ambient
+       * integration ancestor and destroys campaign custody. Preserve the
+       * compiler-owned frozen base after proving both persisted identity and
+       * on-disk ancestry. The required-commit fence separately derives each
+       * chained task's own start commit while retaining this campaign-wide
+       * frozen-base witness.
+       */
+      if (isImportedCccCampaignTask(task)) {
+        const campaign = await this.store.getCccCampaignContextForTask(task.id);
+        const frozenBase = campaign?.targetRepository.baseCommit;
+        if (!frozenBase || task.baseCommitSha !== frozenBase) {
+          throw new PermanentError(
+            `CCC campaign task ${task.id} base capture does not match its sealed base`,
+            CCC_CAMPAIGN_FROZEN_BASE_REFUSED_CODE,
+            { persistedBase: task.baseCommitSha, frozenBase },
+          );
+        }
+        try {
+          await execFileAsync("git", ["merge-base", "--is-ancestor", frozenBase, "HEAD"], {
+            cwd: worktreePath,
+            timeout: 120_000,
+            maxBuffer: 10 * 1024 * 1024,
+          });
+        } catch (error) {
+          throw new PermanentError(
+            `CCC campaign task ${task.id} worktree does not descend from its sealed base`,
+            CCC_CAMPAIGN_FROZEN_BASE_REFUSED_CODE,
+            { worktreePath, frozenBase },
+            error instanceof Error ? error : undefined,
+          );
+        }
+        executorLog.log(`${task.id}: preserved sealed campaign baseCommitSha ${frozenBase.slice(0, 7)}`);
+        await audit.git({
+          type: "commit:create",
+          target: frozenBase,
+          metadata: {
+            purpose: "base",
+            preserved: true,
+            custody: "campaign-frozen-base",
+          },
+        });
+        return;
+      }
+
       // Preserve an existing baseCommitSha only on RESUME of the same
       // worktree, where diff-base stability across sessions of the same task
       // matters. On fresh/pooled acquisitions the branch was just
@@ -16290,9 +18122,10 @@ ${scopeGuard}
       // FN-4417 false-positive cascade. Always recapture on non-resume.
       if (options.isResume && task.baseCommitSha) {
         try {
-          execSync(`git merge-base --is-ancestor ${task.baseCommitSha} HEAD`, {
+          await execFileAsync("git", ["merge-base", "--is-ancestor", task.baseCommitSha, "HEAD"], {
             cwd: worktreePath,
-            stdio: "pipe",
+            timeout: 120_000,
+            maxBuffer: 10 * 1024 * 1024,
           });
           executorLog.log(`${task.id}: preserved baseCommitSha ${task.baseCommitSha.slice(0, 7)} (resume)`);
           await audit.git({
@@ -16317,6 +18150,7 @@ ${scopeGuard}
       executorLog.log(`${task.id}: captured baseCommitSha ${baseCommitSha.slice(0, 7)}`);
       await audit.git({ type: "commit:create", target: baseCommitSha, metadata: { purpose: "base", preserved: false } });
     } catch (err: unknown) {
+      if (isImportedCccCampaignTask(task)) throw err;
       const errorMessage = err instanceof Error ? err.message : String(err);
       executorLog.log(`Failed to capture baseCommitSha for ${task.id}: ${errorMessage}`);
       // Non-fatal: task can continue without baseCommitSha
@@ -16705,13 +18539,20 @@ ${scopeGuard}
     worktreePath: string,
     settings: Settings,
     taskEnv?: NodeJS.ProcessEnv,
-    stepOptions?: { unattended?: boolean },
+    stepOptions?: {
+      unattended?: boolean;
+      execution?: WorkflowNodeExecutionContext["execution"];
+      executionContext?: WorkflowNodeExecutionContext;
+      signal?: AbortSignal;
+      cccCampaignImplementation?: boolean;
+    },
   ): Promise<WorkflowStepOutcome> {
     let toolMode: "coding" | "readonly" = workflowStep.toolMode || "readonly";
     // (U3) Genuinely-unattended run — set FUSION_HEADLESS=1 below so skills record
     // assumptions and proceed instead of parking on a question. Explicit opt-in
     // only (default false = board run); see runGraphCustomNode / KTD-3.
     const unattended = stepOptions?.unattended === true;
+    const cccCampaignImplementation = stepOptions?.cccCampaignImplementation === true;
     const isPlanReviewStep = workflowStep.id === "graph:plan-review-step" || workflowStep.name === "Plan Review";
     const workflowStepMetadata = workflowStep as WorkflowStep & {
       optionalGroupId?: string;
@@ -16720,12 +18561,13 @@ ${scopeGuard}
     };
     const optionalGroupId = workflowStepMetadata.optionalGroupId;
     const isReviewTypeWorkflowStep =
-      isPlanReviewStep
+      !cccCampaignImplementation
+      && (isPlanReviewStep
       || workflowStepMetadata.reviewCanFixInline === true
       || /(?:^|\b)(?:review|verification)(?:\b|$)/i.test(workflowStep.name)
       || optionalGroupId === "plan-review"
       || optionalGroupId === "code-review"
-      || optionalGroupId === "browser-verification";
+      || optionalGroupId === "browser-verification");
     const reviewerInlineFixesEnabled = (settings as Settings & { reviewerInlineFixes?: boolean }).reviewerInlineFixes !== false;
     const allowReviewerInlineFixes = reviewerInlineFixesEnabled && isReviewTypeWorkflowStep && workflowStep.mode === "prompt";
     const allowPlanReviewPromptWrite = allowReviewerInlineFixes && isPlanReviewStep;
@@ -16811,19 +18653,23 @@ ${scopeGuard}
     // open-ended review prompts (e.g. "verify visual polish") have been
     // observed to spend the entire timeout budget reading pre-existing files
     // that match the task description's keywords. See FN-3327 post-mortem.
-    const scopedFiles = await this.captureModifiedFiles(worktreePath, task.baseCommitSha, task.id, undefined, "workflow-step-handler");
+    const scopedFiles = cccCampaignImplementation
+      ? []
+      : await this.captureModifiedFiles(worktreePath, task.baseCommitSha, task.id, undefined, "workflow-step-handler");
     let diffShortstat: string | undefined;
-    try {
-      const baseRef = await this.resolveDiffBaseRef(worktreePath, task.baseCommitSha);
-      if (baseRef) {
-        const { stdout } = await execAsync(`git diff --shortstat ${baseRef}..HEAD`, {
-          cwd: worktreePath,
-          encoding: "utf-8",
-        });
-        diffShortstat = stdout.trim() || undefined;
+    if (!cccCampaignImplementation) {
+      try {
+        const baseRef = await this.resolveDiffBaseRef(worktreePath, task.baseCommitSha);
+        if (baseRef) {
+          const { stdout } = await execAsync(`git diff --shortstat ${baseRef}..HEAD`, {
+            cwd: worktreePath,
+            encoding: "utf-8",
+          });
+          diffShortstat = stdout.trim() || undefined;
+        }
+      } catch {
+        // best-effort — fall through with no shortstat
       }
-    } catch {
-      // best-effort — fall through with no shortstat
     }
 
     const MAX_SCOPE_FILES = 100;
@@ -16853,8 +18699,16 @@ Approved Task Contract:
 ${workflowReviewSpecText}
 --- END APPROVED PROMPT.md ---`
       : "";
-    const scopeBlock = isPlanReviewStep
-      ? `Plan Review Scope:
+    let scopeBlock: string;
+    if (cccCampaignImplementation) {
+      scopeBlock = `Campaign Implementation Scope:
+- Implement the sealed campaign task in this isolated worktree.
+- Follow the admitted task instructions exactly, including owned paths and allowed write roots.
+- Inspect the repository as needed, edit the required files, and run the narrowest relevant verification.
+- Do not merely review the current worktree or return a reviewer verdict.
+- Do not stage or commit changes; the campaign controller validates and commits the admitted change set after this session.`;
+    } else if (isPlanReviewStep) {
+      scopeBlock = `Plan Review Scope:
 - Review the task plan artifact (PROMPT.md), reproduced verbatim below, and task metadata only.
 - The plan is embedded in this prompt — do NOT go looking for a PROMPT.md file in the worktree; it lives at the project root (\`.fusion/tasks/${task.id}/PROMPT.md\`), outside this worktree, so review the embedded copy.
 - Do NOT judge current implementation diffs, uncommitted worktree changes, or unrelated repository changes.
@@ -16862,14 +18716,16 @@ ${workflowReviewSpecText}
 
 --- BEGIN PROMPT.md ---
 ${planReviewSpecText}
---- END PROMPT.md ---`
-      : `Diff Scope (files changed by THIS task vs base):
+--- END PROMPT.md ---`;
+    } else {
+      scopeBlock = `Diff Scope (files changed by THIS task vs base):
 ${scopeFileBlock}${diffShortstat ? `\nDiff stat: ${diffShortstat}` : ""}
 
 CRITICAL SCOPING RULES — read before doing anything else:
 - Review ONLY the files listed above. Do NOT analyze unmodified files or unrelated parts of the codebase.
 - If NONE of the files in the diff scope are relevant to your review category (e.g. a UX/design reviewer with no UI/CSS/component files in scope, a security reviewer with no auth/network code in scope, an a11y reviewer with no markup changes), respond IMMEDIATELY with a single short approval line such as "No relevant changes in scope — approved." and STOP. Do not start exploring the codebase.
 - Your wall-clock budget is short. Spending it browsing unmodified files will cause this step to time out and block merge.${approvedContractBlock}`;
+    }
 
     const latestTaskForUserComments = await this.store.getTask(task.id).catch(() => task);
     const workflowStepUserComments = selectUserCommentsForAgentContext(latestTaskForUserComments, { limit: null });
@@ -16891,9 +18747,22 @@ CRITICAL SCOPING RULES — read before doing anything else:
     // sentinel always takes priority when present.
     const isSkillStep = typeof workflowStep.skillName === "string" && workflowStep.skillName.trim().length > 0;
     const isSummaryProjectionStep = (workflowStep as WorkflowStep & { summaryTarget?: string }).summaryTarget === "task";
-    const requireVerdict = !isSummaryProjectionStep && (workflowStep.gateMode === "gate" || !isSkillStep);
-    const verdictBlock = requireVerdict
-      ? `
+    const requireVerdict = !cccCampaignImplementation
+      && !isSummaryProjectionStep
+      && (workflowStep.gateMode === "gate" || !isSkillStep);
+    let verdictBlock: string;
+    if (cccCampaignImplementation) {
+      verdictBlock = `
+
+## Completion Format
+
+Complete the implementation work and report what changed and what targeted verification ran.
+When the admitted implementation is complete, call fn_complete_phase by itself. This records intent;
+the controller decides the next phase only after the model turn has fully settled. Do not call
+fn_complete_phase in the same assistant turn as any other tool.
+Do not emit an APPROVE, APPROVE_WITH_NOTES, or REVISE reviewer verdict.`;
+    } else if (requireVerdict) {
+      verdictBlock = `
 
 ## Feedback Format
 
@@ -16907,8 +18776,9 @@ Rules:
 - notes should be concise and actionable. Use an empty string when there are no notes.
 - For out-of-scope fast-bail responses, use: {"verdict":"APPROVE","notes":"out of scope: no UI files changed"}
 
-Backward compat fallback: if JSON is unavailable, you may still begin output with REQUEST REVISION to request changes.`
-      : `
+Backward compat fallback: if JSON is unavailable, you may still begin output with REQUEST REVISION to request changes.`;
+    } else {
+      verdictBlock = `
 
 ## Output Format
 
@@ -16916,6 +18786,7 @@ Follow the skill's own output conventions. You are NOT required to end with a
 verdict JSON object — this step does not gate merge. If you need to ask the user
 a question, emit a single ===FUSION_AWAIT_INPUT=== block and stop (see the
 workflow-step conventions in your instructions).`;
+    }
 
     const inlineFixBlock = allowReviewerInlineFixes
       ? `
@@ -16929,7 +18800,27 @@ This review-type node may fix issues it finds before returning a final verdict.
 - Code Review and Browser Verification may fix implementation issues inside the assigned task worktree and should mention the fix in notes.`
       : "";
 
-    const systemPrompt = `You are a workflow step agent executing: ${workflowStep.name}
+    const systemPrompt = cccCampaignImplementation
+      ? `You are a campaign implementation agent executing: ${workflowStep.name}
+
+Task Context:
+- Task ID: ${task.id}
+- Task Description: ${task.description}
+- Worktree: ${worktreePath}
+
+${scopeBlock}${workflowStepUserCommentSection ? `\n\n${workflowStepUserCommentSection}` : ""}
+
+Your role:
+- Implement the admitted task completely inside its declared scope.
+- The worktree above is this task's isolated checkout of the sealed target repository at the frozen base commit. Every owned path and allowed write root in the sealed instructions resolves inside it, so edit them there directly. The sealed "Target repository" path records custody only; it is not a second copy to inspect, and it is not where you edit. Never copy files between checkouts.
+- Use coding tools to create or modify the required files and verify the result.
+- Treat the sealed instructions below as the authoritative implementation contract.
+
+Your Instructions:
+${workflowStep.prompt}
+
+You have access to the file system and coding tools for this implementation.${verdictBlock}`
+      : `You are a workflow step agent executing: ${workflowStep.name}
 
 Task Context:
 - Task ID: ${task.id}
@@ -16951,8 +18842,10 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
     const agentLogger = new AgentLogger({
       store: this.store,
       taskId: task.id,
-      agent: "reviewer",
-      persistAgentToolOutput: settings.persistAgentToolOutput,
+      agent: cccCampaignImplementation ? "executor" : "reviewer",
+      // Campaign evidence must retain the bounded, redacted tool transcript even when the
+      // project-wide opt-in is disabled; AgentLogger still enforces its normal size caps.
+      persistAgentToolOutput: cccCampaignImplementation || settings.persistAgentToolOutput,
       // Review-in-executor sessions are task-scoped ephemeral workers.
       persistAgentThinkingLog: resolvePersistAgentThinkingLog(settings, { ephemeral: true }),
       onAgentText: (taskId, delta) => {
@@ -16982,7 +18875,12 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
     const useOverride = !!(workflowStep.modelProvider && workflowStep.modelId);
 
     const executorFallback = resolveExecutorFallbackModel(settings);
-    const fallback = executorFallback.provider && executorFallback.modelId
+    const sealedCampaignExecution = Boolean(stepOptions?.execution?.executionFence);
+    // A campaign execution fence binds one approved provider/model route. Do
+    // not even instantiate the generic outer fallback or same-primary retry:
+    // either would start another model session after the sealed terminal.
+    const fallback = !sealedCampaignExecution
+      && executorFallback.provider && executorFallback.modelId
       && (executorFallback.provider !== primaryProvider || executorFallback.modelId !== primaryModelId)
       ? executorFallback
       : undefined;
@@ -17113,7 +19011,71 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
       const codingCustomTools: ToolDefinition[] = toolMode === "coding"
         ? [this.createSpawnAgentTool(task.id, worktreePath, settings, stepEnv)]
         : [];
-      const workflowCustomTools = [...planReviewPromptTools, ...codingCustomTools];
+      const campaignReadyContext = cccCampaignImplementation
+        ? await this.store.getCccCampaignContextForTask(task.id)
+        : null;
+      if (cccCampaignImplementation && !campaignReadyContext) {
+        throw new PermanentError(
+          `CCC campaign task ${task.id} has no persisted readiness custody`,
+          "CCC_CAMPAIGN_READY_CUSTODY_REFUSED",
+        );
+      }
+      const campaignAllowedWriteRoots: readonly string[] = cccCampaignImplementation
+        && Array.isArray(campaignReadyContext!.route.allowedWriteRoots)
+        && campaignReadyContext!.route.allowedWriteRoots.length > 0
+        ? campaignReadyContext!.route.allowedWriteRoots
+        : [];
+      if (cccCampaignImplementation && campaignAllowedWriteRoots.length === 0) {
+        throw new PermanentError(
+          `CCC campaign task ${task.id} has no admitted write roots for phase custody`,
+          "CCC_CAMPAIGN_READY_CUSTODY_REFUSED",
+        );
+      }
+      const campaignPhaseReadOnlyToolNames = ["read", "grep", "find", "ls", "glob", "bash"] as const;
+      const campaignRemainingRequests = cccCampaignImplementation
+        ? Math.max(
+            1,
+            (Number.isSafeInteger(campaignReadyContext?.bounds?.maxRequests)
+              ? campaignReadyContext!.bounds!.maxRequests
+              : 1)
+              - (Number.isSafeInteger(campaignReadyContext?.requestCount)
+                ? campaignReadyContext!.requestCount
+                : 0),
+          )
+        : 1;
+      const campaignDiscoveryGuidanceToolLimit = Math.max(
+        1,
+        Math.floor(campaignRemainingRequests / 3),
+      );
+      const campaignDiscoveryRefusalToolLimit = Math.max(
+        campaignDiscoveryGuidanceToolLimit + 1,
+        Math.floor(campaignRemainingRequests / 2),
+      );
+      const campaignPhaseIntent: {
+        completionRequested: boolean;
+        invalidatedByTool?: string;
+      } = { completionRequested: false };
+      const campaignPhaseRuntime: {
+        activePhase: "DISCOVER" | "MUTATE" | "VERIFY" | "REPAIR";
+        discoverContinuations: number;
+        mutateContinuations: number;
+        readCount: number;
+        terminalFailure?: string;
+        turnConfirmedMutation?: boolean;
+      } = { activePhase: "DISCOVER", discoverContinuations: 0, mutateContinuations: 0, readCount: 0 };
+      const campaignReadyTools: ToolDefinition[] = cccCampaignImplementation
+        ? [createCccCampaignReadyTool({
+            mode: "phase-signal",
+            signalPhaseCompletion: () => {
+              campaignPhaseIntent.completionRequested = true;
+            },
+          })]
+        : [];
+      const workflowCustomTools = [
+        ...planReviewPromptTools,
+        ...codingCustomTools,
+        ...campaignReadyTools,
+      ];
       const readonlyCustomTools = toolMode === "readonly"
         ? filterCustomToolsForReadonly(workflowCustomTools, {
             allowTool: (tool) => allowPlanReviewPromptWrite && tool.name === "fn_task_prompt_write",
@@ -17138,17 +19100,36 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         ? resolveExecutorFallbackThinkingLevel(workflowStepThinkingSource, settings)
         : resolveExecutorThinkingLevel(workflowStepThinkingSource, settings);
       const workflowStepFallbackThinkingLevel = resolveExecutorFallbackThinkingLevel(workflowStepThinkingSource, settings);
+      const sealedExecution = stepOptions?.execution;
+      const cccProviderAttemptBinding = sealedExecution?.executionFence
+        ? await this.createCccProviderAttemptBindingForWorkflowStep({
+            execution: sealedExecution,
+            provider,
+            modelId,
+            signal: stepOptions?.signal,
+          })
+        : undefined;
+      let campaignTurnStartAllowedFingerprint: string | undefined;
       const { session } = await createResolvedAgentSession({
         sessionPurpose: "executor",
-        runtimeHint: workflowRuntimeHint,
+        runtimeHint: cccProviderAttemptBinding ? "pi" : workflowRuntimeHint,
         pluginRunner: this.options.pluginRunner,
         cwd: worktreePath,
         systemPrompt: stepSystemPrompt,
         tools: toolMode,
         defaultProvider: provider,
         defaultModelId: modelId,
-        fallbackProvider: executorFallback.provider,
-        fallbackModelId: executorFallback.modelId,
+        /*
+         * FNXC:CCCCampaignFallback 2026-08-01-17:10:
+         * A sealed CCC campaign attempt binds exactly one provider/model route.
+         * The executor's settings-derived fallback pair is outside that route,
+         * so it is never offered to a campaign-bound session; pi refuses the
+         * swap independently for any ccc-fusion session that still receives one.
+         */
+        ...(cccProviderAttemptBinding ? {} : {
+          fallbackProvider: executorFallback.provider,
+          fallbackModelId: executorFallback.modelId,
+        }),
         fallbackThinkingLevel: workflowStepFallbackThinkingLevel,
         defaultThinkingLevel: workflowStepThinkingLevel,
         runAuditor: createRunAuditor(this.store, this.getRunContextFor(task.id)),
@@ -17164,6 +19145,42 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         ...(effectiveSkillSelection ? { skillSelection: effectiveSkillSelection } : {}),
         ...(additionalSkillPaths ? { additionalSkillPaths } : {}),
         ...(readonlyCustomTools.allowed.length > 0 ? { customTools: readonlyCustomTools.allowed } : {}),
+        ...(cccCampaignImplementation ? {
+          cccCampaignPhaseToolPolicy: {
+            readOnlyToolNames: campaignPhaseReadOnlyToolNames,
+            exemptToolNames: ["fn_complete_phase"],
+            maxReadOnlyToolCallsBeforeGuidance: campaignDiscoveryGuidanceToolLimit,
+            maxReadOnlyToolCallsBeforeRefusal: campaignDiscoveryRefusalToolLimit,
+            guidanceMessage:
+              "CCC_CAMPAIGN_DISCOVER_BOUNDARY: DISCOVER read/search/list allowance has been reached for this provider turn. "
+              + "Stop inspecting and proceed immediately to modify an admitted file, or call fn_complete_phase only after mutation is complete.",
+            refusalMessage:
+              "CCC_CAMPAIGN_DISCOVER_BOUNDARY_REFUSED: repeated DISCOVER read/search/list calls are phase-bounded. "
+              + "No more discovery tools will run in this turn; use write/edit/bash to make the admitted change or stop honestly.",
+            currentPhase: () => campaignPhaseRuntime.activePhase,
+            onPotentialMutationCompleted: async () => {
+              try {
+                const currentFingerprint = await fingerprintCccCampaignAllowedCandidate({
+                  worktreePath,
+                  allowedRoots: campaignAllowedWriteRoots,
+                });
+                const confirmedMutation = typeof campaignTurnStartAllowedFingerprint === "string"
+                  && currentFingerprint !== campaignTurnStartAllowedFingerprint;
+                if (confirmedMutation) {
+                  campaignPhaseRuntime.turnConfirmedMutation = true;
+                  campaignPhaseRuntime.activePhase = "MUTATE";
+                }
+                return confirmedMutation;
+              } catch (error) {
+                executorLog.warn(
+                  `${task.id}: unable to fingerprint campaign candidate after a potential mutation: ${error instanceof Error ? error.message : String(error)}`,
+                );
+                return false;
+              }
+            },
+          },
+        } : {}),
+        ...(cccProviderAttemptBinding ? { profile: CCC_FUSION_PROFILE, subscriptionReady: true as const, cccProviderAttemptBinding } : {}),
       });
 
       const workflowModelDetails = formatModelMarkerDetails(
@@ -17218,6 +19235,24 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
           }
         }
         if (event.type === "tool_execution_start") {
+          if (
+            cccCampaignImplementation
+            && campaignPhaseRuntime.activePhase === "DISCOVER"
+            && isCccCampaignDiscoveryToolCall(
+              event.toolName,
+              event.args as Record<string, unknown> | undefined,
+            )
+          ) {
+            campaignPhaseRuntime.readCount += 1;
+          }
+          if (
+            cccCampaignImplementation
+            && campaignPhaseIntent.completionRequested
+            && event.toolName !== "fn_complete_phase"
+          ) {
+            campaignPhaseIntent.completionRequested = false;
+            campaignPhaseIntent.invalidatedByTool = event.toolName;
+          }
           agentLogger.onToolStart(event.toolName, event.args as Record<string, unknown> | undefined);
           if (!unattended && detectedQuestion === null) {
             const question = parseAwaitInputQuestionToolCall(
@@ -17243,19 +19278,252 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
           resolveTimeout("timeout");
         }, timeoutMs);
       });
+      let removeAbortListener: (() => void) | undefined;
+      const cancellationPromise = new Promise<"cancelled">((resolveCancelled) => {
+        const signal = stepOptions?.signal;
+        if (!signal) return;
+        const onAbort = () => {
+          const sessionWithAbort = session as AgentSession & { abort?: () => Promise<void> | void };
+          if (typeof sessionWithAbort.abort === "function") {
+            try {
+              void Promise.resolve(sessionWithAbort.abort()).catch((error) => {
+                executorLog.warn(`${task.id}: failed to abort workflow step session: ${error}`);
+              });
+            } catch (error) {
+              executorLog.warn(`${task.id}: failed to abort workflow step session: ${error}`);
+            }
+          }
+          try { session.dispose(); } catch { /* best-effort */ }
+          resolveCancelled("cancelled");
+        };
+        if (signal.aborted) {
+          onAbort();
+        } else {
+          signal.addEventListener("abort", onAbort, { once: true });
+          removeAbortListener = () => signal.removeEventListener("abort", onAbort);
+        }
+      });
 
       try {
-        const promptPromise = promptWithFallback(
-          session,
-          `Execute the workflow step "${workflowStep.name}" for task ${task.id}.\n\n` +
-          `Review the work done in this worktree and evaluate it against the criteria in your instructions.`,
-        );
+        const initialPrompt = cccCampaignImplementation
+          ? `Implement the sealed campaign task "${workflowStep.name}" for task ${task.id}.\n\n` +
+            "Follow the exact admitted instructions, modify the isolated worktree, and run targeted verification.\n\n" +
+            "CCC_CAMPAIGN_DISCOVER_BOUNDARY: DISCOVER is phase-bounded by the admitted request budget. " +
+            `You may make at most ${campaignDiscoveryGuidanceToolLimit} read/search/list discovery tool call(s) before moving to MUTATE. ` +
+            "Do not spend the provider turn re-reading context. If the admitted task identifies exact files, create or edit them first."
+          : `Execute the workflow step "${workflowStep.name}" for task ${task.id}.\n\n` +
+            "Review the work done in this worktree and evaluate it against the criteria in your instructions.";
+        const promptPromise = (async () => {
+          if (cccCampaignImplementation) {
+            try {
+              campaignTurnStartAllowedFingerprint = await fingerprintCccCampaignAllowedCandidate({
+                worktreePath,
+                allowedRoots: campaignAllowedWriteRoots,
+              });
+            } catch (error) {
+              executorLog.warn(
+                `${task.id}: unable to fingerprint campaign candidate before phase execution: ${error instanceof Error ? error.message : String(error)}`,
+              );
+            }
+          }
+          await promptWithFallback(session, initialPrompt);
+          if (!cccCampaignImplementation) return;
+
+          /*
+           * FNXC:CCCCampaignNoDiffContinuation 2026-08-24-13:46:
+           * A no-tool-call assistant turn is a normal pi loop terminal. For a
+           * required-commit campaign that can create a false-success handoff:
+           * the executor disposes the still-useful session, and only afterward
+           * does the required-commit fence discover that the worktree is clean.
+           * Give that exact campaign shape one bounded same-session correction.
+           * Dirty work never receives the prompt, and a second clean completion
+           * falls through to the existing fail-closed commit refusal.
+           */
+          let worktreeIsClean = false;
+          let campaignTurnEndAllowedFingerprint: string | undefined;
+          try {
+            const { stdout } = await execAsync(
+              "git status --porcelain=v1 --untracked-files=all",
+              {
+                cwd: worktreePath,
+                encoding: "utf-8",
+                timeout: 10_000,
+                maxBuffer: 8 * 1024 * 1024,
+              },
+            );
+            worktreeIsClean = stdout.trim().length === 0;
+            campaignTurnEndAllowedFingerprint = await fingerprintCccCampaignAllowedCandidate({
+              worktreePath,
+              allowedRoots: campaignAllowedWriteRoots,
+            });
+          } catch (error) {
+            executorLog.warn(
+              `${task.id}: unable to inspect the campaign worktree before bounded no-diff continuation: ${error instanceof Error ? error.message : String(error)}`,
+            );
+          }
+          const turnConfirmedMutation = !worktreeIsClean
+            && typeof campaignTurnStartAllowedFingerprint === "string"
+            && typeof campaignTurnEndAllowedFingerprint === "string"
+            && campaignTurnStartAllowedFingerprint !== campaignTurnEndAllowedFingerprint;
+          campaignPhaseRuntime.turnConfirmedMutation = turnConfirmedMutation;
+          if (campaignPhaseIntent.completionRequested) return;
+
+          if (turnConfirmedMutation) {
+            const mutateDecision = decideCccPhaseTransition({
+              phase: "MUTATE",
+              turnSettled: true,
+              explicitPhaseSignal: false,
+              hasConfirmedMutation: true,
+              readCount: campaignPhaseRuntime.readCount,
+              discoverContinuations: campaignPhaseRuntime.discoverContinuations,
+              mutateContinuations: campaignPhaseRuntime.mutateContinuations,
+            });
+            if (mutateDecision.action !== "PROMPT_MUTATION_CONTINUATION") {
+              campaignPhaseRuntime.terminalFailure = mutateDecision.failureReason
+                ?? "MUTATE could not choose a bounded continuation";
+              return;
+            }
+            campaignPhaseRuntime.mutateContinuations += 1;
+            campaignPhaseRuntime.activePhase = "MUTATE";
+            await this.store.logEntry(
+              task.id,
+              "[ccc-campaign:mutate-cessation] MUTATE ended with a dirty candidate but no explicit phase signal; issuing the one allowed same-session continuation",
+            );
+            await promptWithFallback(
+              session,
+              "CCC_CAMPAIGN_MUTATE_CESSATION: A dirty candidate exists, but the settled MUTATE turn stopped without an explicit phase signal. "
+                + "Inspect the exact current diff and finish the admitted work. Call fn_complete_phase by itself when the phase is complete. "
+                + "This is the only MUTATE continuation; a second quiet unsignaled turn fails honestly.",
+            );
+            if (!campaignPhaseIntent.completionRequested) {
+              const exhaustedDecision = decideCccPhaseTransition({
+                phase: "MUTATE",
+                turnSettled: true,
+                explicitPhaseSignal: false,
+                hasConfirmedMutation: true,
+                readCount: campaignPhaseRuntime.readCount,
+                discoverContinuations: campaignPhaseRuntime.discoverContinuations,
+                mutateContinuations: campaignPhaseRuntime.mutateContinuations,
+              });
+              campaignPhaseRuntime.terminalFailure = exhaustedDecision.failureReason
+                ?? "MUTATE exhausted its bounded continuation without an explicit phase signal";
+            }
+            return;
+          }
+
+          const discoverDecision = decideCccPhaseTransition({
+            phase: "DISCOVER",
+            turnSettled: true,
+            explicitPhaseSignal: false,
+            hasConfirmedMutation: false,
+            readCount: campaignPhaseRuntime.readCount,
+            discoverContinuations: campaignPhaseRuntime.discoverContinuations,
+          });
+          if (discoverDecision.readCapWarning) {
+            await this.store.logEntry(
+              task.id,
+              `[ccc-campaign:read-cap-warning] DISCOVER observed ${campaignPhaseRuntime.readCount} read calls; warning only, no forced stop`,
+            );
+          }
+          if (discoverDecision.action !== "PROMPT_MUTATION_CONTINUATION") {
+            campaignPhaseRuntime.terminalFailure = discoverDecision.failureReason
+              ?? "DISCOVER could not choose a bounded continuation";
+            return;
+          }
+
+          await this.store.logEntry(
+            task.id,
+            "[ccc-campaign:discover-cessation] DISCOVER ended with no confirmed mutation or explicit phase signal; issuing the one allowed same-session continuation",
+          );
+          campaignPhaseRuntime.discoverContinuations += 1;
+          campaignPhaseRuntime.activePhase = "MUTATE";
+          await promptWithFallback(
+            session,
+            "CCC_CAMPAIGN_DISCOVER_CESSATION: The settled DISCOVER turn stopped making tool calls without an explicit phase signal or confirmed mutation. " +
+              "The read threshold is a warning, not permission to stop. Continue now in the same session and make the admitted change. " +
+              "Do not re-read files already read. Call fn_complete_phase by itself only after the mutation work is complete. " +
+              "This is the only DISCOVER continuation; a second quiet unsignaled turn fails honestly.",
+          );
+
+          let continuationCreatedDiff = false;
+          try {
+            const { stdout } = await execAsync(
+              "git status --porcelain=v1 --untracked-files=all",
+              {
+                cwd: worktreePath,
+                encoding: "utf-8",
+                timeout: 10_000,
+                maxBuffer: 8 * 1024 * 1024,
+              },
+            );
+            const continuationIsDirty = stdout.trim().length > 0;
+            const continuationFingerprint = await fingerprintCccCampaignAllowedCandidate({
+              worktreePath,
+              allowedRoots: campaignAllowedWriteRoots,
+            });
+            continuationCreatedDiff = continuationIsDirty
+              && typeof campaignTurnStartAllowedFingerprint === "string"
+              && continuationFingerprint !== campaignTurnStartAllowedFingerprint;
+            campaignPhaseRuntime.turnConfirmedMutation = continuationCreatedDiff;
+          } catch (error) {
+            executorLog.warn(
+              `${task.id}: unable to inspect the campaign worktree before bounded verification handoff: ${error instanceof Error ? error.message : String(error)}`,
+            );
+          }
+          if (!continuationCreatedDiff && !campaignPhaseIntent.completionRequested) {
+            const exhaustedDecision = decideCccPhaseTransition({
+              phase: "DISCOVER",
+              turnSettled: true,
+              explicitPhaseSignal: false,
+              hasConfirmedMutation: false,
+              readCount: campaignPhaseRuntime.readCount,
+              discoverContinuations: campaignPhaseRuntime.discoverContinuations,
+            });
+            campaignPhaseRuntime.terminalFailure = exhaustedDecision.failureReason
+              ?? "DISCOVER exhausted its bounded continuation without an explicit phase signal";
+            return;
+          }
+          if (!continuationCreatedDiff) return;
+          if (campaignPhaseIntent.completionRequested) return;
+
+          campaignPhaseRuntime.mutateContinuations += 1;
+          campaignPhaseRuntime.activePhase = "MUTATE";
+          await this.store.logEntry(
+            task.id,
+            "[ccc-campaign:mutate-cessation] DISCOVER continuation created a dirty candidate without an explicit phase signal; issuing the one allowed MUTATE continuation",
+          );
+          await promptWithFallback(
+            session,
+            "CCC_CAMPAIGN_MUTATE_CESSATION: DISCOVER created a dirty candidate, but the settled turn did not carry an explicit phase signal. "
+              + "Inspect the exact current diff and finish the admitted work. Call fn_complete_phase by itself when MUTATE is complete. "
+              + "The controller, not the model, runs VERIFY after the signal turn settles. This is the only MUTATE continuation.",
+          );
+          if (!campaignPhaseIntent.completionRequested) {
+            const exhaustedDecision = decideCccPhaseTransition({
+              phase: "MUTATE",
+              turnSettled: true,
+              explicitPhaseSignal: false,
+              hasConfirmedMutation: true,
+              readCount: campaignPhaseRuntime.readCount,
+              discoverContinuations: campaignPhaseRuntime.discoverContinuations,
+              mutateContinuations: campaignPhaseRuntime.mutateContinuations,
+            });
+            campaignPhaseRuntime.terminalFailure = exhaustedDecision.failureReason
+              ?? "MUTATE exhausted its bounded continuation without an explicit phase signal";
+          }
+        })();
 
         const outcome = await Promise.race([
           promptPromise.then(() => "completed" as const),
           timeoutPromise,
           questionPromise,
+          cancellationPromise,
         ]);
+
+        if (outcome === "cancelled") {
+          await agentLogger.flush();
+          return { success: false, error: "workflow step cancelled" };
+        }
 
         if (outcome === "await-input" && detectedQuestion) {
           try { session.dispose(); } catch { /* best-effort */ }
@@ -17285,12 +19553,182 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
 
         // Completed within the timeout — let any post-completion errors surface.
         checkSessionError(session);
+        let campaignPhaseVerificationFailure = campaignPhaseRuntime.terminalFailure;
+        if (cccCampaignImplementation && campaignPhaseIntent.invalidatedByTool) {
+          campaignPhaseVerificationFailure =
+            `Campaign phase completion signal was invalidated by later tool activity: ${campaignPhaseIntent.invalidatedByTool}`;
+        } else if (
+          cccCampaignImplementation
+          && campaignPhaseIntent.completionRequested
+          && campaignPhaseRuntime.turnConfirmedMutation !== true
+        ) {
+          campaignPhaseVerificationFailure =
+            "Campaign phase completion signal cannot adopt an unchanged pre-existing candidate";
+        } else if (cccCampaignImplementation && campaignPhaseIntent.completionRequested) {
+          try {
+            const runControllerVerification = async () => {
+              await assertCccCampaignRequiredCommitCandidate({
+                rootDir: this.rootDir,
+                store: this.store,
+                taskId: task.id,
+                executionContext: stepOptions?.executionContext,
+              });
+              return verifyCccCampaignReadyCandidate({
+                taskId: task.id,
+                worktreePath,
+                campaign: campaignReadyContext!,
+                timeoutMs: resolveCccCampaignReadyTimeoutMs(
+                  settings.verificationCommandTimeoutMs,
+                ),
+                signal: stepOptions?.signal,
+                onHeartbeat: () => executorLog.log(
+                  `${task.id}: controller-owned campaign phase verifier still running`,
+                ),
+              });
+            };
+            let repairAttempts = 0;
+            let verification = await runControllerVerification();
+            let verificationDecision = decideCccPhaseTransition({
+              phase: "VERIFY",
+              turnSettled: true,
+              explicitPhaseSignal: true,
+              hasConfirmedMutation: true,
+              readCount: campaignPhaseRuntime.readCount,
+              discoverContinuations: campaignPhaseRuntime.discoverContinuations,
+              mutateContinuations: campaignPhaseRuntime.mutateContinuations,
+              controllerVerification: verification.ready ? "ready" : "failed",
+              repairAttempts,
+            });
+            if (verificationDecision.action === "PROMPT_REPAIR") {
+              const repairStartFingerprint = await fingerprintCccCampaignAllowedCandidate({
+                worktreePath,
+                allowedRoots: campaignAllowedWriteRoots,
+              });
+              repairAttempts += 1;
+              campaignPhaseRuntime.activePhase = "REPAIR";
+              campaignPhaseIntent.completionRequested = false;
+              campaignPhaseIntent.invalidatedByTool = undefined;
+              // The repair-feedback envelope is only guaranteed on the
+              // sealed-verifier-failure branch; every other ready:false
+              // reason (identity mismatch, no diff, foreign paths, ...)
+              // falls back to the plain summary string.
+              const repairFeedbackText = (!verification.ready && verification.repairFeedback)
+                ? renderCccCampaignRepairFeedback(verification.repairFeedback)
+                : verification.summary.slice(-2_000);
+              await this.store.logEntry(
+                task.id,
+                `[ccc-campaign:repair] Controller VERIFY failed; issuing the one allowed REPAIR turn: ${repairFeedbackText}`,
+              );
+              await promptWithFallback(
+                session,
+                `CCC_CAMPAIGN_REPAIR: Controller VERIFY failed against the exact candidate:\n${repairFeedbackText}\n\n`
+                  + "Repair only the admitted files, rerun the targeted check needed to diagnose the failure, and call fn_complete_phase by itself when REPAIR is complete. "
+                  + "This is the only REPAIR turn; a second controller verification failure is terminal.",
+              );
+              const repairEndFingerprint = await fingerprintCccCampaignAllowedCandidate({
+                worktreePath,
+                allowedRoots: campaignAllowedWriteRoots,
+              });
+              const repairDecision = decideCccPhaseTransition({
+                phase: "REPAIR",
+                turnSettled: true,
+                explicitPhaseSignal: campaignPhaseIntent.completionRequested
+                  && !campaignPhaseIntent.invalidatedByTool,
+                hasConfirmedMutation: repairStartFingerprint !== repairEndFingerprint,
+                readCount: campaignPhaseRuntime.readCount,
+                discoverContinuations: campaignPhaseRuntime.discoverContinuations,
+                mutateContinuations: campaignPhaseRuntime.mutateContinuations,
+                repairAttempts,
+              });
+              if (campaignPhaseIntent.invalidatedByTool) {
+                campaignPhaseVerificationFailure =
+                  `REPAIR phase completion signal was invalidated by later tool activity: ${campaignPhaseIntent.invalidatedByTool}`;
+              } else if (repairDecision.action !== "RUN_CONTROLLER_VERIFICATION") {
+                campaignPhaseVerificationFailure =
+                  `${repairDecision.failureReason ?? "REPAIR could not return to controller VERIFY"}`
+                  + (campaignPhaseIntent.completionRequested
+                    ? ` (initial VERIFY: ${verification.summary})`
+                    : "");
+              } else {
+                verification = await runControllerVerification();
+                verificationDecision = decideCccPhaseTransition({
+                  phase: "VERIFY",
+                  turnSettled: true,
+                  explicitPhaseSignal: true,
+                  hasConfirmedMutation: true,
+                  readCount: campaignPhaseRuntime.readCount,
+                  discoverContinuations: campaignPhaseRuntime.discoverContinuations,
+                  mutateContinuations: campaignPhaseRuntime.mutateContinuations,
+                  controllerVerification: verification.ready ? "ready" : "failed",
+                  repairAttempts,
+                });
+                if (verificationDecision.action === "FAIL_TERMINAL") {
+                  campaignPhaseVerificationFailure =
+                    `${verificationDecision.failureReason ?? "Controller verification failed after REPAIR"}: ${verification.summary}`;
+                }
+              }
+            }
+            if (
+              !campaignPhaseVerificationFailure
+              && verificationDecision.action !== "HAND_OFF_READY"
+            ) {
+              campaignPhaseVerificationFailure =
+                verificationDecision.failureReason
+                ?? "Controller verification did not produce a ready candidate handoff";
+            } else if (
+              !campaignPhaseVerificationFailure
+              && verificationDecision.action === "HAND_OFF_READY"
+              && verification.ready
+            ) {
+              const phaseVerificationKey = this.cccPhaseVerificationKey(
+                stepOptions?.executionContext,
+              );
+              const liveFence = stepOptions?.executionContext?.execution?.executionFence;
+              if (
+                !phaseVerificationKey
+                || !liveFence
+                || typeof liveFence.leaseOwner !== "string"
+                || liveFence.leaseOwner.length === 0
+              ) {
+                campaignPhaseVerificationFailure =
+                  "Controller verification has no sealed phase-attempt custody key";
+              } else {
+                const verifiedCandidateHandoff: CccCampaignReadyCommitHandoff =
+                  Object.freeze({
+                    taskId: verification.taskId,
+                    verifiedWorktreePath: verification.verifiedWorktreePath,
+                    verifiedStartCommit: verification.verifiedStartCommit,
+                    frozenBaseCommit: verification.frozenBaseCommit,
+                    allowedRoots: Object.freeze([...verification.allowedRoots]),
+                    candidateFingerprint: verification.candidateFingerprint,
+                    executionFence: Object.freeze({
+                      workItemId: liveFence.workItemId,
+                      leaseOwner: liveFence.leaseOwner,
+                      attempt: liveFence.attempt,
+                      runId: liveFence.runId,
+                    }),
+                  });
+                this.cccPhaseVerifiedCandidateHandoffs.set(
+                  phaseVerificationKey,
+                  verifiedCandidateHandoff,
+                );
+              }
+            }
+          } catch (error) {
+            campaignPhaseVerificationFailure =
+              `Controller verification could not prove phase completion: ${error instanceof Error ? error.message : String(error)}`;
+          }
+        }
         await accumulateSessionTokenUsage(this.store, task.id, session, {
             agentId: task.assignedAgentId ?? undefined,
             role: "executor",
           });
         session.dispose();
         await agentLogger.flush();
+
+        if (campaignPhaseVerificationFailure) {
+          return { success: false, output, error: campaignPhaseVerificationFailure };
+        }
 
         const parsed = requireVerdict ? parseWorkflowStepOutput(output) : parseWorkflowStepOutput(output, { requireVerdict: false });
         if (parsed.verdict) {
@@ -17337,6 +19775,22 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         // cannot disappear from operator cost totals.
         await accumulateSessionTokenUsage(this.store, task.id, session, { agentId: task.assignedAgentId ?? undefined, role: "executor" });
         try { session.dispose(); } catch { /* best-effort */ }
+        if (
+          err instanceof PermanentError
+          && (
+            cccCampaignImplementation
+            || (
+              cccProviderAttemptBinding !== undefined
+              && err.code === CCC_CAMPAIGN_REQUEST_BUDGET_EXHAUSTED_CODE
+            )
+          )
+        ) {
+          return {
+            success: false,
+            error: err.message,
+            failureValue: `ccc-permanent:${err.code}`,
+          };
+        }
         if ((err instanceof ReadonlyViolationError) || ((err as { code?: string } | null)?.code === "READONLY_VIOLATION")) {
           const violation = err as ReadonlyViolationError;
           const deniedTool = violation.toolName || "unknown";
@@ -17356,6 +19810,7 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         return { success: false, error: errorMessage };
       } finally {
         if (timeoutHandle) clearTimeout(timeoutHandle);
+        removeAbortListener?.();
         if (ownsPlanningSegment) {
           try {
             const livePlanningTask = await this.store.getTask(task.id);
@@ -17391,7 +19846,7 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
        * FNXC:ReviewLeniency 2026-07-05-17:24:
        * FN-7561: when NO fallback model is configured, a MALFORMED primary (unparseable verdict — a single fumbled response) still deserves one retry so a transient formatting fumble does not feed the plan-review replan loop. Self-retry once on the SAME primary model. Timeouts are NOT self-retried — they would likely just time out again and burn another full budget. If the self-retry is still malformed it is returned as a non-blocking advisory downstream.
        */
-      if (primaryMalformed && !primaryOutcome.timedOut) {
+      if (primaryMalformed && !primaryOutcome.timedOut && !sealedCampaignExecution) {
         executorLog.log(`${task.id}: workflow step '${workflowStep.name}' produced malformed output and no fallback is configured — retrying once on the primary model`);
         const retryOutcome = await runOnce(primaryProvider, primaryModelId, "primary-retry");
         const retryMalformed = (retryOutcome as { malformed?: boolean }).malformed === true;
@@ -17403,10 +19858,15 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         return retryOutcome;
       }
       const reason = primaryOutcome.timedOut ? "timed out" : "produced malformed output";
-      executorLog.warn(`${task.id}: workflow step '${workflowStep.name}' ${reason} and no fallback model is configured`);
+      const fallbackDisposition = sealedCampaignExecution
+        ? "the sealed campaign route permits no fallback or self-retry"
+        : "no fallback model is configured";
+      executorLog.warn(`${task.id}: workflow step '${workflowStep.name}' ${reason} and ${fallbackDisposition}`);
       await this.store.logEntry(
         task.id,
-        `Workflow step '${workflowStep.name}' ${reason} — no fallback model configured (set settings.executionFallbackProvider/Id or fallbackProvider/Id)`,
+        sealedCampaignExecution
+          ? `Workflow step '${workflowStep.name}' ${reason} — sealed campaign route permits no fallback or self-retry`
+          : `Workflow step '${workflowStep.name}' ${reason} — no fallback model configured (set settings.executionFallbackProvider/Id or fallbackProvider/Id)`,
       );
       return primaryOutcome;
     }
@@ -17699,6 +20159,21 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
     if (startPoint) {
       const resolved = await this.resolveWorktreeStartPoint(startPoint, taskId);
       if (resolved === null) {
+        /*
+        FNXC:CccCampaignChainedWorktrees 2026-08-01-00:00:
+        Backstop for the chained-worktree refusal. Clearing the base branch and proceeding from
+        HEAD is correct for ordinary tasks, but for an imported campaign task it would drop the
+        predecessor's commits out of the successor's history without any signal, so refuse here
+        too — this path is reachable if the predecessor branch disappears between preparation and
+        creation.
+        */
+        const campaignTask = await this.store.getTask(taskId).catch(() => null);
+        if (campaignTask && isImportedCccCampaignTask(campaignTask)) {
+          throw new PermanentError(
+            `CCC campaign task ${taskId} worktree base ref "${startPoint}" is unresolvable; refusing the integration-branch fallback`,
+            "CCC_CAMPAIGN_CHAINED_WORKTREE_REFUSED",
+          );
+        }
         // Stored baseBranch no longer exists (e.g., upstream dep merged and branch
         // deleted while this task sat queued/stuck). Clear it on the task so any
         // subsequent retry branches from the default base, and proceed from HEAD.
@@ -17726,7 +20201,23 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
     // Fall-soft: any failure in this path falls back to the legacy behavior
     // so we don't break worktree creation for setups where the squash flow
     // can't run (no main branch resolvable, network down, etc.).
-    const squashImport = resolvedStartPoint
+    /*
+    FNXC:CccCampaignChainedWorktrees 2026-08-01-00:00:
+    Campaign exemption from the squash-import rewrite above. A chained campaign successor is
+    handed its predecessor's branch as the start point on purpose
+    (resolveCccCampaignChainedStartBranch); squash-importing it would rebase the successor onto
+    the frozen base and re-apply the predecessor's content as a NEW commit, so the predecessor's
+    tip stops being an ancestor of the successor and the campaign proof gate's per-task ancestry
+    loop (ccc-campaign-proof-execution.ts:317-326) refuses the whole campaign. True ancestry IS
+    the campaign model, so fork straight from the chain branch. Content leakage — the defect the
+    squash rewrite prevents — is not reachable here: campaign tasks land as one campaign, not as
+    independently squash-merged siblings. The exemption is deliberately narrow: it applies only
+    when the start point is exactly the chain branch this task's own predecessor resolves to.
+    */
+    const chainedCampaignBase = await this.usesCccCampaignChainedStartBranch(taskId, startPoint);
+    const frozenCampaignBase = await this.usesCccCampaignFrozenStartCommit(taskId, startPoint);
+    const preservedCampaignBase = chainedCampaignBase || frozenCampaignBase;
+    const squashImport = resolvedStartPoint && !preservedCampaignBase
       ? await this.planSquashImportFromDep(taskId, resolvedStartPoint, startPoint)
       : null;
     const initialStartPoint = squashImport ? squashImport.mainBase : resolvedStartPoint;
@@ -17765,11 +20256,20 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         // start from origin/main + local main both, so divergence only matters
         // if the user actively skips this setting. Best-effort: failures here
         // don't abort task setup.
-        await this.rebaseNewWorktreeOntoRemote(result.path, result.branch, taskId).catch((err: unknown) => {
-          executorLog.warn(
-            `Post-create worktree rebase failed for ${taskId} (continuing): ${err instanceof Error ? err.message : String(err)}`,
-          );
-        });
+        /*
+        FNXC:CccCampaignFrozenBase 2026-08-13-15:45:
+        Preserve both forms of sealed campaign ancestry. Rebasing a successor
+        rewrites predecessor commits; rebasing an entry task can replace its
+        exact frozen base with a stale remote tip. Either breaks later custody
+        checks, so neither controller-selected campaign base is rewritten.
+        */
+        if (!preservedCampaignBase) {
+          await this.rebaseNewWorktreeOntoRemote(result.path, result.branch, taskId).catch((err: unknown) => {
+            executorLog.warn(
+              `Post-create worktree rebase failed for ${taskId} (continuing): ${err instanceof Error ? err.message : String(err)}`,
+            );
+          });
+        }
         return result;
       } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : String(error);
@@ -17803,6 +20303,45 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
 
   private quoteShellArg(value: string): string {
     return `'${value.replace(/'/g, "'\\''")}'`;
+  }
+
+  /**
+   * True when `startPoint` is exactly the chain branch this imported CCC
+   * campaign task's dependency predecessor resolves to — i.e. the base was
+   * chosen by `resolveCccCampaignChainedStartBranch`, not by ordinary dep
+   * inheritance. Callers use it to keep the campaign chain's true ancestry.
+   *
+   * Never refuses on its own: an unresolvable chain is already a refusal at
+   * preparation time, so a failure to prove the exemption here just falls back
+   * to the ordinary dep-base handling rather than inventing a new failure mode.
+   */
+  private async usesCccCampaignChainedStartBranch(
+    taskId: string,
+    startPoint: string | undefined,
+  ): Promise<boolean> {
+    if (!startPoint) return false;
+    const task = await this.store.getTask(taskId).catch(() => null);
+    if (!task || !isImportedCccCampaignTask(task)) return false;
+    const chainedStartBranch = await this.resolveCccCampaignChainedStartBranch(task).catch(() => null);
+    return chainedStartBranch !== null && chainedStartBranch === startPoint;
+  }
+
+  private async usesCccCampaignFrozenStartCommit(
+    taskId: string,
+    startPoint: string | undefined,
+  ): Promise<boolean> {
+    if (!startPoint) return false;
+    const task = await this.store.getTask(taskId).catch(() => null);
+    if (!task) return false;
+    const frozenBase = await assertCccCampaignEntryFrozenBaseCustody(task, this.store);
+    if (!frozenBase) return false;
+    if (startPoint !== frozenBase) {
+      throw new PermanentError(
+        `CCC campaign entry task ${taskId} worktree start does not match its sealed base`,
+        CCC_CAMPAIGN_FROZEN_BASE_REFUSED_CODE,
+      );
+    }
+    return true;
   }
 
   /**
@@ -18347,7 +20886,7 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
     // at a worktree directory instead of the main repo — produces paths like
     // `.worktrees/green-finch/.worktrees/amber-panda` that bloat the filesystem
     // and confuse every tool that walks git state.
-    await this.assertWorktreePathNotNested(path, taskId);
+    await this.assertWorktreePathNotNested(path, taskId, settings);
 
     const installGuardOrCleanup = async () => {
       try {
@@ -18821,16 +21360,35 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
    * repo root. The repo root itself is a worktree (main branch) and must be
    * allowed — we only reject paths strictly *inside* a non-root worktree.
    */
-  private async assertWorktreePathNotNested(path: string, taskId: string): Promise<void> {
-    const target = resolvePath(path);
-    const rootResolved = resolvePath(this.rootDir);
+  private async assertWorktreePathNotNested(
+    path: string,
+    taskId: string,
+    settings: Pick<Settings, "worktreesDir"> = {},
+  ): Promise<void> {
+    const target = canonicalizePath(path);
+    const rootResolved = canonicalizePath(this.rootDir);
+    const primaryCheckoutRoot = await this.resolvePrimaryCheckoutRoot();
+    const targetUsesConfiguredWorktreeContainer = isInsideWorktreesDir(
+      this.rootDir,
+      target,
+      settings,
+    );
     const registered = await getRegisteredWorktreePaths(this.rootDir);
 
     for (const wt of registered) {
       if (wt === rootResolved) continue; // root is allowed as ancestor
+      // A linked project root defaults task worktrees to the primary checkout's
+      // configured worktree container. Permit only that derived container;
+      // arbitrary paths elsewhere inside the primary checkout remain refused.
+      if (
+        primaryCheckoutRoot
+        && wt === primaryCheckoutRoot
+        && targetUsesConfiguredWorktreeContainer
+      ) continue;
       if (wt === target) continue; // exact match handled later as "already registered"
       const rel = relative(wt, target);
-      if (rel && !rel.startsWith("..") && !isAbsolute(rel)) {
+      const lexicallyNested = rel && !rel.startsWith("..") && !isAbsolute(rel);
+      if (lexicallyNested || this.hasRegisteredAncestorIdentity(path, wt)) {
         await this.store.logEntry(
           taskId,
           `Refusing to create nested worktree`,
@@ -18841,6 +21399,46 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
           `This usually means the executor was launched with rootDir pointing at a worktree instead of the main repo.`,
         );
       }
+    }
+  }
+
+  private hasRegisteredAncestorIdentity(path: string, registeredPath: string): boolean {
+    let registeredIdentity: ReturnType<typeof statSync>;
+    try {
+      registeredIdentity = statSync(registeredPath);
+    } catch {
+      return false;
+    }
+    let cursor = dirname(resolvePath(path));
+    for (;;) {
+      try {
+        const identity = statSync(cursor);
+        if (
+          identity.dev === registeredIdentity.dev
+          && identity.ino === registeredIdentity.ino
+        ) return true;
+      } catch {
+        // Missing descendants are expected before a worktree is created.
+      }
+      const parent = dirname(cursor);
+      if (parent === cursor) return false;
+      cursor = parent;
+    }
+  }
+
+  private async resolvePrimaryCheckoutRoot(): Promise<string | null> {
+    try {
+      const result = await execAsync("git rev-parse --path-format=absolute --git-common-dir", {
+        cwd: this.rootDir,
+        encoding: "utf-8",
+        timeout: 5_000,
+        maxBuffer: 1024 * 1024,
+      });
+      const commonGitDir = (typeof result === "string" ? result : result.stdout).trim();
+      if (basename(commonGitDir) !== ".git") return null;
+      return canonicalizePath(dirname(commonGitDir));
+    } catch {
+      return null;
     }
   }
 

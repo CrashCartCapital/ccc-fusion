@@ -91,6 +91,72 @@ test("root and package gate scripts still propagate real Vitest failures", () =>
   assert.doesNotMatch(root.scripts?.["test"] ?? "", /NODE_NO_WARNINGS/);
 });
 
+test("full workspace verification defaults to serial package and dashboard lanes", () => {
+  const root = readJson("package.json");
+  const testFull = root.scripts?.["test:full"] ?? "";
+  const expectedPrefix =
+    "FUSION_TEST_WORKSPACE_CONCURRENCY=${FUSION_TEST_WORKSPACE_CONCURRENCY:-1} " +
+    "FUSION_DASHBOARD_TEST_CONCURRENCY=${FUSION_DASHBOARD_TEST_CONCURRENCY:-1} sh -c";
+
+  /*
+   * The full sweep is a reliability gate, not a throughput benchmark. Two
+   * 6-GiB dashboard lanes plus another workspace package can starve timers and
+   * turn otherwise-green UI/CLI tests into timing failures. Keep explicit
+   * caller overrides available for profiling, but make the gate safe by
+   * default and apply both variables before the shell owns all phases.
+   */
+  assert.ok(
+    testFull.startsWith(expectedPrefix),
+    `test:full must default package and dashboard lane concurrency to 1: ${testFull}`,
+  );
+});
+
+test("fast workspace verification explicitly opts dashboard lanes back to two", () => {
+  const root = readJson("package.json");
+  const testFast = root.scripts?.["test:fast"] ?? "";
+
+  assert.match(
+    testFast,
+    /(?:^|\s)FUSION_TEST_WORKSPACE_CONCURRENCY=4(?:\s|$)/,
+    `test:fast must keep its four-package override: ${testFast}`,
+  );
+  assert.match(
+    testFast,
+    /(?:^|\s)FUSION_DASHBOARD_TEST_CONCURRENCY=2(?:\s|$)/,
+    `test:fast must explicitly opt into two dashboard lanes: ${testFast}`,
+  );
+});
+
+test("real-PG product routes run in an explicit serialized lane outside engine-default", () => {
+  const config = read("packages/engine/vitest.config.ts");
+  const engine = readJson("packages/engine/package.json");
+  const root = readJson("package.json");
+  const defaultStart = config.indexOf('name: "engine-default"');
+  const reliabilityStart = config.indexOf('name: "engine-reliability"');
+  const productStart = config.indexOf('name: "engine-product-route"');
+  const slowStart = config.indexOf('name: "engine-slow"');
+
+  assert.ok(defaultStart >= 0 && reliabilityStart > defaultStart, "engine-default project must remain present");
+  assert.ok(productStart > reliabilityStart && slowStart > productStart, "serialized product-route project must be explicit");
+
+  const defaultBlock = config.slice(defaultStart, reliabilityStart);
+  const productBlock = config.slice(productStart, slowStart);
+  for (const file of [
+    "src/__tests__/ccc-native-cli-public-route.real-pg.test.ts",
+    "src/__tests__/ccc-prd-product-vertical-slice.real-pg.test.ts",
+  ]) {
+    assert.match(defaultBlock, new RegExp(`"${file.replaceAll(".", "\\.")}"`), `${file} must be excluded from engine-default`);
+    assert.match(productBlock, new RegExp(`"${file.replaceAll(".", "\\.")}"`), `${file} must be included in the product lane`);
+  }
+  assert.match(productBlock, /maxWorkers:\s*1/, "product-route acceptance must use one worker");
+  assert.match(productBlock, /fileParallelism:\s*false/, "product-route acceptance files must not overlap");
+  assert.equal(
+    engine.scripts?.["test:product-route"],
+    "vitest run --silent=passed-only --reporter=dot --project=engine-product-route",
+  );
+  assert.match(root.scripts?.["test:full"] ?? "", /@fusion\/engine test:product-route/);
+});
+
 /*
 FNXC:MergeGatePerformance 2026-07-22-15:35:
 FN-8497 keeps only lifecycle and transactional-handoff PostgreSQL canaries in

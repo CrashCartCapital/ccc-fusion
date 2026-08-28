@@ -35,7 +35,7 @@ import { finalizePlanningSegment } from "@fusion/core";
 import type { MeshLeaseManager } from "./mesh-lease-manager.js";
 import { createLogger, schedulerLog } from "./logger.js";
 import { mergeEffectiveSettings } from "./effective-settings.js";
-import { RemovalReason, classifyTaskWorktree, getRegisteredWorktreeBranchMap, getRegisteredWorktreePaths, isUsableTaskWorktree, relocateReclaimableWorktreeIntoRoot, removeWorktree, resolveWorktreeBackend, scanIdleWorktrees, scanOrphanedBranches } from "./worktree-pool.js";
+import { RemovalReason, classifyTaskWorktree, getRegisteredWorktreeBranchMap, getRegisteredWorktreePaths, isRepoRootPath, isUsableTaskWorktree, relocateReclaimableWorktreeIntoRoot, removeWorktree, resolveWorktreeBackend, scanIdleWorktrees, scanOrphanedBranches } from "./worktree-pool.js";
 import {
   classifyMissingWorktreeSessionStartFailure,
   extractMissingWorktreePathFromSessionStartFailure,
@@ -74,6 +74,7 @@ import { isRepoLanded } from "./workspace-land-predicate.js";
 import { findAlreadyMergedTaskCommit, getCommitTaskOwnership } from "./already-merged-detector.js";
 import { getTaskCompletionBlockerForStore } from "./task-completion.js";
 import { shouldReclaimWedgedMerge } from "./merge-reclaim-policy.js";
+import { CCC_CAMPAIGN_UNCERTAIN_EFFECT_RECOVERY_REASON } from "./ccc-campaign-startup-recovery.js";
 
 import { advanceIntegrationBranchRef } from "./merger-ref-update-advance.js";
 import { isAiMergeContainerDir, resolveAiMergeRootPath, resolveLegacyAiMergeRootPath, resolveWorktreesDir } from "./worktree-paths.js";
@@ -1327,6 +1328,75 @@ export class SelfHealingManager {
       log.warn(`[${stage}] ${task.id}: false-positive no-action audit emission failed: ${message}`);
     }
     log.log(`[${stage}] ${task.id}: false-positive requeue suppressed (${reason})`);
+  }
+
+  private async deferSelfOwnedBranchReclaimForLiveOwner(
+    task: Task,
+    additionalPaths: Array<string | null | undefined> = [],
+  ): Promise<boolean> {
+    const executingIds = this.options.getExecutingTaskIds?.() ?? new Set<string>();
+    const livePaths = [...new Set([
+      ...activeSessionRegistry.pathsForTask(task.id),
+      task.worktree,
+      ...additionalPaths,
+    ].filter((path): path is string => typeof path === "string" && path.length > 0))]
+      .filter((path) => activeSessionRegistry.isPathActive(path));
+    const metadata = {
+      taskId: task.id,
+      branch: task.branch ?? null,
+      worktree: task.worktree ?? null,
+      liveSessionPaths: livePaths,
+    };
+
+    let signal: { reason: string; metadata: Record<string, unknown> } | null = null;
+    if (executingTaskLock.has(task.id) || executingIds.has(task.id) || this.options.isTaskActive?.(task.id) === true) {
+      signal = { reason: "executor-active", metadata };
+    } else if (livePaths.length > 0) {
+      signal = { reason: "active-session", metadata };
+    } else {
+      signal = this.getFalsePositiveRequeueSignal(task, {
+        executingIds,
+        graceMs: STALE_ACTIVE_BRANCH_EXECUTION_GRACE_MS,
+        includeLiveWorktreeBoundBranch: false,
+        includeCheckedOutLease: true,
+      });
+    }
+
+    if (!signal) return false;
+    await this.emitFalsePositiveRequeueNoAction(
+      task,
+      "reclaim-self-owned-branch-conflict",
+      "task:reclaim-self-owned-branch-conflict-no-action",
+      signal.reason,
+      signal.metadata,
+    );
+    return true;
+  }
+
+  private async isCccCampaignUncertainEffectParked(
+    taskId: string,
+  ): Promise<boolean> {
+    const listWorkflowWorkItemsForTask =
+      this.store.listWorkflowWorkItemsForTask;
+    if (typeof listWorkflowWorkItemsForTask !== "function") return false;
+    try {
+      const workItems = await listWorkflowWorkItemsForTask.call(
+        this.store,
+        taskId,
+        { kinds: ["task"] },
+      );
+      return workItems.some((workItem) =>
+        workItem.state === "manual-required"
+        && workItem.lastError
+          === CCC_CAMPAIGN_UNCERTAIN_EFFECT_RECOVERY_REASON
+        && workItem.blockedReason
+          === CCC_CAMPAIGN_UNCERTAIN_EFFECT_RECOVERY_REASON);
+    } catch (error) {
+      log.warn(
+        `[self-healing] preserving ${taskId}: unable to exclude a parked CCC campaign uncertain effect (${error instanceof Error ? error.message : String(error)})`,
+      );
+      return true;
+    }
   }
 
   // ── Lifecycle ───────────────────────────────────────────────────────
@@ -3636,6 +3706,12 @@ export class SelfHealingManager {
       for (const task of candidates) {
         if (!task.branch || !task.worktree) continue;
         if (task.userPaused) continue;
+        if (await this.isCccCampaignUncertainEffectParked(task.id)) {
+          log.log(
+            `[self-healing] preserving ${task.id} branch/worktree while a CCC campaign uncertain effect awaits operator resolution`,
+          );
+          continue;
+        }
         const liveExecutionSignal = this.getFalsePositiveRequeueSignal(task, {
           executingIds,
           activeHeartbeatTaskIds: activeTaskIds,
@@ -3758,6 +3834,11 @@ export class SelfHealingManager {
             integrationRef: integrationBranch,
           });
 
+          const inspectedLivePath = "livePath" in inspection ? inspection.livePath : undefined;
+          if (await this.deferSelfOwnedBranchReclaimForLiveOwner(task, [inspectedLivePath])) {
+            continue;
+          }
+
           if (inspection.kind === "stale") {
             continue;
           }
@@ -3800,6 +3881,9 @@ export class SelfHealingManager {
                 reason: ownership.rejectionReason === "foreign-task" ? "foreign-task-tip" : "foreign-lineage-tip",
                 phase: "tip-already-merged",
               });
+              continue;
+            }
+            if (await this.deferSelfOwnedBranchReclaimForLiveOwner(task, [inspection.livePath])) {
               continue;
             }
             let reclaimedCleanly = false;
@@ -3910,6 +3994,9 @@ export class SelfHealingManager {
               !ownedByOtherInProgressTask;
 
             if (canAutoReclaimLiveZero) {
+              if (await this.deferSelfOwnedBranchReclaimForLiveOwner(task, [inspection.livePath])) {
+                continue;
+              }
               let reclaimedCleanly = false;
               try {
                 await removeWorktree({
@@ -4024,6 +4111,9 @@ export class SelfHealingManager {
             continue;
           }
           const reclaimedWorktreePath = placement.path;
+          if (await this.deferSelfOwnedBranchReclaimForLiveOwner(task, [reclaimedWorktreePath])) {
+            continue;
+          }
           if (placement.relocated) {
             await this.store.logEntry(
               task.id,
@@ -12650,7 +12740,11 @@ export class SelfHealingManager {
     if (dirs.length === 0) return 0;
 
     const registered = await getRegisteredWorktreePaths(this.options.rootDir);
-    const unregistered = dirs.filter((d) => !registered.has(resolve(d)));
+    // See isRepoRootPath: a linked-root project sits inside the primary
+    // checkout's pool, and a failed `git worktree list` empties `registered`,
+    // so without the guard this sweep rmSyncs the root the engine is serving.
+    const unregistered = dirs.filter((d) =>
+      !registered.has(resolve(d)) && !isRepoRootPath(this.options.rootDir, d));
 
     let cleaned = 0;
     for (const path of unregistered) {

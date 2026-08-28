@@ -69,9 +69,40 @@ vi.mock("@earendil-works/pi-ai/providers/all", () => ({
   getBuiltinModels: vi.fn(() => mockModels),
 }));
 
+vi.mock("../process-manager.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../process-manager.js")>();
+  return { ...actual, spawnClaude: vi.fn(actual.spawnClaude) };
+});
+
 import { spawn } from "node:child_process";
 import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
+import { spawnClaude } from "../process-manager.js";
 import { streamViaCli } from "../provider";
+
+describe("process-exit cleanup", () => {
+  it("shares one process listener across repeated extension loads", async () => {
+    const listenersBefore = new Set(process.listeners("exit"));
+
+    try {
+      for (let load = 0; load < 12; load += 1) {
+        vi.resetModules();
+        await import("../../index");
+      }
+
+      const addedListeners = process
+        .listeners("exit")
+        .filter((listener) => !listenersBefore.has(listener));
+      expect(addedListeners).toHaveLength(1);
+    } finally {
+      for (const listener of process.listeners("exit")) {
+        if (!listenersBefore.has(listener)) {
+          process.off("exit", listener);
+        }
+      }
+      vi.resetModules();
+    }
+  });
+});
 
 describe("provider registration (default export)", () => {
   it("registers provider with ID pi-claude-cli", async () => {
@@ -284,6 +315,53 @@ describe("streamViaCli", { timeout: 90_000 }, () => {
     const parsed = JSON.parse(written.trim());
     expect(parsed.type).toBe("user");
     expect(parsed.message.role).toBe("user");
+  });
+
+  it("propagates ccc-fusion profile and subscription readiness to spawnClaude", async () => {
+    const model = mockModels[0] as any;
+    const context = {
+      messages: [{ role: "user", content: "Hello" }],
+    };
+
+    streamViaCli(model, context, { profile: "ccc-fusion", subscriptionReady: true } as any);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(spawnClaude).toHaveBeenCalledWith(
+      model.id,
+      undefined,
+      expect.objectContaining({ profile: "ccc-fusion", subscriptionReady: true }),
+    );
+  });
+
+  it.each([
+    ["missing", undefined],
+    ["false", false],
+    ["non-boolean", "true"],
+  ])("rejects %s ccc-fusion readiness synchronously at the public streamViaCli boundary", (_label, subscriptionReady) => {
+    const model = mockModels[0] as any;
+    const context = {
+      messages: [{ role: "user", content: "Hello" }],
+    };
+
+    expect(() => streamViaCli(model, context, { profile: "ccc-fusion", subscriptionReady } as any))
+      .toThrow("CCC Fusion subscription readiness must be explicitly true before spawning a child.");
+    expect(spawnClaude).not.toHaveBeenCalled();
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it("forwards exact ccc-fusion readiness from public streamViaCli into the captured process boundary", async () => {
+    const model = mockModels[0] as any;
+    const context = { messages: [{ role: "user", content: "Hello" }] };
+
+    streamViaCli(model, context, { profile: "ccc-fusion", subscriptionReady: true } as any);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(spawnClaude).toHaveBeenCalledWith(
+      model.id,
+      undefined,
+      expect.objectContaining({ profile: "ccc-fusion", subscriptionReady: true }),
+    );
+    expect(spawn).toHaveBeenCalledTimes(1);
   });
 
   describe("stdin close behavior", () => {

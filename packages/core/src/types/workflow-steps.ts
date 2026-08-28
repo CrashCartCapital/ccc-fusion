@@ -109,7 +109,17 @@ export type NtfyNotificationEvent =
   | "message:room"
   | "oauth-token-expired"
   | "task-created"
-  | "workflow-notify";
+  | "workflow-notify"
+  /*
+   * FNXC:CampaignNotifications 2026-08-11-00:00:
+   * CCC campaign operator pings (2026-08-11 audit, Lane A): a campaign work item
+   * parked manual-required with a ccc-* reason needs an operator decision; a
+   * campaign work item reaching terminal failed/exhausted needs operator triage.
+   * Exactly these two events by operator decision — payloads carry machine facts
+   * only (identifiers, state, bounded ccc reason code).
+   */
+  | "campaign-needs-decision"
+  | "campaign-failed";
 
 /** Known notification event types. Providers may support additional custom events. */
 export const NOTIFICATION_EVENTS = [
@@ -137,6 +147,9 @@ export const NOTIFICATION_EVENTS = [
   "oauth-token-expired",
   "task-created",
   "workflow-notify",
+  // FNXC:CampaignNotifications 2026-08-11-00:00: the two CCC campaign operator pings.
+  "campaign-needs-decision",
+  "campaign-failed",
 ] as const;
 
 /** Notification event type. Known events plus provider-specific custom events. */
@@ -186,7 +199,51 @@ export interface CustomProvider {
    * `google-generative-ai` (no cache_control concept).
    */
   anthropicPromptCaching?: boolean;
-  models?: { id: string; name: string }[];
+  /**
+   * FNXC:ProviderHeaders 2026-08-06-00:00:
+   * Extra HTTP headers sent on every request to this provider, forwarded verbatim to pi-ai's
+   * provider composer (which already accepts `headers?: ProviderHeaders`). Declared here rather
+   * than smuggled through the bare `JSON.parse(...) as CustomProvider` cast in
+   * `custom-providers.ts`, so the field is type-visible at every boundary that rebuilds a provider
+   * from a field allowlist -- `toProviderConfig` (custom-provider-registry.ts) and the dashboard's
+   * create/update parsers both dropped it silently before it was typed.
+   *
+   * Motivating use: gateway control headers that cannot be expressed in the request body, e.g.
+   * `X-OmniRoute-No-Cache: true` to defeat a semantic response cache that keys on
+   * `temperature: 0`. Values are pass-through; nothing here interprets them.
+   *
+   * Do NOT put credentials here -- use `apiKey`, which is masked in dashboard responses and
+   * excluded from logs. Headers are not treated as secret.
+   */
+  headers?: Record<string, string>;
+  /**
+   * Per-model generation limits. When absent, the model registry falls back to
+   * its historical defaults (maxTokens 16384, contextWindow 128000); declare
+   * them when the backend's real window differs, or long structured responses
+   * truncate with finish reason "length".
+   *
+   * `verbatimCapable` is a declared operator assertion, not a measurement
+   * (design D-4): absent means unknown means not admitted for quote-bearing
+   * CCC PRD work (extraction routes must declare capability rather than
+   * auto-detecting the model architecture behind an OpenAI-compatible URL).
+   *
+   * FNXC:ProviderReasoning 2026-08-24-02:30:
+   * `reasoning` is likewise a declared operator assertion. pi-ai gates every
+   * reasoning branch (`reasoning_effort`, `thinking`, `enable_thinking`, ...) on
+   * the registered model's `reasoning` capability, so a gateway-backed reasoning
+   * model silently runs as a plain chat model until this is declared. Absent
+   * means unknown means non-reasoning, which preserves the historical
+   * registration for every provider configured before this field existed --
+   * never auto-detect it from the model id behind an OpenAI-compatible URL.
+   */
+  models?: {
+    id: string;
+    name: string;
+    maxTokens?: number;
+    contextWindow?: number;
+    verbatimCapable?: boolean;
+    reasoning?: boolean;
+  }[];
 }
 
 export interface WorkflowStepInput {

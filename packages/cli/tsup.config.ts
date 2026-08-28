@@ -71,6 +71,10 @@ const qualityPluginDest = join(__dirname, "dist", "plugins", "fusion-plugin-qual
 const linearImportPluginSrc = join(__dirname, "..", "..", "plugins", "fusion-plugin-linear-import");
 const linearImportPluginDest = join(__dirname, "dist", "plugins", "fusion-plugin-linear-import");
 const pluginSdkCoreRuntimeShim = join(__dirname, "src", "plugin-sdk-core-runtime-shim.mjs");
+const cccCampaignProofAdmissionManifestSrc = join(__dirname, "..", "engine", "src", "ccc-campaign-proof-admission.manifest.json");
+const cccCampaignProofAdmissionManifestDest = join(__dirname, "dist", "plugins", "fusion-native-proof-admission");
+const cccCampaignProofAdmissionEntryDest = join(__dirname, "dist", "ccc-campaign-proof-admission.js");
+const cccProofAdmissionCoreRuntimeShim = join(__dirname, "src", "ccc-proof-admission-core-runtime-shim.mjs");
 const dashboardClientStub = `<!doctype html>
 <html lang="en">
   <head>
@@ -338,7 +342,7 @@ function runWorkspaceCommand(command: string, args: string[], cwd: string, timeo
   });
 }
 
-async function ensureDesktopRuntimeAssetsBuilt() {
+export async function ensureDesktopRuntimeAssetsBuilt() {
   if (existsSync(desktopRuntimeSrc)) {
     return;
   }
@@ -395,6 +399,7 @@ const cliBuildConfig = {
     bin: "src/bin.ts",
     extension: "src/extension.ts",
     "child-process-worker": "../engine/src/runtimes/child-process-worker.ts",
+    "ccc-route-receipt-adapter": "../engine/src/ccc-route-receipt-adapter.ts",
   },
   format: ["esm"],
   platform: "node",
@@ -659,6 +664,41 @@ const cliBuildConfig = {
   },
 };
 
+const cccProofAdmissionBuildConfig = {
+  /*
+   * FNXC:CccProofAdmission 2026-07-25-14:45:
+   * Keep the fixed proof evaluator in a dedicated self-contained ESM artifact.
+   * The CLI imports its custodied bytes through a data URL, so this artifact
+   * deliberately omits the general CLI createRequire(import.meta.url) banner.
+   */
+  entry: {
+    "ccc-campaign-proof-admission": "ccc-semantic-proof-host.mjs",
+  },
+  format: ["esm"],
+  platform: "node",
+  target: "node22",
+  esbuildOptions(options: { conditions?: string[]; alias?: Record<string, string> }) {
+    options.conditions = [...(options.conditions || []), "source"];
+    options.alias = {
+      ...(options.alias || {}),
+      "@fusion/core": cccProofAdmissionCoreRuntimeShim,
+    };
+  },
+  noExternal: [/^@fusion\//],
+  splitting: false,
+  clean: false,
+  removeNodeProtocol: false,
+  outDir: "dist",
+  onSuccess: async () => {
+    chmodSync(cccCampaignProofAdmissionEntryDest, 0o755);
+    mkdirSync(cccCampaignProofAdmissionManifestDest, { recursive: true });
+    cpSync(
+      cccCampaignProofAdmissionManifestSrc,
+      join(cccCampaignProofAdmissionManifestDest, "manifest.json"),
+    );
+  },
+};
+
 const pluginSdkBuildConfig = {
   entry: { "plugin-sdk/index": pluginSdkEntry },
   format: ["esm"],
@@ -697,4 +737,27 @@ const pluginSdkBuildConfig = {
   outDir: "dist",
 };
 
-export default defineConfig([cliBuildConfig, pluginSdkBuildConfig]);
+function selectCliTsupConfigs(env: NodeJS.ProcessEnv = process.env) {
+  switch (env.FUSION_CLI_TSUP_CONFIG) {
+    case undefined:
+    case "":
+      return [
+        cliBuildConfig,
+        cccProofAdmissionBuildConfig,
+        pluginSdkBuildConfig,
+      ];
+    case "cli":
+      return [cliBuildConfig];
+    case "proof-admission":
+      return [cccProofAdmissionBuildConfig];
+    case "plugin-sdk":
+      return [pluginSdkBuildConfig];
+    default: {
+      throw new Error(
+        `[tsup] Unknown FUSION_CLI_TSUP_CONFIG "${env.FUSION_CLI_TSUP_CONFIG}". Expected one of: cli, proof-admission, plugin-sdk.`,
+      );
+    }
+  }
+}
+
+export default defineConfig(selectCliTsupConfigs());

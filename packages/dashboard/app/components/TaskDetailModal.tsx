@@ -17,13 +17,13 @@ import {
   REPO_OVERRIDE_RE,
   TASK_PRIORITIES,
   PLANNER_OVERSIGHT_LEVELS,
+  resolveEffectivePlannerOversightLevel,
   getErrorMessage,
 } from "@fusion/core";
-import { resolveEffectivePlannerOversightLevel } from "../../../core/src/workflow-settings-resolver";
-import { resolveTaskSessionAdvisorEnabled } from "../../../core/src/session-advisor";
-import { isNearDuplicateCanonicalInactive } from "../../../core/src/near-duplicate-canonical";
+import { resolveTaskSessionAdvisorEnabled } from "@fusion/core/session-advisor";
+import { isNearDuplicateCanonicalInactive } from "@fusion/core/near-duplicate-canonical";
 import { getRevertOfId, findOpenUndoTaskForSource } from "../utils/taskRevert";
-import { resolveEffectiveAutoMerge } from "../../../core/src/task-merge";
+import { resolveEffectiveAutoMerge } from "@fusion/core/task-merge";
 import { uploadAttachment, deleteAttachment, updateTask, repairOverlapBlocker, pauseTask, unpauseTask, fetchTaskDetail, fetchTaskVerificationRequest, fetchSettings, fetchTaskEffectiveSettings, fetchGlobalSettings, requestSpecRevision, rebuildTaskSpec, approvePlan, rejectPlan, refineTask, fetchWorkflowResults, assignTask, fetchAgents, fetchAgent, refreshPrStatus, fetchBoardWorkflows, updateTaskCustomFields, summarizeTitle, fetchWorkflowSettingValues, nudgeOverseer, stopOverseer, explainOverseer, fetchModels, fetchNodes, api } from "../api";
 import type { RevertTaskOptions, RevertTaskResult, ModelInfo, NodeInfo } from "../api";
 import type { BoardWorkflowsPayload, WorkflowFieldDefinition, CustomFieldRejection } from "../api";
@@ -1411,6 +1411,7 @@ export function TaskDetailContent({
   // Load the CLI agent session for this task (drives the terminal tab + matrix).
   useEffect(() => {
     let cancelled = false;
+    setCliSession(null);
     const search = new URLSearchParams({ taskId: task.id });
     if (projectId) search.set("projectId", projectId);
     void api<{ sessions: CliSessionSummaryRecord[] }>(`/cli-sessions?${search.toString()}`)

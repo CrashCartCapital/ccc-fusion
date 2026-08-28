@@ -53,8 +53,15 @@ import { SelfHealingManager, VALIDATOR_RUN_STALE_MAX_AGE_MS } from "../self-heal
 import { RestartRecoveryCoordinator } from "../restart-recovery-coordinator.js";
 import { MeshLeaseManager } from "../mesh-lease-manager.js";
 import { PluginRunner } from "../plugin-runner.js";
+import { bootstrapCccCampaignProofAdmissionHost } from "../ccc-campaign-proof-host.js";
+import { createCccCampaignProofSuiteHandler } from "../ccc-campaign-proof-execution.js";
+import { isImportedCccCampaignWorkItem } from "../ccc-campaign-routing.js";
+import { requireCccCampaignLiveExecutionApproval } from "../ccc-campaign-product-control.js";
 import { MissionAutopilot } from "../mission-autopilot.js";
 import { MissionExecutionLoop } from "../mission-execution-loop.js";
+import { WorkflowTaskRuntime } from "../workflow-task-runtime.js";
+import { processDueWorkflowWorkItem } from "../workflow-work-processor.js";
+import { claimDueWorkflowWorkItem } from "../workflow-work-scheduler.js";
 import { TriageProcessor } from "../triage.js";
 import { EphemeralWorkerManager } from "../ephemeral-worker-manager.js";
 import { validateProjectNodeMapping } from "../node-dispatch-validation.js";
@@ -62,6 +69,9 @@ import { attachAgentLinkSync } from "../task-agent-sync.js";
 import { createRunAuditor, generateSyntheticRunId } from "../run-audit.js";
 import { setImmediate as setImmediateCb } from "node:timers";
 import { resolvePreReleasePlanReviewNode } from "../hold-release.js";
+import {
+  recoverCccCampaignUncertainEffectsOnStartup,
+} from "../ccc-campaign-startup-recovery.js";
 
 const yieldEventLoop = (): Promise<void> => new Promise((resolve) => setImmediateCb(resolve));
 
@@ -317,6 +327,16 @@ export class InProcessRuntime
   private triageProcessor?: TriageProcessor;
   private workflowContinuationTimer?: ReturnType<typeof setInterval>;
   private workflowContinuationDrainActive = false;
+  /**
+   * Campaign processors outlive the bounded due-item scan that launches them.
+   * Keep an exact in-memory fence until each processor settles so a timer or
+   * explicit wakeup cannot launch the same durable candidate before its first
+   * claim has reached PostgreSQL.
+   */
+  private readonly campaignWorkflowContinuationsInFlight = new Set<string>();
+  private cccCampaignProofBootstrapPromise?: Promise<void>;
+  private cccCampaignProofBootstrapError?: Error;
+  private cccCampaignWorkflowRuntime?: WorkflowTaskRuntime;
   private messageStore?: MessageStore;
   private chatStore?: ChatStore;
   private detachAgentLinkSync?: () => void;
@@ -344,6 +364,14 @@ export class InProcessRuntime
   private mergePendingProvider?: (taskId: string) => boolean;
   /** Tracks whether startup recovery was intentionally deferred due to pause state. */
   private startupRecoveryDeferred = false;
+  /**
+   * Startup recovery stays off the boot critical path, but no durable workflow
+   * continuation may start until that recovery pass has settled. Otherwise a
+   * recovery sweep can reclaim a worktree after the continuation has acquired it.
+  */
+  private startupRecoveryPromise?: Promise<void>;
+  /** A failed recovery remains a dispatch blocker until an explicit retry succeeds. */
+  private startupRecoveryError?: Error;
   /** Prevent duplicate unpause recovery dispatches from racing each other. */
   private resumeAfterUnpauseRunning = false;
   private restartRecoveryCoordinator?: RestartRecoveryCoordinator;
@@ -359,6 +387,13 @@ export class InProcessRuntime
     super();
     this.setMaxListeners(100);
     runtimeLog.log(`Created InProcessRuntime for project ${config.projectId}`);
+  }
+
+  private campaignWorkflowLeaseOwner(): string {
+    const base = `in-process-runtime:${this.config.projectId}`;
+    return this.config.engineInstanceId
+      ? `${base}:${this.config.engineInstanceId}`
+      : base;
   }
 
   /**
@@ -428,6 +463,18 @@ export class InProcessRuntime
       const messageLayer = this.taskStore.getAsyncLayer();
       if (!messageLayer) {
         throw new Error("PostgreSQL TaskStore did not expose its AsyncDataLayer");
+      }
+      if (this.config.engineInstanceId) {
+        const recoveries = await recoverCccCampaignUncertainEffectsOnStartup({
+          store: this.taskStore,
+          rootDir: this.config.workingDirectory,
+          currentLeaseOwner: this.campaignWorkflowLeaseOwner(),
+        });
+        if (recoveries.length > 0) {
+          runtimeLog.warn(
+            `Parked ${recoveries.length} prior-boot CCC campaign uncertain effect(s) for explicit operator resolution`,
+          );
+        }
       }
       // FNXC:PostgresMeshClaims 2026-07-14-17:31: Cross-node checkout and
       // recovery share the central.task_claims table through the project pool.
@@ -756,6 +803,8 @@ export class InProcessRuntime
             fusionDir: this.taskStore.getFusionDir(),
             asyncLayer,
             projectId: this.config.projectId,
+            rootDir: this.config.workingDirectory,
+            campaignAuthorityStore: this.taskStore,
             hookEndpointUrl: this.resolveCliAgentHookEndpointUrl(),
             onNotification: (info) => {
               /*
@@ -902,6 +951,7 @@ export class InProcessRuntime
       if (this.mergeRequester) {
         this.executor.setMergeRequester(this.mergeRequester);
       }
+      await this.ensureCccCampaignWorkflowRuntime(settings);
 
       this.worktreePool.setInvariantViolationHandler((violation: PoolInvariantViolation) => {
         void (async () => {
@@ -1284,7 +1334,7 @@ export class InProcessRuntime
         // both of which can block the event loop for several seconds.
         // Running it in the background lets the HTTP server become
         // responsive sooner while still performing the recovery work.
-        void this.resumeStartupRecoverySequence().catch((err) => {
+        void this.beginStartupRecoverySequence().catch((err) => {
           runtimeLog.error("Deferred startup recovery sequence failed:", err);
         });
       }
@@ -1712,8 +1762,8 @@ export class InProcessRuntime
         return;
       }
 
-      if (this.startupRecoveryDeferred) {
-        await this.resumeStartupRecoverySequence();
+      if (this.startupRecoveryDeferred || this.startupRecoveryError) {
+        await this.beginStartupRecoverySequence();
         this.startupRecoveryDeferred = false;
         return;
       }
@@ -1722,6 +1772,30 @@ export class InProcessRuntime
     } finally {
       this.resumeAfterUnpauseRunning = false;
     }
+  }
+
+  private beginStartupRecoverySequence(): Promise<void> {
+    if (this.startupRecoveryPromise) {
+      return this.startupRecoveryPromise;
+    }
+    this.startupRecoveryError = undefined;
+    const recovery = this.resumeStartupRecoverySequence();
+    this.startupRecoveryPromise = recovery;
+    void recovery.then(
+      () => {
+        if (this.startupRecoveryPromise === recovery) {
+          this.startupRecoveryPromise = undefined;
+          this.startupRecoveryError = undefined;
+        }
+      },
+      (error: unknown) => {
+        if (this.startupRecoveryPromise === recovery) {
+          this.startupRecoveryPromise = undefined;
+          this.startupRecoveryError = error instanceof Error ? error : new Error(String(error));
+        }
+      },
+    );
+    return recovery;
   }
 
   private async resumeStartupRecoverySequence(): Promise<void> {
@@ -1733,9 +1807,7 @@ export class InProcessRuntime
     // they no longer have a tracked session/worktree, so the stuck detector
     // cannot recover them. Delegate the startup recovery pass to
     // SelfHealingManager so the policy lives in one place.
-    void this.selfHealingManager!.runStartupRecovery().catch((err) => {
-      runtimeLog.error("Self-healing startup recovery failed:", err);
-    });
+    await this.selfHealingManager!.runStartupRecovery();
   }
 
   /**
@@ -1820,10 +1892,24 @@ export class InProcessRuntime
    * Get current runtime metrics.
    */
   getMetrics(): RuntimeMetrics {
-    // Estimate in-flight tasks by checking active sessions
-    const inFlightTasks = this.executor
-      ? (this.executor as unknown as { activeWorktrees?: Map<string, string> }).activeWorktrees?.size ?? 0
-      : 0;
+    // Count unique task owners across worktree-backed sessions and native
+    // workflow processors. A campaign processor can be live before it acquires
+    // a worktree (or after it releases one while persisting terminal state), so
+    // shutdown must not close plugins/backend resources based on worktrees alone.
+    const inFlightTaskIds = new Set<string>();
+    if (this.executor) {
+      const executorState = this.executor as unknown as {
+        activeWorktrees?: Map<string, unknown>;
+        getExecutingTaskIds?: () => Set<string>;
+      };
+      for (const taskId of executorState.activeWorktrees?.keys() ?? []) {
+        inFlightTaskIds.add(taskId);
+      }
+      for (const taskId of executorState.getExecutingTaskIds?.() ?? []) {
+        inFlightTaskIds.add(taskId);
+      }
+    }
+    const inFlightTasks = inFlightTaskIds.size;
 
     // Get active agent count from the semaphore
     const activeAgents = this.globalSemaphore?.activeCount ?? 0;
@@ -1969,6 +2055,132 @@ export class InProcessRuntime
     });
   }
 
+  private async ensureCccCampaignProofHostBootstrapped(): Promise<Error | undefined> {
+    if (this.cccCampaignProofBootstrapError) return this.cccCampaignProofBootstrapError;
+    if (!this.cccCampaignProofBootstrapPromise) {
+      this.cccCampaignProofBootstrapPromise = bootstrapCccCampaignProofAdmissionHost()
+        .then(() => undefined)
+        .catch((error) => {
+          const err = error instanceof Error ? error : new Error(String(error));
+          this.cccCampaignProofBootstrapError = err;
+          runtimeLog.error(`CCC campaign proof host bootstrap failed:`, err.message);
+          return undefined;
+        });
+    }
+    await this.cccCampaignProofBootstrapPromise;
+    return this.cccCampaignProofBootstrapError;
+  }
+
+  private async ensureCccCampaignWorkflowRuntime(
+    settings: Awaited<ReturnType<TaskStore["getSettings"]>>,
+  ): Promise<WorkflowTaskRuntime | undefined> {
+    if (this.cccCampaignWorkflowRuntime) return this.cccCampaignWorkflowRuntime;
+    const bootstrapError = await this.ensureCccCampaignProofHostBootstrapped();
+    if (bootstrapError) return undefined;
+    this.cccCampaignWorkflowRuntime = new WorkflowTaskRuntime({
+      store: this.taskStore,
+      primitives: this.executor.createAuthoritativeWorkflowPrimitives(settings),
+      runCustomNode: this.executor.createAuthoritativeWorkflowCustomNodeRunner(settings),
+      prepareNodeExecution: this.executor.createAuthoritativeWorkflowNodePreparation(settings),
+      branchPersistence: this.executor.createAuthoritativeWorkflowBranchPersistence(),
+      resolveNodeProviderController: this.executor.createCccCampaignWorkflowNodeProviderControllerResolver(),
+      requireCccCampaignLiveExecutionApproval: ({ taskId, runId }) =>
+        requireCccCampaignLiveExecutionApproval({
+          store: this.taskStore,
+          rootDir: this.config.workingDirectory,
+          taskId,
+          runId,
+        }),
+      runCccProofSuite: createCccCampaignProofSuiteHandler({
+        rootDir: this.config.workingDirectory,
+        store: this.taskStore,
+      }),
+      handlers: {},
+    });
+    return this.cccCampaignWorkflowRuntime;
+  }
+
+  private async classifyCampaignWorkflowCandidate(
+    item: WorkflowWorkItem,
+  ): Promise<"campaign" | "ordinary"> {
+    if (isImportedCccCampaignWorkItem(item)) return "campaign";
+    const getCampaignContext = (this.taskStore as TaskStore & {
+      getCccCampaignContextForTask?: (taskId: string) => Promise<unknown | null> | unknown | null;
+    }).getCccCampaignContextForTask;
+    if (typeof getCampaignContext !== "function") {
+      runtimeLog.warn(
+        `Workflow continuation ${item.id}: campaign custody lookup is unwired — routing fail-closed through campaign processor`,
+      );
+      return "campaign";
+    }
+    try {
+      const custody = await getCampaignContext.call(this.taskStore, item.taskId);
+      return custody == null ? "ordinary" : "campaign";
+    } catch (error) {
+      runtimeLog.warn(
+        `Workflow continuation ${item.id}: campaign custody lookup failed — routing fail-closed through campaign processor: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return "campaign";
+    }
+  }
+
+  private async failCampaignWorkflowCandidateClosed(item: WorkflowWorkItem, error: Error): Promise<void> {
+    const transitionWorkflowWorkItem = (this.taskStore as TaskStore & {
+      transitionWorkflowWorkItem?: (
+        id: string,
+        state: "failed",
+        patch?: {
+          lastError?: string | null;
+          leaseOwner?: string | null;
+          leaseExpiresAt?: string | null;
+          expectedState?: "running";
+          expectedLeaseOwner?: string;
+          expectedAttempt?: number;
+          attempt?: number;
+        },
+      ) => Promise<WorkflowWorkItem> | WorkflowWorkItem;
+    }).transitionWorkflowWorkItem;
+    if (typeof transitionWorkflowWorkItem !== "function") {
+      runtimeLog.warn(
+        `Workflow continuation ${item.id}: fixed proof host unavailable and transitionWorkflowWorkItem is unwired`,
+      );
+      return;
+    }
+    try {
+      const leaseOwner =
+        `${this.campaignWorkflowLeaseOwner()}:bootstrap-refusal`;
+      const claimed = await claimDueWorkflowWorkItem(this.taskStore, {
+        leaseOwner,
+        leaseDurationMs: 10 * 60_000,
+        kinds: [item.kind],
+        bypassMissionSymbolAdmission: true,
+        exactCandidate: {
+          id: item.id,
+          runId: item.runId,
+          attempt: item.attempt,
+        },
+      });
+      if (!claimed) return;
+      await transitionWorkflowWorkItem.call(this.taskStore, claimed.workItem.id, "failed", {
+        leaseOwner: null,
+        leaseExpiresAt: null,
+        lastError: `ccc-campaign-proof-host-bootstrap-failed:${error.message}`,
+        expectedState: "running",
+        expectedLeaseOwner: leaseOwner,
+        expectedAttempt: claimed.workItem.attempt,
+        attempt: claimed.workItem.attempt,
+      });
+    } catch (transitionError) {
+      runtimeLog.warn(
+        `Workflow continuation ${item.id}: failed to persist fixed proof host refusal: ${
+          transitionError instanceof Error ? transitionError.message : String(transitionError)
+        }`,
+      );
+    }
+  }
+
   private async drainWorkflowContinuations(): Promise<void> {
     /*
     FNXC:WorkflowScheduling 2026-07-21-12:20:
@@ -1984,6 +2196,16 @@ export class InProcessRuntime
     if (this.workflowContinuationDrainActive || this.status !== "active") return;
     this.workflowContinuationDrainActive = true;
     try {
+      if (this.startupRecoveryError) return;
+      const startupRecovery = this.startupRecoveryPromise;
+      if (startupRecovery) {
+        try {
+          await startupRecovery;
+        } catch {
+          return;
+        }
+      }
+      if (this.startupRecoveryError || this.status !== "active") return;
       const items = await this.taskStore.listDueWorkflowWorkItems({
         kinds: ["task"],
         states: ["runnable", "retrying"],
@@ -2008,6 +2230,52 @@ export class InProcessRuntime
           continue;
         }
         if (resolved.kind !== "actionable") continue;
+        const campaignCandidate = await this.classifyCampaignWorkflowCandidate(resolved.item);
+        if (campaignCandidate === "campaign") {
+          const processingKey = JSON.stringify([
+            resolved.item.id,
+            resolved.item.runId,
+            resolved.item.attempt,
+          ]);
+          if (this.campaignWorkflowContinuationsInFlight.has(processingKey)) continue;
+          const settings = await this.taskStore.getSettings();
+          const campaignRuntime = await this.ensureCccCampaignWorkflowRuntime(settings);
+          if (!campaignRuntime) {
+            const bootstrapError = this.cccCampaignProofBootstrapError
+              ?? new Error("fixed proof-admission host bootstrap failed");
+            await this.failCampaignWorkflowCandidateClosed(resolved.item, bootstrapError);
+            continue;
+          }
+          const releaseExecution = this.executor.tryBeginAuthoritativeWorkflowExecution(
+            resolved.task.id,
+          );
+          if (!releaseExecution) {
+            runtimeLog.log(
+              `Workflow continuation ${resolved.item.id}: task ${resolved.task.id} already has a live execution owner`,
+            );
+            continue;
+          }
+          this.campaignWorkflowContinuationsInFlight.add(processingKey);
+          void processDueWorkflowWorkItem(this.taskStore, campaignRuntime, settings, {
+            leaseOwner: this.campaignWorkflowLeaseOwner(),
+            leaseDurationMs: 10 * 60_000,
+            kinds: [resolved.item.kind],
+            campaignRequired: true,
+            exactCandidate: {
+              id: resolved.item.id,
+              runId: resolved.item.runId,
+              attempt: resolved.item.attempt,
+            },
+          })
+            .catch((error) => {
+              runtimeLog.error(`Workflow continuation ${resolved.item.id} campaign processor failed:`, error);
+            })
+            .finally(() => {
+              releaseExecution();
+              this.campaignWorkflowContinuationsInFlight.delete(processingKey);
+            });
+          continue;
+        }
         void this.executor.execute(resolved.task).catch((error) => {
           runtimeLog.error(`Workflow continuation ${resolved.item.id} failed:`, error);
         });

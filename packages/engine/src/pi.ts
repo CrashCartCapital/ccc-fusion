@@ -11,6 +11,8 @@ import { exec, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative, isAbsolute, resolve } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
+import { lazyStream } from "@earendil-works/pi-ai/api/lazy";
 
 const execAsync = promisify(exec);
 import {
@@ -38,6 +40,8 @@ import {
 import {
   customProviderRegistryKey,
   getEnabledPiExtensionPaths,
+  canonicalCccPrdJson,
+  compareCccPrdCodeUnits,
   getFusionAgentDir,
   getLegacyPiAgentDir,
   getProjectRootFromWorktree,
@@ -50,25 +54,39 @@ import {
   registerBuiltInGrokProvider,
   registerBuiltInZaiProvider,
   resolvePiExtensionProjectRoot,
+  prepareCccEffectReceipt,
+  reserveCccEffectReceipt,
 } from "@fusion/core";
 import type {
   AgentPermissionPolicyActionCategory,
+  CccCampaignProviderControllerDecision,
+  CccCampaignProviderDispatchInput,
   PermanentAgentActionCategory,
   PermanentAgentGatingContext,
   ResolvedMcpServerDefinition,
+  CccEffectReceiptStore,
+  CccProviderAttemptScope,
+  CccProviderAttemptSettlementInput,
 } from "@fusion/core";
 import {
   resolveSessionSkills,
   createSkillsOverrideFromSelection,
   type SkillSelectionContext,
 } from "./skill-resolver.js";
+import type { CccProviderAttemptBinding } from "./agent-runtime.js";
 import { isContextLimitError } from "./context-limit-detector.js";
 import { applyClaudeAcpEnable } from "./claude-acp-enable.js";
+import {
+  isCccCampaignDiscoveryToolCall,
+  isCccCampaignExplicitMutationToolCall,
+  isCccCampaignPotentialMutationToolCall,
+} from "./ccc-campaign-tool-phase.js";
+export { isCccCampaignDiscoveryToolCall } from "./ccc-campaign-tool-phase.js";
 import { createFusionAuthStorage, createFusionModelRegistry } from "./auth-storage.js";
 import { refreshFusionModelRegistry } from "./model-registry-refresh.js";
 import { piLog, extensionsLog } from "./logger.js";
 import { readCustomProviders } from "./custom-providers.js";
-import { buildCustomProviderModels } from "./custom-provider-registry.js";
+import { buildCustomProviderModels, resolveCustomProviderApiKey } from "./custom-provider-registry.js";
 import {
   buildGateRejection,
   evaluateAgentActionGate,
@@ -76,13 +94,55 @@ import {
   type AgentActionGateContext,
 } from "./agent-action-gate.js";
 import { resolvePermanentAgentToolDecision } from "./permanent-agent-gating.js";
+import { decodeCccCampaignPermanentSessionError } from "./ccc-campaign-runtime-errors.js";
 import type { SystemPromptLayers } from "./prompt-layers.js";
+import type {
+  CccEffectReceiptBinder,
+  CccEffectReceiptBinding,
+  CccExecutionToolAuthority,
+} from "./agent-runtime.js";
 import { READONLY_ALLOWLIST, filterCustomToolsForReadonly, isReadonlyAllowed } from "./workflow-step-tool-policy.js";
 import { createStreamingDeltaNormalizer } from "./streaming-delta.js";
 import { isModelAuthTierIncompatibilityError, isProviderModelNotFoundError, isUnsupportedMessageRoleError } from "./transient-error-detector.js";
 import { logMcpForwardingSkipped, runtimeSupportsMcp } from "./mcp-runtime-support.js";
 import { connectMcpSessionTools, type McpClientFactory, type McpSessionToolset } from "./mcp-session-tools.js";
+import { assertCccFusionSubscriptionReady, CCC_FUSION_PROFILE } from "./cli-agent/ccc-subscription-policy.js";
+import { validateCccLoopbackHttpUrl } from "./ccc-loopback-policy.js";
+import {
+  CCC_TERMINAL_ROUTE_RECEIPT_API,
+  streamCccTerminalRouteReceipt,
+} from "./ccc-route-receipt-adapter.js";
+
+/**
+ * A receipt is durable after its flush, but two concurrently-created agent
+ * sessions can reach the pre-commit read together. Claims are deliberately
+ * scoped to the shared durable store so they span wrappers/controllers while
+ * remaining local to that runtime's receipt ledger.
+ */
+const cccEffectReceiptInFlightClaims = new WeakMap<object, Map<string, Promise<unknown>>>();
 export { isModelAuthTierIncompatibilityError } from "./transient-error-detector.js";
+
+function canonicalCccToolSchemaJson(value: unknown, seen = new Set<object>()): string {
+  if (value === null || value === undefined) return "null";
+  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "boolean") return value ? "true" : "false";
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error("CCC tool schema must be JSON-serializable");
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) return `[${value.map((entry) => canonicalCccToolSchemaJson(entry, seen)).join(",")}]`;
+  if (typeof value === "object") {
+    if (seen.has(value)) throw new Error("CCC tool schema must not be circular");
+    seen.add(value);
+    const serialized = `{${Object.entries(value)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, entry]) => `${JSON.stringify(key)}:${canonicalCccToolSchemaJson(entry, seen)}`)
+      .join(",")}}`;
+    seen.delete(value);
+    return serialized;
+  }
+  throw new Error("CCC tool schema must be JSON-serializable");
+}
 
 const RTK_ACCEPTED_REWRITE_EXIT_CODES = new Set([0, 3]);
 const RTK_EXPECTED_PASSTHROUGH_EXIT_CODES = new Set([1, 2]);
@@ -284,6 +344,7 @@ function wrapSessionDisposeWithShutdown(session: AgentSession): void {
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       piLog.warn(`Session dispose failed after session_shutdown emit: ${message}`);
+      throw error;
     }
   };
 
@@ -318,6 +379,706 @@ function clearSessionStateError(session: AgentSession): void {
       }
     }
   }
+}
+
+const CCC_EXPECTED_RESPONSE_MODEL = "__fusionCccExpectedResponseModel";
+const cccProviderAttemptSessions = new WeakSet<object>();
+
+type CccOmniRouteObservation = Readonly<{
+  provider: string;
+  model: string;
+}>;
+
+type CccOmniRouteReceipt = Readonly<{
+  initial?: CccOmniRouteObservation;
+  final: CccOmniRouteObservation;
+}>;
+
+type CccOmniRouteState = {
+  initial?: CccOmniRouteObservation;
+};
+
+function splitCccProviderQualifiedModel(modelId: unknown): CccOmniRouteObservation | undefined {
+  if (typeof modelId !== "string") return undefined;
+  const separator = modelId.indexOf("/");
+  if (separator <= 0 || separator === modelId.length - 1 || modelId.indexOf("/", separator + 1) !== -1) {
+    return undefined;
+  }
+  if (modelId !== modelId.trim()) return undefined;
+  const provider = modelId.slice(0, separator);
+  const model = modelId.slice(separator + 1);
+  if (provider !== provider.trim() || model !== model.trim()) return undefined;
+  return {
+    provider,
+    model,
+  };
+}
+
+function requireCccTerminalRouteRequestedIdentity(
+  receiptAdapterId: CccProviderAttemptBinding["receiptAdapterId"],
+  modelId: unknown,
+): CccOmniRouteObservation | undefined {
+  if (receiptAdapterId === undefined) return undefined;
+  const requested = splitCccProviderQualifiedModel(modelId);
+  if (!requested) {
+    throw new Error(
+      `ccc-fusion terminal route receipt adapter requires a provider-qualified requested model: ${String(modelId)}`,
+    );
+  }
+  return requested;
+}
+
+function readCccOmniRouteFinal(result: unknown): CccOmniRouteObservation | undefined {
+  if (!result || typeof result !== "object" || Array.isArray(result)) return undefined;
+  const receipt = (result as Record<string, unknown>).omniRoute;
+  if (!receipt || typeof receipt !== "object" || Array.isArray(receipt)) return undefined;
+  const provider = (receipt as Record<string, unknown>).provider;
+  const model = (receipt as Record<string, unknown>).model;
+  if (typeof provider !== "string" || provider.length === 0 || typeof model !== "string" || model.length === 0) {
+    return undefined;
+  }
+  return { provider, model };
+}
+
+function requireCccOmniRouteReceipt(
+  requested: CccOmniRouteObservation,
+  state: CccOmniRouteState | undefined,
+  result: unknown,
+): CccOmniRouteReceipt {
+  /*
+   * The initial HTTP receipt is corroborating evidence, not the proof. When
+   * OmniRoute has to wait on a real upstream it flushes an
+   * `: omniroute-keepalive` SSE comment to hold the stream open, which commits
+   * the response headers before it has chosen a provider; the route identity
+   * then arrives only as trailing SSE comments. Requiring the header receipt
+   * therefore refused exactly the uncached calls that did reach a model, while
+   * cache hits (which already know the answer) passed. The terminal receipt
+   * below stays mandatory and still carries the anti-substitution guarantee.
+   */
+  const initial = state?.initial;
+  const final = readCccOmniRouteFinal(result);
+  if (!final) {
+    throw new Error("ccc-fusion OmniRoute terminal SSE route receipt missing");
+  }
+  if (initial && (initial.provider !== requested.provider || initial.model !== requested.model)) {
+    throw new Error(
+      `ccc-fusion OmniRoute initial route mismatch: requested ${requested.provider}/${requested.model}, `
+      + `initial ${initial.provider}/${initial.model}`,
+    );
+  }
+  if (final.provider !== requested.provider || final.model !== requested.model) {
+    throw new Error(
+      `ccc-fusion OmniRoute final route mismatch: requested ${requested.provider}/${requested.model}, `
+      + `final ${final.provider}/${final.model}`,
+    );
+  }
+  if (initial && (initial.provider !== final.provider || initial.model !== final.model)) {
+    throw new Error(
+      `ccc-fusion OmniRoute initial/final route mismatch: initial ${initial.provider}/${initial.model}, `
+      + `final ${final.provider}/${final.model}`,
+    );
+  }
+  return initial ? { initial, final } : { final };
+}
+
+/** Test seam for the string-only Pi failure boundary. Production marks only
+ * sessions created from a validated provider-attempt binding below. */
+export function _markCccProviderAttemptSessionForTest(session: AgentSession): void {
+  cccProviderAttemptSessions.add(session as unknown as object);
+}
+
+/**
+ * An owned CCC transport is not considered closed when AbortController merely
+ * fires. The provider stream must first reach its terminal result and one full
+ * close-callback turn must run before executor ownership can be released.
+ */
+export const CCC_AWAIT_OWNED_TRANSPORT_CLOSURE = Symbol("cccAwaitOwnedTransportClosure");
+
+type CccTransportClosureSession = AgentSession & {
+  [CCC_AWAIT_OWNED_TRANSPORT_CLOSURE]?: () => Promise<void>;
+};
+
+function awaitNodeTransportCloseCallbacks(): Promise<void> {
+  const crossCloseCallbackPhase = () => new Promise<void>((resolve) => {
+    // Resolve from the next timers phase, after the current check phase has
+    // yielded through Node's close-callback phase.
+    setImmediate(() => setTimeout(resolve, 0));
+  });
+
+  // The first cycle lets abort I/O enqueue transport teardown; the second
+  // crosses the close-callback phase that observes it. This is a phase barrier,
+  // not a claim that we own the provider's raw socket handle.
+  return crossCloseCallbackPhase().then(() => crossCloseCallbackPhase());
+}
+
+type CccResponseIdentitySession = AgentSession & {
+  [CCC_EXPECTED_RESPONSE_MODEL]?: {
+    provider: string;
+    modelId: string;
+    omniRoute?: boolean;
+  };
+};
+
+class CccCustomProviderEgressPolicyViolationError extends Error {
+  readonly code = "CCC_CUSTOM_PROVIDER_EGRESS_POLICY_VIOLATION";
+
+  constructor(
+    public readonly selection: "primary" | "fallback",
+    public readonly providerKey: string,
+    reason: string,
+  ) {
+    super(`ccc-fusion ${selection} provider ${providerKey} is outside the admitted transport set: ${reason}`);
+    this.name = "CccCustomProviderEgressPolicyViolationError";
+  }
+}
+
+/*
+FNXC:CCCEgressAllowlist 2026-08-01-19:05:
+The ccc-fusion profile admits exactly two transport shapes, and this set is the
+record of the second one. A configured custom provider is admitted only when its
+base URL matches the loopback policy (CF-DIV-002). A provider key listed here is
+admitted with no URL check because it names a child-process CLI bridge that has
+no HTTP base URL to validate: it reuses the operator's already-authenticated
+session, and CF-DIV-001's env-key stripping is what contains it instead.
+
+`pi-claude-cli` is the vendored Claude Code CLI bridge. provider-auth.ts
+classifies it as a CLI provider (excluded from the API-key catalog because it
+has no key to store), and the ProviderAuth note below in this file separates it
+from pi-ai's built-in `anthropic` provider precisely on this axis: `anthropic`
+speaks HTTP to a remote `/v1` whether authenticated by OAuth or by raw key,
+while `pi-claude-cli/<model>` runs the vendored CLI as a child process.
+
+`droid-cli` has the same structural shape but no ccc-fusion call site or
+admitted campaign route anywhere in the repo, so it stays out. This is an
+admission record, not a capability list -- add a member only with evidence that
+ccc-fusion actually routes through it.
+
+Every other provider key fails closed, including built-in cloud HTTP routes such
+as `anthropic`, `openai`, and `openrouter`. Before this set existed, a key that
+resolved to no configured custom provider was silently skipped, so any built-in
+cloud route bypassed the loopback boundary entirely.
+*/
+export const CCC_ADMITTED_NON_HTTP_TRANSPORTS: ReadonlySet<string> = new Set([
+  "pi-claude-cli",
+]);
+
+/*
+FNXC:CCCCampaignFallback 2026-08-01-17:10:
+The ccc-fusion profile pins one admitted provider/model route per session, and a
+campaign turn seals that route into a provider attempt binding. A
+settings-derived fallback is a different wire identity, so the pi seam refuses
+the swap rather than re-pinning the expected-identity marker onto it. The
+refusal carries the sealed turn key so an operator can tie it back to the
+attempt; the underlying provider failure stays in the message and in `cause` so
+downstream failure classification is unchanged.
+*/
+class CccFallbackRefusedError extends Error {
+  readonly code = "CCC_FALLBACK_REFUSED";
+
+  constructor(
+    readonly triggerPoint: "session-creation" | "prompt-time",
+    readonly sealedRoute: string,
+    readonly refusedFallback: string,
+    readonly turnKey: string | undefined,
+    underlying: unknown,
+  ) {
+    const reason = underlying instanceof Error ? underlying.message : String(underlying);
+    super(
+      `ccc-fusion refused the ${triggerPoint} model fallback`
+      + (turnKey ? ` for provider attempt turn ${turnKey}` : "")
+      + `: sealed route ${sealedRoute} failed and ${refusedFallback} is outside the admitted route: ${reason}`,
+      { cause: underlying },
+    );
+    this.name = "CccFallbackRefusedError";
+  }
+}
+
+function assertCccCustomProviderEgress(
+  options: AgentOptions,
+  providers: ReturnType<typeof readCustomProviders>,
+): void {
+  if (options.profile !== CCC_FUSION_PROFILE) return;
+  const selections = [
+    ["primary", options.defaultProvider],
+    ["fallback", options.fallbackProvider],
+  ] as const;
+  for (const [selection, providerKey] of selections) {
+    if (!providerKey) continue;
+    if (CCC_ADMITTED_NON_HTTP_TRANSPORTS.has(providerKey)) continue;
+    const provider = providers.find(
+      (candidate) => customProviderRegistryKey(candidate, providers) === providerKey,
+    );
+    if (!provider) {
+      throw new CccCustomProviderEgressPolicyViolationError(
+        selection,
+        providerKey,
+        "provider resolves to no configured custom provider and is not an admitted non-HTTP transport",
+      );
+    }
+    const validation = validateCccLoopbackHttpUrl(provider.baseUrl);
+    if (!validation.ok) {
+      throw new CccCustomProviderEgressPolicyViolationError(selection, providerKey, validation.reason);
+    }
+  }
+}
+
+function assertCccResponseModelIdentity(session: AgentSession): void {
+  const expected = (session as CccResponseIdentitySession)[CCC_EXPECTED_RESPONSE_MODEL];
+  if (!expected) return;
+  const messages = (session as { messages?: unknown }).messages;
+  const assistant = Array.isArray(messages) ? [...messages].reverse().find(
+    (message): message is Record<string, unknown> =>
+      Boolean(message) && typeof message === "object" && (message as Record<string, unknown>).role === "assistant",
+  ) : undefined;
+  if (expected.omniRoute) {
+    const requested = splitCccProviderQualifiedModel(expected.modelId);
+    if (!requested) {
+      throw new Error(`ccc-fusion OmniRoute terminal route receipt missing: configured ${expected.provider}/${expected.modelId}`);
+    }
+    requireCccOmniRouteReceipt(requested, undefined, assistant);
+    return;
+  }
+  const responseModel = assistant?.responseModel;
+  if (typeof responseModel !== "string" || responseModel.trim().length === 0) {
+    throw new Error(
+      `ccc-fusion response model identity missing: configured ${expected.provider}/${expected.modelId}`,
+    );
+  }
+  if (responseModel === expected.modelId) {
+    return;
+  }
+  throw new Error(
+    `ccc-fusion response model mismatch: configured ${expected.provider}/${expected.modelId}, provider reported ${responseModel}`,
+  );
+}
+
+function restoreCccStreamRequestModel<TStream extends AsyncIterable<any> & {
+  result: () => Promise<any>;
+}>(source: TStream, expectedModelId: string): TStream {
+  const restore = (message: unknown): void => {
+    if (message && typeof message === "object") {
+      (message as { model?: string }).model = expectedModelId;
+    }
+  };
+  return {
+    async *[Symbol.asyncIterator]() {
+      for await (const event of source) {
+        if (event && typeof event === "object") {
+          restore((event as { partial?: unknown }).partial);
+          restore((event as { message?: unknown }).message);
+        }
+        yield event;
+      }
+    },
+    async result() {
+      const result = await source.result();
+      restore(result);
+      return result;
+    },
+  } as unknown as TStream;
+}
+
+function cccProviderAttemptEvidenceDigest(value: unknown): string {
+  return createHash("sha256")
+    .update(canonicalCccPrdJson(value), "utf8")
+    .digest("hex");
+}
+
+function exactObjectKeys(value: Record<string, unknown>, expected: string[], label: string): void {
+  const keys = Object.keys(value).sort(compareCccPrdCodeUnits);
+  const expectedKeys = [...expected].sort(compareCccPrdCodeUnits);
+  if (canonicalCccPrdJson(keys) !== canonicalCccPrdJson(expectedKeys)) {
+    throw new Error(`${label} must expose exactly ${expectedKeys.join(", ")}`);
+  }
+}
+
+function validateCccProviderAttemptBinding(input: unknown): CccProviderAttemptBinding | undefined {
+  if (input === undefined) return undefined;
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new Error("cccProviderAttemptBinding must be a frozen object");
+  }
+  if (!Object.isFrozen(input)) {
+    throw new Error("cccProviderAttemptBinding must be frozen");
+  }
+  const bindingRecord = input as Record<string, unknown>;
+  exactObjectKeys(
+    bindingRecord,
+    bindingRecord.receiptAdapterId === undefined
+      ? ["controller", "turnKey"]
+      : ["controller", "receiptAdapterId", "turnKey"],
+    "cccProviderAttemptBinding",
+  );
+  const binding = bindingRecord;
+  if (typeof binding.turnKey !== "string" || binding.turnKey.trim().length === 0) {
+    throw new Error("cccProviderAttemptBinding.turnKey must be a non-empty string");
+  }
+  if (
+    binding.receiptAdapterId !== undefined
+    && binding.receiptAdapterId !== "terminal-route-sse-comments.v1"
+  ) {
+    throw new Error("cccProviderAttemptBinding.receiptAdapterId is unsupported");
+  }
+  const controller = binding.controller;
+  if (!controller || typeof controller !== "object" || Array.isArray(controller)) {
+    throw new Error("cccProviderAttemptBinding.controller must be a frozen object");
+  }
+  if (!Object.isFrozen(controller)) {
+    throw new Error("cccProviderAttemptBinding.controller must be frozen");
+  }
+  exactObjectKeys(controller as Record<string, unknown>, ["preDispatch", "reconcile"], "cccProviderAttemptBinding.controller");
+  const controllerRecord = controller as Record<string, unknown>;
+  if (typeof controllerRecord.preDispatch !== "function" || typeof controllerRecord.reconcile !== "function") {
+    throw new Error("cccProviderAttemptBinding.controller methods must be functions");
+  }
+  return input as CccProviderAttemptBinding;
+}
+
+type CccProviderAttemptSubmittedReconciliation = CccProviderAttemptSettlementInput;
+
+type CccProviderAttemptSessionState = {
+  nextSlot: number;
+  tail?: Promise<void>;
+};
+
+function createCccProviderAttemptSessionState(): CccProviderAttemptSessionState {
+  return { nextSlot: 1 };
+}
+
+function cccProviderAttemptHoldError(decision: Extract<CccCampaignProviderControllerDecision, { kind: "hold" }>, dispatchKey: string): Error {
+  if (decision.reason === "terminal") {
+    return new Error(`ccc-fusion provider attempt ${dispatchKey} is already ${decision.scope.state ?? "terminal"}`);
+  }
+  return new Error(`ccc-fusion provider attempt ${dispatchKey} is still dispatched_unknown`);
+}
+
+function assertCccProviderAttemptDoneMatchesResult(event: unknown, result: unknown): void {
+  const message = event && typeof event === "object" ? (event as { message?: unknown }).message : undefined;
+  if (canonicalCccPrdJson(message) !== canonicalCccPrdJson(result)) {
+    throw new Error("ccc-fusion provider attempt terminal done event did not match stream result");
+  }
+}
+
+function cccProviderAttemptStreamFailure(error: unknown): Error {
+  if (error instanceof Error) return error;
+  if (error && typeof error === "object") {
+    const message = (error as { errorMessage?: unknown; message?: unknown }).errorMessage
+      ?? (error as { errorMessage?: unknown; message?: unknown }).message;
+    if (typeof message === "string" && message.trim().length > 0) {
+      return new Error(message);
+    }
+  }
+  return new Error("ccc-fusion provider attempt stream failed");
+}
+
+/*
+FNXC:CccEffectiveRouteRoundTrip 2026-08-02-00:00:
+`reconcileCccProviderAttempt` records the submitted effective-route receipt into
+the terminal evidence it returns, so the reconciled terminal carries an
+`effectiveRoute` key whenever this transport submitted one. It persists the
+receipt fields only: `fallbackReason` is an input-only refusal probe (a non-null
+value is rejected outright as unadmitted campaign fallback) and is validated then
+dropped rather than recorded. Project the submitted receipt the same way so the
+terminal comparison stays an EXACT round-trip check — the store must return
+precisely the evidence this transport handed it, receipt included — instead of
+refusing the receipt it was designed to persist.
+*/
+function persistedCccProviderAttemptEffectiveRoute(
+  submitted: NonNullable<CccProviderAttemptSubmittedReconciliation["effectiveRoute"]>,
+): Record<string, unknown> {
+  const { fallbackReason: _fallbackReason, ...persisted } = submitted;
+  return persisted;
+}
+
+function assertCccProviderAttemptReconciledScope(
+  requested: CccProviderAttemptSubmittedReconciliation,
+  observed: CccProviderAttemptScope,
+): void {
+  const requestedIdentity = {
+    attemptKey: requested.attemptKey,
+    controllerToken: requested.controllerToken,
+    taskId: requested.taskId,
+    semanticTaskId: requested.semanticTaskId,
+    campaignDeadlineAt: requested.campaignDeadlineAt,
+    turnKey: requested.turnKey,
+    dispatchKey: requested.dispatchKey,
+    attemptOrdinal: requested.attemptOrdinal,
+    requestCount: requested.requestCount,
+    binding: requested.binding,
+  };
+  const observedIdentity = {
+    attemptKey: observed.attemptKey,
+    controllerToken: observed.controllerToken,
+    taskId: observed.taskId,
+    semanticTaskId: observed.semanticTaskId,
+    campaignDeadlineAt: observed.campaignDeadlineAt,
+    turnKey: observed.turnKey,
+    dispatchKey: observed.dispatchKey,
+    attemptOrdinal: observed.attemptOrdinal,
+    requestCount: observed.requestCount,
+    binding: observed.binding,
+  };
+  if (canonicalCccPrdJson(observedIdentity) !== canonicalCccPrdJson(requestedIdentity)) {
+    throw new Error("ccc-fusion provider attempt reconciliation identity mismatch");
+  }
+  if (observed.state !== "committed") {
+    throw new Error(`ccc-fusion provider attempt reconciliation did not return committed state: ${observed.state}`);
+  }
+  const expectedTerminal = {
+    kind: "reconciled",
+    state: "committed",
+    evidenceDigest: requested.evidenceDigest,
+    observerId: requested.observerId,
+    ...(requested.effectiveRoute
+      ? { effectiveRoute: persistedCccProviderAttemptEffectiveRoute(requested.effectiveRoute) }
+      : {}),
+  };
+  if (canonicalCccPrdJson(observed.terminal) !== canonicalCccPrdJson(expectedTerminal)) {
+    throw new Error("ccc-fusion provider attempt reconciliation terminal evidence mismatch");
+  }
+}
+
+function assertCccProviderAttemptScopeAssociation(
+  request: CccCampaignProviderDispatchInput,
+  scope: CccProviderAttemptScope,
+  label: string,
+): void {
+  if (scope.turnKey !== request.turnKey) {
+    throw new Error(`ccc-fusion ${label} scope mismatch: turnKey`);
+  }
+  if (scope.dispatchKey !== request.dispatchKey) {
+    throw new Error(`ccc-fusion ${label} scope mismatch: dispatchKey`);
+  }
+  if (scope.binding.taskId !== scope.taskId) {
+    throw new Error(`ccc-fusion ${label} scope mismatch: binding.taskId`);
+  }
+  if (scope.binding.providerId !== request.providerId) {
+    throw new Error(`ccc-fusion ${label} scope mismatch: binding.providerId`);
+  }
+  if (scope.binding.modelId !== request.modelId) {
+    throw new Error(`ccc-fusion ${label} scope mismatch: binding.modelId`);
+  }
+  if (scope.binding.transport !== request.transport) {
+    throw new Error(`ccc-fusion ${label} scope mismatch: binding.transport`);
+  }
+}
+
+function assertCccProviderAttemptPermitScope(
+  request: CccCampaignProviderDispatchInput,
+  scope: CccProviderAttemptScope,
+): void {
+  assertCccProviderAttemptScopeAssociation(request, scope, "dispatch-permit");
+  if (scope.state !== "dispatched_unknown") {
+    throw new Error(`ccc-fusion dispatch-permit scope must be dispatched_unknown, got ${scope.state}`);
+  }
+  if (scope.terminal !== undefined) {
+    throw new Error("ccc-fusion dispatch-permit scope must not include terminal evidence");
+  }
+}
+
+function assertCccProviderAttemptProvedFailedTerminalScope(scope: CccProviderAttemptScope): void {
+  const terminal = scope.terminal;
+  if (!terminal || typeof terminal !== "object" || Array.isArray(terminal)) {
+    throw new Error("ccc-fusion terminal hold scope must include proved_failed terminal evidence");
+  }
+  if (terminal.kind === "not-dispatched") {
+    exactObjectKeys(terminal as unknown as Record<string, unknown>, ["kind", "state"], "ccc-fusion proved_failed terminal evidence");
+    const rawTerminal = terminal as unknown as Record<string, unknown>;
+    if (rawTerminal.state !== "proved_failed") {
+      throw new Error(`ccc-fusion terminal hold scope proved_failed evidence has wrong state: ${String(rawTerminal.state)}`);
+    }
+    return;
+  }
+  if (terminal.kind === "reconciled") {
+    exactObjectKeys(
+      terminal as unknown as Record<string, unknown>,
+      ["evidenceDigest", "kind", "observerId", "state"],
+      "ccc-fusion proved_failed terminal evidence",
+    );
+    if (terminal.state !== "proved_failed") {
+      throw new Error(`ccc-fusion terminal hold scope proved_failed evidence has wrong state: ${terminal.state}`);
+    }
+    if (typeof terminal.evidenceDigest !== "string" || !/^[a-f0-9]{64}$/.test(terminal.evidenceDigest)) {
+      throw new Error("ccc-fusion terminal hold scope proved_failed evidence has invalid evidenceDigest");
+    }
+    if (typeof terminal.observerId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}$/.test(terminal.observerId)) {
+      throw new Error("ccc-fusion terminal hold scope proved_failed evidence has invalid observerId");
+    }
+    return;
+  }
+  throw new Error("ccc-fusion terminal hold scope has invalid proved_failed terminal evidence");
+}
+
+function createCccProviderAttemptControlledStream(input: {
+  binding: CccProviderAttemptBinding;
+  state: CccProviderAttemptSessionState;
+  omniRouteRequested?: CccOmniRouteObservation;
+  dispatch: (...args: any[]) => AsyncIterable<any> & { result: () => Promise<any> };
+  model: any;
+  dispatchModel: any;
+  context: any;
+  requestOptions: any;
+}) {
+  let failure: unknown;
+  const outer = lazyStream(input.model, async () => {
+    const priorTail = input.state.tail;
+    let release!: () => void;
+    input.state.tail = new Promise<void>((resolve) => { release = resolve; });
+    let released = false;
+    const releaseOnce = () => {
+      if (released) return;
+      released = true;
+      release();
+    };
+    try {
+      if (priorTail) {
+        await priorTail.catch(() => undefined);
+      }
+      let source!: AsyncIterable<any> & { result: () => Promise<any> };
+      let scope!: CccProviderAttemptScope;
+      while (true) {
+        const dispatchKey = `pi-stream:${input.state.nextSlot}`;
+        const request = {
+          turnKey: input.binding.turnKey,
+          dispatchKey,
+          providerId: String(input.model.provider),
+          modelId: String(input.model.id),
+          transport: "pi",
+        } as const;
+        const decision = await input.binding.controller.preDispatch(request);
+        if (decision.kind === "dispatch-permit") {
+          assertCccProviderAttemptPermitScope(request, decision.scope);
+          scope = decision.scope;
+          source = input.dispatch(input.dispatchModel, input.context, input.requestOptions);
+          break;
+        }
+        assertCccProviderAttemptScopeAssociation(request, decision.scope, `${decision.reason} hold`);
+        if (decision.reason === "terminal" && decision.scope.state === "proved_failed") {
+          assertCccProviderAttemptProvedFailedTerminalScope(decision.scope);
+          input.state.nextSlot += 1;
+          continue;
+        }
+        throw cccProviderAttemptHoldError(decision, dispatchKey);
+      }
+
+      let terminalDoneEvent: unknown;
+      let finalResultPromise: Promise<any> | undefined;
+      let reconciled = false;
+      let deliveredTerminal = false;
+      const advanceAfterTerminalDelivery = () => {
+        if (!reconciled || deliveredTerminal) return;
+        deliveredTerminal = true;
+        input.state.nextSlot += 1;
+        releaseOnce();
+      };
+      const finalResult = async () => {
+        if (!finalResultPromise) {
+          finalResultPromise = Promise.resolve(source.result())
+            .then(async (result) => {
+              if (terminalDoneEvent === undefined) {
+                throw failure instanceof Error
+                  ? failure
+                  : new Error("ccc-fusion provider attempt did not observe a terminal done event");
+              }
+              assertCccProviderAttemptDoneMatchesResult(terminalDoneEvent, result);
+              // pi-ai's Usage type is non-optional, but transports that predate this
+              // receipt wiring can still hand back a result without it; an all-zero
+              // usage is indistinguishable from "never populated" and must not be
+              // reported as a real receipt.
+              const usage = result.usage;
+              const hasUsage = usage != null && !(usage.input === 0 && usage.output === 0);
+              const omniRoute = input.omniRouteRequested
+                ? requireCccOmniRouteReceipt(input.omniRouteRequested, undefined, result)
+                : undefined;
+              const reconciliation: CccProviderAttemptSubmittedReconciliation = {
+                ...scope,
+                outcome: "committed" as const,
+                evidenceDigest: cccProviderAttemptEvidenceDigest({
+                  transport: "pi",
+                  turnKey: input.binding.turnKey,
+                  dispatchKey: `pi-stream:${input.state.nextSlot}`,
+                  message: result,
+                }),
+                observerId: "pi",
+                effectiveRoute: {
+                  // OmniRoute's upstream identity is a separate terminal receipt.
+                  // Keep the requested Pi registry route in the ordinary effective
+                  // fields so a body-model alias cannot replace the campaign key.
+                  effectiveProvider: input.omniRouteRequested ? input.model.provider : result.provider,
+                  effectiveModel: input.omniRouteRequested
+                    ? input.model.id
+                    : result.responseModel ?? result.model,
+                  usage: hasUsage ? { inputTokens: usage.input, outputTokens: usage.output } : null,
+                  cost: hasUsage
+                    ? { amountUsd: usage.cost.total, source: "pi-ai" }
+                    : { kind: "unknown" as const, reason: "no-usage-in-stream" },
+                  receiptSource: hasUsage ? "stream-usage" as const : "none" as const,
+                  ...(omniRoute ? { omniRoute } : {}),
+                },
+              };
+              const reconciledScope = await input.binding.controller.reconcile(reconciliation);
+              assertCccProviderAttemptReconciledScope(reconciliation, reconciledScope);
+              reconciled = true;
+              return result;
+            });
+        }
+        return finalResultPromise;
+      };
+
+      return {
+        async *[Symbol.asyncIterator]() {
+          try {
+            for await (const event of source) {
+              if (event && typeof event === "object" && (event as { type?: unknown }).type === "done") {
+                terminalDoneEvent = event;
+                await finalResult();
+                yield event;
+                advanceAfterTerminalDelivery();
+                continue;
+              }
+              if (event && typeof event === "object" && (event as { type?: unknown }).type === "error") {
+                failure = cccProviderAttemptStreamFailure((event as { error?: unknown }).error);
+                yield event;
+                return;
+              }
+              yield event;
+            }
+          } catch (error) {
+            failure = error;
+            throw error;
+          } finally {
+            if (!deliveredTerminal) releaseOnce();
+          }
+        },
+        async result() {
+          try {
+            return await finalResult();
+          } catch (error) {
+            failure = error;
+            releaseOnce();
+            throw error;
+          }
+        },
+      };
+    } catch (error) {
+      failure = error;
+      releaseOnce();
+      throw error;
+    }
+  });
+  return {
+    async *[Symbol.asyncIterator]() {
+      for await (const event of outer) {
+        yield event;
+      }
+    },
+    async result() {
+      const result = await outer.result();
+      if (failure) {
+        throw failure;
+      }
+      return result;
+    },
+  };
 }
 
 function isThinkingReasoningConflictError(message: string): boolean {
@@ -355,14 +1116,26 @@ function safePreviewJson(value: unknown): string {
 
 export async function promptSessionAndCheck(session: AgentSession, prompt: string, options?: unknown): Promise<void> {
   clearSessionStateError(session);
-  if (options === undefined) {
-    await session.prompt(prompt);
-  } else {
-    await (session.prompt as any)(prompt, options);
+  try {
+    if (options === undefined) {
+      await session.prompt(prompt);
+    } else {
+      await (session.prompt as any)(prompt, options);
+    }
+  } catch (error) {
+    const campaignRefusal = cccProviderAttemptSessions.has(session as unknown as object) && error instanceof Error
+      ? decodeCccCampaignPermanentSessionError(error.message)
+      : null;
+    if (campaignRefusal) throw campaignRefusal;
+    throw error;
   }
 
   const stateError = getSessionStateError(session);
   if (stateError) {
+    const campaignRefusal = cccProviderAttemptSessions.has(session as unknown as object)
+      ? decodeCccCampaignPermanentSessionError(stateError)
+      : null;
+    if (campaignRefusal) throw campaignRefusal;
     // pi-coding-agent swallows its own exceptions into state.errorMessage
     // without preserving a stack. When the message looks like a generic
     // TypeError (undefined/null property access), dump the session transcript
@@ -430,6 +1203,7 @@ export async function promptSessionAndCheck(session: AgentSession, prompt: strin
     }
     throw new Error(stateError);
   }
+  assertCccResponseModelIdentity(session);
 }
 
 // Re-entry guard for the top-level dispatcher below. When `session.promptWithFallback`
@@ -1050,6 +1824,19 @@ export interface AgentOptions {
   toolsAllowlist?: string[];
   /** Optional allowlist of builtin runtime web tools to keep enabled. */
   builtinToolsAllowlist?: BuiltinWebToolName[];
+  cccCampaignPhaseToolPolicy?: {
+    readOnlyToolNames: readonly string[];
+    exemptToolNames?: readonly string[];
+    maxReadOnlyToolCallsBeforeGuidance: number;
+    maxReadOnlyToolCallsBeforeRefusal: number;
+    guidanceMessage: string;
+    refusalMessage: string;
+    currentPhase?: () => string | undefined;
+    onPotentialMutationCompleted?: (
+      toolName: string,
+      params: Record<string, unknown> | undefined,
+    ) => Promise<boolean>;
+  };
   onText?: (delta: string) => void;
   onThinking?: (delta: string) => void;
   onToolStart?: (name: string, args?: Record<string, unknown>) => void;
@@ -1102,6 +1889,22 @@ export interface AgentOptions {
   mcpClientFactory?: McpClientFactory;
   /** Test seam for MCP retry timing. */
   mcpBootstrapRetryDelayMs?: number;
+  /** Explicit ccc-fusion child profile; all other profiles preserve existing MCP behavior. */
+  profile?: string;
+  /** Caller-supplied structural readiness outcome for ccc-fusion child boundaries. */
+  subscriptionReady?: true;
+  /** Durable receipt store for actual ccc custom-tool effects. */
+  cccEffectReceiptStore?: CccEffectReceiptStore;
+  /** Stable durable session identity used by the effect receipt contract. */
+  cccEffectReceiptSessionId?: string;
+  /** Durable controller-generation fence supplied by the owning runtime. */
+  cccEffectReceiptControllerToken?: string;
+  /** Optional ccc-fusion provider-attempt admission controller supplied by the owning runtime. */
+  cccProviderAttemptBinding?: CccProviderAttemptBinding;
+  /** Late-bound durable ownership selected from PI's final offered-tool boundary. */
+  cccEffectReceiptBinder?: CccEffectReceiptBinder;
+  /** Task retries share one incomplete durable turn until their owner settles it. */
+  cccEffectReceiptKeepTurnOpen?: boolean;
   /** Optional task-scoped env injected into this session's subprocess tools only. */
   taskEnv?: NodeJS.ProcessEnv;
   /** Last-chance abort hook fired immediately before `createAgentSession`.
@@ -1146,6 +1949,7 @@ function resolveConfiguredModel(
   kind: "primary" | "fallback",
   provider?: string,
   modelId?: string,
+  profile?: string,
 ) {
   if (!provider || !modelId) {
     return undefined;
@@ -1156,12 +1960,16 @@ function resolveConfiguredModel(
     return model;
   }
 
-  // Fall back to constructing a model on-the-fly if the provider is known.
-  // This mirrors the pi CLI's buildFallbackModel behaviour, which accepts any
-  // model ID for a configured provider (e.g. any OpenRouter model string) even
-  // when it isn't in the built-in or custom model list.
+  /*
+  FNXC:CCCTransport 2026-07-23-15:45:
+  The ccc-fusion profile is a frozen custom-provider route: its configured
+  provider/model pair is the wire identity. Never synthesize an alias from the
+  provider's first model, because that silently changes the requested route
+  while retaining an unrelated base model. Other profiles keep the pi CLI's
+  permissive unknown-model behavior for providers such as OpenRouter.
+  */
   const providerModels = modelRegistry.getAll().filter((m) => m.provider === provider);
-  if (providerModels.length > 0) {
+  if (profile !== CCC_FUSION_PROFILE && providerModels.length > 0) {
     const baseModel = providerModels[0]!;
     piLog.warn(`${kind} model ${provider}/${modelId} not in registry; using provider base model as template`);
     return { ...baseModel, id: modelId, name: modelId };
@@ -1873,6 +2681,220 @@ export function wrapToolsWithBoundary(
   });
 }
 
+export function wrapToolsWithCccCampaignPhaseToolPolicy(
+  tools: ToolDefinition[],
+  policy: AgentOptions["cccCampaignPhaseToolPolicy"] | undefined,
+): ToolDefinition[] {
+  if (!policy) return tools;
+  const readOnlyToolNames = new Set(
+    policy.readOnlyToolNames.map((name) => name.trim().toLowerCase()).filter(Boolean),
+  );
+  if (readOnlyToolNames.size === 0) return tools;
+  const exemptToolNames = new Set(
+    (policy.exemptToolNames ?? []).map((name) => name.trim().toLowerCase()).filter(Boolean),
+  );
+  const guidanceLimit = Number.isSafeInteger(policy.maxReadOnlyToolCallsBeforeGuidance)
+    ? Math.max(1, policy.maxReadOnlyToolCallsBeforeGuidance)
+    : 1;
+  const refusalLimit = Math.max(
+    guidanceLimit + 1,
+    Number.isSafeInteger(policy.maxReadOnlyToolCallsBeforeRefusal)
+      ? policy.maxReadOnlyToolCallsBeforeRefusal
+      : 1,
+  );
+  let readOnlyToolCalls = 0;
+  let postRefusalMutationAttempted = false;
+  const appendGuidance = (
+    result: unknown,
+    message: string,
+    details: Record<string, unknown>,
+  ): unknown => {
+    if (!result || typeof result !== "object" || Array.isArray(result)) return result;
+    const value = result as Record<string, unknown>;
+    if (!Array.isArray(value.content)) return result;
+    return {
+      ...value,
+      content: [...value.content, { type: "text", text: message }],
+      isError: value.isError === true,
+      details: {
+        ...(typeof value.details === "object" && value.details ? value.details : {}),
+        ...details,
+      },
+    };
+  };
+  const refuseIfExhausted = (toolName: string) => readOnlyToolCalls > refusalLimit
+    ? boundaryRejection(policy.refusalMessage, {
+        phase: "DISCOVER",
+        toolName,
+        readOnlyToolCalls,
+        maxReadOnlyToolCallsBeforeRefusal: refusalLimit,
+      })
+    : undefined;
+  return tools.map((tool) => {
+    const normalizedToolName = tool.name.trim().toLowerCase();
+    if (exemptToolNames.has(normalizedToolName)) {
+      return { ...tool, executionMode: "sequential" as const };
+    }
+    const originalExecute = tool.execute as any;
+    return {
+      ...tool,
+      // pi-agent-core executes tool batches in parallel by default. Campaign
+      // counters and candidate fingerprints are custody state, so every tool
+      // in this policy must participate in one deterministic sequence.
+      executionMode: "sequential" as const,
+      execute: async (...args: any[]) => {
+        if ((policy.currentPhase?.() ?? "DISCOVER") !== "DISCOVER") {
+          return originalExecute(...args);
+        }
+        const params = args[1] as Record<string, unknown> | undefined;
+        const discovery = readOnlyToolNames.has(normalizedToolName)
+          && isCccCampaignDiscoveryToolCall(tool.name, params);
+        if (discovery) {
+          readOnlyToolCalls += 1;
+          const refusal = refuseIfExhausted(tool.name);
+          if (refusal) return refusal;
+          const result = await originalExecute(...args);
+          if (readOnlyToolCalls > guidanceLimit) {
+            return appendGuidance(result, policy.guidanceMessage, {
+              phase: "DISCOVER",
+              toolName: tool.name,
+              readOnlyToolCalls,
+              maxReadOnlyToolCallsBeforeGuidance: guidanceLimit,
+            });
+          }
+          return result;
+        }
+
+        const explicitMutationTool = isCccCampaignExplicitMutationToolCall(tool.name, params);
+        if (
+          readOnlyToolCalls >= refusalLimit
+          && (!explicitMutationTool || postRefusalMutationAttempted)
+        ) {
+          return boundaryRejection(policy.refusalMessage, {
+            phase: "DISCOVER",
+            toolName: tool.name,
+            readOnlyToolCalls,
+            maxReadOnlyToolCallsBeforeRefusal: refusalLimit,
+          });
+        }
+        if (readOnlyToolCalls >= refusalLimit) postRefusalMutationAttempted = true;
+
+        const result = await originalExecute(...args);
+        if (!isCccCampaignPotentialMutationToolCall(tool.name, params)) return result;
+        const confirmedMutation = await policy.onPotentialMutationCompleted?.(tool.name, params) ?? false;
+        if (confirmedMutation || (policy.currentPhase?.() ?? "DISCOVER") !== "DISCOVER") {
+          return result;
+        }
+
+        // Unknown Bash syntax is allowed to run once so real mutations are not
+        // blocked. If the controller fingerprint stays unchanged, count it as
+        // discovery after execution so wrappers cannot create an unbounded bypass.
+        readOnlyToolCalls += 1;
+        const refusal = refuseIfExhausted(tool.name);
+        if (refusal) return refusal;
+        if (readOnlyToolCalls > guidanceLimit) {
+          return appendGuidance(result, policy.guidanceMessage, {
+            phase: "DISCOVER",
+            toolName: tool.name,
+            readOnlyToolCalls,
+            maxReadOnlyToolCallsBeforeGuidance: guidanceLimit,
+          });
+        }
+        return result;
+      },
+    };
+  });
+}
+
+/*
+FNXC:CCCEffectReceipts 2026-07-23-20:38:
+This is the committed effect boundary: the ToolDefinition execute closure passed
+to createAgentSession. Fusion owns the logical envelope; provider call IDs are
+only fencing evidence. The database state reaches dispatched_unknown before the
+handler and committed before its result returns upstream.
+*/
+export function wrapCccToolsWithDurableEffectReceipts(
+  tools: ToolDefinition[],
+  store: CccEffectReceiptStore,
+  sessionId: string,
+  turnContext: { controllerToken: string; current: () => { turnKey: string; nextSlot: number } },
+): ToolDefinition[] {
+  /*
+  FNXC:CCCEffectReceiptSingleFlight 2026-07-23-20:06:
+  A durable receipt is visible only after its flush, so concurrent controllers
+  can both observe an absent receipt. Scope a transient claim to the durable
+  store (not an individual wrapper/controller), keyed by the canonical receipt
+  identity. The leader's committed result is shared with followers; a failure
+  clears only the local claim while the durable unknown receipt remains a
+  replay barrier until reconciliation.
+  */
+  const turnTails = new Map<string, Promise<void>>();
+  return tools.map((tool) => {
+    const originalExecute = tool.execute as (...args: any[]) => Promise<any>;
+    return {
+      ...tool,
+      execute: async (...args: any[]) => {
+        const turn = turnContext.current();
+        const slotOrdinal = turn.nextSlot++;
+        const input = {
+          sessionId,
+          toolCallId: String(args[0] ?? ""),
+          toolName: tool.name,
+          arguments: args[1] ?? {},
+          controllerToken: turnContext.controllerToken,
+          turnKey: turn.turnKey,
+          slotOrdinal,
+        };
+        const storeScope = store as object;
+        let claims = cccEffectReceiptInFlightClaims.get(storeScope);
+        if (!claims) {
+          claims = new Map<string, Promise<any>>();
+          cccEffectReceiptInFlightClaims.set(storeScope, claims);
+        }
+        const prepared = prepareCccEffectReceipt(input);
+        const identity = `${prepared.effectScopeId}\0${prepared.turnKey}\0${prepared.slotOrdinal}`;
+        const existing = claims.get(identity);
+        if (existing) return existing;
+
+        const prior = turnTails.get(turn.turnKey) ?? Promise.resolve();
+        const claimed = prior.then(async () => {
+          const reservation = await reserveCccEffectReceipt(store, input);
+          if (reservation.state === "committed") {
+            if (reservation.result === undefined) {
+              throw new Error("CCC committed effect replay lacks a durable structured result");
+            }
+            return reservation.result;
+          }
+          await store.markCccEffectReceiptDispatched(reservation);
+          // Do not clear a dispatched_unknown receipt when the handler throws:
+          // the downstream effect may have occurred and replay must reconcile.
+          /*
+           * The durable row stores only the argument digest, not the raw
+           * payload, so a freshly reserved record legitimately rehydrates
+           * `forwardedArguments` as undefined. Forward the validated in-memory
+           * prepared payload to the handler; use the reservation only for
+           * durable state and committed-result replay.
+           */
+          const result = await originalExecute(args[0], prepared.forwardedArguments, ...args.slice(2));
+          await store.commitCccEffectReceipt(reservation, result);
+          return result;
+        });
+        turnTails.set(turn.turnKey, claimed.then(() => undefined, () => undefined));
+        claims.set(identity, claimed);
+        void claimed.then(
+          () => {
+            if (claims!.get(identity) === claimed) claims!.delete(identity);
+          },
+          () => {
+            if (claims!.get(identity) === claimed) claims!.delete(identity);
+          },
+        );
+        return claimed;
+      },
+    };
+  });
+}
+
 export function wrapToolsWithRtkRewrite(
   tools: ToolDefinition[],
   options: RtkRewriteOptions = resolveRtkRewriteOptions(),
@@ -2176,6 +3198,20 @@ function withMcpPromptOptions(promptOptions: unknown, mcpServers: ResolvedMcpSer
 }
 
 export async function createFnAgent(options: AgentOptions): Promise<AgentResult> {
+  /*
+   * FNXC:CCCSubscriptionPolicy 2026-07-23-14:19:
+   * createFnAgent is the public engine entrypoint before either pi provider
+   * dispatch or stdio MCP connection. Fail closed here for ccc-fusion unless
+   * the caller supplies subscriptionReady === true; this structural check
+   * neither probes auth nor reads credentials.
+   */
+  assertCccFusionSubscriptionReady(options);
+  const cccProviderAttemptBinding = validateCccProviderAttemptBinding(options.cccProviderAttemptBinding);
+  if (cccProviderAttemptBinding && options.profile !== CCC_FUSION_PROFILE) {
+    throw new Error("cccProviderAttemptBinding is only allowed for the ccc-fusion profile");
+  }
+  const customProviders = readCustomProviders();
+  assertCccCustomProviderEgress(options, customProviders);
   piLog.log(`createFnAgent called (tools=${options.tools}, provider=${options.defaultProvider}, model=${options.defaultModelId})`);
   // FNXC:McpConfig 2026-06-25-22:02:
   // The pi session is the final shared forwarding seam for direct createFnAgent lanes. Forward the resolved MCP set only to MCP-capable provider/runtime combinations and keep unsupported lanes content-free by logging just provider/runtime/count metadata.
@@ -2187,6 +3223,87 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
   const authStorage = createFusionAuthStorage();
   const modelRegistry = await createFusionModelRegistry(authStorage);
   const modelRuntime = modelRegistry.modelRuntime;
+  const cccTransportClosures = new Set<Promise<void>>();
+
+  if (options.profile === CCC_FUSION_PROFILE) {
+    const cccProviderAttemptState = createCccProviderAttemptSessionState();
+    /*
+     * FNXC:CCCSubscriptionPolicy 2026-07-23-14:38:
+     * createAgentSession dispatches provider traffic through this per-session
+     * ModelRuntime rather than an engine-level provider option. Carry only the
+     * explicit ccc-fusion marker and positive structural readiness result to
+     * direct stream seams; ModelRuntime completion methods delegate through
+     * those streams. The provider then fails closed before its child spawn
+     * when the caller omits readiness. This never reads auth state or forwards
+     * credentials.
+     */
+    const dispatchCccFusionStream = (
+      dispatch: (...args: any[]) => any,
+      model: any,
+      context: any,
+      requestOptions: any,
+    ) => {
+      const expectedModelId = model.id as string;
+      const omniRouteRequested = requireCccTerminalRouteRequestedIdentity(
+        cccProviderAttemptBinding?.receiptAdapterId,
+        expectedModelId,
+      );
+      const optionsWithBoundary = {
+        ...(requestOptions ?? {}),
+        profile: CCC_FUSION_PROFILE,
+        subscriptionReady: true,
+        maxRetries: 0,
+      };
+      const priorOnPayload = optionsWithBoundary.onPayload as
+        | ((payload: unknown, model: unknown) => unknown | Promise<unknown>)
+        | undefined;
+      optionsWithBoundary.onPayload = async (payload: unknown) => {
+        const prior = priorOnPayload ? await priorOnPayload(payload, model) : undefined;
+        const resolved = prior === undefined ? payload : prior;
+        if (!resolved || typeof resolved !== "object" || Array.isArray(resolved)) {
+          throw new Error("ccc-fusion provider payload did not expose a structured model identity");
+        }
+        return {
+          ...(resolved as Record<string, unknown>),
+          model: expectedModelId,
+        };
+      };
+      /*
+       * pi-ai records responseModel only when the provider-reported model differs
+       * from model.id. Use a private in-process probe id while forcing the exact
+       * configured id onto the outbound payload, then restore the public request
+       * model on every event/result. A missing provider model stays missing, an
+       * alias stays visible, and an exact echo becomes independently observable.
+       */
+      const dispatchModel = omniRouteRequested
+        ? model
+        : { ...model, id: `__fusion_ccc_response_probe__${expectedModelId}` };
+      const source = cccProviderAttemptBinding
+        ? createCccProviderAttemptControlledStream({
+          binding: cccProviderAttemptBinding,
+          state: cccProviderAttemptState,
+          omniRouteRequested,
+          dispatch,
+          model,
+          dispatchModel,
+          context,
+          requestOptions: optionsWithBoundary,
+        })
+        : dispatch(dispatchModel, context, optionsWithBoundary);
+      const closed = Promise.resolve(source.result())
+        .catch(() => undefined)
+        .then(() => awaitNodeTransportCloseCallbacks());
+      cccTransportClosures.add(closed);
+      void closed.then(() => cccTransportClosures.delete(closed));
+      return restoreCccStreamRequestModel(source, expectedModelId);
+    };
+    const stream = modelRuntime.stream.bind(modelRuntime);
+    modelRuntime.stream = ((model, context, streamOptions) =>
+      dispatchCccFusionStream(stream, model, context, streamOptions)) as typeof modelRuntime.stream;
+    const streamSimple = modelRuntime.streamSimple.bind(modelRuntime);
+    modelRuntime.streamSimple = ((model, context, streamOptions) =>
+      dispatchCccFusionStream(streamSimple, model, context, streamOptions)) as typeof modelRuntime.streamSimple;
+  }
 
   // Resolve the project root early so extension providers, skill discovery,
   // and resource loading all use the correct root when cwd is a worktree,
@@ -2194,11 +3311,16 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
   const resolvedProjectRoot = getProjectRootFromWorktree(options.cwd) ?? resolvePiExtensionProjectRoot(options.cwd);
   await registerExtensionProviders(resolvedProjectRoot, modelRegistry);
 
-  const customProviders = readCustomProviders();
   for (const provider of customProviders) {
     try {
       const registryKey = customProviderRegistryKey(provider, customProviders);
       const api = resolveCustomProviderApiType(provider.apiType);
+      const receiptAdapterSelected = cccProviderAttemptBinding?.receiptAdapterId
+        === "terminal-route-sse-comments.v1"
+        && registryKey === options.defaultProvider;
+      const registeredApi = receiptAdapterSelected
+        ? CCC_TERMINAL_ROUTE_RECEIPT_API
+        : api;
       // FNXC:ProviderAuth 2026-07-08-00:00:
       // FN-7689: reuse the shared `buildCustomProviderModels` helper (custom-provider-registry.ts)
       // instead of building the model list inline here. This is registration path B (the
@@ -2209,9 +3331,15 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       // impossible to reintroduce.
       modelRegistry.registerProvider(registryKey, {
         baseUrl: provider.baseUrl,
-        api,
-        apiKey: provider.apiKey,
-        models: buildCustomProviderModels(provider, api),
+        api: registeredApi,
+        apiKey: resolveCustomProviderApiKey(provider),
+        models: buildCustomProviderModels(provider, api).map((candidate) => ({
+          ...candidate,
+          api: registeredApi,
+        })),
+        ...(receiptAdapterSelected
+          ? { streamSimple: streamCccTerminalRouteReceipt }
+          : {}),
       });
       piLog.log(`Registered custom provider "${provider.name}" (key=${registryKey}, id=${provider.id})`);
     } catch (error) {
@@ -2289,7 +3417,9 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
   // as a reliability safeguard — disabling it would cause overflow failures.
   const settingsManager = SettingsManager.inMemory({
     compaction: { enabled: true },
-    retry: { enabled: true, maxRetries: 3 },
+    retry: options.profile === CCC_FUSION_PROFILE
+      ? { enabled: false, maxRetries: 0 }
+      : { enabled: true, maxRetries: 3 },
   });
 
   // Resolve explicit model selection if provider and model ID are specified.
@@ -2303,8 +3433,12 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       "primary",
       options.defaultProvider,
       options.defaultModelId,
+      options.profile,
     );
   } catch (primaryResolutionError) {
+    if (options.profile === CCC_FUSION_PROFILE) {
+      throw primaryResolutionError;
+    }
     if (!options.fallbackProvider || !options.fallbackModelId) {
       throw primaryResolutionError;
     }
@@ -2313,6 +3447,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       "fallback",
       options.fallbackProvider,
       options.fallbackModelId,
+      options.profile,
     );
     selectedModel = fallbackModel;
   }
@@ -2323,6 +3458,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       "fallback",
       options.fallbackProvider,
       options.fallbackModelId,
+      options.profile,
     );
   }
 
@@ -2424,7 +3560,72 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
     attachSessionRoutingHeaders(modelRuntime, sessionRoutingId);
   }
 
+  let cccReceiptBinding: CccEffectReceiptBinding | undefined;
+  let cccReceiptBindingPromise: Promise<CccEffectReceiptBinding> | undefined;
+  let cccControllerToken = options.cccEffectReceiptControllerToken ?? randomUUID();
+  const resolveCccReceiptBinding = async (boundaryTools: readonly ToolDefinition[]): Promise<CccEffectReceiptBinding | undefined> => {
+    if (options.profile !== CCC_FUSION_PROFILE) return undefined;
+    if (!options.cccEffectReceiptBinder) {
+      if (!options.cccEffectReceiptStore || !options.cccEffectReceiptSessionId) return undefined;
+      return {
+        store: options.cccEffectReceiptStore,
+        sessionId: options.cccEffectReceiptSessionId,
+        controllerToken: cccControllerToken,
+        keepTurnOpen: options.cccEffectReceiptKeepTurnOpen === true,
+      };
+    }
+    if (!cccReceiptBindingPromise) {
+      const authorities: CccExecutionToolAuthority[] = boundaryTools
+        .map((tool) => ({
+          authority: tool.name,
+          parametersSha256: createHash("sha256")
+            .update(canonicalCccToolSchemaJson(tool.parameters))
+            .digest("hex"),
+        }))
+        .sort((left, right) => left.authority.localeCompare(right.authority)
+          || left.parametersSha256.localeCompare(right.parametersSha256));
+      cccReceiptBindingPromise = options.cccEffectReceiptBinder(authorities).then((binding) => {
+        cccReceiptBinding = binding;
+        cccControllerToken = binding.controllerToken;
+        return binding;
+      });
+    }
+    return cccReceiptBindingPromise;
+  };
+  const cccReceiptStore = (): CccEffectReceiptStore | undefined => cccReceiptBinding?.store ?? options.cccEffectReceiptStore;
+  const cccReceiptSessionId = (): string | undefined => cccReceiptBinding?.sessionId ?? options.cccEffectReceiptSessionId;
+  const cccKeepTurnOpen = (): boolean => cccReceiptBinding?.keepTurnOpen ?? options.cccEffectReceiptKeepTurnOpen === true;
+  let cccOpenTurn: { turnKey: string; nextSlot: number } | undefined;
+  const openCccTurnForPrompt = async (): Promise<void> => {
+    const store = cccReceiptStore();
+    const sessionId = cccReceiptSessionId();
+    if (options.profile !== CCC_FUSION_PROFILE || !store || !sessionId) return;
+    const turn = await store.openCccEffectTurn(
+      sessionId,
+      cccControllerToken,
+    );
+    cccOpenTurn = { turnKey: turn.turnKey, nextSlot: 0 };
+  };
+  const closeCccTurnAfterPrompt = async (): Promise<void> => {
+    const store = cccReceiptStore();
+    const sessionId = cccReceiptSessionId();
+    if (cccKeepTurnOpen()) return;
+    if (!cccOpenTurn || !store || !sessionId) return;
+    await store.closeCccEffectTurn(
+      sessionId,
+      cccOpenTurn.turnKey,
+      cccControllerToken,
+    );
+    cccOpenTurn = undefined;
+  };
+
   const createSessionWithModel = async (modelOverride?: typeof selectedModel) => {
+    if (options.profile === CCC_FUSION_PROFILE && modelOverride) {
+      requireCccTerminalRouteRequestedIdentity(
+        cccProviderAttemptBinding?.receiptAdapterId,
+        modelOverride.id,
+      );
+    }
     // pi-coding-agent 0.68+: `tools` is a string[] allowlist of tool names, not
     // Tool instances. We need boundary-wrapped versions of the built-ins, so we
     // suppress the defaults with `noTools: "builtin"` and register our wrapped
@@ -2445,6 +3646,19 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
         clientFactory: options.mcpClientFactory,
         logger: piLog,
         retryDelayMs: options.mcpBootstrapRetryDelayMs,
+        /*
+         * FNXC:CCCSubscriptionPolicy 2026-07-23-13:58:
+         * This is the real engine-to-stdio-MCP child seam. Forward only the
+         * exact positive ccc-fusion profile and its structural readiness bit,
+         * so absent or false readiness still reaches the fail-closed MCP guard
+         * without exposing credentials, auth state, or other profile values.
+         */
+        ...(options.profile === CCC_FUSION_PROFILE
+          ? {
+              profile: CCC_FUSION_PROFILE,
+              ...(options.subscriptionReady === true ? { subscriptionReady: true } : {}),
+            }
+          : {}),
       });
       /*
        * FNXC:McpConfig 2026-07-18-19:41:
@@ -2502,12 +3716,32 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       toolsWithPermanentGating,
       options.actionGateContext,
     );
-    const customToolList: ToolDefinition[] = wrapToolsWithBoundary(
+    const boundaryTools: ToolDefinition[] = wrapToolsWithBoundary(
       toolsWithActionGate,
       boundaryContext.worktreePath,
       boundaryContext.worktreeProjectRoot,
       normalizedAdditionalSkillPaths,
     );
+    const phaseBoundedTools = wrapToolsWithCccCampaignPhaseToolPolicy(
+      boundaryTools,
+      options.cccCampaignPhaseToolPolicy,
+    );
+    const cccBinding = await resolveCccReceiptBinding(phaseBoundedTools);
+    const customToolList: ToolDefinition[] = options.profile === CCC_FUSION_PROFILE
+      && cccBinding
+      ? wrapCccToolsWithDurableEffectReceipts(
+          phaseBoundedTools,
+          cccBinding.store,
+          cccBinding.sessionId,
+          {
+            controllerToken: cccControllerToken,
+            current: () => {
+              if (!cccOpenTurn) throw new Error("CCC effectful tool call occurred without an open Fusion turn");
+              return cccOpenTurn;
+            },
+          },
+        )
+      : phaseBoundedTools;
     // Sort tools alphabetically by name for deterministic ordering.
     // Prompt caching requires the tool list to be byte-identical across
     // sessions — reordering breaks cache prefix matching.
@@ -2577,6 +3811,9 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
 
     try {
       const result = await createAgentSession(createSessionOptions);
+      if (cccProviderAttemptBinding) {
+        cccProviderAttemptSessions.add(result.session as unknown as object);
+      }
       if (mcpToolset) {
         const sessionWithDispose = result.session as AgentSession & { dispose?: () => void | Promise<void> };
         const originalDispose = typeof sessionWithDispose.dispose === "function"
@@ -2597,6 +3834,22 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
        */
       if (modelOverride && !(result.session as AgentSession & { model?: unknown }).model) {
         (result.session as AgentSession & { model?: typeof modelOverride }).model = modelOverride;
+      }
+      /*
+      FNXC:CCCTransport 2026-07-23-15:45:
+      pi-ai records an OpenAI-compatible response model that differs from the
+      request as `responseModel`. Pin the exact ccc provider/model identity on
+      every primary, fallback, or recovery session so the shared prompt seam can
+      refuse a provider-side alias before the turn is accepted.
+      */
+      if (options.profile === CCC_FUSION_PROFILE && modelOverride) {
+        const terminalRouteReceiptSelected = cccProviderAttemptBinding?.receiptAdapterId
+          === "terminal-route-sse-comments.v1";
+        (result.session as CccResponseIdentitySession)[CCC_EXPECTED_RESPONSE_MODEL] = {
+          provider: modelOverride.provider,
+          modelId: modelOverride.id,
+          ...(terminalRouteReceiptSelected ? { omniRoute: true } : {}),
+        };
       }
       return result;
     } catch (error) {
@@ -2630,6 +3883,18 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       underlyingReason,
     });
   };
+
+  const cccFallbackRefused = options.profile === CCC_FUSION_PROFILE;
+  const makeCccFallbackRefusedError = (
+    triggerPoint: "session-creation" | "prompt-time",
+    underlying: unknown,
+  ): CccFallbackRefusedError => new CccFallbackRefusedError(
+    triggerPoint,
+    modelDescription(selectedModel),
+    modelDescription(fallbackModel),
+    cccProviderAttemptBinding?.turnKey,
+    underlying,
+  );
 
   const emitFallbackUsed = async (
     triggerPoint: "session-creation" | "prompt-time",
@@ -2676,9 +3941,16 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
     sessionResult = await createSessionWithModel(selectedModel);
     piLog.log(`Session created successfully (model=${selectedModel ? `${selectedModel.provider}/${selectedModel.id}` : "default"})`);
   } catch (err: any) {
-    if (!fallbackModel || !selectedModel || !hasDistinctFallback || !isRetryableModelSelectionError(err?.message || "")) {
+    const wouldSwapToFallback = Boolean(
+      fallbackModel && selectedModel && hasDistinctFallback && isRetryableModelSelectionError(err?.message || ""),
+    );
+    if (!wouldSwapToFallback) {
       piLog.error(`Session creation failed: ${err.message}`);
       throw err;
+    }
+    if (cccFallbackRefused) {
+      piLog.error(`Session creation failed: ${err.message}`);
+      throw makeCccFallbackRefusedError("session-creation", err);
     }
     piLog.warn(`Primary model failed (${err.message}), trying fallback`);
     usingFallback = true;
@@ -2703,6 +3975,12 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
   installMessageContentGuard(activeSession as AgentToolHookSession, sessionManager as unknown as SessionManagerLike);
   (activeSession as any).__fusionMemoryAppendAvailable = options.customTools?.some((tool) => tool.name === FN_MEMORY_APPEND_TOOL_NAME) === true;
   const promptableSession = activeSession as PromptableSession;
+
+  if (options.profile === CCC_FUSION_PROFILE) {
+    (promptableSession as CccTransportClosureSession)[CCC_AWAIT_OWNED_TRANSPORT_CLOSURE] = async () => {
+      await Promise.all([...cccTransportClosures]);
+    };
+  }
 
   let thinkingCompatibilityDisabled = false;
   const applyThinkingLevelIfSupported = (targetSession: AgentSession, sourceModel: string): void => {
@@ -2764,7 +4042,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
     }
     wrapSessionDisposeWithShutdown(activeSession);
     try {
-      activeSession.dispose();
+      await Promise.resolve(activeSession.dispose());
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       piLog.warn(`Failed to dispose session during swap: ${msg}`);
@@ -2782,8 +4060,10 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
 
   promptableSession.promptWithFallback = async (prompt: string, promptOptions?: unknown) => {
     const effectivePromptOptions = withMcpPromptOptions(promptOptions, forwardedMcpServers);
+    await openCccTurnForPrompt();
     try {
       await promptSessionAndCheck(activeSession, prompt, effectivePromptOptions);
+      await closeCccTurnAfterPrompt();
       return;
     } catch (err: any) {
       const errorMessage = err?.message || "";
@@ -2791,6 +4071,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
         // Context limit error — attempt auto-compaction and retry once
         const promptMemoryRetry = await retryWithCompactedPromptMemory(activeSession, prompt, effectivePromptOptions);
         if (promptMemoryRetry.recovered) {
+          await closeCccTurnAfterPrompt();
           return;
         }
         if (promptMemoryRetry.error) {
@@ -2802,6 +4083,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
 
         const promptSectionRetry = await retryWithCompactedPromptSections(activeSession, prompt, effectivePromptOptions);
         if (promptSectionRetry.recovered) {
+          await closeCccTurnAfterPrompt();
           return;
         }
         if (promptSectionRetry.error) {
@@ -2818,6 +4100,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
           piLog.log(`promptWithFallback: compaction succeeded (${compactResult.tokensBefore} tokens) — retrying prompt`);
           try {
             await promptSessionAndCheck(activeSession, prompt, effectivePromptOptions);
+            await closeCccTurnAfterPrompt();
             return;
           } catch (retryErr: any) {
             const retryErrorMessage = retryErr?.message || "";
@@ -2836,6 +4119,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
         piLog.warn(`Prompt failed with thinking/reasoning conflict; retrying without explicit thinking level: ${errorMessage}`);
         const recoveredSession = await swapPromptSession(selectedModel);
         await promptSessionAndCheck(recoveredSession, prompt, effectivePromptOptions);
+        await closeCccTurnAfterPrompt();
         return;
       }
 
@@ -2845,6 +4129,9 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       if (!hasDistinctFallback) {
         throw makeFallbackExhaustedError("prompt-time", 1, err);
       }
+      if (cccFallbackRefused) {
+        throw makeCccFallbackRefusedError("prompt-time", err);
+      }
 
       usingFallback = true;
       const fallbackSession = await swapPromptSession(fallbackModel);
@@ -2853,6 +4140,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       // Retry with fallback model, also with auto-compaction support
       try {
         await promptSessionAndCheck(fallbackSession, prompt, effectivePromptOptions);
+        await closeCccTurnAfterPrompt();
         return;
       } catch (_fallbackErr: unknown) {
         /*
@@ -2865,6 +4153,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
         try {
           const primaryRetrySession = await swapPromptSession(selectedModel);
           await promptSessionAndCheck(primaryRetrySession, prompt, effectivePromptOptions);
+          await closeCccTurnAfterPrompt();
           return;
         } catch (primaryRetryErr: unknown) {
           throw makeFallbackExhaustedError("prompt-time", 3, primaryRetryErr);
