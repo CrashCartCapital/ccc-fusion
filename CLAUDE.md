@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 567bb10bf7f9f51d -->
+<!-- Build ID: 3874e5bddb9ace73 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -300,7 +300,7 @@ Truth anchors: [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]
 
 One line per higher-risk deferred pack. Compressed pointers, not the full rule — a loaded pack's fuller text and exceptions govern on conflict.
 
-Before substantive repository work, use the Required Startup Context supplied inside this native root: your own runtime rules and project-local guidance are baseline requirements regardless of task triggers. If that section is absent or only partly delivered, read your own runtime pack (`PK-RUNTIME-CLAUDE` for Claude Code; `PK-RUNTIME-CODEX` for Codex) and listed `PK-PROJECT-LOCAL` before any task action. Use the catalog and selector for additional task-matched packs.
+Before substantive repository work, use the Required Startup Context supplied inside this native root: your own runtime rules and project-local guidance are baseline requirements regardless of task triggers. If that section is absent or only partly delivered, read your own runtime pack (`PK-RUNTIME-CLAUDE` for Claude Code; `PK-RUNTIME-CODEX` for Codex) and listed `PK-PROJECT-LOCAL` before any task action. **Hard Rule — task context before tools.** Before the first action matching a catalog trigger, select the applicable deferred packs and read their exact files. Before MCP discovery or invocation, read `PK-MCP` at the exact path in this root's catalog; routing cues already present in the native root do not waive that read. Use `load-more` when selection omits a required pack, or the catalog's allowed exact-path read when the selector is unavailable.
 
 Selection is not loading. Baseline text embedded in the native root is native-root delivery; do not mislabel it as a standalone pack read. Deferred packs require an observed read of each exact file. After compaction, re-establish still-required context from the current root and packs. Missing required context blocks dependent work; a hook or permission refusal does not authorize retry through another surface.
 
@@ -321,7 +321,7 @@ These governing bodies are supplied in this native instruction root before task 
 
 ### Claude runtime
 
-Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `65af5668b483995689c1a6d3ae696cecdfa19d5bba2bf336b2d807f68d2ab7ee`.
+Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `26cb0ce89ec5e8c07f1ca7d688d7166fb791dd1817c86cd6c1f03a6847bb0b6a`.
 
 ### Discipline and Continuity
 
@@ -337,7 +337,7 @@ Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `65af5668
 - For current custom hook/skill build status, use the **Hook Event Verification** guidance and live runtime config rather than older brainstorming notes.
 - For non-vault code repos, follow the shared **Git And Repo Management** autonomy gates; for `KnR-Vault`, follow the vault overlay's no-branch/no-routine-commit model.
 - When editing vault notes, use [[Skill-ObsidianMaster|Obsidian Master]].
-- For Claude Code subagent work, apply the shared **Parallel Work And Subagents** rules with Claude-specific model tiering only when the runtime explicitly exposes worker model selection: if the main session is Opus or Fable and the work divides into isolated independent slices, bias the easiest, least-complicated roughly 90% toward parallel Sonnet workers, while the main Opus/Fable session keeps orchestration plus the hardest, most comprehensive, or most important roughly 10%. Treat 90/10 as a heuristic, not a quota; never invent subagent tool arguments, split atomic work just to match the ratio, or bypass parent-owned design, isolation, integration, conflict resolution, and proof.
+- For Claude Code subagent work, apply the shared **Parallel Work And Subagents** rules. When the main session is Opus or Fable and work divides into bounded independent slices, explicitly select Sonnet for routine workers, including routine review and verification: pass `model: "sonnet"` to the native Task/Agent tool when its current schema supports that field and value. Choose the subagent type for its task; omitting `model` or selecting an inherited model does not satisfy the Sonnet preference. Keep orchestration and the hardest, most comprehensive, or most consequential work in the parent; if a worker needs the parent tier, state the concrete reason and use a supported explicit selection. Treat 90/10 as a heuristic, not a quota; never invent arguments, split atomic work to match the ratio, or bypass parent-owned design, isolation, integration, conflict resolution, and proof.
 - Before closing meaningful coding work, keep proof explicit.
 
 > **Extension point:** Project-specific Claude runtime layers go here.
@@ -483,7 +483,7 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~14571 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
 - `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~10603 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
-- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~2940 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
+- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3140 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~6241 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/CLAUDE.md/PK-GOOGLE-JULES--remote-guidance.md`.
 - `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~20211 B; read `packs/CLAUDE.md/PK-PROJECT-LOCAL--ccc-fusion.md`.

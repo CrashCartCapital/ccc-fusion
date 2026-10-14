@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 567bb10bf7f9f51d -->
+<!-- Build ID: 3874e5bddb9ace73 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -296,7 +296,7 @@ Truth anchors: [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]
 
 One line per higher-risk deferred pack. Compressed pointers, not the full rule — a loaded pack's fuller text and exceptions govern on conflict.
 
-Before substantive repository work, use the Required Startup Context supplied inside this native root: your own runtime rules and project-local guidance are baseline requirements regardless of task triggers. If that section is absent or only partly delivered, read your own runtime pack (`PK-RUNTIME-CLAUDE` for Claude Code; `PK-RUNTIME-CODEX` for Codex) and listed `PK-PROJECT-LOCAL` before any task action. Use the catalog and selector for additional task-matched packs.
+Before substantive repository work, use the Required Startup Context supplied inside this native root: your own runtime rules and project-local guidance are baseline requirements regardless of task triggers. If that section is absent or only partly delivered, read your own runtime pack (`PK-RUNTIME-CLAUDE` for Claude Code; `PK-RUNTIME-CODEX` for Codex) and listed `PK-PROJECT-LOCAL` before any task action. **Hard Rule — task context before tools.** Before the first action matching a catalog trigger, select the applicable deferred packs and read their exact files. Before MCP discovery or invocation, read `PK-MCP` at the exact path in this root's catalog; routing cues already present in the native root do not waive that read. Use `load-more` when selection omits a required pack, or the catalog's allowed exact-path read when the selector is unavailable.
 
 Selection is not loading. Baseline text embedded in the native root is native-root delivery; do not mislabel it as a standalone pack read. Deferred packs require an observed read of each exact file. After compaction, re-establish still-required context from the current root and packs. Missing required context blocks dependent work; a hook or permission refusal does not authorize retry through another surface.
 
@@ -499,7 +499,7 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~14518 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
 - `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~10603 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
-- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~2940 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
+- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3140 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~6241 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.
 - `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~20211 B; read `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`.
