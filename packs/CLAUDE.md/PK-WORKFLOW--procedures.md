@@ -46,6 +46,13 @@ Use Dagu/Ralph guidance only when a task needs an execution lane, not ordinary s
 - Write-capable workers require one explicit isolated write scope. In non-vault code repos, the parent first applies the active Git Model and establishes or assigns one concrete branch, worktree, or platform-native workspace per write workstream; cleanup and staging/integration proof remain required where that Git Model requires them. In vault targets whose overlay forbids worktrees, branches, commits, or PRs, workers may write only exact disjoint note/source targets under parent integration.
 - Do not parallelize routine edits, shared-state writes, live configuration changes, protected paths, approval-gated operations, or facts a direct file read or command can settle faster. Keep fan-out flat by default: respect runtime thread/cost limits, do not recursively spawn subagents unless explicitly required, and collect or reconcile finished workers before final integration. The parent owns source-first verification, conflict resolution, integration, final edits, and the user-facing answer.
 
+### Waiting And Long-Running Work
+
+- Never hold a long external wait in the active agent's context. A CI run, long review, human approval gate, or batch job that will take longer than a heartbeat interval is routed to durable background tooling (Pueue for shell-shaped waits) or ended-and-resumed on the external signal; inline sleep/wait polling of external processes is the measured most-expensive failure mode for agent sessions and is not an acceptable waiting strategy.
+- Background a command only when its lifetime is bounded by the current session. Waits that must outlive the session (long CI, queued reviews, cross-host jobs) go to a durable queue, never a backgrounded child of the session.
+- Park blocked lanes instead of carrying them: one line in the durable state file (`BLOCKED: <lane> — <named gate>` plus resume condition), then drop the details from active context. Do not re-check parked lanes until the named gate clears.
+- On long campaigns, checkpoint durable state on milestone (accepted card, pushed PR, installed release), not only at closeout; an abrupt stop mid-campaign must leave a checkpoint at most one lane stale.
+
 ### Consultation Integration Points
 
 Use this section as the lifecycle trigger layer; detailed lane mechanics, consultant preamble, model guardrails, sandbox rules, and stateful follow-up discipline live in **Ensemble Consultation**.

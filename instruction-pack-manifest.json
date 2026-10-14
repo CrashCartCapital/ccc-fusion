@@ -1,9 +1,9 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "eadf6df465c265bf",
+  "build_id": "567bb10bf7f9f51d",
   "packs": [
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
         "AGENTS.md": 2271,
         "CLAUDE.md": 2271
@@ -51,7 +51,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -102,16 +102,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
-        "AGENTS.md": 6061,
-        "CLAUDE.md": 6061
+        "AGENTS.md": 6148,
+        "CLAUDE.md": 6148
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "fc6a7cc367575e766b924755536caa31c59fdcd486732e3f8434b25be82e376e",
-        "CLAUDE.md": "fc6a7cc367575e766b924755536caa31c59fdcd486732e3f8434b25be82e376e"
+        "AGENTS.md": "a6adef8e213e6e7364fe8a4d338bd68e5573546dcc4ed6d64fb8ecfcba73aa74",
+        "CLAUDE.md": "a6adef8e213e6e7364fe8a4d338bd68e5573546dcc4ed6d64fb8ecfcba73aa74"
       },
       "dependencies": [],
       "domain_triggers": [
@@ -151,8 +151,8 @@
       ],
       "title": "Memory surfaces",
       "tokens_estimate": {
-        "AGENTS.md": 1516,
-        "CLAUDE.md": 1516
+        "AGENTS.md": 1537,
+        "CLAUDE.md": 1537
       },
       "tool_triggers": [
         "Hindsight",
@@ -161,16 +161,16 @@
       ]
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
-        "AGENTS.md": 19213,
-        "CLAUDE.md": 19213
+        "AGENTS.md": 20404,
+        "CLAUDE.md": 20404
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "e232789f17c2938336e8b1122cc354f8f3da342ef08b7b3aedf90bde1fc108e0",
-        "CLAUDE.md": "e232789f17c2938336e8b1122cc354f8f3da342ef08b7b3aedf90bde1fc108e0"
+        "AGENTS.md": "2684e13dbd453a0d89240cfc66989c8464efac4130cea8f1bcdf7df10ef260e0",
+        "CLAUDE.md": "2684e13dbd453a0d89240cfc66989c8464efac4130cea8f1bcdf7df10ef260e0"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -178,7 +178,7 @@
       "filename": "PK-MCP--routing.md",
       "instruction_priority": "tool",
       "instruction_strengths": [],
-      "load_reason_template": "MCP broker; MCP discovery; tool routing; mcpproxy; MCPJungle; tool_search; retrieve_tools; call_tool_read; call_tool_write; call_tool_destructive",
+      "load_reason_template": "MCP broker; MCP discovery; tool routing; mcpproxy; MCPJungle; tool_search; retrieve_tools; call_tool_read; call_tool_write; call_tool_destructive; code search; repo search; code archaeology; find the function; which file",
       "negative_triggers": [],
       "pack_id": "PK-MCP",
       "parent_pack_id": null,
@@ -264,8 +264,8 @@
       ],
       "title": "MCP routing",
       "tokens_estimate": {
-        "AGENTS.md": 4804,
-        "CLAUDE.md": 4804
+        "AGENTS.md": 5101,
+        "CLAUDE.md": 5101
       },
       "tool_triggers": [
         "mcpproxy",
@@ -274,20 +274,25 @@
         "retrieve_tools",
         "call_tool_read",
         "call_tool_write",
-        "call_tool_destructive"
+        "call_tool_destructive",
+        "code search",
+        "repo search",
+        "code archaeology",
+        "find the function",
+        "which file"
       ]
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
-        "AGENTS.md": 5073,
-        "CLAUDE.md": 5073
+        "AGENTS.md": 5039,
+        "CLAUDE.md": 5039
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "2b73447c7c8ea737e41e54e1e40ea00ccf75fb0cbed9d46f6d1187c67930dffe",
-        "CLAUDE.md": "2b73447c7c8ea737e41e54e1e40ea00ccf75fb0cbed9d46f6d1187c67930dffe"
+        "AGENTS.md": "6f94300deb20625d4dbb251be5704038f5229911ff0e0397f46531764f35f8f6",
+        "CLAUDE.md": "6f94300deb20625d4dbb251be5704038f5229911ff0e0397f46531764f35f8f6"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -331,8 +336,8 @@
       ],
       "title": "OmniRoute integration",
       "tokens_estimate": {
-        "AGENTS.md": 1269,
-        "CLAUDE.md": 1269
+        "AGENTS.md": 1260,
+        "CLAUDE.md": 1260
       },
       "tool_triggers": [
         "OmniRoute",
@@ -340,7 +345,7 @@
       ]
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -390,16 +395,16 @@
       ]
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
-        "AGENTS.md": 14363,
-        "CLAUDE.md": 14416
+        "AGENTS.md": 14518,
+        "CLAUDE.md": 14571
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "f46a8b2747a77305a470b812981785734f60ccdf5ea19609808a7fcbf3ad717c",
-        "CLAUDE.md": "c461c75c9bc23afcc6decd9a9f7dc646440815057c9f762319bb5cc1deee1968"
+        "AGENTS.md": "2ca86f9c5e3dc902c0ed6db1412e54c16ac564ea3ec54cf0e4dc4c303c630aac",
+        "CLAUDE.md": "8b38b94c6eb3cf2a871fd0a07b75d81612870e19d84ff81d4ed1d018e7ce298e"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -446,8 +451,8 @@
       ],
       "title": "Consultation mechanics",
       "tokens_estimate": {
-        "AGENTS.md": 3591,
-        "CLAUDE.md": 3604
+        "AGENTS.md": 3630,
+        "CLAUDE.md": 3643
       },
       "tool_triggers": [
         "agy-bridge",
@@ -455,16 +460,16 @@
       ]
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
-        "AGENTS.md": 9454,
-        "CLAUDE.md": 9454
+        "AGENTS.md": 10603,
+        "CLAUDE.md": 10603
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "ec9a50a96b8f5efaea872718421a46f40368631631a64732263adc2d6ec2822d",
-        "CLAUDE.md": "ec9a50a96b8f5efaea872718421a46f40368631631a64732263adc2d6ec2822d"
+        "AGENTS.md": "cefe74480ee20dd8dc155a218cd0e3fde920a85831819cb77e5b92b4c6d4d1a2",
+        "CLAUDE.md": "cefe74480ee20dd8dc155a218cd0e3fde920a85831819cb77e5b92b4c6d4d1a2"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -497,22 +502,22 @@
       ],
       "title": "Workflow procedures",
       "tokens_estimate": {
-        "AGENTS.md": 2364,
-        "CLAUDE.md": 2364
+        "AGENTS.md": 2651,
+        "CLAUDE.md": 2651
       },
       "tool_triggers": []
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
-        "AGENTS.md": 3268,
-        "CLAUDE.md": 3268
+        "AGENTS.md": 2940,
+        "CLAUDE.md": 2940
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "64ccfe9e77aeaa06c8759666b5d9154ceab635102a59045d44ac4347c0e80212",
-        "CLAUDE.md": "64ccfe9e77aeaa06c8759666b5d9154ceab635102a59045d44ac4347c0e80212"
+        "AGENTS.md": "65af5668b483995689c1a6d3ae696cecdfa19d5bba2bf336b2d807f68d2ab7ee",
+        "CLAUDE.md": "65af5668b483995689c1a6d3ae696cecdfa19d5bba2bf336b2d807f68d2ab7ee"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -548,22 +553,22 @@
       ],
       "title": "Claude runtime",
       "tokens_estimate": {
-        "AGENTS.md": 817,
-        "CLAUDE.md": 817
+        "AGENTS.md": 735,
+        "CLAUDE.md": 735
       },
       "tool_triggers": []
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
-        "AGENTS.md": 6167,
-        "CLAUDE.md": 6167
+        "AGENTS.md": 6241,
+        "CLAUDE.md": 6241
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "b2f9685cf96cf6c2e4a70ae8918f1731a6beb99a95a84e07588a32a1dd320769",
-        "CLAUDE.md": "b2f9685cf96cf6c2e4a70ae8918f1731a6beb99a95a84e07588a32a1dd320769"
+        "AGENTS.md": "b76800e03d201120850f0b3065a35b6ad1217bcc59207acf2e1ac9d2b3effbb4",
+        "CLAUDE.md": "b76800e03d201120850f0b3065a35b6ad1217bcc59207acf2e1ac9d2b3effbb4"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -607,13 +612,13 @@
       ],
       "title": "Codex runtime",
       "tokens_estimate": {
-        "AGENTS.md": 1542,
-        "CLAUDE.md": 1542
+        "AGENTS.md": 1561,
+        "CLAUDE.md": 1561
       },
       "tool_triggers": []
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -670,7 +675,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "eadf6df465c265bf",
+      "build_id": "567bb10bf7f9f51d",
       "bytes_by_surface": {
         "AGENTS.md": 20211,
         "CLAUDE.md": 20211
@@ -687,7 +692,7 @@
       "filename": "PK-PROJECT-LOCAL--ccc-fusion.md",
       "instruction_priority": "project-local",
       "instruction_strengths": [],
-      "load_reason_template": "project-local guidance",
+      "load_reason_template": "project-local guidance; architecture decision; design fork; should I proceed; irreversible; protected path",
       "negative_triggers": [],
       "pack_id": "PK-PROJECT-LOCAL",
       "parent_pack_id": null,
@@ -700,7 +705,12 @@
       "status": "active",
       "target_surface": "both",
       "task_triggers": [
-        "project-local guidance"
+        "project-local guidance",
+        "architecture decision",
+        "design fork",
+        "should I proceed",
+        "irreversible",
+        "protected path"
       ],
       "title": "ccc-fusion local guidance",
       "tokens_estimate": {
@@ -710,5 +720,16 @@
       "tool_triggers": []
     }
   ],
-  "schema_version": 2
+  "schema_version": 2,
+  "startup_baseline_by_surface": {
+    "AGENTS.md": [
+      "PK-RUNTIME-CODEX",
+      "PK-PROJECT-LOCAL"
+    ],
+    "CLAUDE.md": [
+      "PK-RUNTIME-CLAUDE",
+      "PK-PROJECT-LOCAL"
+    ]
+  },
+  "startup_baseline_delivery": "native-root-v1"
 }

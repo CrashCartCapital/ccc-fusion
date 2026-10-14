@@ -8,8 +8,8 @@ Read this generated pack only after the compact root catalog identifies a strong
 
 - The Superpowers skill discipline layer is injected via a native SessionStart hook.
 - Claude's current checkpoint and warm-boot hooks use Hindsight `agent_ops`; all other memory reads and writes follow the shared purpose-bank registry in Memory Surface Reference and the live Hindsight Runtime SSOT.
-- Consultation discipline, preamble, advisory treatment, stateful follow-up, Codex MCP read-only sandbox, effort/model rules, and skip conditions live in **Ensemble Consultation**. Claude-specific routes: Gemini through direct `agy-bridge`; GPT/Codex checkpoints through `codex-mcp-server` on `stack-core` when allowed, with `review` preferred for code review.
-- Claude Code MCP access is topology-configured. Current laptop route is documented in [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]]: direct `stack-core`, `trading-readonly`, and `task-control` (group SSE), direct `finance-cc`, and direct `agy-bridge`; Chunkhound is retired, and Claude has no live mcpproxy route. When build/install validation depends on MCP truth, verify the active config, Ryan Stack SSOT, or generated/staged `mcp-install-manifest.json`; use the MCP Server Reference retired-route rule instead of requiring old `tool-suite`/`toolgroup-*` surfaces.
+- Consultation mechanics and authority remain in Ensemble Consultation. Gemini uses configured direct `agy-bridge`; GPT/Codex uses the configured `codex-mcp-server` Hot or broker route. Discover exact tool identities and prefer `review` for permitted code review.
+- Claude Code uses configured direct Hot alongside shared CCC MCPProxy delivery: `stack-core` → `broker-tools`, and `finance-cc` → `markets`. Retained `trading-readonly` groups are not additional default connections. MCP Server Reference and current client configuration own exact topology. Saved configuration does not prove a running session loaded it.
 
 ### Operating Posture
 
