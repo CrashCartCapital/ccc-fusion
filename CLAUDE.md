@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 3874e5bddb9ace73 -->
+<!-- Build ID: 1b270a0422b4345f -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -300,7 +300,7 @@ Truth anchors: [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]
 
 One line per higher-risk deferred pack. Compressed pointers, not the full rule — a loaded pack's fuller text and exceptions govern on conflict.
 
-Before substantive repository work, use the Required Startup Context supplied inside this native root: your own runtime rules and project-local guidance are baseline requirements regardless of task triggers. If that section is absent or only partly delivered, read your own runtime pack (`PK-RUNTIME-CLAUDE` for Claude Code; `PK-RUNTIME-CODEX` for Codex) and listed `PK-PROJECT-LOCAL` before any task action. **Hard Rule — task context before tools.** Before the first action matching a catalog trigger, select the applicable deferred packs and read their exact files. Before MCP discovery or invocation, read `PK-MCP` at the exact path in this root's catalog; routing cues already present in the native root do not waive that read. Use `load-more` when selection omits a required pack, or the catalog's allowed exact-path read when the selector is unavailable.
+Before substantive repository work, use the Required Startup Context supplied inside this native root: your own runtime rules and project-local guidance are baseline requirements regardless of task triggers. If that section is absent or only partly delivered, read your own runtime pack (`PK-RUNTIME-CLAUDE` for Claude Code; `PK-RUNTIME-CODEX` for Codex) and listed `PK-PROJECT-LOCAL` before any task action. **Hard Rule — task context before tools.** Before the first action matching a catalog trigger, select the applicable deferred packs and read their exact files. Before MCP discovery or invocation, read `PK-MCP` at the exact path in this root's catalog; routing cues already present in the native root do not waive that read. Wait for the successful read result before any MCP-related `ToolSearch`, broker discovery, or tool call; never batch the pack read with these dependent actions. Use `load-more` when selection omits a required pack, or the catalog's allowed exact-path read when the selector is unavailable.
 
 Selection is not loading. Baseline text embedded in the native root is native-root delivery; do not mislabel it as a standalone pack read. Deferred packs require an observed read of each exact file. After compaction, re-establish still-required context from the current root and packs. Missing required context blocks dependent work; a hook or permission refusal does not authorize retry through another surface.
 

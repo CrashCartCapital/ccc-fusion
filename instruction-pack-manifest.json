@@ -1,9 +1,9 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "3874e5bddb9ace73",
+  "build_id": "1b270a0422b4345f",
   "packs": [
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 2271,
         "CLAUDE.md": 2271
@@ -51,7 +51,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -102,7 +102,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 6148,
         "CLAUDE.md": 6148
@@ -161,7 +161,7 @@
       ]
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 20404,
         "CLAUDE.md": 20404
@@ -283,7 +283,7 @@
       ]
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 5039,
         "CLAUDE.md": 5039
@@ -345,7 +345,7 @@
       ]
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -395,7 +395,7 @@
       ]
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 14518,
         "CLAUDE.md": 14571
@@ -460,7 +460,7 @@
       ]
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 10603,
         "CLAUDE.md": 10603
@@ -508,7 +508,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 3140,
         "CLAUDE.md": 3140
@@ -559,7 +559,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 6241,
         "CLAUDE.md": 6241
@@ -618,7 +618,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -675,7 +675,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3874e5bddb9ace73",
+      "build_id": "1b270a0422b4345f",
       "bytes_by_surface": {
         "AGENTS.md": 20211,
         "CLAUDE.md": 20211
