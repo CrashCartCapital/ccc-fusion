@@ -1,9 +1,9 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "1b270a0422b4345f",
+  "build_id": "e810714dce2a19fb",
   "packs": [
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 2271,
         "CLAUDE.md": 2271
@@ -51,7 +51,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -102,7 +102,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 6148,
         "CLAUDE.md": 6148
@@ -161,16 +161,16 @@
       ]
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
-        "AGENTS.md": 20404,
-        "CLAUDE.md": 20404
+        "AGENTS.md": 20373,
+        "CLAUDE.md": 20373
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "2684e13dbd453a0d89240cfc66989c8464efac4130cea8f1bcdf7df10ef260e0",
-        "CLAUDE.md": "2684e13dbd453a0d89240cfc66989c8464efac4130cea8f1bcdf7df10ef260e0"
+        "AGENTS.md": "5d828c91cdff97656ce35dbb84fccd3e808c2a16fc320d2285fed8ddaac5b146",
+        "CLAUDE.md": "5d828c91cdff97656ce35dbb84fccd3e808c2a16fc320d2285fed8ddaac5b146"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -264,8 +264,8 @@
       ],
       "title": "MCP routing",
       "tokens_estimate": {
-        "AGENTS.md": 5101,
-        "CLAUDE.md": 5101
+        "AGENTS.md": 5094,
+        "CLAUDE.md": 5094
       },
       "tool_triggers": [
         "mcpproxy",
@@ -283,7 +283,7 @@
       ]
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 5039,
         "CLAUDE.md": 5039
@@ -345,7 +345,7 @@
       ]
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -395,7 +395,7 @@
       ]
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 14518,
         "CLAUDE.md": 14571
@@ -460,7 +460,7 @@
       ]
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 10603,
         "CLAUDE.md": 10603
@@ -508,16 +508,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
-        "AGENTS.md": 3140,
-        "CLAUDE.md": 3140
+        "AGENTS.md": 3469,
+        "CLAUDE.md": 3469
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "26cb0ce89ec5e8c07f1ca7d688d7166fb791dd1817c86cd6c1f03a6847bb0b6a",
-        "CLAUDE.md": "26cb0ce89ec5e8c07f1ca7d688d7166fb791dd1817c86cd6c1f03a6847bb0b6a"
+        "AGENTS.md": "9d8c13de2cf9f366223acdc3ffc2dbe3ac18b559569fd5d2fc07cd3147905650",
+        "CLAUDE.md": "9d8c13de2cf9f366223acdc3ffc2dbe3ac18b559569fd5d2fc07cd3147905650"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -553,22 +553,22 @@
       ],
       "title": "Claude runtime",
       "tokens_estimate": {
-        "AGENTS.md": 785,
-        "CLAUDE.md": 785
+        "AGENTS.md": 868,
+        "CLAUDE.md": 868
       },
       "tool_triggers": []
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
-        "AGENTS.md": 6241,
-        "CLAUDE.md": 6241
+        "AGENTS.md": 9229,
+        "CLAUDE.md": 9229
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "b76800e03d201120850f0b3065a35b6ad1217bcc59207acf2e1ac9d2b3effbb4",
-        "CLAUDE.md": "b76800e03d201120850f0b3065a35b6ad1217bcc59207acf2e1ac9d2b3effbb4"
+        "AGENTS.md": "06f87519887391ce803d33c7ead51e20965072092a866d6130e4c624dd131ccf",
+        "CLAUDE.md": "06f87519887391ce803d33c7ead51e20965072092a866d6130e4c624dd131ccf"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -612,13 +612,13 @@
       ],
       "title": "Codex runtime",
       "tokens_estimate": {
-        "AGENTS.md": 1561,
-        "CLAUDE.md": 1561
+        "AGENTS.md": 2308,
+        "CLAUDE.md": 2308
       },
       "tool_triggers": []
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -675,7 +675,66 @@
       "tool_triggers": []
     },
     {
-      "build_id": "1b270a0422b4345f",
+      "build_id": "e810714dce2a19fb",
+      "bytes_by_surface": {
+        "AGENTS.md": 6460,
+        "CLAUDE.md": 6460
+      },
+      "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
+      "conflicts": [],
+      "content_hashes": {
+        "AGENTS.md": "d9ef7807c06af9c05b943e6a708d2081504cec848657568e5765c7522695fba7",
+        "CLAUDE.md": "d9ef7807c06af9c05b943e6a708d2081504cec848657568e5765c7522695fba7"
+      },
+      "dependencies": [],
+      "domain_triggers": [],
+      "fallback": "Read the exact committed pack file when its strong trigger applies.",
+      "filename": "PK-ADJUDICATION--autonomous-adjudication.md",
+      "instruction_priority": "safety",
+      "instruction_strengths": [],
+      "load_reason_template": "adjudication; architecture decision; design fork; should I proceed; autonomous execution",
+      "negative_triggers": [],
+      "pack_id": "PK-ADJUDICATION",
+      "parent_pack_id": null,
+      "remote_policy": "Committed pack is readable by remote workers; only an unavailable non-safety reference pack may degrade to kernel-only, while unavailable safety or required non-reference packs fail closed.",
+      "required_for_operations": [
+        "adjudication",
+        "architecture decision",
+        "autonomous execution"
+      ],
+      "required_tokens": [
+        "adjudication ladder",
+        "decision packet",
+        "Tier 2",
+        "shadow mode"
+      ],
+      "safety_critical": true,
+      "schema_version": 1,
+      "source_components": [
+        {
+          "component_id": "autonomous-adjudication",
+          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-AutonomousAdjudication.md",
+          "version": 1
+        }
+      ],
+      "status": "active",
+      "target_surface": "both",
+      "task_triggers": [
+        "adjudication",
+        "architecture decision",
+        "design fork",
+        "should I proceed",
+        "autonomous execution"
+      ],
+      "title": "Project-enabled autonomous adjudication",
+      "tokens_estimate": {
+        "AGENTS.md": 1615,
+        "CLAUDE.md": 1615
+      },
+      "tool_triggers": []
+    },
+    {
+      "build_id": "e810714dce2a19fb",
       "bytes_by_surface": {
         "AGENTS.md": 20211,
         "CLAUDE.md": 20211

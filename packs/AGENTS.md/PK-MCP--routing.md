@@ -4,9 +4,9 @@ Pack ID: `PK-MCP`.
 
 Read this generated pack only after the compact root catalog identifies a strong trigger.
 
-- Compact routing awareness, not a full catalog. Truth anchors: [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]], [[00_MAIN/00_RyanSSOT/REF-AI-Stack-MCP|Stack — MCP Infrastructure]], [[30_DEVSTACK/config/REF-MCPJungleRuntime|MCPJungle Runtime]], and [[00_MAIN/01_ActiveProjects/project-tracker|Portfolio Manifest]]; the long [[00_MAIN/00_RyanSSOT/REF-AI-MCPJungleSetupSSOT|MCPJungle Setup SSOT]] is a dated row-level snapshot, not current count proof. Prefer the live owners or fresh probes over root prose and flag drift.
+- Routing truth: [[REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]], [[REF-AI-Stack-MCP|Stack MCP]], [[REF-MCPJungleRuntime|MCPJungle Runtime]], and the project overlay. [[REF-AI-MCPJungleSetupSSOT|MCPJungle Setup SSOT]] is dated inventory, not current count proof. Prefer active configuration and fresh probes; flag stale prose.
 - Client routes live in the table below. Codex's visible MCP/tool list may be incomplete; use native `tool_search` when it is actually exposed and useful, then broker `retrieve_tools`; if native search is unavailable, call the visible broker `retrieve_tools` directly instead of assuming absence.
-- Broker alias `stack-core` delivers the `broker-tools` group; alias `finance-cc` delivers `markets`. Hot supplements proper homes and is directly configured in all three apps. Exact routes and current catalog state belong to the owner notes and live metadata; a broker alias is not the same object as a retained registry group with that name.
+- Broker alias `stack-core` delivers the `broker-tools` group; alias `finance-cc` delivers `markets`. Hot supplements proper homes where configured. Surface serves Claude Code, Codex, OpenCode, AGY CLI, and Muse; each client's active configuration and session evidence own its actual routes. Exact routes and current catalog state belong to the owner notes and live metadata; a broker alias is not the same object as a retained registry group with that name.
 - Direct-only surfaces `agy-bridge`, `computer-use`, and `node_repl` retain their own configured routes; broker delivery does not replace or enable them.
 - OmniRoute companion skills (`omniroute`, `omniroute-mcp`, `omniroute-routing`, `omniroute-compression`, `omniroute-monitoring`) guide local route/MCP/routing/compression/monitoring work but do not expand the allowlist beyond live inventory or an emitted manifest.
 - Brokered tool names are discovered, not guessed; see **Brokered Discovery (`mcpproxy`)** below for the retrieve-then-call protocol.
@@ -33,6 +33,8 @@ Snapshot-mode rule: default/off builds do not emit `mcp-install-manifest.json`; 
 | Claude Code | Direct Hot plus shared broker, with configured direct stdio surfaces | Saved config is not proof a running session loaded it |
 | Codex | Direct Hot plus shared broker and configured direct-only/local plugin MCPs | Discover exact broker names and wrappers; verify loaded state separately |
 | OpenCode | Direct Hot plus shared broker and direct AGY | Preserve its exact active route map and task permissions; flattened or dynamically selected names are ambiguous unless the map proves canonical server and tool identity |
+| AGY CLI | Use its current native configured routes, which may differ from IDE/legacy profiles | Primary CLI use is separate from advisory agy-bridge; do not assume Hot or synthesize another client's tool names |
+| Muse | Use its configured Hot, shared broker, and direct surfaces | Native loading, tool spelling, permissions, and optional imports need session evidence; Surface recognition does not enable tools |
 
 Table: Client route policy.
 
@@ -71,7 +73,7 @@ Legacy groups are retained records, not current broker aliases. October 11, 2026
 
 ### OmniRoute Boundary
 
-- OmniRoute is a local OpenAI-compatible routing gateway — not a native-session replacement, MCP broker, consultation bridge, Dagu/Ralph execution layer, or a route for the primary Claude/Codex session's own model. Its operating rules (read-first ordering; treat route requests, combo switches, and routing-strategy/resilience/budget/compression/cache/pricing/DB changes as write/execute actions needing explicit task intent; key-safety via AgentSecrets; and tiered model/combo selection) are owned by the dedicated OmniRoute integration guidance in this reference and by [[30_DEVSTACK/tools_core/general-tools/_selected/GenTool-OmniRoute|OmniRoute]] — follow those rather than restating them here.
+- OmniRoute is a local OpenAI-compatible gateway, not the MCP broker, primary Claude/Codex session, or Dagu/Ralph prepared execution layer. Follow its dedicated integration guidance and [[GenTool-OmniRoute|OmniRoute]] for read-first checks, AgentSecrets, tiered routing, and explicit task authority before route, budget, cache, pricing, or database changes.
 
 ### Brokered Discovery (`mcpproxy`)
 

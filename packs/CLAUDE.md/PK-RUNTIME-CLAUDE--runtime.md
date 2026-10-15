@@ -4,9 +4,11 @@ Pack ID: `PK-RUNTIME-CLAUDE`.
 
 Read this generated pack only after the compact root catalog identifies a strong trigger.
 
+These runtime rules apply only when the active host is Claude Code. A Claude model inside OpenCode, AGY CLI, or Muse does not activate Claude Code hooks, tool arguments, or worker rules. Other clients use the matching AGENTS runtime section.
+
 ### Discipline and Continuity
 
-- The Superpowers skill discipline layer is injected via a native SessionStart hook.
+- Verify Superpowers skill delivery from current native session context or hook evidence; configured SessionStart injection alone does not prove this session received it.
 - Claude's current checkpoint and warm-boot hooks use Hindsight `agent_ops`; all other memory reads and writes follow the shared purpose-bank registry in Memory Surface Reference and the live Hindsight Runtime SSOT.
 - Consultation mechanics and authority remain in Ensemble Consultation. Gemini uses configured direct `agy-bridge`; GPT/Codex uses the configured `codex-mcp-server` Hot or broker route. Discover exact tool identities and prefer `review` for permitted code review.
 - Claude Code uses configured direct Hot alongside shared CCC MCPProxy delivery: `stack-core` → `broker-tools`, and `finance-cc` → `markets`. Retained `trading-readonly` groups are not additional default connections. MCP Server Reference and current client configuration own exact topology. Saved configuration does not prove a running session loaded it.
