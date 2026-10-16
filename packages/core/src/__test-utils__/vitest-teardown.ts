@@ -12,7 +12,6 @@ import { join, resolve } from "node:path";
 import {
   FUSION_PG_TEST_AVAILABLE_ENV,
   isPgTestAvailable,
-  PG_TEST_URL_BASE,
 } from "./pg-test-availability.js";
 
 export const WORKER_ROOT_OWNER_FILE = ".fusion-test-worker-root-owner";
@@ -90,7 +89,7 @@ export function publishPgTestAvailability(
   env: NodeJS.ProcessEnv = process.env,
   probe: () => boolean = () =>
     isPgTestAvailable(
-      env.FUSION_PG_TEST_URL_BASE ?? PG_TEST_URL_BASE,
+      env.FUSION_PG_TEST_URL_BASE ?? "",
       env.PATH ?? "",
     ),
 ): boolean {

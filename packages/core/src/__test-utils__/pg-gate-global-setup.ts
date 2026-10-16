@@ -11,7 +11,7 @@
  *
  *   1. `FUSION_PG_TEST_SKIP=1` is refused loudly — the gate cannot be told to
  *      skip its own required coverage.
- *   2. A usable target (canonical psql-backed probe) is used as-is.
+ *   2. A valid explicitly named target (canonical psql-backed probe) is used as-is.
  *   3. An explicitly configured `FUSION_PG_TEST_URL_BASE` that is NOT usable is
  *      refused loudly — the gate never silently substitutes a different server
  *      for the one the operator named (CI infrastructure regressions must stay
@@ -42,11 +42,9 @@ import { fileURLToPath } from "node:url";
 import {
   hasPsqlClient,
   isPgTestAvailable,
+  validatePgTestUrlBase,
 } from "./pg-test-availability.js";
 import runBaseGlobalSetup from "./vitest-teardown.js";
-
-/** The default probe target when no FUSION_PG_TEST_URL_BASE is configured. */
-export const PG_GATE_DEFAULT_URL_BASE = "postgresql://localhost:5432";
 
 /** Budget for the full embedded start (initdb + pg_ctl start + ensureDatabase).
  * EmbeddedPostgresLifecycle's own DEFAULT_START_TIMEOUT_MS is 120s; add margin
@@ -112,14 +110,13 @@ export async function ensurePgGateTarget(
   }
 
   const configured = env.FUSION_PG_TEST_URL_BASE?.trim();
-  const explicitlyConfigured = typeof configured === "string" && configured.length > 0;
-  const baseUrl = explicitlyConfigured ? configured : PG_GATE_DEFAULT_URL_BASE;
-
-  if (probe(baseUrl)) {
-    return { provisioned: null };
-  }
-
-  if (explicitlyConfigured) {
+  if (configured !== undefined) {
+    try {
+      validatePgTestUrlBase(configured);
+    } catch (error) {
+      throw new PgGateSetupError(error instanceof Error ? error.message : "Invalid FUSION_PG_TEST_URL_BASE.");
+    }
+    if (probe(configured)) return { provisioned: null };
     throw new PgGateSetupError(
       "PostgreSQL gate tests must run but the explicitly configured FUSION_PG_TEST_URL_BASE target is not usable. " +
         "Start that PostgreSQL server, or unset FUSION_PG_TEST_URL_BASE to let the gate provision a disposable embedded server.",
@@ -133,21 +130,27 @@ export async function ensurePgGateTarget(
     const cause = error instanceof Error ? error.message : String(error);
     throw new PgGateSetupError(
       "PostgreSQL gate tests must run: no usable PostgreSQL target exists and embedded provisioning failed: " +
-        `${redactPgDiagnostic(cause)}. Start a local PostgreSQL on localhost:5432 or set FUSION_PG_TEST_URL_BASE to a usable server.`,
+        `${redactPgDiagnostic(cause)}. Set FUSION_PG_TEST_URL_BASE to an explicit disposable test server.`,
     );
   }
 
-  env.FUSION_PG_TEST_URL_BASE = provisioned.urlBase;
+  try {
+    validatePgTestUrlBase(provisioned.urlBase);
+  } catch (error) {
+    await provisioned.shutdown().catch(() => {});
+    throw new PgGateSetupError(error instanceof Error ? error.message : "Invalid provisioned FUSION_PG_TEST_URL_BASE.");
+  }
 
   if (!probe(provisioned.urlBase)) {
     await provisioned.shutdown().catch(() => {});
     throw new PgGateSetupError(
       "PostgreSQL gate tests must run: an embedded PostgreSQL was provisioned but the canonical availability probe " +
         "still failed against it. This usually means the psql client cannot reach localhost loopback; " +
-        "start a local PostgreSQL on localhost:5432 or set FUSION_PG_TEST_URL_BASE to a usable server.",
+        "set FUSION_PG_TEST_URL_BASE to an explicit disposable test server.",
     );
   }
 
+  env.FUSION_PG_TEST_URL_BASE = provisioned.urlBase;
   return { provisioned };
 }
 

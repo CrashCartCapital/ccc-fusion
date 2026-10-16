@@ -3,8 +3,76 @@ import { accessSync, constants } from "node:fs";
 import { delimiter, join } from "node:path";
 
 export const PG_TEST_URL_BASE =
-  process.env.FUSION_PG_TEST_URL_BASE ?? "postgresql://localhost:5432";
+  process.env.FUSION_PG_TEST_URL_BASE?.trim() ?? "";
 export const FUSION_PG_TEST_AVAILABLE_ENV = "FUSION_PG_TEST_AVAILABLE";
+
+// Keep authentication inputs, never libpq host/service/startup overrides.
+const PSQL_AUTH_ENV = new Set([
+  "PGPASSWORD", "PGSSLMODE", "PGSSLCERT", "PGSSLKEY", "PGSSLROOTCERT",
+  "PGSSLCRL", "PGSSLCRLDIR", "PGSSLPASSWORD", "PGCHANNELBINDING",
+  "PGSSLMINPROTOCOLVERSION", "PGSSLMAXPROTOCOLVERSION", "PGSSLSNI",
+]);
+
+function psqlEnvironment(): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+    !key.toUpperCase().startsWith("PG") || PSQL_AUTH_ENV.has(key.toUpperCase())));
+}
+
+/**
+ * FNXC:PgTestTargetSafety 2026-10-16-10:15:
+ * A test target must be explicitly named before any probe or database client.
+ * Local shared PostgreSQL and the reserved app port are never test targets;
+ * explicitly named remote/container CI servers may use their PostgreSQL port.
+ * Base URLs exclude database paths and query overrides so probes and DDL use
+ * the same host/port and cannot inherit libpq routing parameters.
+ */
+export function validatePgTestUrlBase(baseUrl: string): URL {
+  const refuse = (reason: string): never => {
+    throw new Error(`FUSION_PG_TEST_URL_BASE ${reason}`);
+  };
+  if (!baseUrl.trim()) return refuse("must explicitly name a disposable PostgreSQL test target.");
+
+  let parsed: URL;
+  let hostname: string;
+  let canonicalHost: string;
+  try {
+    parsed = new URL(baseUrl);
+    // libpq and postgres.js both support comma-separated failover hosts;
+    // validating only the apparent first host would leave a second route.
+    if (parsed.hostname.includes(",") || decodeURIComponent(parsed.hostname).includes(",")) {
+      return refuse("must name exactly one PostgreSQL host; multi-host URLs are forbidden.");
+    }
+    // HTTP's host parser also canonicalizes numeric IPv4 aliases (127.1,
+    // integer/octal/hex forms) and IPv6 before the local-port safety check.
+    canonicalHost = new URL(`http://${parsed.host}`).hostname.toLowerCase().replace(/\.$/, "");
+    if (canonicalHost.includes(",")) return refuse("must name exactly one PostgreSQL host.");
+    hostname = canonicalHost.replace(/^\[|\]$/g, "");
+  } catch {
+    return refuse("must be a valid PostgreSQL base URL.");
+  }
+  if (
+    !["postgres:", "postgresql:"].includes(parsed.protocol) ||
+    !parsed.hostname ||
+    !["", "/"].includes(parsed.pathname) ||
+    parsed.search || parsed.hash || parsed.port === "0"
+  ) {
+    return refuse("must be a PostgreSQL host base URL without a database path, query, or fragment.");
+  }
+
+  const local = hostname === "localhost" || hostname.endsWith(".localhost") ||
+    /^127\./.test(hostname) || hostname === "0.0.0.0" ||
+    hostname === "::" || hostname === "::1" || /^::ffff:7f[0-9a-f]{2}:/.test(hostname);
+  const port = parsed.port || "5432";
+  if (local && (port === "5432" || port === "4040")) {
+    return refuse("cannot use local shared port 5432 or reserved port 4040; name a disposable test port.");
+  }
+  // Explicitly pin every routing field: postgres.js otherwise inherits PGPORT
+  // for a URL without a port, even though its URL already names the host.
+  parsed.hostname = canonicalHost;
+  parsed.port = port;
+  parsed.pathname = "/";
+  return parsed;
+}
 
 function sleepMsSync(ms: number): void {
   if (ms <= 0) return;
@@ -58,7 +126,7 @@ export function probePsqlReady(
 ): boolean {
   let maintenanceUrl: string;
   try {
-    const parsed = new URL(baseUrl);
+    const parsed = validatePgTestUrlBase(baseUrl);
     parsed.pathname = "/postgres";
     parsed.search = "";
     parsed.hash = "";
@@ -83,7 +151,7 @@ export function probePsqlReady(
       ],
       {
         env: {
-          ...process.env,
+          ...psqlEnvironment(),
           PATH: pathValue,
           PGCONNECT_TIMEOUT: String(Math.max(1, Math.ceil(timeoutMs / 1_000))),
         },
@@ -112,11 +180,15 @@ export function probePsqlReady(
  * query readiness together.
  */
 export function isPgTestAvailable(
-  baseUrl = PG_TEST_URL_BASE,
+  baseUrl = process.env.FUSION_PG_TEST_URL_BASE?.trim() ?? "",
   pathValue = process.env.PATH ?? "",
 ): boolean {
   if (process.env.FUSION_PG_TEST_SKIP === "1") return false;
-  if (!baseUrl) return false;
+  try {
+    validatePgTestUrlBase(baseUrl);
+  } catch {
+    return false;
+  }
   if (!hasPsqlClient(pathValue)) return false;
   return probePsqlReady(baseUrl, pathValue);
 }

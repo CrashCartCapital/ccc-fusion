@@ -36,7 +36,7 @@
  *
  * The gate-safe contract: tests using this helper are auto-skipped when PG is
  * not available, so they never break the merge gate in CI environments without
- * PostgreSQL. Run locally with PG on 5432 to exercise the PG paths.
+ * PostgreSQL. An explicit disposable test target is required for PG paths.
  */
 
 import { randomUUID } from "node:crypto";
@@ -69,6 +69,7 @@ import {
   FUSION_PG_TEST_AVAILABLE_ENV,
   isPgTestAvailable,
   PG_TEST_URL_BASE,
+  validatePgTestUrlBase,
 } from "./pg-test-availability.js";
 export {
   hasPsqlClient,
@@ -82,6 +83,33 @@ function redactPgDiagnostic(value: unknown): string {
     .replace(/password=[^\s&]+/gi, "password=[redacted]");
 }
 
+function requirePgTestTarget(): URL {
+  if (process.env.FUSION_PG_TEST_SKIP === "1") {
+    throw new Error("FUSION_PG_TEST_SKIP=1 forbids PostgreSQL test connections and DDL.");
+  }
+  const bound = validatePgTestUrlBase(PG_TEST_URL_BASE);
+  const current = validatePgTestUrlBase(process.env.FUSION_PG_TEST_URL_BASE?.trim() ?? "");
+  if (current.toString() !== bound.toString()) {
+    throw new Error("FUSION_PG_TEST_URL_BASE changed after harness import; refusing connections and DDL against a different target.");
+  }
+  return bound;
+}
+
+function pgTestDatabaseUrl(dbName: string): string {
+  const target = requirePgTestTarget();
+  target.pathname = `/${dbName}`;
+  return target.toString();
+}
+
+function hasValidPgTestTarget(): boolean {
+  try {
+    requirePgTestTarget();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Whether PostgreSQL-backed tests should run. The canonical decision requires
  * the psql binary plus a real read-only query, so an unrelated TCP listener
@@ -90,7 +118,7 @@ function redactPgDiagnostic(value: unknown): string {
 const publishedPgAvailability =
   process.env[FUSION_PG_TEST_AVAILABLE_ENV];
 export const PG_AVAILABLE =
-  process.env.FUSION_PG_TEST_SKIP === "1"
+  !hasValidPgTestTarget()
     ? false
     : publishedPgAvailability === "1"
       ? true
@@ -169,9 +197,7 @@ async function adminExecAsync(statement: string, timeoutMs = 15_000): Promise<vo
   try {
     await Promise.race([
       (async () => {
-        const maintUrl = new URL(PG_TEST_URL_BASE);
-        maintUrl.pathname = "/postgres";
-        client = postgres(maintUrl.toString(), {
+        client = postgres(pgTestDatabaseUrl("postgres"), {
           max: 1,
           prepare: false,
           onnotice: () => {},
@@ -338,9 +364,7 @@ function isPidAlive(pid: number): boolean {
 async function withMaintenanceSql<T>(
   fn: (client: ReturnType<typeof postgres>) => Promise<T>,
 ): Promise<T> {
-  const maintUrl = new URL(PG_TEST_URL_BASE);
-  maintUrl.pathname = "/postgres";
-  const client = postgres(maintUrl.toString(), {
+  const client = postgres(pgTestDatabaseUrl("postgres"), {
     max: 1,
     prepare: false,
     onnotice: () => {},
@@ -542,7 +566,7 @@ function ensureGoldenTemplate(): Promise<string> {
         // Apply the baseline on a separate connection to the golden database
         // while this maintenance session keeps holding the advisory lock, then
         // close it so the golden template has no open sessions before copies.
-        const goldenUrl = `${PG_TEST_URL_BASE}/${goldenName}`;
+        const goldenUrl = pgTestDatabaseUrl(goldenName);
         const schemaBackend: ResolvedBackend = {
           mode: "external",
           runtimeUrl: goldenUrl,
@@ -646,6 +670,7 @@ export async function createTaskStoreForTest(options?: {
   /** Test-only diagnostic write fault; the original teardown error must survive it. */
   readonly diagnosticWriteFault?: boolean;
 }): Promise<PgTestHarness> {
+  requirePgTestTarget();
   const poolMax = options?.poolMax ?? 5;
   const prefix = options?.prefix ?? "fusion_test";
 
@@ -703,7 +728,7 @@ export async function createTaskStoreForTest(options?: {
     }
     if (lastError) throw lastError;
   });
-  const testUrl = `${PG_TEST_URL_BASE}/${dbName}`;
+  const testUrl = pgTestDatabaseUrl(dbName);
 
   // The database already carries the full schema (copied from the template),
   // so open the runtime connection pool and construct the AsyncDataLayer.
@@ -720,7 +745,7 @@ export async function createTaskStoreForTest(options?: {
   const layer = createAsyncDataLayer(connections);
 
   // Admin connection for direct row inspection/seeding in tests.
-  const adminSql = postgres(testUrl, {
+  const adminSql = postgres(pgTestDatabaseUrl(dbName), {
     max: 2,
     prepare: false,
     onnotice: () => {},

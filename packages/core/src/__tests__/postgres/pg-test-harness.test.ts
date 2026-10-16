@@ -30,7 +30,7 @@ import { insertTaskRow } from "../../task-store/async-persistence.js";
 
 const testDescribe = PG_AVAILABLE ? describe : describe.skip;
 
-describe("PostgreSQL test availability", () => {
+describe("PostgreSQL test availability (offline)", () => {
   it("requires an executable psql client on PATH", async () => {
     const root = await mkdtemp(join(tmpdir(), "fusion-psql-client-"));
     const executableName = process.platform === "win32" ? "psql.exe" : "psql";
@@ -57,10 +57,10 @@ describe("PostgreSQL test availability", () => {
     try {
       await writeFile(executablePath, "#!/bin/sh\nexit 0\n");
       await chmod(executablePath, 0o755);
-      expect(probePsqlReady("postgresql://localhost:5432", root)).toBe(true);
+      expect(probePsqlReady("postgresql://localhost:61555", root)).toBe(true);
 
       await writeFile(executablePath, "#!/bin/sh\nexit 1\n");
-      expect(probePsqlReady("postgresql://localhost:5432", root)).toBe(false);
+      expect(probePsqlReady("postgresql://localhost:61555", root)).toBe(false);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -177,7 +177,7 @@ describe("PostgreSQL test availability", () => {
  * tests drive the decision matrix with injected fakes; the real embedded boot
  * is proven by running `pnpm test:gate` without a local PostgreSQL.
  */
-describe("PostgreSQL gate setup (no-silent-skip contract)", () => {
+describe("PostgreSQL gate setup (no-silent-skip contract, offline)", () => {
   function fakeServer(urlBase: string): PgGateProvisionedServer & {
     shutdownCalls: number;
   } {
@@ -273,7 +273,7 @@ describe("PostgreSQL gate setup (no-silent-skip contract)", () => {
     expect(provisionCalls).toBe(0);
   });
 
-  it("provisions embedded PostgreSQL when the default target is unusable", async () => {
+  it("provisions embedded PostgreSQL when no explicit target was configured", async () => {
     const env: NodeJS.ProcessEnv = {};
     const embedded = fakeServer("postgresql://postgres:password@localhost:54329");
     const probedUrls: string[] = [];
@@ -287,10 +287,7 @@ describe("PostgreSQL gate setup (no-silent-skip contract)", () => {
     });
     expect(result.provisioned).toBe(embedded);
     expect(env.FUSION_PG_TEST_URL_BASE).toBe(embedded.urlBase);
-    expect(probedUrls).toEqual([
-      "postgresql://localhost:5432",
-      embedded.urlBase,
-    ]);
+    expect(probedUrls).toEqual([embedded.urlBase]);
     expect(embedded.shutdownCalls).toBe(0);
   });
 
