@@ -1,0 +1,11 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+································
+
+ Test Files  1 passed (1)
+      Tests  32 passed (32)
+   Start at  10:55:36
+   Duration  12.26s (transform 1.25s, setup 72ms, import 1.72s, tests 10.29s, environment 0ms)
+
+JSON report written to /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/.archive/custody-20261016/phase2-terminal-pause-proof/green-core.json

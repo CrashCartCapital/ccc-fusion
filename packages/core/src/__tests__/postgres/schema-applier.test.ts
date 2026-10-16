@@ -85,6 +85,7 @@ import {
   CCC_PRD_IMPORT_STOPPED_STATE_VERSION,
   CCC_PLANNING_RUNS_VERSION,
   CCC_PLANNING_ARTIFACT_GUARD_VERSION,
+  CCC_PLANNING_DURABLE_CONTROLS_VERSION,
 } from "../../postgres/schema-applier.js";
 import { ProjectPartitionRekeyError, rekeyFallbackProjectPartition } from "../../postgres/migration-stamping.js";
 import type { PluginSchemaInitHook } from "../../postgres/plugin-schema-hook.js";
@@ -230,7 +231,7 @@ describe("schema-applier: immutable migration identities", () => {
     expect(CCC_CAMPAIGN_EXECUTION_AUTHORIZATION_VERSION).toBe("0039");
     expect(CCC_CAMPAIGN_SEMANTIC_PROOF_V2_VERSION).toBe("0040");
     expect(CCC_PRD_IMPORT_STOPPED_STATE_VERSION).toBe("0041");
-    expect(SCHEMA_BASELINE_VERSION).toBe("0043");
+    expect(SCHEMA_BASELINE_VERSION).toBe("0044");
     const applierSource = readFileSync(
       fileURLToPath(new URL("../../postgres/schema-applier.ts", import.meta.url)),
       "utf8",
@@ -251,6 +252,7 @@ describe("schema-applier: immutable migration identities", () => {
     // FNXC:CccPlanningRuns 2026-10-14: the request-to-code anchor and artifact guard follow 0041.
     expect(CCC_PLANNING_RUNS_VERSION).toBe("0042");
     expect(CCC_PLANNING_ARTIFACT_GUARD_VERSION).toBe("0043");
+    expect(CCC_PLANNING_DURABLE_CONTROLS_VERSION).toBe("0044");
     expect(applierSource).toContain("0042_ccc_planning_runs.sql");
     expect(applierSource).toContain("0043_ccc_planning_artifact_guard.sql");
   });
@@ -1697,6 +1699,7 @@ pgDescribe("schema-applier: automation project-isolation upgrade", () => {
       CCC_PRD_IMPORT_STOPPED_STATE_VERSION,
       CCC_PLANNING_RUNS_VERSION,
       CCC_PLANNING_ARTIFACT_GUARD_VERSION,
+      CCC_PLANNING_DURABLE_CONTROLS_VERSION,
     ]);
     expect((await applySchemaBaseline(ctx.db, { pluginHooks: [] })).applied).toBe(false);
   });
@@ -1764,6 +1767,7 @@ pgDescribe("schema-applier: automation project-isolation upgrade", () => {
       CCC_PRD_IMPORT_STOPPED_STATE_VERSION,
       CCC_PLANNING_RUNS_VERSION,
       CCC_PLANNING_ARTIFACT_GUARD_VERSION,
+      CCC_PLANNING_DURABLE_CONTROLS_VERSION,
     ]);
   });
 
@@ -1967,6 +1971,7 @@ pgDescribe("schema-applier: automation project-isolation upgrade", () => {
       CCC_PRD_IMPORT_STOPPED_STATE_VERSION,
       CCC_PLANNING_RUNS_VERSION,
       CCC_PLANNING_ARTIFACT_GUARD_VERSION,
+      CCC_PLANNING_DURABLE_CONTROLS_VERSION,
     ]);
   });
 
@@ -2048,6 +2053,7 @@ pgDescribe("schema-applier: automation project-isolation upgrade", () => {
       CCC_PRD_IMPORT_STOPPED_STATE_VERSION,
       CCC_PLANNING_RUNS_VERSION,
       CCC_PLANNING_ARTIFACT_GUARD_VERSION,
+      CCC_PLANNING_DURABLE_CONTROLS_VERSION,
     ]);
   });
 
@@ -2129,6 +2135,7 @@ pgDescribe("schema-applier: automation project-isolation upgrade", () => {
       CCC_PRD_IMPORT_STOPPED_STATE_VERSION,
       CCC_PLANNING_RUNS_VERSION,
       CCC_PLANNING_ARTIFACT_GUARD_VERSION,
+      CCC_PLANNING_DURABLE_CONTROLS_VERSION,
     ]);
   });
 });

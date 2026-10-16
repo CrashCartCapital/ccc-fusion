@@ -1,0 +1,147 @@
+┌──────────────────────────────────────┐
+│ Task 1350:    completed successfully │
+└──────────────────────────────────────┘
+Command: env -u FUSION_PG_TEST_SKIP PI_OFFLINE=1 'FUSION_PG_TEST_URL_BASE=postgresql://postgres@127.0.0.1:64471' 'CCC_PG_URL_BASE=postgresql://postgres@127.0.0.1:64471' pnpm test 
+   Path: /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3                                                                                                        
+  Label: ccc-r2c:final-test-20261016                                                                                                                                               
+  Start: Fri, 16 Oct 2026 12:10:02 -0700                                                                                                                                           
+    End: Fri, 16 Oct 2026 12:11:34 -0700                                                                                                                                           
+
+output:
+
+> fusion-workspace@0.73.0-beta.4 pretest /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3
+> node scripts/check-no-nohup.mjs && node scripts/check-no-kill-4040.mjs && node scripts/check-no-getdatabase.mjs && node scripts/check-no-node-only-core-imports-in-dashboard.mjs && node scripts/check-pi-versions-pinned.mjs && node scripts/check-no-test-timeout-appeasement.mjs && node scripts/check-changeset-format.mjs && node scripts/check-routes-modular.mjs
+
+  WARN  request-to-code-native-planning.md: legacy freeform format (no labeled fields). Expected: summary, category, dev.
+
+Changeset format check passed with 1 legacy warning(s).
+
+> fusion-workspace@0.73.0-beta.4 test /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3
+> node scripts/test-changed.mjs
+
+[test-changed] mode=gate reason=shared-infra-changed packages=0
+
+> fusion-workspace@0.73.0-beta.4 sync:fusion-skill:check /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3
+> node scripts/sync-fusion-skill-tools.mjs --check
+
+[test-bootstrap] rebuilding workspace dist artifacts (missing or stale): @fusion/engine
+
+> @fusion/engine@0.73.0-beta.4 build /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+> tsc
+
+[test-changed] shared/root test infrastructure changed; running merge-gate suite.
+[test-changed] need the full sweep instead? run `pnpm test:full` (explicit opt-in).
+[test-isolation] Baseline recorded: 10 temp dir(s), 2 protected .fusion root(s).
+
+> fusion-workspace@0.73.0-beta.4 test:gate /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3
+> node scripts/check-no-nohup.mjs && node scripts/check-no-kill-4040.mjs && node scripts/check-no-getdatabase.mjs && node scripts/check-no-node-only-core-imports-in-dashboard.mjs && node scripts/check-pi-versions-pinned.mjs && node scripts/check-no-test-timeout-appeasement.mjs && node scripts/check-changeset-format.mjs && node scripts/check-mock-completeness.mjs && sh -c 'pnpm --filter @fusion/engine test:core & engine_pid=$!; pnpm --filter @fusion/core test:pg-gate & pg_pid=$!; status=0; wait $engine_pid || status=1; wait $pg_pid || status=1; exit $status' && pnpm test:ccc-prd-safety && pnpm --filter @runfusion/fusion test:ci-shape
+
+  WARN  request-to-code-native-planning.md: legacy freeform format (no labeled fields). Expected: summary, category, dev.
+
+Changeset format check passed with 1 legacy warning(s).
+✅ @fusion/dashboard mock completeness: all hardcoded mocks cover source imports.
+✅ @fusion/engine mock completeness: all hardcoded mocks cover source imports.
+
+> @fusion/engine@0.73.0-beta.4 test:core /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+> vitest run --silent=passed-only --reporter=dot --project=engine-core
+
+
+> @fusion/core@0.73.0-beta.4 test:pg-gate /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+> vitest run --config vitest.pg.config.ts src/__tests__/postgres/handoff-to-review-atomicity.pg.test.ts src/__tests__/postgres/task-lifecycle-e2e.pg.test.ts --silent=passed-only --reporter=dot
+
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+[engine-core gate bundle] rebuilt /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core/.gate-bundle/core.mjs from 407 first-party inputs in 52ms
+[watchdog] still running: test:gate
+···································································
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  12:10:14
+   Duration  4.77s (transform 2.88s, setup 124ms, import 3.92s, tests 4.98s, environment 0ms)
+
+·······································································································································································································[watchdog] still running: test:gate
+············································
+
+ Test Files  16 passed (16)
+      Tests  300 passed (300)
+   Start at  12:10:14
+   Duration  6.99s (transform 10.04s, setup 922ms, import 33.82s, tests 667ms, environment 1ms)
+
+
+> fusion-workspace@0.73.0-beta.4 test:ccc-prd-safety /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3
+> pnpm --filter @fusion/core exec vitest run src/__tests__/process-supervisor.test.ts --silent=passed-only --reporter=dot && pnpm --filter @fusion/engine exec vitest run src/__tests__/run-verification-command.test.ts src/__tests__/ccc-campaign-proof-execution.test.ts --silent=passed-only --reporter=dot && pnpm --filter @runfusion/fusion exec vitest run src/commands/__tests__/prd.test.ts --silent=passed-only --reporter=dot && pnpm --filter @fusion/core exec vitest run --config vitest.pg.config.ts src/__tests__/postgres/ccc-prd-product-status.pg.test.ts --silent=passed-only --reporter=dot
+
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+········
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  12:10:22
+   Duration  1.71s (transform 35ms, setup 61ms, import 12ms, tests 1.49s, environment 0ms)
+
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+[watchdog] still running: test:gate
+·····································-····-·······-··························
+
+ Test Files  2 passed (2)
+      Tests  74 passed | 3 skipped (77)
+   Start at  12:10:24
+   Duration  5.73s (transform 2.36s, setup 83ms, import 3.79s, tests 6.61s, environment 0ms)
+
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli
+
+[watchdog] still running: test:gate
+··········[watchdog] still running: test:gate
+·························[watchdog] still running: test:gate
+···[watchdog] still running: test:gate
+··································
+
+ Test Files  1 passed (1)
+      Tests  72 passed (72)
+   Start at  12:10:30
+   Duration  18.00s (transform 2.86s, setup 54ms, import 4.19s, tests 13.63s, environment 0ms)
+
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+[watchdog] still running: test:gate
+·[watchdog] still running: test:gate
+··[watchdog] still running: test:gate
+·[watchdog] still running: test:gate
+···[watchdog] still running: test:gate
+··[watchdog] still running: test:gate
+·[watchdog] still running: test:gate
+··[watchdog] still running: test:gate
+··[watchdog] still running: test:gate
+·
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  12:10:49
+   Duration  43.95s (transform 1.32s, setup 50ms, import 1.78s, tests 41.97s, environment 0ms)
+
+
+> @runfusion/fusion@0.73.0-beta.4 test:ci-shape /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli
+> vitest run src/__tests__/ci-workflow.test.ts --silent=passed-only --reporter=dot
+
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli
+
+····································································································
+
+ Test Files  1 passed (1)
+      Tests  100 passed (100)
+   Start at  12:11:33
+   Duration  509ms (transform 39ms, setup 53ms, import 45ms, tests 269ms, environment 0ms)
+
+[test-isolation] No temp leaks or live .fusion mutations detected.

@@ -4,7 +4,8 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFi
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build as esbuildBuild } from "esbuild";
+import { build as esbuildBuild, type BuildOptions } from "esbuild";
+import { cccConfinementSourceIdentityPlugin } from "./src/ccc-confinement-build-identity.js";
 import { ALL_STAGED_BUNDLED_IDS, RUNTIME_PLUGIN_IDS } from "./src/plugins/staged-bundled-plugin-ids";
 
 export { ALL_STAGED_BUNDLED_IDS };
@@ -202,6 +203,7 @@ async function bundlePluginEntry({ pluginId, srcDir, destDir, withMcpAsset = fal
   }
 
   await esbuildBuild({
+    plugins: [cccConfinementSourceIdentityPlugin(workspaceRoot)],
     entryPoints: [entry],
     bundle: true,
     format: "esm",
@@ -383,6 +385,7 @@ function assertAllStagedBundledPluginsLoadable() {
 const pluginSdkEntry = join(__dirname, "..", "plugin-sdk", "src", "index.ts");
 
 const cliBuildConfig = {
+  esbuildPlugins: [cccConfinementSourceIdentityPlugin(workspaceRoot)],
   /*
    * FNXC:CliPackaging 2026-07-17-21:05:
    * Projects with isolationMode "child-process" fork a runtime worker that the engine's
@@ -402,11 +405,12 @@ const cliBuildConfig = {
     "ccc-route-receipt-adapter": "../engine/src/ccc-route-receipt-adapter.ts",
     "ccc-prd-controller": "src/commands/prd.ts",
     "ccc-gate2-runtime-host": "src/ccc-gate2-runtime-host.ts",
+    "ccc-planning-qualification": "src/commands/ccc-planning-qualification.ts",
   },
   format: ["esm"],
   platform: "node",
   target: "node22",
-  esbuildOptions(options: { conditions?: string[] }) {
+  esbuildOptions(options: BuildOptions) {
     options.conditions = [...(options.conditions || []), "source"];
   },
   noExternal: [/^@fusion\//, /^@fusion-plugin-examples\//],
@@ -667,6 +671,7 @@ const cliBuildConfig = {
 };
 
 const cccProofAdmissionBuildConfig = {
+  esbuildPlugins: [cccConfinementSourceIdentityPlugin(workspaceRoot)],
   /*
    * FNXC:CccProofAdmission 2026-07-25-14:45:
    * Keep the fixed proof evaluator in a dedicated self-contained ESM artifact.
@@ -679,7 +684,7 @@ const cccProofAdmissionBuildConfig = {
   format: ["esm"],
   platform: "node",
   target: "node22",
-  esbuildOptions(options: { conditions?: string[]; alias?: Record<string, string> }) {
+  esbuildOptions(options: BuildOptions) {
     options.conditions = [...(options.conditions || []), "source"];
     options.alias = {
       ...(options.alias || {}),
@@ -702,6 +707,7 @@ const cccProofAdmissionBuildConfig = {
 };
 
 const pluginSdkBuildConfig = {
+  esbuildPlugins: [cccConfinementSourceIdentityPlugin(workspaceRoot)],
   entry: { "plugin-sdk/index": pluginSdkEntry },
   format: ["esm"],
   platform: "node",
@@ -729,7 +735,7 @@ const pluginSdkBuildConfig = {
       }
     : false,
   noExternal: [/^@fusion\//],
-  esbuildOptions(options: { alias?: Record<string, string> }) {
+  esbuildOptions(options: BuildOptions) {
     options.alias = {
       ...(options.alias || {}),
       "@fusion/core": pluginSdkCoreRuntimeShim,

@@ -70,7 +70,8 @@ the immutable planning-artifact guard on task documents (0043). Both run after
 project ownership on its SECOND boot (the audit runs in 0006's already-applied
 branch); the planning migration test boots twice for exactly that reason.
 */
-export const SCHEMA_BASELINE_VERSION = "0043";
+/** J03 adds durable prebuild pause/resume and required question/authority state codes. */
+export const SCHEMA_BASELINE_VERSION = "0044";
 /** FNXC:SymbolLock 2026-07-31-10:00: upgrades need durable task declarations before admission resolves symbols. */
 export const TASK_DECLARED_SYMBOLS_VERSION = "0028";
 const INITIAL_SCHEMA_VERSION = "0000";
@@ -186,6 +187,8 @@ export const CCC_PRD_IMPORT_STOPPED_STATE_VERSION = "0041";
 export const CCC_PLANNING_RUNS_VERSION = "0042";
 /** FNXC:CccPlanningArtifacts 2026-10-14: insert-once, publisher-gated planning artifacts on task documents. */
 export const CCC_PLANNING_ARTIFACT_GUARD_VERSION = "0043";
+/** J03 durable linked pause/resume and required clarification/authority state codes. */
+export const CCC_PLANNING_DURABLE_CONTROLS_VERSION = "0044";
 
 /** SECURITY DEFINER helper that only inserts LEGACY_ADOPTION_DRAINED_MARKER. */
 export const LEGACY_ADOPTION_DRAINED_MARKER_FUNCTION = "fusion_mark_legacy_adoption_drained";
@@ -424,6 +427,10 @@ const CCC_PLANNING_ARTIFACT_GUARD_MIGRATION_PATH = join(
   MIGRATIONS_DIR,
   "0043_ccc_planning_artifact_guard.sql",
 );
+const CCC_PLANNING_DURABLE_CONTROLS_MIGRATION_PATH = join(
+  MIGRATIONS_DIR,
+  "0044_ccc_planning_durable_controls.sql",
+);
 
 /**
  * Ensure the migration bookkeeping table exists. Lives in the public schema so
@@ -552,6 +559,9 @@ export async function applySchemaBaseline(
     );
     const cccPlanningArtifactGuardAlreadyApplied = applied.includes(
       CCC_PLANNING_ARTIFACT_GUARD_VERSION,
+    );
+    const cccPlanningDurableControlsAlreadyApplied = applied.includes(
+      CCC_PLANNING_DURABLE_CONTROLS_VERSION,
     );
     assertBinaryNotOlderThanDatabase(applied);
     let schemaChanged = false;
@@ -1162,6 +1172,14 @@ export async function applySchemaBaseline(
       await tx.execute(
         sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version) VALUES (${CCC_PLANNING_ARTIFACT_GUARD_VERSION}) ON CONFLICT (version) DO NOTHING`,
       );
+      schemaChanged = true;
+    }
+
+    if (!cccPlanningDurableControlsAlreadyApplied) {
+      const migrationSql = await readFile(CCC_PLANNING_DURABLE_CONTROLS_MIGRATION_PATH, "utf8");
+      await tx.execute(sql.raw(migrationSql));
+      await tx.execute(sql`INSERT INTO public.${sql.identifier(MIGRATION_BOOKKEEPING_TABLE)} (version)
+        VALUES (${CCC_PLANNING_DURABLE_CONTROLS_VERSION}) ON CONFLICT (version) DO NOTHING`);
       schemaChanged = true;
     }
 

@@ -8,6 +8,7 @@ import {
   type TaskStore,
   type WorkflowWorkItemState,
 } from "@fusion/core";
+import { CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED_REASON } from "./ccc-campaign-product-control.js";
 
 /**
  * Terminal-with-failure states an ordinary stop may close the import for
@@ -194,7 +195,12 @@ function controlDisposition(
     };
   }
   if (action === "pause") {
-    return workItem.state === "runnable" || workItem.state === "retrying"
+    // FNXC:CccPlanningControl 2026-10-16-10:20: An unleased live-approval hold can be paused. Resume only requeues the existing workflow; its separate native authorization gate still owns execution permission.
+    const approvalPark = workItem.state === "manual-required"
+      && workItem.blockedReason === CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED_REASON
+      && (workItem.lastError === CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED_REASON
+        || workItem.lastError?.startsWith(`${CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED_REASON}: ccc-planning:`) === true);
+    return workItem.state === "runnable" || workItem.state === "retrying" || approvalPark
       ? {
           allowed: true,
           reason: "Campaign is unleased and can be parked at this safe boundary.",

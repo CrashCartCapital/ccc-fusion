@@ -39,6 +39,7 @@ import {
 } from "../ccc-planning/policy.js";
 import { assessCccRepairChunkFit, cccPlanningMaxNodes, countCccPlanningNodes } from "../ccc-planning/budget-fit.js";
 import { publishCccPlanningArtifactWithinTransaction } from "./ccc-planning-artifact-ops.js";
+import { readCccPlanningNativeAcceptanceWithinTransaction } from "./ccc-planning-native-acceptance.js";
 import {
   CCC_PLANNING_IR_STAGES,
   CCC_PLANNING_RUN_STATES,
@@ -92,7 +93,7 @@ const RUN_STATES: ReadonlySet<string> = new Set(CCC_PLANNING_RUN_STATES);
 const WORK_ITEM_TERMINAL: ReadonlySet<string> = new Set(["succeeded", "failed", "cancelled", "exhausted"]);
 /** States the anchor CHECK (ccc_planning_runs_state_code_check) refuses without a state code. */
 const STATE_CODE_REQUIRED: ReadonlySet<string> = new Set([
-  "awaiting_budget", "blocked_prerequisite", "blocked_provider", "budget_exhausted", "unknown_effect",
+  "awaiting_intent", "awaiting_execution_authority", "awaiting_budget", "blocked_prerequisite", "blocked_provider", "budget_exhausted", "unknown_effect",
   "verification_failed", "failed",
 ]);
 const ROUTE_REFUSALS: ReadonlySet<string> = new Set(["receipt-missing", "receipt-mismatch", "effective-route-drift"]);
@@ -340,7 +341,8 @@ async function appendEvent(tx: DbTransaction, anchor: AnchorRow, i: Readonly<{
  * that read the pause before the operator's cancel replaced it is refused CONTROL_PENDING and the cancel stays.
  */
 function pendingControlAllows(controlRequest: string | null, to: CccPlanningRunState): boolean {
-  return controlRequest === null || to === "cancelling" || to === "cancelled" || (to === "paused" && controlRequest === "pause");
+  return controlRequest === null || to === "cancelling" || to === "cancelled" || (to === "paused" && controlRequest === "pause")
+    || (controlRequest === "resume" && ["building", "importing", "awaiting_execution_authority"].includes(to));
 }
 
 /**
@@ -365,7 +367,17 @@ async function moveRun(tx: DbTransaction, anchor: AnchorRow, i: Readonly<{ to: C
   if (i.to === "awaiting_intent" && !i.decisionId) {
     refuse("CCC_PLANNING_STATE_TRANSITION_REFUSED", "awaiting_intent requires a published decision_request", "state");
   }
-  const clearsControl = i.to === "paused" || i.to === "cancelling" || i.to === "cancelled";
+  // FNXC:CccPlanningAcceptance 2026-10-16-10:46: Every application state writer, including the public generic direct/within APIs, must prove native semantic acceptance before changing the anchor or its audit history.
+  if (i.to === "accepted") {
+    if (!pendingControlAllows(anchor.control_request, i.to)) {
+      refuse("CCC_PLANNING_CONTROL_PENDING", `run ${anchor.run_id} has a pending ${anchor.control_request}; ${from} -> ${i.to} waits`, "state");
+    }
+    if (!await readCccPlanningNativeAcceptanceWithinTransaction(tx, custodyOf(anchor))) {
+      refuse("CCC_PLANNING_FINAL_JUDGMENT_MISSING", "accepted requires the current native proof certificate and its settled semantic evidence", "to");
+    }
+  }
+  const clearsControl = i.to === "paused" || i.to === "cancelling" || i.to === "cancelled"
+    || (anchor.control_request === "resume" && ["building", "importing", "awaiting_execution_authority"].includes(i.to));
   const updatedAt = nextUpdatedAt(anchor.updated_at, i.now);
   const assignments: SQL[] = [
     sql`state = ${i.to}`,
@@ -377,7 +389,8 @@ async function moveRun(tx: DbTransaction, anchor: AnchorRow, i: Readonly<{ to: C
   ];
   const controlPredicate = i.respectControl
     ? sql`AND (control_request IS NULL OR ${i.to}::text IN ('cancelling', 'cancelled')
-           OR (${i.to}::text = 'paused' AND control_request = 'pause'))`
+           OR (${i.to}::text = 'paused' AND control_request = 'pause')
+           OR (${i.to}::text IN ('building', 'importing', 'awaiting_execution_authority') AND control_request = 'resume'))`
     : sql``;
   const updated = await rows(tx, sql`
     UPDATE project.ccc_planning_runs SET ${sql.join(assignments, sql`, `)}
@@ -1501,6 +1514,20 @@ export async function settleCccPlanningResearchFetch(layer: AsyncDataLayer, i: R
 
 // ---------------------------------------------------------------- operator control (D32, D45, D52)
 
+/** FNXC:CccPlanningControl 2026-10-16-09:40: User reasons stay out of audit prose; retain bounded attribution facts. */
+function controlReasonFacts(reason: string | undefined): Row {
+  if (reason !== undefined && (typeof reason !== "string" || reason.trim().length === 0 || Buffer.byteLength(reason) > 4096)) {
+    refuse("CCC_PLANNING_INTERNAL_ERROR", "reason must be 1 to 4096 UTF-8 bytes", "reason");
+  }
+  const text = reason ?? "operator-request";
+  return { reasonDigest: sha256Hex(text), reasonBytes: Buffer.byteLength(text), reasonProvided: reason !== undefined };
+}
+
+function duplicateControl(anchor: AnchorRow, request: "pause" | "cancel" | "resume"): boolean {
+  return (request === "pause" && ((anchor.state === "paused" && anchor.control_request === null) || anchor.control_request === "pause"))
+    || (request === "cancel" && (anchor.state === "cancelling" || anchor.state === "cancelled" || anchor.control_request === "cancel"));
+}
+
 function operatorAgent(actor: string): string {
   return `operator:${actor}`;
 }
@@ -1657,18 +1684,19 @@ Errata E7-L item 1: in admitted only cancel applies (directly); a pause there is
 spec_ready record a pending request.
 */
 export async function requestCccPlanningControl(layer: AsyncDataLayer, i: Readonly<{
-  runId: string; request: "pause" | "cancel" | "resume"; actor: string }>): Promise<Readonly<{ controlSeq: number; appliedDirectly: boolean }>> {
+  runId: string; request: "pause" | "cancel" | "resume"; actor: string; reason?: string }>): Promise<Readonly<{ controlSeq: number; appliedDirectly: boolean; noop?: true }>> {
   const actor = requireActor(i.actor);
+  const reasonFacts = controlReasonFacts(i.reason);
   const request = requireControlRequest(i.request);
   return inTransaction(layer, async (tx) => {
     const located = await locateRun(tx, layer, i.runId);
     if (located.import_id !== null) {
       refuse("CCC_PLANNING_CONTROL_REQUIRES_CAMPAIGN_BRIDGE", `run ${located.run_id} is linked to import ${located.import_id}`);
     }
-    if (TERMINAL_STATES.has(located.state)) refuse("CCC_PLANNING_RUN_TERMINAL", `run ${located.run_id} is ${located.state}`);
     const items = await lockPlanningItems(tx, located);
     const anchor = await lockAnchor(tx, located.project_id, located.run_id);
     if (anchor.import_id !== null) refuse("CCC_PLANNING_CONTROL_REQUIRES_CAMPAIGN_BRIDGE", `run ${anchor.run_id} is linked`);
+    if (duplicateControl(anchor, request)) return { controlSeq: anchor.control_seq, appliedDirectly: anchor.control_request === null, noop: true };
     if (TERMINAL_STATES.has(anchor.state)) refuse("CCC_PLANNING_RUN_TERMINAL", `run ${anchor.run_id} is ${anchor.state}`);
     const plan = planControl(anchor, request);
     const now = await databaseNow(tx);
@@ -1706,7 +1734,7 @@ export async function requestCccPlanningControl(layer: AsyncDataLayer, i: Readon
     }
     await appendEvent(tx, anchor, {
       mutationType: "ccc-planning:control", subject: `control:${controlSeq}`, agentId, timestamp: now,
-      metadata: { schema: "ccc-planning-control/v1", runId: anchor.run_id, controlSeq, request, actor, route: "planning",
+      metadata: { schema: "ccc-planning-control/v1", runId: anchor.run_id, controlSeq, request, actor, ...reasonFacts, route: "planning",
         outcome, fromState: anchor.state, toState: finalState, ...(cancellation ? { cancellation } : {}) },
     });
     return { controlSeq, appliedDirectly: plan.kind !== "pending" };
@@ -1715,21 +1743,19 @@ export async function requestCccPlanningControl(layer: AsyncDataLayer, i: Readon
 
 /*
 FNXC:CccPlanningControl 2026-10-14-14:05:
-D32 and D52: answering the awaited decision is one transaction. control_seq moves first, so the operator_answer artifact
-publishes under the operator fence {runRevision, controlSeq} that trigger 0043 checks against the anchor; the run goes
+J03: answering the awaited decision advances revision once (at most 999) and control_seq in one transaction. The answer
+publishes at the new revision under the operator fence that trigger 0043 checks against the anchor; the run goes
 back to running and the held planning work item to runnable. The actor is recorded in the answer content and the
 decision:answered audit agentId, because the frozen producer type has no actor field.
 FNXC:CccPlanningControl 2026-10-14-17:37:
 Errata E5-L1 item 11: the operator_answer is published through card A1's publisher inside this transaction, so it gets
 A1's validation, task-row lock, input check, savepoint-scoped publisher flag and A1's artifact-published event, instead
 of a second local INSERT and event of another shape.
-FNXC:CccPlanningControl 2026-10-14-18:47:
-Errata E7-L item 11, recorded and not fixed: this locks the planning work items, then the anchor, then (inside A1's
-publisher) the task row, while A1's planning-fence publish takes the task row before the work item. With a running
-planning item while the run awaits intent the two can deadlock; PostgreSQL detects it (40P01) and aborts one of them.
+FNXC:CccPlanningControl 2026-10-16-09:40:
+The task row is locked before planning items and the anchor, matching artifact publication.
 */
 export async function answerCccPlanningDecision(layer: AsyncDataLayer, i: Readonly<{
-  runId: string; decisionId: string; answer: string; actor: string }>): Promise<Readonly<{ controlSeq: number; answerArtifactKey: string }>> {
+  runId: string; decisionId: string; answer: string; actor: string }>): Promise<Readonly<{ controlSeq: number; revision: number; answerArtifactKey: string }>> {
   const actor = requireActor(i.actor);
   if (typeof i.answer !== "string" || i.answer.length === 0) refuse("CCC_PLANNING_INTERNAL_ERROR", "answer must be a non-empty string", "answer");
   if (typeof i.decisionId !== "string" || i.decisionId.length === 0) {
@@ -1738,86 +1764,89 @@ export async function answerCccPlanningDecision(layer: AsyncDataLayer, i: Readon
   return inTransaction(layer, async (tx) => {
     const located = await locateRun(tx, layer, i.runId);
     if (TERMINAL_STATES.has(located.state)) refuse("CCC_PLANNING_RUN_TERMINAL", `run ${located.run_id} is ${located.state}`);
+    // Match the artifact publisher's task -> work item -> anchor lock order.
+    await tx.execute(sql`SELECT id FROM project.tasks WHERE project_id = ${located.project_id}
+      AND id = ${located.planning_task_id} FOR UPDATE`);
     const items = await lockPlanningItems(tx, located);
     const anchor = await lockAnchor(tx, located.project_id, located.run_id);
+    if (anchor.control_request !== null) refuse("CCC_PLANNING_CONTROL_PENDING", "answer waits for the pending operator control", "request");
     if (anchor.state !== "awaiting_intent" || anchor.awaiting_decision_id !== i.decisionId) {
       refuse("CCC_PLANNING_DECISION_NOT_AWAITED", `run ${anchor.run_id} does not await decision ${i.decisionId}`, "decisionId");
     }
     const now = await databaseNow(tx);
     const agentId = operatorAgent(actor);
     const question = (await readQuestions(tx, anchor)).find((candidate) => candidate.decisionId === i.decisionId);
-    const running = await moveRun(tx, anchor, { to: "running", stateCode: null, now, agentId, bumpControlSeq: true });
+    if (!question) refuse("CCC_PLANNING_DECISION_NOT_AWAITED", "the awaited question is not published at the current revision", "decisionId");
+    if (anchor.revision >= 999) refuse("CCC_PLANNING_REVISION_STALE", "answer cannot advance beyond revision 999", "revision");
+    const [advanced] = await rows(tx, sql`UPDATE project.ccc_planning_runs SET revision = revision + 1
+      WHERE project_id = ${anchor.project_id} AND run_id = ${anchor.run_id} AND revision = ${anchor.revision}
+      RETURNING ${ANCHOR_COLUMNS}`);
+    const running = await moveRun(tx, normalizeAnchor(advanced!), { to: "running", stateCode: null, now, agentId, bumpControlSeq: true });
     const controlSeq = running.control_seq;
 
     const contentSchema = "ccc-planning.operator-answer.v1";
     const { key } = await publishCccPlanningArtifactWithinTransaction(tx, anchor.project_id, {
       planningTaskId: anchor.planning_task_id, runId: anchor.run_id,
-      slot: { runRevision: anchor.revision, stageId: "operator", slot: `answer${controlSeq}`, version: 1 },
+      slot: { runRevision: running.revision, stageId: "operator", slot: `answer${controlSeq}`, version: 1 },
       kind: "operator_answer", contentSchema,
       content: { type: "json", value: { schema: contentSchema, decisionId: i.decisionId, actor, answer: i.answer } },
       inputs: question ? [{ artifactKey: question.key, digest: question.digest }] : [],
       producer: { kind: "operator", roleId: "operator", instanceId: `operator:${controlSeq}` },
       policy: { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" },
-      status: "complete", fence: { kind: "operator", runRevision: anchor.revision, controlSeq }, now,
+      status: "complete", fence: { kind: "operator", runRevision: running.revision, controlSeq }, now,
     });
     await requeueHeld(tx, running, items, now);
 
     await appendEvent(tx, anchor, {
       mutationType: "ccc-planning:decision:answered", subject: i.decisionId, agentId, timestamp: now,
       metadata: { schema: "ccc-planning-decision/v1", runId: anchor.run_id, decisionId: i.decisionId, controlSeq, actor,
-        answerArtifactKey: key },
+        answerArtifactKey: key, fromRevision: anchor.revision, revision: running.revision },
     });
-    return { controlSeq, answerArtifactKey: key };
+    return { controlSeq, revision: running.revision, answerArtifactKey: key };
   });
 }
 
 /*
 FNXC:CccPlanningControl 2026-10-14-14:05:
-D32 after the link, verify-v2 item 36 and errata E2-3/E3-1: pause and resume in importing or building are an I4 must-do
-and write nothing (COMMAND_NOT_SUPPORTED). Cancel stores control_request = 'cancel' in every linked non-terminal state
-that has an allowed ->cancelling pair, which stops review spend (trigger) and linked writer reservations (BF) at once;
-a state without that pair refuses with STATE_TRANSITION_REFUSED. Other requests are recorded for the campaign bridge.
+J03 (2026-10-16) supersedes the I2 refusal: all linked controls become durable pending requests before native application.
+The pending row fences new calls immediately; only the owning engine may acknowledge a completed pause after process closure
+and native workflow holding. Duplicate pause/cancel returns the existing sequence without another write.
 */
 export async function recordCccPlanningBuildControl(layer: AsyncDataLayer, i: Readonly<{
-  runId: string; request: "pause" | "cancel" | "resume"; actor: string }>): Promise<Readonly<{ controlSeq: number }>> {
+  runId: string; request: "pause" | "cancel" | "resume"; actor: string; reason?: string }>): Promise<Readonly<{ controlSeq: number; noop?: true }>> {
   const actor = requireActor(i.actor);
   const request = requireControlRequest(i.request);
+  const reasonFacts = controlReasonFacts(i.reason);
   return inTransaction(layer, async (tx) => {
     const located = await locateRun(tx, layer, i.runId);
     if (located.import_id === null) {
       refuse("CCC_PLANNING_INTERNAL_ERROR", `run ${located.run_id} is not linked; use planning control`, "runId");
     }
-    if (TERMINAL_STATES.has(located.state)) refuse("CCC_PLANNING_RUN_TERMINAL", `run ${located.run_id} is ${located.state}`);
     const anchor = await lockAnchor(tx, located.project_id, located.run_id);
+    if (duplicateControl(anchor, request)) return { controlSeq: anchor.control_seq, noop: true };
     if (TERMINAL_STATES.has(anchor.state)) refuse("CCC_PLANNING_RUN_TERMINAL", `run ${anchor.run_id} is ${anchor.state}`);
-    if (request !== "cancel" && (anchor.state === "importing" || anchor.state === "building")) {
-      refuse("CCC_PLANNING_COMMAND_NOT_SUPPORTED", `${request} is not supported while ${anchor.state}`, "request");
+    if (anchor.control_request === "cancel" || (anchor.control_request !== null && request !== "cancel")) {
+      refuse("CCC_PLANNING_CONTROL_PENDING", `run ${anchor.run_id} already has a pending ${anchor.control_request}`, "request");
     }
-    if (request === "cancel") {
-      if (anchor.state === "cancelling" || !cccPlanningTransitionAllowed(anchor.state, "cancelling")) {
-        refuse("CCC_PLANNING_STATE_TRANSITION_REFUSED", `cancel in ${anchor.state} has no ->cancelling transition`, "request");
-      }
-      if (anchor.control_request === "cancel") {
-        // Errata E5-L1 item 13 keeps this: a second cancel while one is pending is CONTROL_PENDING and writes nothing.
-        refuse("CCC_PLANNING_CONTROL_PENDING", `run ${anchor.run_id} already has a pending cancel`, "request");
-      }
+    if (request === "cancel" && !cccPlanningTransitionAllowed(anchor.state, "cancelling")) {
+      refuse("CCC_PLANNING_STATE_TRANSITION_REFUSED", `cancel in ${anchor.state} has no ->cancelling transition`, "request");
+    }
+    if (request === "pause" && !["importing", "awaiting_execution_authority", "building"].includes(anchor.state)) {
+      refuse("CCC_PLANNING_STATE_TRANSITION_REFUSED", `pause in ${anchor.state} is not an active linked build`, "request");
+    }
+    if (request === "resume" && anchor.state !== "paused") {
+      refuse("CCC_PLANNING_STATE_TRANSITION_REFUSED", `resume in ${anchor.state} requires a paused linked build`, "request");
     }
     const now = await databaseNow(tx);
     const controlSeq = anchor.control_seq + 1;
-    const assignments: SQL[] = [
-      sql`control_seq = ${controlSeq}`,
-      sql`updated_at = ${nextUpdatedAt(anchor.updated_at, now)}`,
-      ...(request === "cancel"
-        ? [sql`control_request = 'cancel'`, sql`control_revision = revision`, sql`control_requested_at = ${now}`]
-        : []),
-    ];
     await tx.execute(sql`
-      UPDATE project.ccc_planning_runs SET ${sql.join(assignments, sql`, `)}
+      UPDATE project.ccc_planning_runs SET control_seq = ${controlSeq}, control_request = ${request},
+        control_revision = revision, control_requested_at = ${now}, updated_at = ${nextUpdatedAt(anchor.updated_at, now)}
        WHERE project_id = ${anchor.project_id} AND run_id = ${anchor.run_id} AND control_seq = ${anchor.control_seq}
     `);
     await appendEvent(tx, anchor, {
       mutationType: "ccc-planning:control", subject: `control:${controlSeq}`, agentId: operatorAgent(actor), timestamp: now,
-      metadata: { schema: "ccc-planning-control/v1", runId: anchor.run_id, controlSeq, request, actor, route: "campaign-bridge",
+      metadata: { schema: "ccc-planning-control/v1", runId: anchor.run_id, controlSeq, request, actor, ...reasonFacts, route: "campaign-bridge",
         outcome: "pending", fromState: anchor.state, toState: anchor.state },
     });
     return { controlSeq };

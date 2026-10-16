@@ -1,0 +1,77 @@
+{
+  "schema": "ccc-fusion.implementation-recovery-evidence.v1",
+  "createdAt": "2026-10-16T17:29:40.288Z",
+  "candidate": "b590d14948bad87da7dba510f1d872b50d8ecd25 plus uncommitted integration",
+  "ownedPostgres": {
+    "pid": 91996,
+    "dataDir": "/private/tmp/ccc-planning-implementation-pg-tIfHOz/pg",
+    "port": 64471,
+    "listener": "127.0.0.1",
+    "settingsProbe": "data_directory and port matched"
+  },
+  "sharedPostgresCleanup": "UNVERIFIED",
+  "liveSpec": "NOT RUN",
+  "liveBuild": "NOT RUN",
+  "files": [
+    {
+      "source": "/tmp/ccc-fusion-pg-target-safety-red-20261016.log",
+      "name": "pg-guard-original-red.log",
+      "bytes": 11481,
+      "sha256": "c24d3ac87135208fb1ede71a5b0a8b203302b3061775af7d55887d192a998883"
+    },
+    {
+      "source": "/tmp/ccc-fusion-pg-target-safety-review-red-complete-20261016.log",
+      "name": "pg-guard-routing-red.log",
+      "bytes": 8438,
+      "sha256": "354154b164abff52ac5e6e343a07e62207411fd67c0b1ecd2f7ea65e1f59fbfb"
+    },
+    {
+      "source": "/tmp/ccc-fusion-pg-target-safety-review-final-green-20261016.log",
+      "name": "pg-guard-59-green.log",
+      "bytes": 385,
+      "sha256": "023aa03306133bf9f9748bca5d49052c2be928b0217dff04a573103169686fef"
+    },
+    {
+      "source": "/tmp/ccc-pg-publisher-red.log",
+      "name": "pg-publisher-red.log",
+      "bytes": 1466,
+      "sha256": "c9617c298649b3fe99ad28d12c34651fa2dc307cadbac3118160ecef35d448b0"
+    },
+    {
+      "source": "/tmp/ccc-pg-publisher-green.log",
+      "name": "pg-publisher-green.log",
+      "bytes": 404,
+      "sha256": "a2c9e459ed27a84a5fe416900a391822d4c20b0808e67576e102624b61966089"
+    },
+    {
+      "source": "/tmp/ccc-profile-actual-tsup-clean-red.log",
+      "name": "packaging-real-tsup-red.log",
+      "bytes": 1459,
+      "sha256": "cdfb5c48e741dfbc2d7f5a25793bcc650661a6165f252d2d6095622461727e1a"
+    },
+    {
+      "source": "/tmp/ccc-profile-actual-tsup-green.log",
+      "name": "packaging-real-tsup-green.log",
+      "bytes": 274,
+      "sha256": "57b64b694f70fc87d40276a1560d53d48404fd45d7df3599f9ea1efc5c99a4a2"
+    },
+    {
+      "source": "/tmp/ccc-approval-park-pause-red.log",
+      "name": "approval-park-red.log",
+      "bytes": 3081,
+      "sha256": "d6a9008ee2a28e583ef4b4c3f3fb396b893f3f3f5917764c208df0c07182d1f1"
+    },
+    {
+      "source": "/tmp/ccc-approval-park-pause-green.log",
+      "name": "approval-park-green.log",
+      "bytes": 306,
+      "sha256": "8ac50f69a377db67e76c11689e80dd4c06151c0f77fd7d20d549b1653d6ad76f"
+    },
+    {
+      "source": "/tmp/ccc-j03-approval-park-pg.log",
+      "name": "approval-park-postgres-green.log",
+      "bytes": 284,
+      "sha256": "83a998762b5e326de485f0e2bbd62454d056d0d898eee47b03b61a85aca31b89"
+    }
+  ]
+}

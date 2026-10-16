@@ -32,6 +32,7 @@ import { ensureWorkflowCompletionSummary } from "./workflow-completion-summary.j
 import { isImportedCccCampaignWorkItem } from "./ccc-campaign-routing.js";
 import { CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED_REASON } from "./ccc-campaign-product-control.js";
 import { CCC_RETRY_CLASSIFICATION_CONTEXT_KEY } from "./workflow-graph-executor.js";
+import { PermanentError } from "./engine-errors.js";
 
 /** W3 repair 1: the code a startable planning run fails with when the host concludes a failure that is not a hold. */
 const CCC_PLANNING_INTERNAL_ERROR_CODE = "CCC_PLANNING_INTERNAL_ERROR";
@@ -93,6 +94,18 @@ type CampaignCompletion =
   | { runtime: WorkflowTaskRuntimeResult }
   | { error: unknown };
 
+const ownedBuildStops = new WeakMap<object, Map<string, (request: "pause" | "cancel") => Promise<void>>>();
+
+/** FNXC:CccPlanningBuildControl 2026-10-16-09:37: The serving store alone owns abort and settlement of its leased graph. A pause preserves the attempt and its effect identities. */
+export async function stopOwnedCccPlanningBuild(store: object, input: Readonly<{ workItemId: string; request: "pause" | "cancel" }>): Promise<boolean> {
+  const stop = ownedBuildStops.get(store)?.get(input.workItemId);
+  if (!stop) return false;
+  await stop(input.request);
+  return true;
+}
+
+const CCC_BUILD_PAUSED = "ccc-operator:campaign-paused";
+
 export async function processDueWorkflowWorkItem(
   store: WorkflowWorkProcessorStore,
   runtime: WorkflowTaskRuntime,
@@ -136,8 +149,10 @@ export async function processDueWorkflowWorkItem(
   let unregisterTaskMoveDisposer: (() => void) | undefined;
   let campaignCompletionError: unknown;
   let userCancellationRequested = false;
+  let operatorPauseRequested = false;
   const requestUserCancellation = () => {
     userCancellationRequested = true;
+    operatorPauseRequested = false;
     if (!abortController.signal.aborted) abortController.abort(new Error("workflow-user-cancelled"));
   };
   const observeUserPausedTask = async () => {
@@ -148,6 +163,23 @@ export async function processDueWorkflowWorkItem(
     if (unregisterTaskMoveDisposer) return;
     campaignCompletion = new Promise<CampaignCompletion>((resolve) => {
       resolveCampaignCompletion = resolve;
+    });
+    const stops = ownedBuildStops.get(store) ?? new Map();
+    ownedBuildStops.set(store, stops);
+    stops.set(dispatch.workItem.id, async (request: "pause" | "cancel") => {
+      if (request === "cancel") requestUserCancellation();
+      else if (!userCancellationRequested) {
+        operatorPauseRequested = true;
+        if (!abortController.signal.aborted) abortController.abort(new Error(CCC_BUILD_PAUSED));
+      }
+      const completion = await campaignCompletion!;
+      if ("error" in completion) throw completion.error;
+      const item = await store.getWorkflowWorkItem?.(dispatch.workItem.id);
+      const paused = request === "pause" && !userCancellationRequested;
+      if (!item || item.leaseOwner != null || item.leaseExpiresAt != null
+        || (paused ? item.state !== "held" || item.blockedReason !== CCC_BUILD_PAUSED : item.state !== "cancelled")) {
+        throw new Error("CCC_PLANNING_CONTROL_PENDING: owned build settlement is not durable");
+      }
     });
     /*
     FNXC:CCCHardCancellation 2026-07-27-02:00: any claimed workflow item
@@ -195,13 +227,13 @@ export async function processDueWorkflowWorkItem(
     const importedCampaignWorkItem = isImportedCccCampaignWorkItem(dispatch.workItem);
     const campaignRequired = custody === "campaign" || importedCampaignWorkItem;
     if (userCancellationRequested) {
-      runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics);
+      runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics, operatorPauseRequested);
       return claimedProcessorResult(dispatch.workItem, runtimeResult, diagnostics);
     }
     if (campaignRequired) {
       await observeUserPausedTask();
       if (userCancellationRequested) {
-        runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics);
+        runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics, operatorPauseRequested);
         return claimedProcessorResult(dispatch.workItem, runtimeResult, diagnostics);
       }
     }
@@ -213,7 +245,7 @@ export async function processDueWorkflowWorkItem(
       ? await awaitPreRuntimeRead(Promise.resolve(getCampaignContext.call(store, dispatch.taskId)), abortController.signal)
       : null;
     if (userCancellationRequested) {
-      runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics);
+      runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics, operatorPauseRequested);
       return claimedProcessorResult(dispatch.workItem, runtimeResult, diagnostics);
     }
     if (campaignRequired && !campaignContext) {
@@ -225,7 +257,7 @@ export async function processDueWorkflowWorkItem(
       if (!campaignRequired) {
         await observeUserPausedTask();
         if (userCancellationRequested) {
-          runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics);
+          runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics, operatorPauseRequested);
           return claimedProcessorResult(dispatch.workItem, runtimeResult, diagnostics);
         }
       }
@@ -241,14 +273,14 @@ export async function processDueWorkflowWorkItem(
       }
       registerCampaignTaskMoveDisposer();
       if (abortController.signal.aborted) {
-        runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(userCancellationRequested), abortController.signal, campaignContext, diagnostics);
+        runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(userCancellationRequested), abortController.signal, campaignContext, diagnostics, operatorPauseRequested);
         return claimedProcessorResult(dispatch.workItem, runtimeResult, diagnostics);
       }
       if (typeof store.renewWorkflowWorkItemLease !== "function") {
         throw new Error("workflow campaign processor requires renewWorkflowWorkItemLease");
       }
       workflowLeaseRenewInterval = startWorkflowLeaseRenewal(store, dispatch.workItem, opts, abortController);
-      runtimeResult = await runCampaignWorkflowWorkItem(store, runtime, settings, opts, dispatch.workItem, abortController.signal, () => userCancellationRequested, campaignContext, diagnostics);
+      runtimeResult = await runCampaignWorkflowWorkItem(store, runtime, settings, opts, dispatch.workItem, abortController.signal, () => userCancellationRequested, campaignContext, diagnostics, () => operatorPauseRequested);
     } else {
       unregisterTaskMoveDisposer?.();
       unregisterTaskMoveDisposer = undefined;
@@ -270,9 +302,9 @@ export async function processDueWorkflowWorkItem(
       campaignCompletionError = err.cause instanceof Error ? err.cause : err;
       throw campaignCompletionError;
     }
-    if (userCancellationRequested) {
+    if (userCancellationRequested || operatorPauseRequested) {
       try {
-        runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(true), abortController.signal, campaignContext, diagnostics);
+        runtimeResult = await transitionCampaignTerminal(store, opts, dispatch.workItem, abortedCampaignRuntimeResult(userCancellationRequested), abortController.signal, campaignContext, diagnostics, operatorPauseRequested);
         return claimedProcessorResult(dispatch.workItem, runtimeResult, diagnostics);
       } catch (terminalPersistenceError) {
         campaignCompletionError = new AggregateError(
@@ -326,6 +358,7 @@ export async function processDueWorkflowWorkItem(
     if (renewInterval) clearInterval(renewInterval);
     if (workflowLeaseRenewInterval) clearInterval(workflowLeaseRenewInterval);
     unregisterTaskMoveDisposer?.();
+    ownedBuildStops.get(store)?.delete(dispatch.workItem.id);
     resolveCampaignCompletion?.(campaignCompletionError === undefined
       ? { runtime: runtimeResult! }
       : { error: campaignCompletionError });
@@ -719,6 +752,7 @@ async function runCampaignWorkflowWorkItem(
   userCancellationRequested: () => boolean,
   campaignContext: unknown | null,
   diagnostics: string[],
+  operatorPauseRequested: () => boolean = () => false,
 ): Promise<WorkflowTaskRuntimeResult> {
   if (!store.getTask) {
     throw new Error("workflow campaign processor requires getTask");
@@ -736,6 +770,7 @@ async function runCampaignWorkflowWorkItem(
       signal,
       campaignContext,
       diagnostics,
+      operatorPauseRequested(),
     );
   }
   let runtimeResult: WorkflowTaskRuntimeResult;
@@ -753,11 +788,15 @@ async function runCampaignWorkflowWorkItem(
       deferCompletionSummary: true,
     });
   } catch (err) {
+    if (err instanceof PermanentError && err.code === "CCC_PLANNING_WRITER_CLOSURE_UNCONFIRMED") {
+      return await transitionCampaignTerminal(store, opts, workItem, { disposition: "manual-required", outcome: "failure", visitedNodeIds: [],
+        context: { [CCC_RETRY_CLASSIFICATION_CONTEXT_KEY]: `ccc-permanent:${err.code}` }, reason: err.message }, signal, campaignContext, diagnostics);
+    }
     if (!signal.aborted) throw err;
-    return await transitionCampaignTerminal(store, opts, workItem, abortedCampaignRuntimeResult(userCancellationRequested()), signal, campaignContext, diagnostics);
+    return await transitionCampaignTerminal(store, opts, workItem, abortedCampaignRuntimeResult(userCancellationRequested()), signal, campaignContext, diagnostics, operatorPauseRequested());
   }
   if (signal.aborted) {
-    return await transitionCampaignTerminal(store, opts, workItem, abortedCampaignRuntimeResult(userCancellationRequested(), runtimeResult), signal, campaignContext, diagnostics);
+    return await transitionCampaignTerminal(store, opts, workItem, abortedCampaignRuntimeResult(userCancellationRequested(), runtimeResult), signal, campaignContext, diagnostics, operatorPauseRequested());
   }
 
   return await transitionCampaignTerminal(store, opts, workItem, runtimeResult, signal, campaignContext, diagnostics);
@@ -767,6 +806,7 @@ function abortedCampaignRuntimeResult(
   userCancellationRequested: boolean,
   runtimeResult?: WorkflowTaskRuntimeResult,
 ): WorkflowTaskRuntimeResult {
+  if (runtimeResult && writerClosureUnconfirmed(runtimeResult)) return runtimeResult;
   return {
     disposition: userCancellationRequested ? "cancelled" : "failed",
     outcome: "failure",
@@ -774,6 +814,10 @@ function abortedCampaignRuntimeResult(
     context: runtimeResult?.context ?? {},
     reason: userCancellationRequested ? "workflow-user-cancelled" : "workflow-aborted",
   };
+}
+
+function writerClosureUnconfirmed(result: WorkflowTaskRuntimeResult): boolean {
+  return result.context[CCC_RETRY_CLASSIFICATION_CONTEXT_KEY] === "ccc-permanent:CCC_PLANNING_WRITER_CLOSURE_UNCONFIRMED";
 }
 
 async function transitionCampaignTerminal(
@@ -784,8 +828,11 @@ async function transitionCampaignTerminal(
   signal: AbortSignal,
   campaignContext: unknown | null,
   diagnostics: string[],
+  operatorPauseRequested = false,
 ): Promise<WorkflowTaskRuntimeResult> {
-  const terminalState: WorkflowWorkItemState = runtimeResult.disposition === "completed"
+  // A pause cannot make uncertain process custody resumable. Its owner fails acknowledgement until the permanent hold is resolved.
+  operatorPauseRequested = operatorPauseRequested && !writerClosureUnconfirmed(runtimeResult);
+  const terminalState: WorkflowWorkItemState = operatorPauseRequested ? "held" : runtimeResult.disposition === "completed"
     ? "succeeded"
     : runtimeResult.disposition === "manual-required"
       ? "manual-required"
@@ -801,8 +848,8 @@ async function transitionCampaignTerminal(
       attempt: workItem.attempt,
       leaseOwner: null,
       leaseExpiresAt: null,
-      lastError: runtimeResult.reason ?? null,
-      blockedReason: terminalState === "manual-required"
+      lastError: operatorPauseRequested ? null : runtimeResult.reason ?? null,
+      blockedReason: operatorPauseRequested ? CCC_BUILD_PAUSED : terminalState === "manual-required"
         ? typeof runtimeResult.context[CCC_RETRY_CLASSIFICATION_CONTEXT_KEY] === "string"
           ? runtimeResult.context[CCC_RETRY_CLASSIFICATION_CONTEXT_KEY] as string
           : runtimeResult.reason ?? "manual-required"
@@ -829,6 +876,8 @@ async function transitionCampaignTerminal(
     }
     throw new WorkflowCampaignTerminalTransitionError(err);
   }
+
+  if (operatorPauseRequested) return { ...runtimeResult, disposition: "manual-required", reason: CCC_BUILD_PAUSED };
 
   await closeClaimedSealedAuthorizationAfterTerminal(
     store,

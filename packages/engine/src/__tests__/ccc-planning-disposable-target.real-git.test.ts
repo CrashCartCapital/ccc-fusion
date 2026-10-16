@@ -561,6 +561,30 @@ describe("ccc planning disposable target builder", () => {
 });
 
 describe("assertCccPlanningOwnedDisposableTarget", () => {
+  it("admits installed registration metadata without changing B0 and still refuses untracked application files", async () => {
+    const c = await control("registration");
+    expect(await run(inputOf(c))).toEqual(ADMITTED);
+    await mkdir(join(c.repo, ".fusion", "memory"), { recursive: true });
+    await writeFile(join(c.repo, ".fusion", "project.json"), `${JSON.stringify({ id: "proj_0123456789abcdef", createdAt: "2026-10-16T00:00:00.000Z" })}\n`);
+    await writeFile(join(c.repo, ".fusion", "memory", "MEMORY.md"), "# Project memory\n");
+
+    expect(await run(inputOf(c))).toEqual(ADMITTED);
+    expect(await git(c.repo, "status", "--porcelain", "-uall")).toBe("");
+    expect(await git(c.repo, "rev-parse", "HEAD")).toBe(c.report.baseCommit);
+    expect(await git(c.repo, "rev-parse", "HEAD^{tree}")).toBe(c.report.baseTree);
+    expect((await git(c.repo, "ls-tree", "-r", "--name-only", "HEAD")).split("\n").sort()).toEqual([".gitignore", "README.md", "Taskfile.yml", "package.json"]);
+    expect(await readFile(join(c.repo, ".gitignore"), "utf8")).toBe("node_modules/\n");
+
+    for (const directory of ["src", "test"]) {
+      await mkdir(join(c.repo, directory));
+      await writeFile(join(c.repo, directory, "untracked.mjs"), "export {};\n");
+      expect(await git(c.repo, "status", "--porcelain", "-uall")).toContain(`?? ${directory}/untracked.mjs`);
+      expect(await run(inputOf(c))).toEqual(refusal(CHECKS.cleanWorktree));
+      await rm(join(c.repo, directory, "untracked.mjs"));
+      expect(await run(inputOf(c))).toEqual(ADMITTED);
+    }
+  });
+
   it("admits the owned control repository and runs the git checks in order, each in the right directory", async () => {
     const c = await control("control");
     const calls: Array<{ args: string; cwd: string }> = [];

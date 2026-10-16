@@ -1,0 +1,11 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+··········
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  10:55:37
+   Duration  42.19s (transform 2.18s, setup 50ms, import 3.57s, tests 38.43s, environment 0ms)
+
+JSON report written to /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/.archive/custody-20261016/phase2-terminal-pause-proof/green-engine.json

@@ -81,7 +81,9 @@ vi.mock("@earendil-works/pi-coding-agent", () => ({
   discoverAndLoadExtensions: vi.fn().mockResolvedValue({ errors: [], runtime: { pendingProviderRegistrations: [] } }),
   getAgentDir: vi.fn(() => "/test/agent-dir"),
   ModelRuntime: { create: vi.fn() },
-  ModelRegistry: vi.fn().mockImplementation(function () {
+  ModelRegistry: vi.fn().mockImplementation(function (runtime: Record<string, unknown>) {
+    // Keep real sealed registration; injected streams never contact the configured gateway.
+    Object.assign(runtime, BOOTSTRAP.runtime);
     return {
       find: vi.fn((provider: string, id: string) => ({ provider, id, name: id })),
       getAll: vi.fn().mockReturnValue([]),
@@ -98,11 +100,13 @@ vi.mock("../mcp-session-tools.js", () => ({
   buildMcpCapabilityPrompt: vi.fn(() => ""),
 }));
 
-const { PROVIDERS } = vi.hoisted(() => ({
+const { PROVIDERS, BOOTSTRAP } = vi.hoisted(() => ({
+  BOOTSTRAP: { runtime: {} as Record<string, unknown> },
   PROVIDERS: [{
     id: "provider-m3",
     name: "OmniRoute MiniMax M3 Pinned",
     apiType: "openai-compatible",
+    modelSync: "disabled",
     baseUrl: "http://127.0.0.1:8092/v1",
     models: [{ id: "minimax/MiniMax-M3", name: "MiniMax M3" }],
   }] as CustomProvider[],
@@ -403,6 +407,7 @@ async function createPlanningAgent(input: {
     completeSimple: vi.fn(),
   };
   const session = { model: MODEL, prompt: vi.fn(), subscribe: vi.fn(), dispose: vi.fn(), sessionFile: undefined } as unknown as AgentSession;
+  BOOTSTRAP.runtime = modelRuntime;
   vi.mocked(ModelRuntime.create).mockResolvedValueOnce(modelRuntime as any);
   vi.mocked(createAgentSession).mockReset();
   vi.mocked(createAgentSession).mockResolvedValueOnce({ session } as any);

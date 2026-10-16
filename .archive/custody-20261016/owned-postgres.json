@@ -1,0 +1,17 @@
+{
+  "root": "/private/tmp/ccc-planning-implementation-pg-tIfHOz",
+  "dataDir": "/private/tmp/ccc-planning-implementation-pg-tIfHOz/pg",
+  "logPath": "/private/tmp/ccc-planning-implementation-pg-tIfHOz/evidence/pg.log",
+  "port": 64471,
+  "databaseUrl": "postgresql://postgres@127.0.0.1:64471/fusion",
+  "pgBinDir": "/opt/homebrew/opt/postgresql@16/bin",
+  "pid": 91996,
+  "owner": "implementation-2026-10-16",
+  "state": "RUNNING-owned-test-fixture",
+  "stop": {
+    "command": "/opt/homebrew/opt/postgresql@16/bin/pg_ctl -D /private/tmp/ccc-planning-implementation-pg-tIfHOz/pg -m fast -w stop",
+    "exitCode": 0,
+    "output": "waiting for server to shut down.... done; server stopped",
+    "postmasterPidFilePresent": false
+  }
+}

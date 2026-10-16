@@ -35,6 +35,7 @@ export const OFFLINE = Object.freeze([
     ...COMMAND,
     closure: "names",
     expectedNames: Object.freeze([
+      `${PACKET} > refuses answer support sources beyond existing packet bounds before writing`,
       `${PACKET} > renders the admission facts with the labels the implementation-fact binder reads`,
       `${PACKET} > renders the final PRD in the acceptance grammar and keeps the target path, baseline and bounds out of it`,
       `${PACKET} > renders one proof block per verifier proof and one non-goal line per map non-goal`,
@@ -53,6 +54,7 @@ export const OFFLINE = Object.freeze([
       `${AUTHORSHIP} > refuses a proposal hash that differs from the authorship receipt, and accepts the matching one`,
       `${AUTHORSHIP} > refuses sidecar labels the receipt roles do not derive, next to a passing twin`,
       `${PROPOSAL} > is accepted by authorCccPrdPacket and the sidecar carries the derived provenance`,
+      `${PROPOSAL} > attributes clarified quotes to exact answer support bytes and keeps the original packet source unchanged`,
       `${PROPOSAL} > attributes each requirement by source path: request-derived clauses cite the request, annex-derived clauses cite the annex`,
       `${PROPOSAL} > gives every task its own custody paths in its annex evidence and nothing outside the packet`,
       `${PROPOSAL} > gives each proof the verifier closure from the bundle, the task and final phases, and controller placeholders`,

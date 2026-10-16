@@ -5,6 +5,7 @@ import { recordRunAuditEventWithinTransaction, type AsyncDataLayer, type DbTrans
 import * as schema from "../postgres/schema/index.js";
 import { cccPlanningRuns } from "../postgres/schema/ccc-planning.js";
 import { CccPlanningRefusal } from "../ccc-planning/errors.js";
+import { readCccPlanningNativeAcceptanceWithinTransaction, type CccPlanningNativeAcceptanceDocument } from "./ccc-planning-native-acceptance.js";
 import { CCC_PLANNING_AUDIT_STRING_MAX, cccPlanningEventId,
   cccPlanningLinkedWriterTurnKey } from "../ccc-planning/policy.js";
 import type { CccPlanningAuditMutationType, CccPlanningRunCustody, CccPlanningRunState } from "../ccc-planning/types.js";
@@ -133,22 +134,23 @@ async function cancel(tx: DbTransaction, run: CccPlanningRunCustody, complete: b
   return cancelling.state;
 }
 
+function objectJson(text: string): Row | null {
+  try { const value: unknown = JSON.parse(text); return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Row : null; }
+  catch { return null; }
+}
+
+/** FNXC:CccPlanningCertificate 2026-10-16-10:40: Durable accepted state uses the same native semantic proof as the CLI certificate reader. Historical closure evidence never becomes a current review verdict. */
 async function verdicts(tx: DbTransaction, run: CccPlanningRunCustody): Promise<Readonly<{ finalAccepted: boolean; rejected: boolean }>> {
-  const documents = await rows<{ content: string; metadata: { kind: string; outputDigest: string; runId: string; status: string } }>(tx, sql`
-    SELECT content, metadata FROM project.task_documents WHERE project_id = ${run.projectId} AND task_id = ${run.planningTaskId}
-      AND key LIKE ${`cccplan-r${String(run.revision).padStart(3, "0")}-%`}
-      AND metadata->>'kind' IN ('task_review', 'final_judgment')
+  const stored = await rows<CccPlanningNativeAcceptanceDocument>(tx, sql`
+    SELECT key, content, metadata FROM project.task_documents WHERE project_id = ${run.projectId} AND task_id = ${run.planningTaskId}
+      AND key LIKE 'cccplan-%'
   `);
-  let finalAccepted = false;
-  let rejected = false;
-  for (const document of documents) {
-    if (document.metadata.runId !== run.runId || document.metadata.status !== "complete"
-      || createHash("sha256").update(document.content).digest("hex") !== document.metadata.outputDigest) continue;
-    const content = JSON.parse(document.content) as { verdict?: unknown };
-    if (document.metadata.kind === "final_judgment" && content.verdict === "accept") finalAccepted = true;
-    if (content.verdict === "reject") rejected = true;
-  }
-  return { finalAccepted, rejected };
+  const current = stored.filter((d) => d.metadata.runId === run.runId && d.metadata.runRevision === run.revision
+    && d.metadata.status === "complete" && createHash("sha256").update(d.content).digest("hex") === d.metadata.outputDigest);
+  return {
+    finalAccepted: await readCccPlanningNativeAcceptanceWithinTransaction(tx, run, stored) !== null,
+    rejected: current.some((d) => ["task_review", "final_judgment"].includes(d.metadata.kind) && objectJson(d.content)?.verdict === "reject"),
+  };
 }
 
 async function latestRefusal(tx: DbTransaction, run: CccPlanningRunCustody): Promise<string | null> {
@@ -183,14 +185,44 @@ async function mapOutcome(tx: DbTransaction, run: CccPlanningRunCustody, i: Outc
     && (run.state === "importing" || run.state === "awaiting_execution_authority")
     && i.workItem.blockedReason === LIVE_EXECUTION_APPROVAL_REQUIRED_REASON;
   if (i.toState === "held" && i.workItem.blockedReason === PAUSED_REASON) target = "paused";
-  else if (i.fromState === "held" && i.toState === "runnable" && i.before.blockedReason === PAUSED_REASON) target = "building";
+  else if (i.fromState === "held" && i.toState === "runnable" && i.before.blockedReason === PAUSED_REASON) {
+    // FNXC:CccPlanningControl 2026-10-16-09:40: Resuming cannot grant authority that the prebuild pause did not have.
+    const [pause] = await rows<{ metadata: Row }>(tx, sql`SELECT metadata FROM project.run_audit_events
+      WHERE project_id = ${run.projectId} AND run_id = ${run.runId} AND mutation_type = 'ccc-planning:control'
+        AND metadata->>'request' = 'pause' AND target LIKE 'control:%'
+      ORDER BY (metadata->>'controlSeq')::integer DESC LIMIT 1`);
+    const previous = pause?.metadata.fromState;
+    target = previous === "importing" || previous === "awaiting_execution_authority" ? previous : "building";
+    if (target === "awaiting_execution_authority") code = "CCC_PLANNING_AWAITING_EXECUTION_AUTHORITY";
+  }
   else if (i.toState === "cancelled" && (i.workItem.lastError?.startsWith(CCC_CAMPAIGN_OPERATOR_STOPPED_PREFIX)
     || (i.fromState === "running" && i.workItem.lastError === "workflow-user-cancelled"))) {
     return { kind: "mapped", runState: await cancel(tx, run, true) };
   } else if (i.toState === "succeeded") {
     const [incomplete] = await rows(tx, sql`SELECT 1 FROM project.workflow_work_items
-      WHERE project_id = ${run.projectId} AND run_id = ${`ccc-prd:${run.importId}`} AND state <> 'succeeded' LIMIT 1`);
+      WHERE project_id = ${run.projectId} AND run_id = ${`ccc-prd:${run.importId}`}
+        AND (state <> 'succeeded' OR lease_owner IS NOT NULL OR lease_expires_at IS NOT NULL) LIMIT 1`);
     if (incomplete) return { kind: "mapped", runState: run.state };
+    const [control] = await rows<{ control_request: string | null }>(tx, sql`SELECT control_request
+      FROM project.ccc_planning_runs WHERE project_id = ${run.projectId} AND run_id = ${run.runId}`);
+    // FNXC:CccPlanningControl 2026-10-16-11:00: A terminal workflow never becomes runnable for pause/resume. Park the
+    // anchor atomically; explicit resume clears its fence through building before the unchanged native acceptance gate.
+    if (control?.control_request === "cancel") return { kind: "mapped", runState: await cancel(tx, run, true) };
+    if (control?.control_request === "pause") {
+      const [planningOpen] = await rows(tx, sql`SELECT 1 WHERE EXISTS (SELECT 1 FROM project.workflow_work_items
+        WHERE project_id = ${run.projectId} AND run_id = ${run.runId} AND state = 'running'
+          AND lease_expires_at::timestamptz > clock_timestamp()) OR EXISTS (SELECT 1 FROM project.run_audit_events d
+        WHERE d.project_id = ${run.projectId} AND d.run_id = ${run.runId}
+          AND d.mutation_type IN ('ccc-planning:call:reserved', 'ccc-planning:call:dispatched')
+          AND NOT EXISTS (SELECT 1 FROM project.run_audit_events t WHERE t.project_id = d.project_id AND t.run_id = d.run_id
+            AND t.mutation_type = 'ccc-planning:call:terminal' AND t.metadata->>'attemptKey' = d.metadata->>'attemptKey'))`);
+      if (planningOpen || await hasUnsettledLinkedCall(tx, run, true)) return { kind: "mapped", runState: run.state };
+      return { kind: "mapped", runState: (await move(tx, run, "paused", null)).state };
+    }
+    if (run.state === "paused") {
+      if (control?.control_request !== "resume") return { kind: "mapped", runState: run.state };
+      run = await move(tx, run, "building", null);
+    }
     const evidence = await verdicts(tx, run);
     target = evidence.finalAccepted ? "accepted" : "failed";
     code = evidence.finalAccepted ? null : "CCC_PLANNING_FINAL_JUDGMENT_MISSING";

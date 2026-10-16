@@ -1,0 +1,35 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+··········x···············
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-planning-prompts.test.ts > ccc planning role prompts > embeds content examples that pass the core schema validators, and the validators refuse a corrupted copy
+AssertionError: expected 6 to be 7 // Object.is equality
+
+- Expected
++ Received
+
+- 7
++ 6
+
+ ❯ src/__tests__/ccc-planning-prompts.test.ts:389:29
+    387|   it("embeds content examples that pass the core schema validators, an…
+    388|     const examples = Object.entries(CCC_PLANNING_PROMPT_CONTENT_EXAMPL…
+    389|     expect(examples.length).toBe(7);
+       |                             ^
+    390|     const owners: Readonly<Record<string, CccPlanningRoleId>> = {
+    391|       [CCC_PLANNING_CONTENT_SCHEMAS.acceptanceCases]: "intent-assessor…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  09:28:12
+   Duration  1.84s (transform 1.21s, setup 45ms, import 1.65s, tests 54ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project=engine-default src/__tests__/ccc-planning-prompts.test.ts --silent=passed-only --reporter=dot

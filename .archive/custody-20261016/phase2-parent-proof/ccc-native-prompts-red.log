@@ -1,0 +1,42 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+xx
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-planning-native-prompts.test.ts > native planning prompt packets > renders planner with only explicit sealed input references and the approved writer route
+Error: native prompt packet is not implemented
+ ❯ nativeCccPlanningPromptPacket src/ccc-planning/native-prompts.ts:7:9
+      5| export function nativeCccPlanningPromptPacket(_open: CccPlanningStageO…
+      6|   _receipt: CccPlanningLiveAuthorityReceiptV1): CccPlanningPromptPacke…
+      7|   throw new Error("native prompt packet is not implemented");
+       |         ^
+      8| }
+      9|
+ ❯ src/__tests__/ccc-planning-native-prompts.test.ts:14:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-planning-native-prompts.test.ts > native planning prompt packets > keeps the initial request and operator answer visible while refusing an unknown text input
+Error: native prompt packet is not implemented
+ ❯ nativeCccPlanningPromptPacket src/ccc-planning/native-prompts.ts:7:9
+      5| export function nativeCccPlanningPromptPacket(_open: CccPlanningStageO…
+      6|   _receipt: CccPlanningLiveAuthorityReceiptV1): CccPlanningPromptPacke…
+      7|   throw new Error("native prompt packet is not implemented");
+       |         ^
+      8| }
+      9|
+ ❯ src/__tests__/ccc-planning-native-prompts.test.ts:23:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  09:43:16
+   Duration  1.96s (transform 1.30s, setup 47ms, import 1.78s, tests 2ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project=engine-default src/__tests__/ccc-planning-native-prompts.test.ts --silent=passed-only --reporter=dot

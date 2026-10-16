@@ -46,6 +46,10 @@ const ENVELOPE: Omit<CccPlanningArtifactEnvelopeV1, "fence" | "publishedAt" | "i
 };
 
 describe("artifact keys", () => {
+  it("admits the immutable J04 proof certificate only at G8", () => {
+    expect(CCC_PLANNING_STAGE_KINDS.g8).toContain("proof_certificate");
+    expect(CCC_PLANNING_STAGE_KINDS.g7).not.toContain("proof_certificate");
+  });
   it("decodes a hyphenated stage from the right", () => {
     expect(decodeCccPlanningArtifactKey("cccplan-r001-design-review-a-v01"))
       .toEqual({ runRevision: 1, stageId: "design-review", slot: "a", version: 1 });
@@ -109,14 +113,14 @@ describe("stage kinds", () => {
       spec: ["requirement_map", "final_prd", "technical_annex", "decision_record", "model_receipt"],
       plan: ["task_plan", "routing_plan", "model_receipt"],
       verifier: ["verifier_bundle", "verifier_audit", "oracle_observation", "oracle_review", "objection", "model_receipt"],
-      review: ["product_review", "technical_review", "adjudication", "objection", "budget_receipt", "model_receipt"],
+      review: ["product_review", "technical_review", "adjudication", "objection", "budget_receipt", "model_receipt", "source_projection"],
       repair: ["decision_record", "requirement_map", "final_prd", "technical_annex", "task_plan", "routing_plan", "verifier_bundle", "model_receipt"],
       specready: ["spec_ready"],
       import: ["build_transition", "admission_facts", "packet_manifest", "sidecar", "bundle", "execution_plan", "authorship_receipt", "import_intent", "import_receipt", "live_execution_release"],
       operator: ["operator_answer", "build_grant", "budget_amendment"],
       invalidate: ["invalidation"],
       g7: ["task_review", "proof_results", "model_receipt"],
-      g8: ["final_judgment", "proof_results", "model_receipt"],
+      g8: ["final_judgment", "proof_results", "model_receipt", "proof_certificate"],
     });
   });
 });

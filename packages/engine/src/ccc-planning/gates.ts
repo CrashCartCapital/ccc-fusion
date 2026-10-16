@@ -24,6 +24,7 @@ import { diagnoseCccPlanningImportShape, diagnoseCccPlanningTaskPlanGraph } from
 import { checkCccPlanningProofCommands, type CccPlanningProofDefinition } from "./proof-command-policy.js";
 import { simulateCccPlanningSchedule, type CccPlanningSchedulePolicy } from "./schedule-simulation.js";
 import { checkCccPlanningSourceFidelity } from "./source-fidelity.js";
+import { cccPlanningPacketSourceEntries, type CccPlanningPacketSources } from "./packet.js";
 
 /*
 FNXC:CccPlanningG4 2026-10-14-18:58:
@@ -39,9 +40,7 @@ export const CCC_PLANNING_G4_SOURCE_PATHS = Object.freeze({
   technicalAnnex: "sources/__fusion__/planning/technical-annex.md",
 } as const);
 
-export type CccPlanningG4Sources = Readonly<{
-  originalRequest: Buffer; admissionFacts: Buffer; finalPrd: Buffer; technicalAnnex: Buffer;
-}>;
+export type CccPlanningG4Sources = CccPlanningPacketSources;
 
 export type CccPlanningG4Input = Readonly<{
   taskPlan: CccPlanningTaskPlanV1;
@@ -217,13 +216,7 @@ export function runCccPlanningG4(i: CccPlanningG4Input): readonly CccPrdDiagnost
   ];
   if (shape.length > 0) return shape;
 
-  const P = CCC_PLANNING_G4_SOURCE_PATHS;
-  const sourceBytes: ReadonlyMap<string, Buffer> = new Map([
-    [P.originalRequest, i.sources.originalRequest],
-    [P.admissionFacts, i.sources.admissionFacts],
-    [P.finalPrd, i.sources.finalPrd],
-    [P.technicalAnnex, i.sources.technicalAnnex],
-  ]);
+  const sourceBytes: ReadonlyMap<string, Buffer> = new Map(cccPlanningPacketSourceEntries(i.sources).map((source) => [source.path, source.bytes] as const));
   const custody: CccPrdDiagnostic[] = [];
   const resolved = resolveProposal(i.proposal, sourceBytes, custody);
   custody.push(...validateTaskCustodyProvenance(i.proposal));
@@ -238,6 +231,7 @@ export function runCccPlanningG4(i: CccPlanningG4Input): readonly CccPrdDiagnost
       acceptanceCases: i.acceptanceCases,
       requirementMap: i.requirementMap,
       annexBytes: i.sources.technicalAnnex,
+      operatorAnswers: i.sources.operatorAnswers,
     }),
     ...simulateCccPlanningSchedule(i.taskPlan, i.policy ?? CCC_PLANNING_BUDGET_POLICY_V1).diagnostics,
     ...checkCccPlanningProofCommands(i.taskPlan, i.verifierBundle, proposalProofs(i.proposal)),

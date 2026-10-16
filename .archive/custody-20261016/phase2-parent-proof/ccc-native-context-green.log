@@ -1,0 +1,10 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+··
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  09:42:10
+   Duration  1.85s (transform 1.26s, setup 42ms, import 1.72s, tests 3ms, environment 0ms)
+

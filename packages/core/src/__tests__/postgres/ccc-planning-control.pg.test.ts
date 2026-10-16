@@ -57,6 +57,7 @@ const LEASE_OWNER = "h1-worker";
 
 const STATE_CODES: Readonly<Record<string, string>> = {
   awaiting_intent: "CCC_PLANNING_AWAITING_INTENT",
+  awaiting_execution_authority: "CCC_PLANNING_AWAITING_EXECUTION_AUTHORITY",
   awaiting_budget: "CCC_PLANNING_AWAITING_BUDGET",
   blocked_prerequisite: "CCC_PLANNING_RUNTIME_NOT_PERMITTED",
   blocked_provider: "CCC_PROVIDER_PIN_DRIFT",
@@ -268,13 +269,13 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
   const TASK_REVIEWER = { stageId: "g7", roleId: "task-reviewer", lineageId: "review:T-1" } as const;
 
   /** A controller-published decision_request in stage intent, under the planning work item's lease. */
-  async function publishQuestion(run: Run): Promise<{ key: string; digest: string; decisionId: string }> {
-    const key = "cccplan-r001-intent-question1-v01";
+  async function publishQuestion(run: Run, revision = 1): Promise<{ key: string; digest: string; decisionId: string }> {
+    const key = `cccplan-r${String(revision).padStart(3, "0")}-intent-question1-v01`;
     const content = JSON.stringify({ schema: "ccc-planning.decision-request.v1", question: "Which flag name?",
       options: ["--version", "-v"], context: [] });
     const digest = sha(content);
     const metadata = {
-      schema: "ccc-planning.artifact-envelope.v1", artifactKey: key, runId: run.runId, runRevision: 1, stageId: "intent",
+      schema: "ccc-planning.artifact-envelope.v1", artifactKey: key, runId: run.runId, runRevision: revision, stageId: "intent",
       slot: "question1", version: 1, kind: "decision_request", contentType: "application/json",
       contentSchema: "ccc-planning.decision-request.v1", inputs: [],
       producer: { kind: "controller", roleId: "controller", instanceId: "controller:1" },
@@ -292,7 +293,7 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
                 'ccc-planning:controller', ${JSON.stringify(metadata)}::jsonb, ${NOW}, ${NOW})
       `);
     });
-    return { key, digest, decisionId: cccPlanningDecisionId({ revision: 1, questionDigest: digest }) };
+    return { key, digest, decisionId: cccPlanningDecisionId({ revision, questionDigest: digest }) };
   }
 
   /** running -> awaiting_intent exactly as H1 leaves it: decision id set, work item held. */
@@ -311,7 +312,7 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
 
   async function anchor(run: Pick<Run, "runId" | "projectId">): Promise<Row> {
     const rows = (await db.execute(sql`
-      SELECT state, state_code, control_seq, control_request, control_revision, awaiting_decision_id, review_proof_spent
+      SELECT revision, state, state_code, control_seq, control_request, control_revision, awaiting_decision_id, review_proof_spent
         FROM project.ccc_planning_runs WHERE project_id = ${run.projectId} AND run_id = ${run.runId}
     `)) as unknown as Row[];
     expect(rows).toHaveLength(1);
@@ -384,8 +385,8 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
     const answered = await answerCccPlanningDecision(layer, {
       runId: run.runId, decisionId: run.decisionId, answer: "--version", actor: "ryan",
     });
-    expect(answered).toEqual({ controlSeq: 1, answerArtifactKey: "cccplan-r001-operator-answer1-v01" });
-    expect(await anchor(run)).toMatchObject({ state: "running", state_code: null, control_seq: 1, awaiting_decision_id: null });
+    expect(answered).toEqual({ controlSeq: 1, revision: 2, answerArtifactKey: "cccplan-r002-operator-answer1-v01" });
+    expect(await anchor(run)).toMatchObject({ revision: 2, state: "running", state_code: null, control_seq: 1, awaiting_decision_id: null });
     expect(await workItem(run)).toMatchObject({ state: "runnable", attempt: 2, lease_owner: null, lease_expires_at: null });
 
     const docs = (await db.execute(sql`
@@ -395,7 +396,7 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
     expect(docs).toHaveLength(1);
     expect(JSON.parse(docs[0]!.content as string)).toMatchObject({ decisionId: run.decisionId, actor: "ryan", answer: "--version" });
     expect(docs[0]!.metadata).toMatchObject({
-      kind: "operator_answer", stageId: "operator", fence: { kind: "operator", runRevision: 1, controlSeq: 1 },
+      kind: "operator_answer", stageId: "operator", fence: { kind: "operator", runRevision: 2, controlSeq: 1 },
       producer: { kind: "operator", roleId: "operator", instanceId: "operator:1" },
       inputs: [expect.objectContaining({ artifactKey: run.questionKey })],
     });
@@ -412,6 +413,93 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
       metadata: { identityDigest: (docs[0]!.metadata as Row).identityDigest, producerKind: "operator", fenceKind: "operator",
         inputCount: 1, slot: "answer1", status: "complete" },
     });
+  });
+
+  it("J03 answer advances the revision once, hides old derived artifacts and refuses the old worker fence", async () => {
+    const run = await seedAwaitingIntent();
+    const result = await answerCccPlanningDecision(layer, { runId: run.runId, decisionId: run.decisionId,
+      answer: "use --version", actor: "ryan" });
+    expect(result).toMatchObject({ revision: 2, answerArtifactKey: "cccplan-r002-operator-answer1-v01" });
+    const status = await inspectCccPlanningRun(layer, run.runId);
+    expect(status).toMatchObject({ revision: 2, awaitingDecision: null, state: "running" });
+    expect(status.stages.flatMap((stage) => stage.artifactKeys)).not.toContain(run.questionKey);
+    await expect(admitCccPlanningDispatch(layer, request(run, SPEC_AUTHOR, 1, run.fence)))
+      .rejects.toMatchObject({ code: "CCC_PLANNING_FENCE_STALE" });
+    await expectRefusal(answerCccPlanningDecision(layer, { runId: run.runId, decisionId: run.decisionId,
+      answer: "different", actor: "ryan" }), "CCC_PLANNING_DECISION_NOT_AWAITED");
+    expect(await anchor(run)).toMatchObject({ revision: 2, control_seq: 1 });
+  });
+
+  it("J03 revision 999 refuses an answer atomically without publishing or requeueing", async () => {
+    const run = await seedRun();
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT set_config('fusion.j03_fixture_run', ${run.runId}, true)`);
+      await tx.execute(sql.raw(`DO $advance$ BEGIN FOR n IN 2..999 LOOP
+        UPDATE project.ccc_planning_runs SET revision = n WHERE run_id = current_setting('fusion.j03_fixture_run');
+      END LOOP; END $advance$`));
+    });
+    const question = await publishQuestion(run, 999);
+    await db.execute(sql`UPDATE project.ccc_planning_runs SET state = 'awaiting_intent',
+      state_code = 'CCC_PLANNING_AWAITING_INTENT', awaiting_decision_id = ${question.decisionId}
+      WHERE run_id = ${run.runId}`);
+    await holdWorkItem(run);
+    await expectRefusal(answerCccPlanningDecision(layer, { runId: run.runId, decisionId: question.decisionId,
+      answer: "use --version", actor: "ryan" }), "CCC_PLANNING_REVISION_STALE");
+    expect(await anchor(run)).toMatchObject({ revision: 999, state: "awaiting_intent", control_seq: 0 });
+    expect(await workItem(run)).toMatchObject({ state: "held", attempt: 1 });
+    expect(await events(run.runId, "ccc-planning:artifact-published")).toEqual([]);
+  });
+
+  it("J03 duplicate pause and cancel are idempotent with bounded reason audit facts", async () => {
+    const run = await seedRun();
+    const reason = "private operator explanation";
+    expect(await requestCccPlanningControl(layer, { runId: run.runId, request: "pause", actor: "ryan", reason }))
+      .toMatchObject({ controlSeq: 1 });
+    expect(await requestCccPlanningControl(layer, { runId: run.runId, request: "pause", actor: "ryan", reason }))
+      .toMatchObject({ controlSeq: 1, noop: true });
+    const audit = await events(run.runId, "ccc-planning:control");
+    expect(audit).toHaveLength(1);
+    expect(audit[0]!.metadata).toMatchObject({ actor: "ryan", reasonDigest: sha(reason),
+      reasonBytes: Buffer.byteLength(reason), reasonProvided: true });
+    expect(JSON.stringify(audit)).not.toContain(reason);
+    await move(run, "paused");
+    expect(await requestCccPlanningControl(layer, { runId: run.runId, request: "pause", actor: "ryan" }))
+      .toMatchObject({ controlSeq: 1, noop: true });
+    const cancelled = await seedRun();
+    await holdWorkItem(cancelled);
+    await requestCccPlanningControl(layer, { runId: cancelled.runId, request: "cancel", actor: "ryan" });
+    await transitionCccPlanningRunState(layer, { runId: cancelled.runId, from: "running", to: "cancelling", stateCode: null, fence: null });
+    await completeCccPlanningCancellation(layer, { runId: cancelled.runId });
+    expect(await requestCccPlanningControl(layer, { runId: cancelled.runId, request: "cancel", actor: "ryan" }))
+      .toMatchObject({ controlSeq: 1, noop: true });
+    await expectRefusal(requestCccPlanningControl(layer, { runId: cancelled.runId, request: "resume", actor: "ryan" }),
+      "CCC_PLANNING_RUN_TERMINAL");
+  });
+
+  it("J03 linked pause is durable and idempotent during importing and building, with resume restricted to a paused run", async () => {
+    for (const path of [[], ["building"]] as const) {
+      const run = await seedLinkedRun(path);
+      expect(await recordCccPlanningBuildControl(layer, { runId: run.runId, request: "pause", actor: "ryan" }))
+        .toEqual({ controlSeq: 1 });
+      expect(await anchor(run)).toMatchObject({ control_request: "pause", control_revision: 1 });
+      expect(await recordCccPlanningBuildControl(layer, { runId: run.runId, request: "pause", actor: "ryan" }))
+        .toEqual({ controlSeq: 1, noop: true });
+      await expectRefusal(recordCccPlanningBuildControl(layer, { runId: run.runId, request: "resume", actor: "ryan" }),
+        "CCC_PLANNING_CONTROL_PENDING");
+      const from = path.length ? "building" : "importing";
+      await transitionCccPlanningRunState(layer, { runId: run.runId, from, to: "paused", stateCode: null, fence: null });
+      await recordCccPlanningBuildControl(layer, { runId: run.runId, request: "resume", actor: "ryan" });
+      await expectRefusal(recordCccPlanningBuildControl(layer, { runId: run.runId, request: "pause", actor: "ryan" }),
+        "CCC_PLANNING_CONTROL_PENDING");
+    }
+  });
+
+  it("J03 awaiting_intent requires a state code before writing", async () => {
+    const run = await seedRun();
+    await publishQuestion(run);
+    await expectRefusal(transitionCccPlanningRunState(layer, { runId: run.runId, from: "running", to: "awaiting_intent",
+      stateCode: null, fence: run.fence }), "CCC_PLANNING_STATE_TRANSITION_REFUSED");
+    expect(await anchor(run)).toMatchObject({ state: "running" });
   });
 
   it("resume from paused moves the run to running and the held work item to runnable; resume of a running run is refused", async () => {
@@ -490,12 +578,10 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
     expect(await anchor(recorded)).toMatchObject({ state: "importing", control_seq: 0 });
   });
 
-  it("build control in building refuses pause and resume without a write; cancel sets control_request and stops review spend", async () => {
+  it("build cancel sets control_request and stops review spend; resume before a pause is refused", async () => {
     const run = await seedLinkedRun();
-    for (const command of ["pause", "resume"] as const) {
-      await expectRefusal(recordCccPlanningBuildControl(layer, { runId: run.runId, request: command, actor: "ryan" }),
-        "CCC_PLANNING_COMMAND_NOT_SUPPORTED");
-    }
+    await expectRefusal(recordCccPlanningBuildControl(layer, { runId: run.runId, request: "resume", actor: "ryan" }),
+      "CCC_PLANNING_STATE_TRANSITION_REFUSED");
     expect(await anchor(run)).toMatchObject({ control_seq: 0, control_request: null });
     expect(await events(run.runId, "ccc-planning:control")).toHaveLength(0);
     await expect(admitCccPlanningDispatch(layer, request(run, TASK_REVIEWER, 1, run.campaignFence)))
@@ -863,14 +949,31 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
     return promise.then(() => "resolved", (error: unknown) => error);
   }
 
-  it("the within-transaction transition joins the caller's transaction: building -> accepted is visible inside, and a rollback leaves the anchor and audit untouched (E8-L item 1)", async () => {
+  it.each(["direct", "within"] as const)("generic %s building -> accepted refuses missing native acceptance evidence without changing anchor or audit", async (entry) => {
+    const run = await seedLinkedRun();
+    const snapshot = async () => ({
+      anchor: await db.execute(sql`SELECT to_jsonb(r) AS value FROM project.ccc_planning_runs r
+        WHERE project_id = ${run.projectId} AND run_id = ${run.runId}`),
+      audit: await db.execute(sql`SELECT id, timestamp, task_id, agent_id, run_id, domain, mutation_type, target, metadata
+        FROM project.run_audit_events WHERE project_id = ${run.projectId} AND run_id = ${run.runId} ORDER BY id`),
+      workItem: await workItem(run),
+    });
+    const before = await snapshot();
+    const input = { runId: run.runId, from: "building", to: "accepted", stateCode: null, fence: null } as const;
+    const refusal = entry === "direct" ? await settled(transitionCccPlanningRunState(layer, input))
+      : await layer.transactionImmediate((tx) => settled(transitionCccPlanningRunStateWithin(tx, { projectId: run.projectId, ...input })));
+    expect(refusal).toMatchObject({ name: "CccPlanningRefusal", code: "CCC_PLANNING_FINAL_JUDGMENT_MISSING", field: "to" });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("the within-transaction transition joins the caller's transaction: building -> paused is visible inside, and a rollback leaves the anchor and audit untouched (E8-L item 1)", async () => {
     const run = await seedLinkedRun();
     let custody: unknown;
     let inside: Row | undefined;
     let insideEvents: Row[] = [];
     await expect(layer.transactionImmediate(async (tx) => {
       custody = await transitionCccPlanningRunStateWithin(tx, {
-        projectId: run.projectId, runId: run.runId, from: "building", to: "accepted", stateCode: null, fence: null,
+        projectId: run.projectId, runId: run.runId, from: "building", to: "paused", stateCode: null, fence: null,
       });
       inside = await anchorWithin(tx, run);
       insideEvents = (await tx.execute(sql`
@@ -878,31 +981,31 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
       `)) as unknown as Row[];
       throw new Error("E8-L item 1: the caller rolls its transaction back");
     })).rejects.toThrow("the caller rolls its transaction back");
-    expect(custody).toMatchObject({ runId: run.runId, state: "accepted" });
-    expect(inside).toMatchObject({ state: "accepted", state_code: null });
-    expect(insideEvents.map((row) => row.metadata)).toEqual([expect.objectContaining({ from: "building", to: "accepted" })]);
+    expect(custody).toMatchObject({ runId: run.runId, state: "paused" });
+    expect(inside).toMatchObject({ state: "paused", state_code: null });
+    expect(insideEvents.map((row) => row.metadata)).toEqual([expect.objectContaining({ from: "building", to: "paused" })]);
     expect(await anchor(run)).toMatchObject({ state: "building", state_code: null, control_seq: 0, control_request: null });
     expect(await events(run.runId, "ccc-planning:state")).toHaveLength(0);
   });
 
-  it("with a pending Build cancel the within transition building -> accepted refuses CONTROL_PENDING and writes nothing even when the caller commits; an uncancelled twin moves (E8-L item 1)", async () => {
+  it("with a pending Build cancel the within transition building -> paused refuses CONTROL_PENDING and writes nothing even when the caller commits; an uncancelled twin moves (E8-L item 1)", async () => {
     const run = await seedLinkedRun();
     expect(await recordCccPlanningBuildControl(layer, { runId: run.runId, request: "cancel", actor: "ryan" })).toEqual({ controlSeq: 1 });
-    const accept = (target: LinkedRun) => (tx: DbTransaction) => transitionCccPlanningRunStateWithin(tx, {
-      projectId: target.projectId, runId: target.runId, from: "building", to: "accepted", stateCode: null, fence: null,
+    const pause = (target: LinkedRun) => (tx: DbTransaction) => transitionCccPlanningRunStateWithin(tx, {
+      projectId: target.projectId, runId: target.runId, from: "building", to: "paused", stateCode: null, fence: null,
     });
     // The caller catches the refusal and commits its own transaction.
-    const refusal = await layer.transactionImmediate((tx) => settled(accept(run)(tx)));
+    const refusal = await layer.transactionImmediate((tx) => settled(pause(run)(tx)));
     expect(refusal).toMatchObject({ name: "CccPlanningRefusal", code: "CCC_PLANNING_CONTROL_PENDING",
       detail: expect.stringMatching(/pending cancel/u) });
     expect(await anchor(run)).toMatchObject({ state: "building", control_seq: 1, control_request: "cancel" });
     expect(await events(run.runId, "ccc-planning:state")).toHaveLength(0);
 
     const twin = await seedLinkedRun();
-    expect(await layer.transactionImmediate(accept(twin))).toMatchObject({ runId: twin.runId, state: "accepted" });
-    expect(await anchor(twin)).toMatchObject({ state: "accepted", control_request: null });
+    expect(await layer.transactionImmediate(pause(twin))).toMatchObject({ runId: twin.runId, state: "paused" });
+    expect(await anchor(twin)).toMatchObject({ state: "paused", control_request: null });
     expect((await events(twin.runId, "ccc-planning:state")).map((row) => row.metadata))
-      .toEqual([expect.objectContaining({ from: "building", to: "accepted" })]);
+      .toEqual([expect.objectContaining({ from: "building", to: "paused" })]);
   });
 
   it("the within transition refuses cancelling -> cancelled with STATE_TRANSITION_REFUSED; building -> cancelling within, then the within completion, ends cancelled in one caller transaction (E8-L item 1)", async () => {
@@ -1102,35 +1205,20 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
   a project that does not own the run finds nothing (mutants wscope and cscope moved or completed another project's
   run), and a stale `from` is refused rather than ignored (mutant wfrom moved the run from its real state).
   */
-  it("a deferral row is keyed by its control_seq: a Build pause that bumps control_seq on a cancelling linked run records the same reason again at ordinal 1; a repeat writes none (E8-L item 3)", async () => {
+  it("J03 a cancelling linked run refuses pause and preserves its cancellation deferral identity", async () => {
     const run = await seedLinkedRun();
-    expect((await admitCccPlanningDispatch(layer, request(run, TASK_REVIEWER, 1, run.campaignFence))).kind).toBe("dispatch-permit");
-    expect(await recordCccPlanningBuildControl(layer, { runId: run.runId, request: "cancel", actor: "ryan" })).toEqual({ controlSeq: 1 });
-    await layer.transactionImmediate((tx) => transitionCccPlanningRunStateWithin(tx, {
-      projectId: run.projectId, runId: run.runId, from: "building", to: "cancelling", stateCode: null, fence: null,
-    }));
-    const complete = () => completeCccPlanningCancellation(layer, { runId: run.runId });
-    const deferrals = async () => (await events(run.runId, "ccc-planning:control"))
-      .filter((row) => String(row.target).startsWith("cancel-deferred:"))
-      .sort((left, right) => Number((left.metadata as Row).controlSeq) - Number((right.metadata as Row).controlSeq)
-        || Number((left.metadata as Row).deferralOrdinal) - Number((right.metadata as Row).deferralOrdinal));
-
-    expect(await complete()).toEqual({ completed: false });   // descendants-unsettled at control_seq 1
-    expect(await recordCccPlanningBuildControl(layer, { runId: run.runId, request: "pause", actor: "ryan" })).toEqual({ controlSeq: 2 });
-    expect(await complete()).toEqual({ completed: false });   // the same reason at control_seq 2
-    const rows = await deferrals();
-    expect(rows.map((row) => {
-      const meta = row.metadata as Row;
-      return [row.target, meta.controlSeq, meta.deferralOrdinal];
-    })).toEqual([
-      ["cancel-deferred:descendants-unsettled", 1, 1],
-      ["cancel-deferred:descendants-unsettled", 2, 1],
-    ]);
-    expect(rows.map((row) => row.id)).toEqual([deferralEventId(run.runId, 1, 1), deferralEventId(run.runId, 2, 1)]);
-
-    expect(await complete()).toEqual({ completed: false });   // the latest reason of control_seq 2: nothing new
-    expect((await deferrals()).map((row) => row.id)).toEqual(rows.map((row) => row.id));
-    expect(await anchor(run)).toMatchObject({ state: "cancelling", control_seq: 2 });
+    await admitCccPlanningDispatch(layer, request(run, TASK_REVIEWER, 1, run.campaignFence));
+    await recordCccPlanningBuildControl(layer, { runId: run.runId, request: "cancel", actor: "ryan" });
+    await transitionCccPlanningRunState(layer, { runId: run.runId, from: "building", to: "cancelling", stateCode: null, fence: null });
+    expect(await completeCccPlanningCancellation(layer, { runId: run.runId })).toEqual({ completed: false });
+    const before = await events(run.runId, "ccc-planning:control");
+    await expectRefusal(recordCccPlanningBuildControl(layer, { runId: run.runId, request: "pause", actor: "ryan" }),
+      "CCC_PLANNING_STATE_TRANSITION_REFUSED");
+    expect(await recordCccPlanningBuildControl(layer, { runId: run.runId, request: "cancel", actor: "ryan" }))
+      .toEqual({ controlSeq: 1, noop: true });
+    expect(await completeCccPlanningCancellation(layer, { runId: run.runId })).toEqual({ completed: false });
+    expect(await events(run.runId, "ccc-planning:control")).toEqual(before);
+    expect(await anchor(run)).toMatchObject({ state: "cancelling", control_seq: 1 });
   });
 
   it("both within forms scope the run by projectId: naming a project that does not own the run refuses RUN_NOT_FOUND and leaves the run and its audit unchanged; the owning project moves and completes it (E8-L item 1)", async () => {

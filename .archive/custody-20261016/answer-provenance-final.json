@@ -1,0 +1,198 @@
+{
+  "schema": "ccc-planning.answer-provenance-repair-proof.v1",
+  "timestamp": "2026-10-16T18:31:33.077Z",
+  "lifecycle": "IMPLEMENTED_AND_SCOPED_TESTED_UNCOMMITTED",
+  "requestedModel": "gpt-6.1-sol",
+  "requestedEffort": "xhigh",
+  "effectiveRoute": "UNKNOWN",
+  "postgres": {
+    "pid": 91996,
+    "port": 64471,
+    "dataDir": "/private/tmp/ccc-planning-implementation-pg-tIfHOz/pg",
+    "ownership": "metadata + postmaster.pid + ps + loopback listener proved before RED"
+  },
+  "boundaries": {
+    "providerCalls": 0,
+    "publicNetwork": 0,
+    "authChanges": 0,
+    "installs": 0,
+    "repositoryGitMutations": 0,
+    "coreArtifactSchemaChanges": 0
+  },
+  "reportCounts": [
+    {
+      "kind": "pg",
+      "path": "packages/engine/.archive/answer-provenance-pg-final.json",
+      "tests": 52,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "kind": "offline",
+      "path": "packages/engine/.archive/answer-provenance-offline-final.json",
+      "tests": 108,
+      "passed": 108,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "kind": "gg",
+      "path": "packages/engine/.archive/answer-provenance-gg-final.json",
+      "tests": 61,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "exactInventories": [
+    {
+      "id": "st1-front-stages-names",
+      "count": 21,
+      "exactNameClosure": "PASS"
+    },
+    {
+      "id": "rv-campaign-review-certificate-names",
+      "count": 11,
+      "exactNameClosure": "PASS"
+    },
+    {
+      "id": "native-planning-composition-names",
+      "count": 15,
+      "exactNameClosure": "PASS"
+    },
+    {
+      "id": "gg-deterministic-gates-names",
+      "count": 61,
+      "exactNameClosure": "PASS"
+    },
+    {
+      "id": "ib1-proposal-names",
+      "count": 30,
+      "exactNameClosure": "PASS"
+    },
+    {
+      "id": "ib2-native-compilation-names",
+      "count": 6,
+      "exactNameClosure": "PASS"
+    }
+  ],
+  "uniquePassedAssertions": 190,
+  "checks": {
+    "engineTypecheck": "PASS",
+    "productionEslint": "PASS",
+    "explicitTestEslintNoIgnore": "PASS",
+    "gitDiffCheck": "PASS"
+  },
+  "redLogs": [
+    "answer-provenance-front-red.log",
+    "answer-provenance-source-red.log",
+    "answer-provenance-compile-red.log",
+    "answer-provenance-bounds-red.log",
+    "answer-provenance-front-context-red.log",
+    "answer-provenance-final-context-red.log"
+  ],
+  "fileHashes": [
+    {
+      "path": "packages/engine/src/ccc-planning/request-context.ts",
+      "sha256": "30f65555f1dc2150a9b4503ba0bc116c25d2c578e957ba1f18ae82836dbb83e2"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/stages/intent.ts",
+      "sha256": "090b2ef154c63dab0d70af687d970944ff2d3cf4351ae5416901ef0f3511a3cc"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/stages/research.ts",
+      "sha256": "1ae72f22fde253f25d9a331aa31f85fc98b0b453557f7cb4cc89e7d3d59cf6ee"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/stages/design.ts",
+      "sha256": "103d60c819654a03eca6c88bec20e6887f6b941c2d332f6e98ed4f9b90863e6d"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/stages/design-review.ts",
+      "sha256": "4d5773269fc0d7912320139a09951d7e471c7fc0278b2d1eea3191c07f2ccc99"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/native-prompts.ts",
+      "sha256": "29992a2384c2e22289872f6d8240ea375e90f2cfc2eca9c1b4b94662662e4c08"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/packet.ts",
+      "sha256": "c4ff45abadca369db10348c683b8827426595f9e39cf40f5db9c3b352625b984"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/proposal.ts",
+      "sha256": "8ee5abfbd309dab801d19d21f6c5cae70e8b2e3c51fc0951c3781527d412e758"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/source-fidelity.ts",
+      "sha256": "dbb7699f430fc43a4c778728f6ebce967df827fd1a6c9f5993807d26c26b090f"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/gates.ts",
+      "sha256": "c082d02e99930cbe48c1d93365360ae1b1969dff4ea1c05064560497340c36e4"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/source-projection.ts",
+      "sha256": "3b9c4fd3703fe59ee21bb5e49d34f50630e9c46ba905faee26af806ee516fe50"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/stages/review.ts",
+      "sha256": "86eab2ac57793ec1f374e855c1d684da34f4ff53cbc39b3fc9f968dc2b7247a0"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/native-compilation.ts",
+      "sha256": "e991c7120efa45adf2109be22fd3dfe49839c44c86355797e744d8080917de47"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/proof-certificate.ts",
+      "sha256": "0f8bea43af3cdce51037ea2600f1d2908bf3fbe9ed24108855ee81b07afc1e73"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-stages-front.real-pg.test.ts",
+      "sha256": "ddc21203d7d743077b4578ddd0d9a47be880a55f003cf7622793f7c3238aba79"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-review-port.real-pg.test.ts",
+      "sha256": "4ff3262dfe805f56664bb383510e6781122e4dfd152c543b31c8f6874d35ca33"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-native-prompts.test.ts",
+      "sha256": "0092aaaa6910a2c2873dcd6e2e55b0d9c5a5db9e889b4171be48ed77bde6f264"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-source-fidelity.test.ts",
+      "sha256": "00f002efb54bb981490ab9ec593e45faddf26bd9a93228747d79a0b2b25bad72"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-proposal.test.ts",
+      "sha256": "da95de71b8792df7f2bba095a59d1d9958b0ac9e80259fb12ad1118bd3d991c6"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-native-compilation.real-git.test.ts",
+      "sha256": "89bae5a5852c3767630ecdd9d3e032e7dfce4991865248bf8c68a46c3538d2aa"
+    },
+    {
+      "path": "scripts/lib/ccc-planning-proof-inventory/cards/st1.mjs",
+      "sha256": "94fa2738327040668d261018cde18cfbc93ef1525b16d394b8ac05d6a16ef33e"
+    },
+    {
+      "path": "scripts/lib/ccc-planning-proof-inventory/cards/rv.mjs",
+      "sha256": "5f1dc80edb6f8042f8ebb4e2b9b93fb6f305d55322abcafc7f83fd053f6e0d7d"
+    },
+    {
+      "path": "scripts/lib/ccc-planning-proof-inventory/cards/gg.mjs",
+      "sha256": "da29c97ced5048be6144a743b0cbc4bfa611b399b2154b4a4f2363ae0219dd6c"
+    },
+    {
+      "path": "scripts/lib/ccc-planning-proof-inventory/cards/ib1.mjs",
+      "sha256": "3556628f889c9486a7cc15f12327d0a7044521ad4b93699b96727162e8d5160a"
+    },
+    {
+      "path": "scripts/lib/ccc-planning-proof-inventory/cards/ib2.mjs",
+      "sha256": "afcfde294530da86d92a3c7df246bac07b73baa67a0f3819a2c48eb1f6c8926e"
+    }
+  ],
+  "remaining": "Parent integration and independent final-byte review; full campaign/product acceptance and live provider execution not exercised."
+}

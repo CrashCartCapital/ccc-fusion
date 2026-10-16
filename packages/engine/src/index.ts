@@ -1,4 +1,8 @@
 export { AgentLogger, type AgentLoggerOptions, summarizeToolArgs } from "./agent-logger.js";
+export { startCccPlanningRun, type CccPlanningG0Deps, type CccPlanningStartInput, type CccPlanningStartResult } from "./ccc-planning/g0.js";
+export { createNativeCccPlanningG0Deps, prepareNativeCccPlanningQualification, resolveNativeCccPlanningQualification,
+  readNativeCccPlanningCompletionEvidence } from "./ccc-planning/g0-native.js";
+export * from "./ccc-planning/build-control.js";
 export { reloadExemptTools, addToExemptTools, getExemptToolNames } from "./agent-action-gate.js";
 export type { AgentActionGateContext } from "./agent-action-gate.js";
 export { createFusionAuthStorage, createFusionModelRegistry } from "./auth-storage.js";

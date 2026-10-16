@@ -29,6 +29,7 @@ import {
 import {
   applySchemaBaseline,
   CCC_PLANNING_ARTIFACT_GUARD_VERSION,
+  CCC_PLANNING_DURABLE_CONTROLS_VERSION,
   CCC_PLANNING_RUNS_VERSION,
   getAppliedMigrations,
   SCHEMA_BASELINE_VERSION,
@@ -59,7 +60,7 @@ const RUN_STATES = [
 /**
  * The frozen transition list (CONTRACT-v2 section 2.2 plus adjudication item 38,
  * which admits importing -> budget_exhausted for a Build fit that fails after the
- * move to importing). 65 pairs; identity is always allowed and is not listed.
+ * move to importing). 69 pairs; identity is always allowed and is not listed.
  */
 const FROZEN_TRANSITIONS: ReadonlyArray<readonly [string, string]> = [
   ["admitted", "running"], ["admitted", "cancelling"], ["admitted", "failed"], ["admitted", "blocked_prerequisite"],
@@ -72,6 +73,8 @@ const FROZEN_TRANSITIONS: ReadonlyArray<readonly [string, string]> = [
   ["blocked_provider", "running"], ["blocked_provider", "building"], ["blocked_provider", "cancelling"],
   ["budget_exhausted", "awaiting_budget"], ["budget_exhausted", "cancelling"], ["budget_exhausted", "failed"],
   ["unknown_effect", "running"], ["unknown_effect", "building"], ["unknown_effect", "cancelling"],
+  ["paused", "importing"], ["paused", "awaiting_execution_authority"],
+  ["importing", "paused"], ["awaiting_execution_authority", "paused"],
   ["paused", "running"], ["paused", "building"], ["paused", "cancelling"],
   ["cancelling", "cancelled"],
   ["spec_ready", "importing"], ["spec_ready", "cancelling"], ["spec_ready", "paused"],
@@ -91,6 +94,8 @@ const FROZEN_TRANSITIONS: ReadonlyArray<readonly [string, string]> = [
 
 /** States whose state_code is required by ccc_planning_runs_state_code_check. */
 const REQUIRED_STATE_CODES: Readonly<Record<string, string>> = {
+  awaiting_intent: "CCC_PLANNING_AWAITING_INTENT",
+  awaiting_execution_authority: "CCC_PLANNING_AWAITING_EXECUTION_AUTHORITY",
   awaiting_budget: "CCC_PLANNING_AWAITING_BUDGET",
   blocked_prerequisite: "CCC_PLANNING_RUNTIME_NOT_PERMITTED",
   blocked_provider: "CCC_BLOCKED_PROVIDER",
@@ -414,7 +419,7 @@ pgDescribe("ccc planning migrations 0042 and 0043 (PostgreSQL)", () => {
   });
 
   describe("0042 anchor guard", () => {
-    it("the transition function admits exactly the 65 frozen pairs plus identity over all 400 pairs", async () => {
+    it("the transition function admits exactly the 69 frozen pairs plus identity over all 400 pairs", async () => {
       const stateList = RUN_STATES.map((state) => `('${state}')`).join(", ");
       const rows = (await db.execute(sql.raw(`
         SELECT f.s AS from_state, t.s AS to_state,
@@ -422,7 +427,7 @@ pgDescribe("ccc planning migrations 0042 and 0043 (PostgreSQL)", () => {
           FROM (VALUES ${stateList}) AS f(s) CROSS JOIN (VALUES ${stateList}) AS t(s)
       `))) as unknown as Array<{ from_state: string; to_state: string; allowed: boolean }>;
       expect(rows).toHaveLength(400);
-      expect(new Set(FROZEN_TRANSITIONS.map(([from, to]) => `${from}->${to}`)).size).toBe(65);
+      expect(new Set(FROZEN_TRANSITIONS.map(([from, to]) => `${from}->${to}`)).size).toBe(69);
 
       const allowed = rows
         .filter((row) => row.allowed && row.from_state !== row.to_state)
@@ -937,7 +942,7 @@ pgDescribe("ccc planning migrations 0042 and 0043 (PostgreSQL)", () => {
  * merely because the audit never looked at the table.
  */
 pgDescribe("ccc planning migration 0042: fresh database ownership audit", () => {
-  it("a fresh database applies 0000-0043, boots a second time through the ownership audit, and the audit refuses the anchor once its policy or key scoping is broken", async () => {
+  it("a fresh database applies 0000-0044, boots a second time through the ownership audit, and the audit refuses the anchor once its policy or key scoping is broken", async () => {
     const dbName = `fusion_ccc_planning_s0_boot_${process.pid}_${Math.random().toString(36).slice(2, 8)}`;
     const maintenance = postgres(`${PG_TEST_URL_BASE}/postgres`, { max: 1, prepare: false, onnotice: () => {} });
     let client: ReturnType<typeof postgres> | null = null;
@@ -948,7 +953,7 @@ pgDescribe("ccc planning migration 0042: fresh database ownership audit", () => 
 
       await expect(applySchemaBaseline(fresh)).resolves.toMatchObject({ applied: true });
       const applied = await getAppliedMigrations(fresh);
-      expect(applied).toEqual(expect.arrayContaining(["0006", "0041", "0042", "0043"]));
+      expect(applied).toEqual(expect.arrayContaining(["0006", "0041", "0042", "0043", "0044"]));
       await expect(applySchemaBaseline(fresh)).resolves.toMatchObject({ applied: false });
 
       const ownership = (await fresh.execute(sql`
@@ -1048,10 +1053,11 @@ pgDescribe("ccc planning migration 0042: fresh database ownership audit", () => 
 });
 
 describe("ccc planning migrations 0042 and 0043: registration", () => {
-  it("registers 0042 and 0043 in order after 0041 and advances the ceiling to 0043", () => {
+  it("registers planning migrations in order through 0044 and advances the ceiling", () => {
     expect(CCC_PLANNING_RUNS_VERSION).toBe("0042");
     expect(CCC_PLANNING_ARTIFACT_GUARD_VERSION).toBe("0043");
-    expect(SCHEMA_BASELINE_VERSION).toBe("0043");
+    expect(CCC_PLANNING_DURABLE_CONTROLS_VERSION).toBe("0044");
+    expect(SCHEMA_BASELINE_VERSION).toBe("0044");
     const applierSource = readFileSync(
       fileURLToPath(new URL("../../postgres/schema-applier.ts", import.meta.url)),
       "utf8",
@@ -1062,12 +1068,15 @@ describe("ccc planning migrations 0042 and 0043: registration", () => {
     expect(stopped).toBeGreaterThan(0);
     expect(runs).toBeGreaterThan(stopped);
     expect(guard).toBeGreaterThan(runs);
+    expect(applierSource.indexOf("0044_ccc_planning_durable_controls.sql")).toBeGreaterThan(guard);
     expect(applierSource).toMatch(/cccPlanningRunsAlreadyApplied\s*=\s*applied\.includes\(\s*CCC_PLANNING_RUNS_VERSION\s*,?\s*\)/);
     expect(applierSource).toMatch(
       /cccPlanningArtifactGuardAlreadyApplied\s*=\s*applied\.includes\(\s*CCC_PLANNING_ARTIFACT_GUARD_VERSION\s*,?\s*\)/,
     );
     expect(applierSource.indexOf("if (!cccPlanningArtifactGuardAlreadyApplied)"))
       .toBeGreaterThan(applierSource.indexOf("if (!cccPlanningRunsAlreadyApplied)"));
+    expect(applierSource.indexOf("if (!cccPlanningDurableControlsAlreadyApplied)"))
+      .toBeGreaterThan(applierSource.indexOf("if (!cccPlanningArtifactGuardAlreadyApplied)"));
   });
 
   it("lists ccc_planning_runs among the project-owned tables and mirrors the composite keys in Drizzle", () => {

@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-10-16T18:58:09.263Z",
+  "baseUrl": "http://127.0.0.1:8092/v1",
+  "health": {
+    "route": "stack-core:omniroute__omniroute_get_health via mcpproxy call_tool_read",
+    "version": "3.8.48",
+    "cryptography": "healthy",
+    "circuitBreakers": [],
+    "rateLimits": []
+  },
+  "catalog": {
+    "command": "node fetch GET http://127.0.0.1:8092/v1/models with 10s timeout and redirect:error; emits exact pins only",
+    "total": 377,
+    "exactPins": [
+      "glm/glm-5.3",
+      "glm/glm-5.3-flash",
+      "minimax/MiniMax-M3"
+    ],
+    "allPresent": true
+  },
+  "modelRequests": 0,
+  "limitations": [
+    "catalog availability is not execution, subscription quota, exact resolved route or native tool-fidelity proof",
+    "MCP provider filter was ignored and returned a truncated full catalog; direct loopback inventory used instead",
+    "legacy START-HERE authority-map exact path is absent; current locked October16 PRD remains governing"
+  ]
+}

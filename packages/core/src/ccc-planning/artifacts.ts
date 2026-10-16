@@ -24,10 +24,10 @@ export type CccPlanningArtifactKind =
   | "extraction_review" | "source_verification" | "design_alternative" | "design_review"
   | "decision_record" | "objection" | "requirement_map" | "final_prd" | "technical_annex" | "task_plan"
   | "routing_plan" | "verifier_bundle" | "verifier_audit" | "oracle_observation" | "oracle_review"
-  | "product_review" | "technical_review" | "adjudication" | "model_receipt" | "budget_receipt"
+  | "product_review" | "technical_review" | "adjudication" | "model_receipt" | "budget_receipt" | "source_projection"
   | "spec_ready" | "build_grant" | "budget_amendment" | "build_transition" | "admission_facts"
   | "packet_manifest" | "sidecar" | "bundle" | "execution_plan" | "authorship_receipt" | "import_intent"
-  | "import_receipt" | "live_execution_release" | "task_review" | "final_judgment" | "proof_results" | "invalidation";
+  | "import_receipt" | "live_execution_release" | "task_review" | "final_judgment" | "proof_results" | "proof_certificate" | "invalidation";
 export const CCC_PLANNING_STAGE_KINDS: Readonly<Record<CccPlanningStageId, readonly CccPlanningArtifactKind[]>> = Object.freeze({
   admission: ["original_request", "admission_grant", "authority_receipt"],
   preflight: ["tool_fidelity_receipt", "confinement_qualification", "model_receipt"],
@@ -39,7 +39,7 @@ export const CCC_PLANNING_STAGE_KINDS: Readonly<Record<CccPlanningStageId, reado
   spec: ["requirement_map", "final_prd", "technical_annex", "decision_record", "model_receipt"],
   plan: ["task_plan", "routing_plan", "model_receipt"],
   verifier: ["verifier_bundle", "verifier_audit", "oracle_observation", "oracle_review", "objection", "model_receipt"],
-  review: ["product_review", "technical_review", "adjudication", "objection", "budget_receipt", "model_receipt"],
+  review: ["product_review", "technical_review", "adjudication", "objection", "budget_receipt", "model_receipt", "source_projection"],
   repair: ["decision_record", "requirement_map", "final_prd", "technical_annex", "task_plan", "routing_plan", "verifier_bundle",
     "model_receipt"],
   specready: ["spec_ready"],
@@ -48,7 +48,7 @@ export const CCC_PLANNING_STAGE_KINDS: Readonly<Record<CccPlanningStageId, reado
   operator: ["operator_answer", "build_grant", "budget_amendment"],
   invalidate: ["invalidation"],
   g7: ["task_review", "proof_results", "model_receipt"],
-  g8: ["final_judgment", "proof_results", "model_receipt"],
+  g8: ["final_judgment", "proof_results", "model_receipt", "proof_certificate"],
 });
 export type CccPlanningArtifactSlot = Readonly<{ runRevision: number; stageId: CccPlanningStageId; slot: string; version: number }>;
 export type CccPlanningArtifactRef = Readonly<{ artifactKey: string; digest: string }>;

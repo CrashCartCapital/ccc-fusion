@@ -51,7 +51,7 @@ export const CCC_PLANNING_OPERATOR_WAIT_STATES = [
 
 /*
 FNXC:CccPlanningTransitions 2026-10-14-08:20:
-The 64 pairs frozen in migration 0042 plus ('importing','budget_exhausted') from leader adjudication item 38: IB2's Build fit runs after ST2 has already moved the run to `importing`, and its refusal code CCC_PLANNING_BUILD_FIT_INSUFFICIENT is a `budget_exhausted` code, so without this pair the anchor trigger would refuse the only correct outcome. 65 pairs plus identity. Identity is allowed for every state, exactly as the SQL function says; the trigger refuses updates to terminal rows separately.
+The 64 pairs frozen in migration 0042 plus ('importing','budget_exhausted') from leader adjudication item 38: IB2's Build fit runs after ST2 has already moved the run to `importing`, and its refusal code CCC_PLANNING_BUILD_FIT_INSUFFICIENT is a `budget_exhausted` code, so without this pair the anchor trigger would refuse the only correct outcome. 69 pairs plus identity. Identity is allowed for every state, exactly as the SQL function says; the trigger refuses updates to terminal rows separately.
 */
 export const CCC_PLANNING_RUN_TRANSITIONS: readonly (readonly [CccPlanningRunState, CccPlanningRunState])[] = Object.freeze([
   ["admitted", "running"], ["admitted", "cancelling"], ["admitted", "failed"], ["admitted", "blocked_prerequisite"],
@@ -64,6 +64,8 @@ export const CCC_PLANNING_RUN_TRANSITIONS: readonly (readonly [CccPlanningRunSta
   ["blocked_provider", "running"], ["blocked_provider", "building"], ["blocked_provider", "cancelling"],
   ["budget_exhausted", "awaiting_budget"], ["budget_exhausted", "cancelling"], ["budget_exhausted", "failed"],
   ["unknown_effect", "running"], ["unknown_effect", "building"], ["unknown_effect", "cancelling"],
+  ["paused", "importing"], ["paused", "awaiting_execution_authority"],
+  ["importing", "paused"], ["awaiting_execution_authority", "paused"],
   ["paused", "running"], ["paused", "building"], ["paused", "cancelling"],
   ["cancelling", "cancelled"],
   ["spec_ready", "importing"], ["spec_ready", "cancelling"], ["spec_ready", "paused"],
@@ -88,7 +90,7 @@ export function cccPlanningRestingStates(mode: CccPlanningMode): readonly CccPla
   return mode === "spec" ? ["spec_ready"] : ["accepted", "verification_failed"];
 }
 
-/** Must equal project.ccc_planning_run_transition_allowed for all 400 pairs; 65 pairs plus identity. */
+/** Must equal project.ccc_planning_run_transition_allowed for all 400 pairs; 69 pairs plus identity. */
 export function cccPlanningTransitionAllowed(from: CccPlanningRunState, to: CccPlanningRunState): boolean {
   return from === to || ALLOWED_TRANSITIONS.has(`${from}\0${to}`);
 }

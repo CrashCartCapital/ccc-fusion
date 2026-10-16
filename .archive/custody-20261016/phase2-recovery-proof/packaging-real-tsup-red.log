@@ -1,0 +1,35 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli
+
+x----
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/ccc-confinement-build-identity.test.ts > confinement compiled profile binding > uses the same exact source identity across independently bundled entry graphs
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/__tests__/ccc-confinement-build-identity.test.ts:47:71
+     45|       for (const name of ["one", "two"]) {
+     46|         const emitted = await readFile(join(root, `${name}.mjs`), "utf…
+     47|         expect(emitted.includes("__CCC_CONFINEMENT_SOURCE_SHA256__")).…
+       |                                                                       ^
+     48|         expect(emitted.includes(sourceDigest)).toBe(true);
+     49|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  10:28:14
+   Duration  1.50s (transform 53ms, setup 68ms, import 183ms, tests 1.10s, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/ccc-confinement-build-identity.test.ts -t independently bundled entry graphs --silent=passed-only --reporter=dot

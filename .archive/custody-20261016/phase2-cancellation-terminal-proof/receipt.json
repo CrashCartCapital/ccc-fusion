@@ -1,0 +1,310 @@
+{
+  "schema": "ccc-planning.cancellation-terminal-proof.v1",
+  "recordedAt": "2026-10-16T19:02:30.402Z",
+  "candidateRoot": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+  "candidateHead": "bb8260f13d0e9ec652e521d61dbf65a4d3cc292c",
+  "status": "SCOPED_SOURCE_PROOF_PASS_INDEPENDENT_REVIEW_PENDING",
+  "supersedes": ".archive/custody-20261016/phase2-cancellation-proof/receipt.json",
+  "disposition": {
+    "source": "root independent critical review",
+    "kind": "correction",
+    "decision": "adopt",
+    "finding": "Initial runtime abort checks skipped terminal settlement after begin; pause/resume reused a dispatched_unknown identity forever.",
+    "repair": "Flush observed native closure as nonpassing under the same live native lease before surfacing abort; preserve unknown on lost ownership."
+  },
+  "files": [
+    {
+      "path": "packages/core/src/ccc-campaign/proof-attempt.ts",
+      "sha256": "7e24ffcec2f2de617b2c2ec6cbb7aad8d3637d40676d1a613436208bf2988e9e"
+    },
+    {
+      "path": "packages/engine/src/ccc-campaign-proof-execution.ts",
+      "sha256": "fdfec5abe70409a15075ec66f2fdf42737a28653052cb1b2ba24b3eacded5d8c"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+      "sha256": "1f62f557d19d50717a2fc5d2339ffde6c81cefa40e986ddd1dc1d4438dd94371"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-campaign-semantic-proof-cancellation.real-pg.test.ts",
+      "sha256": "4d6a768470a9ce8d223321179570c6ff9614b10a3fa365d5c33fe766a5c6a0b1"
+    }
+  ],
+  "api": {
+    "owner": "existing SettleCccCampaignProofAttemptInput",
+    "optionalFields": {
+      "workflowFence": "workItemId, runId, attempt, originTaskId, leaseOwner",
+      "signal": "exact processor AbortSignal; never persisted"
+    },
+    "newSchema": false,
+    "newControlPlane": false,
+    "legacyDefaultBehavior": "unchanged without optional fields"
+  },
+  "transaction": {
+    "lockOrder": [
+      "native workflow work-item row",
+      "proof-attempt row"
+    ],
+    "nativeGuard": [
+      "project",
+      "origin task",
+      "work item",
+      "run",
+      "attempt",
+      "lease owner",
+      "running state",
+      "lease expiry against database clock"
+    ],
+    "finalUpdate": "same native fence EXISTS predicate including current database clock",
+    "decisionLinearization": "after all asynchronous custody and database-clock reads, synchronously before constructing and dispatching the guarded terminal UPDATE; an abort observed at that decision strips passing evidence and selects execution_refused. A later abort cannot rewrite a committed receipt.",
+    "validation": "existing controller token, immutable proof/source/digest validation and exact evidence sets remain mandatory; stored hash uses the chosen terminal envelope"
+  },
+  "evidence": {
+    "red": {
+      "runtimeSettlement": {
+        "failed": 1,
+        "signature": "settle called 0 times instead of 1"
+      },
+      "atomicFence": {
+        "failed": 2,
+        "signature": "stale owner settled proved_failed; concurrent takeover did not block on native anchor"
+      },
+      "nativePause": {
+        "failed": 1,
+        "signature": "held write saw dispatched_unknown without terminal envelope"
+      },
+      "lateAbort": {
+        "failed": 1,
+        "signature": "custody read was locked while abort fired, but settlement committed passing verified evidence"
+      }
+    },
+    "green": {
+      "semanticOwning": {
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "names": [
+          "CCC semantic proof v2 execution RED-G2-final-envelope-order: canonicalizes validated result sets before settlement",
+          "CCC semantic proof v2 execution RED-G2-integrated-clause-order: compares exact evidence identifiers as a set",
+          "CCC semantic proof v2 execution RED-G2-node-loopback-dispatch: gives only an opted-in proof one controller-selected port",
+          "CCC semantic proof v2 execution RED-G2-node-loopback-dispatch: keeps the default semantic proof network-denied",
+          "CCC semantic proof v2 execution RED-R11-proof-preflight-concurrency: serializes sealed toolchain preparation across concurrent proof nodes",
+          "CCC semantic proof v2 execution RED-S5-controller-git-custody: proof execution refuses to spawn a fake git earlier on PATH",
+          "CCC semantic proof v2 execution RED-S5-db-deadline replays an exact committed terminal receipt after campaign expiry",
+          "CCC semantic proof v2 execution RED-S5-db-deadline translates a database-clock begin refusal without stranding a false dispatched effect",
+          "CCC semantic proof v2 execution RED-S5-db-deadline translates a database-clock reservation refusal into a stable permanent campaign hold",
+          "CCC semantic proof v2 execution RED-S5-predecessor-before-base refuses a join predecessor rewound before the frozen base",
+          "CCC semantic proof v2 execution RED-S5-predecessor-before-base refuses a serial predecessor rewound before the frozen base",
+          "CCC semantic proof v2 execution RED-S5-predecessor-custody refuses a join predecessor rewound to the frozen base",
+          "CCC semantic proof v2 execution RED-S5-predecessor-custody refuses a serial predecessor rewound to the frozen base",
+          "CCC semantic proof v2 execution RED-S5-predecessor-custody refuses disagreeing live predecessor custody sources",
+          "CCC semantic proof v2 execution RED-S5-sealed-toolchain-wiring: preflights and launches with materialized sealed toolchain paths only",
+          "CCC semantic proof v2 execution RED-S5-task-delta proves a join successor from full integrated HEAD but binds only its own delta",
+          "CCC semantic proof v2 execution RED-S5-task-delta proves a serial successor from full HEAD but binds only its own delta",
+          "CCC semantic proof v2 execution RED-S5-task-delta refuses a join successor whose join base loses one predecessor",
+          "CCC semantic proof v2 execution RED-S5-task-delta refuses a serial successor when predecessor custody is missing",
+          "CCC semantic proof v2 execution RED-S5-task-delta refuses a serial successor with unresolvable predecessor commit custody",
+          "CCC semantic proof v2 execution RED-S5-task-delta refuses a successor that made no commit after its predecessor",
+          "CCC semantic proof v2 execution RED-S5-task-proof-custody refuses candidate inputs owned only by a sibling route",
+          "CCC semantic proof v2 execution RED-S5-temp-cleanup-symlink: does not chmod an external target through a scratch symlink",
+          "CCC semantic proof v2 execution allows candidate inputs owned by a transitive dependency route",
+          "CCC semantic proof v2 execution blocks downstream work when canonical task evidence reports a semantic failure",
+          "CCC semantic proof v2 execution captures a clause-results ID set mismatch as a bounded warning",
+          "CCC semantic proof v2 execution captures a passed-with-nonzero-exit warning without inventing evidence",
+          "CCC semantic proof v2 execution captures a proof-id mismatch as a warning instead of only malformed_output",
+          "CCC semantic proof v2 execution distinguishes stdout that is not JSON at all from JSON that is merely non-canonical",
+          "CCC semantic proof v2 execution durably refuses malformed stdout instead of treating exit zero as proof",
+          "CCC semantic proof v2 execution forwards the work item signal and refuses passing settlement after native proof cancellation",
+          "CCC semantic proof v2 execution keeps durable branch fallback when the predecessor worktree was disposed",
+          "CCC semantic proof v2 execution keeps not-canonical-json for stdout that parses but is not the canonical byte form",
+          "CCC semantic proof v2 execution marks an entirely empty evidence payload as unexpected-keys",
+          "CCC semantic proof v2 execution names an aggregate/result inconsistency instead of a generic parse failure",
+          "CCC semantic proof v2 execution rechecks the app-clock deadline after persisted replay lookup and refuses before dispatch",
+          "CCC semantic proof v2 execution rechecks the campaign deadline after reservation and refuses before beginning dispatch",
+          "CCC semantic proof v2 execution refreshes the verifier timeout after preflight instead of spending stale campaign time",
+          "CCC semantic proof v2 execution refuses a verifier closure owned by any campaign task before reservation",
+          "CCC semantic proof v2 execution refuses an unavailable semantic-proof sandbox before materializing or reserving a proof attempt",
+          "CCC semantic proof v2 execution refuses sealed toolchain drift before reserving, beginning, or spawning",
+          "CCC semantic proof v2 execution replays a committed terminal attempt without beginning or spawning again",
+          "CCC semantic proof v2 execution reserves the exact final-integrated phase for the final proof suite",
+          "CCC semantic proof v2 execution runs a task-phase proof from the sealed commit and settles canonical passing evidence",
+          "CCC semantic proof v2 execution runs the real admitted Task and Node toolchain inside the semantic sandbox",
+          "CCC semantic proof v2 execution settles a dispatched proof after the deadline so its durable effect is not stranded",
+          "CCC semantic proof v2 execution settles a post-preflight sandbox launch refusal without inventing evidence",
+          "CCC semantic proof v2 execution settles the killed process terminal with its exact stable refusal code",
+          "CCC semantic proof v2 execution settles the no_output process terminal with its exact stable refusal code",
+          "CCC semantic proof v2 execution settles the output_over_limit process terminal with its exact stable refusal code",
+          "CCC semantic proof v2 execution settles the spawn_refused process terminal with its exact stable refusal code",
+          "CCC semantic proof v2 execution settles the timeout process terminal with its exact stable refusal code",
+          "CCC semantic proof verifier conformance preflight (dependency-injected) accepts canonical evidence reporting passed:false as conforming",
+          "CCC semantic proof verifier conformance preflight (dependency-injected) denies the same host Python roots the live per-attempt path denies (sealing parity)",
+          "CCC semantic proof verifier conformance preflight (dependency-injected) forwards preflight cancellation and starts no later phase after abort",
+          "CCC semantic proof verifier conformance preflight (dependency-injected) keeps not-canonical-json for stdout that parses but is not the canonical byte form",
+          "CCC semantic proof verifier conformance preflight (dependency-injected) refuses empty stdout on a nonzero exit as no_output",
+          "CCC semantic proof verifier conformance preflight (dependency-injected) refuses prose stdout with the structured code, proof id, phase, not-json warning, first stdout line, and a bounded stderr excerpt",
+          "CCC semantic proof verifier conformance preflight (dependency-injected) seals the toolchain exactly once per proof even across multiple phases",
+          "CCC semantic proof verifier conformance preflight (dependency-injected) throws a distinct sandbox-unavailable error, never the nonconforming code, and never runs the verifier when the sandbox is not ready",
+          "CCC semantic proof verifier conformance preflight passes a verifier that emits valid evidence even before any candidate exists",
+          "CCC semantic proof verifier conformance preflight passes a verifier that refuses (exit 2, no stdout) only when src/ itself is absent, distinguishing that from a merely-missing candidate file",
+          "CCC semantic proof verifier conformance preflight refuses a verifier that never emits the proof-evidence contract, naming the proof and the first stdout line"
+        ],
+        "namesSha256": "7ba5021174faebe5a180a2df354ffa54316790039331ad31f57d7793b1803a19",
+        "report": "ccc-semantic-terminal-owning-final-20261016.json"
+      },
+      "coreOwning": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "names": [
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-CONSTRAINTS: PostgreSQL rejects version, phase, lifecycle, and same-phase identity drift",
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-DEADLINE-BEGIN: refuses v2 begin after the database campaign deadline and leaves the reservation byte-for-byte unadvanced",
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-DEADLINE-LEGACY: preserves v1 reservation and dispatch replay after its original campaign deadline",
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-DEADLINE-REPLAY: returns an exact existing v2 reservation after the deadline without creating another row",
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-DEADLINE-RESERVE: refuses v2 reservation after the database campaign deadline with zero attempt rows",
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-DEADLINE-SETTLE: permits exact v2 settlement after the database campaign deadline once dispatch is durable",
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-LEGACY: omitted contract version preserves the v1 key and result contract",
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-PHASE-IDENTITY: v2 hashes phase and the exact work-item fence while same-phase replay is stable",
+          "CCC campaign proof-attempt receipts (PostgreSQL) RED-S5-TERMINAL-REPLAY: timeout, no output, malformed output, and verified failure replay exactly",
+          "CCC campaign proof-attempt receipts (PostgreSQL) commits a passing receipt and refuses settlement with the wrong controller",
+          "CCC campaign proof-attempt receipts (PostgreSQL) persists reserved -> dispatched_unknown -> terminal proof separately from definition admission",
+          "CCC campaign proof-attempt receipts (PostgreSQL) reserves every campaign proof on the final integration task even when task-local proof ids differ"
+        ],
+        "namesSha256": "e77a1f5f81e5bd1e5a1814d96b90ff875997287e867ba871bbb5969ac89cd7b6",
+        "report": "ccc-semantic-terminal-core-final-20261016.json"
+      },
+      "newPostgres": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "names": [
+          "semantic proof cancellation custody (PostgreSQL) > flushes native cancellation before pause and resumes without duplicate proof dispatch then proves a repaired source",
+          "semantic proof cancellation custody (PostgreSQL) > refuses a cancellation settlement after lease takeover without changing unknown proof custody",
+          "semantic proof cancellation custody (PostgreSQL) > samples late cancellation after blocked custody reads and stores only a nonpassing terminal envelope",
+          "semantic proof cancellation custody (PostgreSQL) > waits for the native anchor lock then refuses a takeover committed during settlement"
+        ],
+        "namesSha256": "9c2d138e443a7f0df3a0609b64fb9b35be28f970bbd08591c6132900c27dff14",
+        "log": "ccc-semantic-terminal-pg-green-20261016.log",
+        "machineJson": false
+      },
+      "coreTypecheck": {
+        "exitCode": 0
+      },
+      "engineTypecheck": {
+        "exitCode": 0
+      },
+      "productionLint": {
+        "exitCode": 0
+      },
+      "diffWhitespace": {
+        "exitCode": 0
+      }
+    }
+  },
+  "observedWorkflow": {
+    "nativeKill": true,
+    "nativeParentGoneBeforeHeld": true,
+    "sleeperGoneBeforeHeld": true,
+    "order": [
+      "native exit",
+      "nonpassing terminal flush",
+      "held write",
+      "resume same attempt",
+      "failed proof replay without spawn",
+      "owned source repair commit",
+      "new proof identity dispatch",
+      "committed proof",
+      "succeeded native work item"
+    ],
+    "sameWorkflowAttempt": 1,
+    "totalNativeProofDispatches": 2,
+    "proofRows": {
+      "proved_failed": 1,
+      "committed": 1
+    },
+    "distinctAttemptKeys": 2,
+    "distinctSourceCommits": 2,
+    "positiveCompletion": "Observed in the native processor/proof-ledger fixture after an explicit source repair. Same-identity resume alone replays failure. Full product campaign acceptance is NOT OBSERVED.",
+    "injectedSeams": [
+      "bounded synthetic proof materialization and output",
+      "one simulated graph repair with an actual owned source commit; native processor/store/ledger/process runner are real"
+    ]
+  },
+  "bounds": {
+    "productionTimeoutsChanged": false,
+    "productionRetriesChanged": false,
+    "productionConcurrencyChanged": false,
+    "newFixtureCampaignDurationMs": 60000,
+    "sleeperDurationMs": 10000,
+    "existingNativeTermGraceMs": 1000,
+    "retainedG5AbortToReturnBoundMs": 2000,
+    "combinedDurablePauseLatency": "not separately measured by this new PostgreSQL fixture"
+  },
+  "remaining": [
+    "Final independent review and canonical root proof required",
+    "Final core/engine/CLI rebuild still belongs to root; compiled qualification identity is not refreshed here",
+    "Known baseline checkout remains UNVERIFIED and its rejected action was not retried",
+    "No commit, provider, credentials, install, remote write or new inventory group"
+  ],
+  "commands": {
+    "postgres": "env PI_OFFLINE=1 FUSION_PG_TEST_URL_BASE=postgresql://postgres@127.0.0.1:64471 pnpm --filter @fusion/engine exec vitest run --project=engine-default src/__tests__/ccc-campaign-semantic-proof-cancellation.real-pg.test.ts --silent=passed-only --reporter=dot",
+    "semantic": "env PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 pnpm --filter @fusion/engine exec vitest run --project=engine-default src/__tests__/ccc-campaign-semantic-proof-execution.test.ts --silent=passed-only --reporter=dot --reporter=json --outputFile=/tmp/ccc-semantic-terminal-owning-final-20261016.json",
+    "core": "env PI_OFFLINE=1 FUSION_PG_TEST_URL_BASE=postgresql://postgres@127.0.0.1:64471 pnpm --filter @fusion/core exec vitest run --config vitest.pg.config.ts src/__tests__/postgres/ccc-campaign-proof-attempt.pg.test.ts --silent=passed-only --reporter=dot --reporter=json --outputFile=/tmp/ccc-semantic-terminal-core-final-20261016.json",
+    "coreTypecheck": "pnpm --filter @fusion/core typecheck",
+    "engineTypecheck": "pnpm --filter @fusion/engine typecheck",
+    "lint": "pnpm exec eslint packages/core/src/ccc-campaign/proof-attempt.ts packages/engine/src/ccc-campaign-proof-execution.ts"
+  },
+  "artifacts": [
+    {
+      "path": "ccc-semantic-terminal-cancel-red-20261016.log",
+      "sha256": "44a4e98eed641596dc2ede00feec6a0aa0db5225caeee28f3433717e2442e91b"
+    },
+    {
+      "path": "ccc-semantic-terminal-pg-red-20261016.log",
+      "sha256": "f80f9c1711ea49a35e3f9dff439e22ee966e5fd0ca96a5f20b9548706c1b3104"
+    },
+    {
+      "path": "ccc-semantic-terminal-native-red-20261016.log",
+      "sha256": "02bb89f62ea83d5cab8c62875f8cdf42f1ff48e0da1e745132f1de218cad3ee2"
+    },
+    {
+      "path": "ccc-semantic-late-cancel-red-20261016.log",
+      "sha256": "4aa81752e17cdc6d00f0a8825b851528f0a889299acc20a19d6a2501ed67a49c"
+    },
+    {
+      "path": "ccc-semantic-terminal-cancel-green-20261016.log",
+      "sha256": "c0e691f56006034d730675b5f892e77572d8598d1285f364eefa2d4a1a7599e6"
+    },
+    {
+      "path": "ccc-semantic-terminal-pg-green-20261016.log",
+      "sha256": "b2f2bb0f62aead75476e9aa64ad2fa6b568a4f0692809b69634887cd77be544d"
+    },
+    {
+      "path": "ccc-semantic-terminal-owning-final-20261016.log",
+      "sha256": "39a06427d3deb4d143e759629d9ce5853a371e348f82bc2756e9a6ae74bd79b7"
+    },
+    {
+      "path": "ccc-semantic-terminal-owning-final-20261016.json",
+      "sha256": "ba595831d7973a07696fda90c663566624d3c73b7e168aa65cb2b265322b616f"
+    },
+    {
+      "path": "ccc-semantic-terminal-core-final-20261016.log",
+      "sha256": "9bfaa2305605bc636a122b97601049a5aef3de700dcdb6e04e3a7161d0b7c85e"
+    },
+    {
+      "path": "ccc-semantic-terminal-core-final-20261016.json",
+      "sha256": "2fd5171b1315542960517d106103ff566052636c7a706a81f22690e765b22e53"
+    },
+    {
+      "path": "ccc-semantic-terminal-core-typecheck-20261016.log",
+      "sha256": "3936c1c21cd351bfa6c6ca7f4075c50f602a5ceb2de933035da7ff5ce86238bb"
+    },
+    {
+      "path": "ccc-semantic-terminal-engine-typecheck-20261016.log",
+      "sha256": "948831445f7e4c2f84be37bfc8cde113005f73e9be1bdf820f68e1ee6555e1c8"
+    },
+    {
+      "path": "ccc-semantic-terminal-eslint-20261016.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

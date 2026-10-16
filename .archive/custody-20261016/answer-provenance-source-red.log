@@ -1,0 +1,87 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+x-------------x------------------x-----------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-planning-native-prompts.test.ts > native planning prompt packets > keeps the initial request and operator answer visible while refusing an unknown text input
+AssertionError: expected 'Add the requested command.\n\nOperato…' not to contain '"schema":"ccc-planning.operator-answe…'
+
+- Expected
++ Received
+
+- "schema":"ccc-planning.operator-answer.v1"
++ Add the requested command.
++
++ Operator clarification (packet/cccplan-r001-spec-operatoranswer-v01.md sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa):
++ {"schema":"ccc-planning.operator-answer.v1","decisionId":"decision","actor":"operator","answer":"Print JSON."}
+
+ ❯ src/__tests__/ccc-planning-native-prompts.test.ts:27:36
+     25|     expect(packet.requestText).toContain("Print JSON.");
+     26|     expect(packet.requestText).toContain("packet/cccplan-r001-spec-ope…
+     27|     expect(packet.requestText).not.toContain('"schema":"ccc-planning.o…
+       |                                    ^
+     28|     expect(packet.requestText).not.toContain('"actor":"operator"');
+     29|     expect(() => renderCccPlanningPrompt("intent-assessor", packet)).n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-planning-proposal.test.ts > ccc planning authoring proposal > attributes clarified quotes to exact answer support bytes and keeps the original packet source unchanged
+CccPlanningRefusal: CCC_PLANNING_REQUEST_QUOTE_UNRESOLVED: request quote "Print JSON details." occurs 0 times in the original request
+ ❯ buildCccPlanningAuthoringProposal src/ccc-planning/proposal.ts:364:13
+    362|     if (count === 1) continue;
+    363|     if (reference.path === requestPath) {
+    364|       throw new CccPlanningRefusal(
+       |             ^
+    365|         count === 0 ? "CCC_PLANNING_REQUEST_QUOTE_UNRESOLVED" : "CCC_P…
+    366|         `request quote ${JSON.stringify(reference.exactQuote)} occurs …
+ ❯ buildProposal src/__tests__/ccc-planning-proposal.test.ts:221:10
+ ❯ src/__tests__/ccc-planning-proposal.test.ts:609:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-planning-source-fidelity.test.ts > checkCccPlanningSourceFidelity > resolves answer quotes per admitted source while preserving the original anchor and answer coverage
+AssertionError: expected [ { …(2) }, { …(2) }, { …(2) }, …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "code": "CCC_PLANNING_REQUEST_QUOTE_UNRESOLVED",
++     "message": "acceptance case AC-1 quote \"Print JSON.\" does not occur in the original request",
++   },
++   {
++     "code": "CCC_PLANNING_REQUEST_QUOTE_UNRESOLVED",
++     "message": "exclusion EX-1 quote \"No network.\" does not occur in the original request",
++   },
++   {
++     "code": "CCC_PLANNING_REQUEST_QUOTE_UNRESOLVED",
++     "message": "requirement REQ-1 clause 001 quote \"Print JSON.\" does not occur in the original request",
++   },
++   {
++     "code": "CCC_PLANNING_REQUEST_QUOTE_UNRESOLVED",
++     "message": "non-goal NG-1 quote \"No network.\" does not occur in the original request",
++   },
++   {
++     "code": "CCC_PLANNING_EXCLUSION_UNMAPPED",
++     "message": "exclusion EX-1 appears in no non-goal that lists it and cites its request text",
++   },
++ ]
+
+ ❯ src/__tests__/ccc-planning-source-fidelity.test.ts:131:47
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 42 skipped (45)
+   Start at  11:16:14
+   Duration  2.29s (transform 4.26s, setup 158ms, import 6.06s, tests 17ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/ccc-planning-source-fidelity.test.ts src/__tests__/ccc-planning-proposal.test.ts src/__tests__/ccc-planning-native-prompts.test.ts -t resolves answer quotes|attributes clarified quotes|keeps the initial request --silent=passed-only --reporter=dot

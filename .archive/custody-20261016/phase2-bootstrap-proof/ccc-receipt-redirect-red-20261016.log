@@ -1,0 +1,36 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+········xx········
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-route-receipt-adapter.test.ts > CCC terminal route receipt request transport > refuses HTTP 307 redirects before sending the sealed request to another endpoint
+ FAIL  |engine-default| src/__tests__/ccc-route-receipt-adapter.test.ts > CCC terminal route receipt request transport > refuses HTTP 308 redirects before sending the sealed request to another endpoint
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/__tests__/ccc-route-receipt-adapter.test.ts:112:33
+    110|       const result = await streamCccTerminalRouteReceipt(receiptModel(…
+    111|       expect(result.stopReason).toBe("error");
+    112|       expect(forwardedRequests).toBe(0);
+       |                                 ^
+    113|     } finally {
+    114|       await Promise.all([admitted, destination].map((server) => new Pr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  10:57:11
+   Duration  424ms (transform 31ms, setup 42ms, import 256ms, tests 28ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project=engine-default src/__tests__/ccc-route-receipt-adapter.test.ts --silent=passed-only --reporter=dot

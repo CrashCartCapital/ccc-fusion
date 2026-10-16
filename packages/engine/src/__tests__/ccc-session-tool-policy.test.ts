@@ -124,6 +124,7 @@ const { PROVIDERS, EXTENSION_PATHS, extensionFactorySideEffect } = vi.hoisted(()
       name: "OmniRoute MiniMax M3 Pinned",
       apiType: "openai-compatible",
       baseUrl: "http://127.0.0.1:8092/v1",
+      modelSync: "disabled",
       models: [{ id: "minimax/MiniMax-M3", name: "MiniMax M3" }],
     },
   ] as CustomProvider[],
@@ -326,10 +327,9 @@ describe("closed session tool policy (card C2, D11)", () => {
         factoryEffects: extensionFactorySideEffect.mock.calls.length,
       }).toEqual({ packageDiscovery: 0, extensionDiscovery: 0, factoryEffects: 0 });
       const registry = vi.mocked(ModelRegistry).mock.results.at(-1)!.value as ModelRegistry;
-      expect(registry.registerProvider).toHaveBeenCalledWith(M3_KEY, expect.objectContaining({
-        baseUrl: PROVIDERS[0]!.baseUrl,
-        models: expect.arrayContaining([expect.objectContaining({ id: MODEL_ID })]),
-      }));
+      const runtime = vi.mocked(ModelRegistry).mock.calls.at(-1)![0];
+      expect(runtime.getModels()).toEqual([expect.objectContaining({ provider: M3_KEY, id: MODEL_ID, baseUrl: PROVIDERS[0]!.baseUrl })]);
+      expect(registry.registerProvider).not.toHaveBeenCalled();
       expect(createAgentSession).toHaveBeenCalledTimes(1);
     }
   });

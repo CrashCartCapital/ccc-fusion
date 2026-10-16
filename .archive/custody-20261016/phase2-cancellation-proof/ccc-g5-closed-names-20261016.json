@@ -1,0 +1,382 @@
+[
+  {
+    "name": "ccc planning G5 oracle gate > blocks unavailable sandbox readiness before calling a runner",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > refuses an already aborted oracle before readiness or native spawn",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > refuses a pre-aborted semantic proof before any native spawn",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > refuses pre-aborted preparation Git before spawning a child",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > cancels a native sleeper within two seconds and awaits its exit before returning",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > never starts a control or reports pass after abort during a completed probe",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > qualifies tagged B0 and defective-control failures through the native sandbox",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > rejects syntax errors, missing module imports and zero tests as setup failures",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > rejects a verifier that accepts B0 or a defective control",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > rejects an untagged assertion on B0 and on a defective control",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > does not count a printed requirement tag as a tagged failed assertion",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > refuses omitted controls and altered on-disk verifier bytes",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "ccc planning G5 oracle gate > refuses a control replacing a verifier directory as an untagged control failure",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > forwards the work item signal and refuses passing settlement after native proof cancellation",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > refuses an unavailable semantic-proof sandbox before materializing or reserving a proof attempt",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-G2-node-loopback-dispatch: gives only an opted-in proof one controller-selected port",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-G2-node-loopback-dispatch: keeps the default semantic proof network-denied",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-G2-integrated-clause-order: compares exact evidence identifiers as a set",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-G2-final-envelope-order: canonicalizes validated result sets before settlement",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-R11-proof-preflight-concurrency: serializes sealed toolchain preparation across concurrent proof nodes",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-task-delta proves a serial successor from full HEAD but binds only its own delta",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-task-proof-custody refuses candidate inputs owned only by a sibling route",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > allows candidate inputs owned by a transitive dependency route",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-controller-git-custody: proof execution refuses to spawn a fake git earlier on PATH",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-task-delta proves a join successor from full integrated HEAD but binds only its own delta",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-task-delta refuses a serial successor when predecessor custody is missing",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-task-delta refuses a serial successor with unresolvable predecessor commit custody",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-predecessor-custody refuses a serial predecessor rewound to the frozen base",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-predecessor-before-base refuses a serial predecessor rewound before the frozen base",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-predecessor-custody refuses disagreeing live predecessor custody sources",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > keeps durable branch fallback when the predecessor worktree was disposed",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-task-delta refuses a join successor whose join base loses one predecessor",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-predecessor-custody refuses a join predecessor rewound to the frozen base",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-predecessor-before-base refuses a join predecessor rewound before the frozen base",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-task-delta refuses a successor that made no commit after its predecessor",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > runs a task-phase proof from the sealed commit and settles canonical passing evidence",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-sealed-toolchain-wiring: preflights and launches with materialized sealed toolchain paths only",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > blocks downstream work when canonical task evidence reports a semantic failure",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > durably refuses malformed stdout instead of treating exit zero as proof",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > distinguishes stdout that is not JSON at all from JSON that is merely non-canonical",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > keeps not-canonical-json for stdout that parses but is not the canonical byte form",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > captures a proof-id mismatch as a warning instead of only malformed_output",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > captures a clause-results ID set mismatch as a bounded warning",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > marks an entirely empty evidence payload as unexpected-keys",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > captures a passed-with-nonzero-exit warning without inventing evidence",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > names an aggregate/result inconsistency instead of a generic parse failure",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > settles the timeout process terminal with its exact stable refusal code",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > settles the killed process terminal with its exact stable refusal code",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > settles the no_output process terminal with its exact stable refusal code",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > settles the output_over_limit process terminal with its exact stable refusal code",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > settles the spawn_refused process terminal with its exact stable refusal code",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > settles a post-preflight sandbox launch refusal without inventing evidence",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-temp-cleanup-symlink: does not chmod an external target through a scratch symlink",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > refuses sealed toolchain drift before reserving, beginning, or spawning",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > rechecks the app-clock deadline after persisted replay lookup and refuses before dispatch",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > refreshes the verifier timeout after preflight instead of spending stale campaign time",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > rechecks the campaign deadline after reservation and refuses before beginning dispatch",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-db-deadline translates a database-clock reservation refusal into a stable permanent campaign hold",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-db-deadline translates a database-clock begin refusal without stranding a false dispatched effect",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > settles a dispatched proof after the deadline so its durable effect is not stranded",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > reserves the exact final-integrated phase for the final proof suite",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > replays a committed terminal attempt without beginning or spawning again",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > RED-S5-db-deadline replays an exact committed terminal receipt after campaign expiry",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > runs the real admitted Task and Node toolchain inside the semantic sandbox",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof v2 execution > refuses a verifier closure owned by any campaign task before reservation",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight > refuses a verifier that never emits the proof-evidence contract, naming the proof and the first stdout line",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight > passes a verifier that emits valid evidence even before any candidate exists",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight > passes a verifier that refuses (exit 2, no stdout) only when src/ itself is absent, distinguishing that from a merely-missing candidate file",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight (dependency-injected) > forwards preflight cancellation and starts no later phase after abort",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight (dependency-injected) > denies the same host Python roots the live per-attempt path denies (sealing parity)",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight (dependency-injected) > seals the toolchain exactly once per proof even across multiple phases",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight (dependency-injected) > refuses prose stdout with the structured code, proof id, phase, not-json warning, first stdout line, and a bounded stderr excerpt",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight (dependency-injected) > accepts canonical evidence reporting passed:false as conforming",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight (dependency-injected) > refuses empty stdout on a nonzero exit as no_output",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight (dependency-injected) > keeps not-canonical-json for stdout that parses but is not the canonical byte form",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  },
+  {
+    "name": "CCC semantic proof verifier conformance preflight (dependency-injected) > throws a distinct sandbox-unavailable error, never the nonconforming code, and never runs the verifier when the sandbox is not ready",
+    "file": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+    "projectName": "engine-default"
+  }
+]

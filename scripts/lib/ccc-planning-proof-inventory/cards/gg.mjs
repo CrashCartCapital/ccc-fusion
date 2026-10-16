@@ -39,6 +39,7 @@ export const OFFLINE = Object.freeze([
     closure: "names",
     expectedNames: Object.freeze([
       // ccc-planning-source-fidelity.test.ts
+      `checkCccPlanningSourceFidelity > resolves answer quotes per admitted source while preserving the original anchor and answer coverage`,
       `checkCccPlanningSourceFidelity > positive control: a correctly attributed map yields zero diagnostics`,
       `checkCccPlanningSourceFidelity > one changed request byte gives an anchor mismatch`,
       `checkCccPlanningSourceFidelity > a quote that exists only in the final PRD gives REQUEST_QUOTE_UNRESOLVED`,

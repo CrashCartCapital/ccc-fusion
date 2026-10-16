@@ -148,6 +148,8 @@ export interface WorkflowNodeExecutionContext {
   context: Record<string, unknown>;
   visitIdentity?: WorkflowMaterializedVisitIdentity;
   execution?: WorkflowNodeSealedExecution;
+  /** The actual one-based graph retry attempt; linked writers derive distinct durable turn keys from it. */
+  nodeAttemptOrdinal?: number;
   /** Set during concurrent branch execution; fail-fast aborts via this signal.
    *  Undefined on the sequential path (zero behavior change for linear graphs). */
   signal?: AbortSignal;
@@ -2225,7 +2227,7 @@ export class WorkflowGraphExecutor {
         if (!handler) {
           throw new WorkflowIrError(`No handler registered for node kind: ${node.kind}`);
         }
-        const result = await handler(node, { task: semanticTask, settings, context, signal, visitIdentity: effectiveVisitIdentity, execution });
+        const result = await handler(node, { task: semanticTask, settings, context, signal, visitIdentity: effectiveVisitIdentity, execution, nodeAttemptOrdinal: attempt + 1 });
         if (signal?.aborted || this.isAbortNodeResult(result)) {
           return this.withEnginePauseAbortContext(node, result);
         }

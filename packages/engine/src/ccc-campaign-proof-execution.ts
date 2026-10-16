@@ -153,6 +153,8 @@ export type CccCampaignSemanticProofAttemptApi = Readonly<{
     attemptKey: string;
     controllerToken: string;
     terminalEnvelope: CccCampaignProofTerminalEnvelopeV2;
+    workflowFence?: Parameters<ProofExecutionStore["assertCccCampaignWorkflowLeaseFence"]>[0];
+    signal?: AbortSignal;
   }): Promise<ProofAttemptSnapshot>;
 }>;
 
@@ -167,6 +169,8 @@ type ProofExecutionStore = Pick<
 export interface CreateCccCampaignProofSuiteHandlerInput {
   rootDir: string;
   store: ProofExecutionStore;
+  /** Linked planning reviews run after the native proof handler settles its exact candidate. */
+  reviewPort?: (handler: WorkflowNodeHandler) => WorkflowNodeHandler;
   proofAttempts?: CccCampaignProofAttemptApi;
   semanticProofAttempts?: CccCampaignSemanticProofAttemptApi;
   runVerification?: (options: RunVerificationOptions) => Promise<VerificationResult>;
@@ -1489,6 +1493,7 @@ export type CccSemanticProofVerifierPreflightInput = Readonly<{
   modelWriteRoots: readonly string[];
   /** Test-only override of the per-run spawn bound; defaults to 300s. */
   timeoutMs?: number;
+  signal?: AbortSignal;
 }>;
 
 export type CccSemanticProofVerifierPreflightDependencies = Readonly<{
@@ -1597,6 +1602,7 @@ export async function assertCccSemanticProofVerifierConformance(
   input: CccSemanticProofVerifierPreflightInput,
   dependencies: Partial<CccSemanticProofVerifierPreflightDependencies> = {},
 ): Promise<void> {
+  input.signal?.throwIfAborted();
   if (input.proofs.length === 0) return;
   const materialize = dependencies.materialize ?? admitAndMaterializeCccSemanticProof;
   const verifyToolchain = dependencies.verifyToolchain ?? verifyCccSemanticProofToolchainBeforeSpawn;
@@ -1606,6 +1612,7 @@ export async function assertCccSemanticProofVerifierConformance(
   const runSandbox = dependencies.runSandbox ?? runCccSemanticProofSandboxedProcess;
 
   const sandboxReadiness = await inspectSandboxReadiness();
+  input.signal?.throwIfAborted();
   if (!isCccSemanticProofSandboxReady(sandboxReadiness)) {
     throw new CccCampaignSemanticProofSandboxUnavailableError(
       `CCC semantic-proof verifier preflight sandbox is unavailable (${sandboxReadiness.code}): ${sandboxReadiness.message}`,
@@ -1625,6 +1632,7 @@ export async function assertCccSemanticProofVerifierConformance(
   };
 
   for (const proof of input.proofs) {
+    input.signal?.throwIfAborted();
     if (proof.phases.length === 0) {
       throw new CccPrdProofVerifierNonconformingError(
         `CCC semantic-proof verifier preflight found no admitted phase for ${proof.id}`,
@@ -1657,6 +1665,7 @@ export async function assertCccSemanticProofVerifierConformance(
         });
         await verifyToolchain(materialized.sealedExecutionToolchain);
       } catch (error) {
+        input.signal?.throwIfAborted();
         throw new CccPrdProofVerifierNonconformingError(
           `CCC semantic-proof verifier preflight for ${proof.id} could not seal the verifier: ${
             error instanceof Error ? error.message : String(error)
@@ -1665,10 +1674,12 @@ export async function assertCccSemanticProofVerifierConformance(
         );
       }
       for (const phase of proof.phases) {
+        input.signal?.throwIfAborted();
         const policy = semanticProofSandboxPolicyFor(materialized, proof, repositoryRoot, engineRoot);
         try {
           await preflightSandbox(policy);
         } catch (error) {
+          input.signal?.throwIfAborted();
           throw new CccPrdProofVerifierNonconformingError(
             `CCC semantic-proof verifier preflight for ${proof.id} sandbox refused: ${
               error instanceof Error ? error.message : String(error)
@@ -1695,8 +1706,10 @@ export async function assertCccSemanticProofVerifierConformance(
             },
             timeoutMs: input.timeoutMs ?? 300_000,
             maxOutputBytes: MAX_SEMANTIC_PROOF_OUTPUT_BYTES,
+            signal: input.signal,
           });
         } catch (error) {
+          input.signal?.throwIfAborted();
           throw new CccPrdProofVerifierNonconformingError(
             `CCC semantic-proof verifier preflight for ${proof.id} could not launch: ${
               error instanceof Error ? error.message : String(error)
@@ -1704,6 +1717,7 @@ export async function assertCccSemanticProofVerifierConformance(
             { cause: error },
           );
         }
+        input.signal?.throwIfAborted();
         const envelope = semanticProofEnvelope(
           proof,
           phase,
@@ -1944,11 +1958,12 @@ async function runSemanticProofV2(
 
       const startedAt = Date.now();
       let terminalEnvelope: CccCampaignProofTerminalEnvelopeV2;
+      let processResult: CccSemanticProofSandboxedProcessResult | undefined;
       try {
         const loopbackPort = proofRequiresNodeLoopback(proof)
           ? await acquireCccSemanticProofLoopbackPort()
           : undefined;
-        const processResult = await dependencies.runSandbox({
+        processResult = await dependencies.runSandbox({
           ...semanticProofSandboxPolicyFor(materialized, proof, execution.snapshot.targetRoot, engineRoot),
           ...(loopbackPort !== undefined ? { loopbackPort } : {}),
           executable: materialized.sealedExecutionToolchain.task.executablePath,
@@ -1961,6 +1976,7 @@ async function runSemanticProofV2(
           },
           timeoutMs,
           maxOutputBytes: MAX_SEMANTIC_PROOF_OUTPUT_BYTES,
+          signal: context.signal,
         });
         terminalEnvelope = semanticProofEnvelope(
           proof,
@@ -1977,19 +1993,27 @@ async function runSemanticProofV2(
           sandboxRefusedResult(),
           Math.max(0, Date.now() - startedAt),
           "sandbox_refused",
-          Object.freeze([
+          Object.freeze(context.signal?.aborted ? ["proof cancelled after native closure; passing evidence refused"] : [
             `sandbox launch refused: ${error instanceof Error ? error.message : String(error)}`,
           ]),
         );
       }
 
+      // FNXC:CccSemanticProofCancellation 2026-10-16-11:40: Flush known native closure as nonpassing under the exact live lease before surfacing cancellation; unknown ownership cannot settle.
       await assertLiveWorkItemFence(input.store, originTaskId, fence);
+      if (context.signal?.aborted && processResult) terminalEnvelope = executionRefusedEnvelope(
+        proof, execution.phase, execution.snapshot, processResult, Math.max(0, Date.now() - startedAt),
+        executionRefusalCode(processResult) ?? "sandbox_refused", Object.freeze(["proof cancelled after native closure; passing evidence refused"]),
+      );
       const settled = await dependencies.proofAttempts.settle({
         layer,
         attemptKey: reserved.attemptKey,
         controllerToken: reserved.controllerToken,
         terminalEnvelope,
+        workflowFence: { ...fence, originTaskId },
+        signal: context.signal,
       });
+      context.signal?.throwIfAborted();
       const terminal = terminalAttemptResult(settled, proof.id);
       if (terminal) return terminal;
       if (settled.state !== "committed") {
@@ -2036,7 +2060,7 @@ export function createCccCampaignProofSuiteHandler(
   const inspectConfinementReadiness = input.inspectVerifierConfinementReadiness
     ?? inspectVerifierConfinementReadiness;
 
-  return async (node, context): Promise<WorkflowNodeResult> => {
+  const handler: WorkflowNodeHandler = async (node, context): Promise<WorkflowNodeResult> => {
     if (node.config?.cccProofGate === true || node.config?.cccProofPhase !== undefined) {
       return runSemanticProofV2(input, semanticProofDependencies, node, context);
     }
@@ -2208,4 +2232,5 @@ export function createCccCampaignProofSuiteHandler(
       },
     };
   };
+  return input.reviewPort ? input.reviewPort(handler) : handler;
 }

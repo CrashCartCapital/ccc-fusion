@@ -1,0 +1,45 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+·····x·········
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/ccc-planning-artifacts.test.ts > stage kinds > matches the frozen table in CONTRACT-v2 section 2.4
+AssertionError: expected { admission: [ …(3) ], …(16) } to deeply equal { admission: [ …(3) ], …(16) }
+
+- Expected
++ Received
+
+@@ -85,11 +85,10 @@
+      "technical_review",
+      "adjudication",
+      "objection",
+      "budget_receipt",
+      "model_receipt",
+-     "source_projection",
+    ],
+    "spec": [
+      "requirement_map",
+      "final_prd",
+      "technical_annex",
+
+ ❯ src/__tests__/ccc-planning-artifacts.test.ts:102:38
+    100| describe("stage kinds", () => {
+    101|   it("matches the frozen table in CONTRACT-v2 section 2.4", () => {
+    102|     expect(CCC_PLANNING_STAGE_KINDS).toEqual({
+       |                                      ^
+    103|       admission: ["original_request", "admission_grant", "authority_re…
+    104|       preflight: ["tool_fidelity_receipt", "confinement_qualification"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  09:35:23
+   Duration  242ms (transform 47ms, setup 64ms, import 25ms, tests 18ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/ccc-planning-artifacts.test.ts --silent=passed-only --reporter=dot

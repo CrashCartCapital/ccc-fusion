@@ -126,6 +126,7 @@ import {
   streamCccTerminalRouteReceipt,
 } from "./ccc-route-receipt-adapter.js";
 import { assertCccPolicySessionFinalTools, resolveCccPolicySessionTools } from "./ccc-confinement/session-tool-policy.js";
+import { createCccSealedModelRegistry } from "./ccc-planning/sealed-model-runtime.js";
 
 /**
  * A receipt is durable after its flush, but two concurrently-created agent
@@ -4129,8 +4130,14 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
   if (requestedMcpServers.length > 0 && forwardedMcpServers.length === 0) {
     logMcpForwardingSkipped({ runtimeId: "pi", provider: options.defaultProvider, skippedCount: requestedMcpServers.length, lane: "createFnAgent" });
   }
-  const authStorage = createFusionAuthStorage();
-  const modelRegistry = await createFusionModelRegistry(authStorage);
+  // FNXC:CccSealedBootstrap 2026-10-16-10:50: Policy sessions never bootstrap host auth or model catalogs.
+  const sealedProvider = cccToolPolicy === undefined ? undefined : customProviders.find(
+    (provider) => customProviderRegistryKey(provider, customProviders) === options.defaultProvider,
+  );
+  if (cccToolPolicy !== undefined && !sealedProvider) throw new Error("CCC_SEALED_MODEL_RUNTIME_ROUTE_REFUSED");
+  const modelRegistry = sealedProvider
+    ? createCccSealedModelRegistry(sealedProvider, options.defaultProvider!, options.defaultModelId!)
+    : await createFusionModelRegistry(createFusionAuthStorage());
   const modelRuntime = modelRegistry.modelRuntime;
   const cccTransportClosures = new Set<Promise<void>>();
 
@@ -4152,6 +4159,13 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       context: any,
       requestOptions: any,
     ) => {
+      // FNXC:CccSealedBootstrap 2026-10-16-10:50: Pi appends cwd to custom prompts; the recorded sealed prompt owns the actual request bytes.
+      const sealedContext = cccToolPolicy === undefined ? context : {
+        ...context,
+        systemPrompt: options.systemPromptLayers
+          ? [options.systemPromptLayers.stable, options.systemPromptLayers.dynamic].filter(Boolean).join("\n\n")
+          : options.systemPrompt,
+      };
       const expectedModelId = model.id as string;
       const omniRouteRequested = requireCccTerminalRouteRequestedIdentity(
         cccProviderAttemptBinding?.receiptAdapterId,
@@ -4196,10 +4210,10 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
           dispatch,
           model,
           dispatchModel,
-          context,
+          context: sealedContext,
           requestOptions: optionsWithBoundary,
         })
-        : dispatch(dispatchModel, context, optionsWithBoundary);
+        : dispatch(dispatchModel, sealedContext, optionsWithBoundary);
       const closed = Promise.resolve(source.result())
         .catch(() => undefined)
         .then(() => awaitNodeTransportCloseCallbacks());
@@ -4227,7 +4241,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
     await registerExtensionProviders(resolvedProjectRoot, modelRegistry);
   }
 
-  for (const provider of customProviders) {
+  for (const provider of cccToolPolicy === undefined ? customProviders : []) {
     try {
       const registryKey = customProviderRegistryKey(provider, customProviders);
       const api = resolveCustomProviderApiType(provider.apiType);
@@ -4264,15 +4278,17 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       piLog.warn(`Failed to register custom provider "${provider.name}" (key=${registryKey}, id=${provider.id}, apiType=${provider.apiType}, baseUrl=${provider.baseUrl}): ${message}`);
     }
   }
-  await refreshFusionModelRegistry(modelRegistry, {
-    log: (message) => extensionsLog.warn(message),
-  });
-  mergeSupplementalAnthropicModels(modelRegistry, (message) => extensionsLog.warn(message));
-  /*
-   * FNXC:ModelCatalog 2026-07-09-00:00:
-   * FN-7754 mirrors the dashboard register-model-routes.ts supplemental merge seam so the GPT-5.6 codenamed OpenAI-Codex models surface on the engine createFnAgent registry-seeding path, not just /api/models. FN-7745 only wired the dashboard surface; this merge is additive and dedupe-safe, so pinned catalog rows win and no duplicate ids are added.
-   */
-  mergeSupplementalOpenAiCodexModels(modelRegistry, (message) => extensionsLog.warn(message));
+  if (cccToolPolicy === undefined) {
+    await refreshFusionModelRegistry(modelRegistry, {
+      log: (message) => extensionsLog.warn(message),
+    });
+    mergeSupplementalAnthropicModels(modelRegistry, (message) => extensionsLog.warn(message));
+    /*
+     * FNXC:ModelCatalog 2026-07-09-00:00:
+     * FN-7754 mirrors the dashboard register-model-routes.ts supplemental merge seam so the GPT-5.6 codenamed OpenAI-Codex models surface on the engine createFnAgent registry-seeding path, not just /api/models. FN-7745 only wired the dashboard surface; this merge is additive and dedupe-safe, so pinned catalog rows win and no duplicate ids are added.
+     */
+    mergeSupplementalOpenAiCodexModels(modelRegistry, (message) => extensionsLog.warn(message));
+  }
 
   // Build the pi built-in tool set. We deliberately do NOT use the bundled
   // `createCodingTools` / `createReadOnlyTools` presets — they're missing
@@ -4406,7 +4422,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
 
   // Resolve skill selection if provided
   let skillsOverrideFn: ReturnType<typeof createSkillsOverrideFromSelection> | undefined;
-  if (effectiveSkillSelection) {
+  if (effectiveSkillSelection && cccToolPolicy === undefined) {
     const selectionResult = resolveSessionSkills(effectiveSkillSelection);
     if (selectionResult.diagnostics.length > 0) {
       const purpose = effectiveSkillSelection.sessionPurpose ?? "skills";
@@ -4431,7 +4447,9 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
   the loader advertises must be readable, while the boundary grants it only to
   read/glob/grep rather than write/edit/bash.
   */
-  const normalizedAdditionalSkillPaths = normalizeAdditionalSkillPaths(options.additionalSkillPaths);
+  const normalizedAdditionalSkillPaths = cccToolPolicy === undefined
+    ? normalizeAdditionalSkillPaths(options.additionalSkillPaths)
+    : [];
 
   // `tools: "readonly"` MUST mean a hermetically sealed read-only session with
   // respect to host extension injection. Host extensions (`@runfusion/fusion`)
@@ -4459,7 +4477,7 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
     piLog.log(`${skipReason} session — host extensions (${hostExtensionPaths.length}) skipped`);
   }
 
-  const resourceLoader = new DefaultResourceLoader({
+  const defaultResourceLoader = new DefaultResourceLoader({
     cwd: resolvedProjectRoot,
     agentDir: getFusionAgentDir(),
     settingsManager,
@@ -4473,9 +4491,26 @@ export async function createFnAgent(options: AgentOptions): Promise<AgentResult>
       ? { additionalSkillPaths: normalizedAdditionalSkillPaths }
       : {}),
     ...(skillsOverrideFn && cccToolPolicy === undefined ? { skillsOverride: skillsOverrideFn } : {}),
-    // FNXC:CccSessionToolPolicy 2026-10-14-21:20: card C2, a tool-policy session loads no extensions and no skills (D11).
-    ...(cccToolPolicy !== undefined ? { noExtensions: true, noSkills: true } : {}),
+    // FNXC:CccSealedBootstrap 2026-10-16-10:50: Skip discovery itself, including SYSTEM/APPEND_SYSTEM reads before overrides.
+    ...(cccToolPolicy !== undefined ? {
+      noExtensions: true, noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true,
+      systemPrompt: options.systemPromptLayers?.stable ?? options.systemPrompt,
+      appendSystemPrompt: [],
+      agentsFilesOverride: () => ({ agentsFiles: [] }),
+    } : {}),
   });
+  // FNXC:CccSealedBootstrap 2026-10-16-10:50: Default reload discovers package/skill paths before applying noSkills; sealed sessions never run it.
+  const resourceLoader: ResourceLoader = cccToolPolicy === undefined ? defaultResourceLoader : {
+    getExtensions: () => defaultResourceLoader.getExtensions(),
+    getSkills: () => ({ skills: [], diagnostics: [] }),
+    getPrompts: () => ({ prompts: [], diagnostics: [] }),
+    getThemes: () => ({ themes: [], diagnostics: [] }),
+    getAgentsFiles: () => ({ agentsFiles: [] }),
+    getSystemPrompt: () => options.systemPromptLayers?.stable ?? options.systemPrompt,
+    getAppendSystemPrompt: () => options.systemPromptLayers?.dynamic ? [options.systemPromptLayers.dynamic] : [],
+    extendResources: () => { throw new Error("CCC_SEALED_SESSION_RESOURCES_REFUSED"); },
+    reload: async () => undefined,
+  };
   await resourceLoader.reload();
 
   const sessionManager = options.sessionManager ?? SessionManager.inMemory();

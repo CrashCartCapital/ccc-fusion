@@ -21,6 +21,8 @@ Keep these states separate in docs, reviews, dashboards, and delivery notes:
 
 CCC-Fusion must not call a feature live-ready until the exact installed/runtime path has passed real-use proof.
 
+The active request-to-code candidate is tracked in [the 2026-10-16 implementation checkpoint](./plans/request-to-code-v3/implementation-2026-10-16.md). It uses Node 24.16.0, pnpm 10.33.0 and exactly `glm/glm-5.3`, `glm/glm-5.3-flash`, and `minimax/MiniMax-M3`. Those pins supersede the older compute defaults below for this path. Planning roles receive read-only repository tools; build writers operate only in admitted disposable targets and declared write roots. CLI source and component tests are being integrated; installed live Spec and Build acceptance remain unproven. Dashboard expansion and main promotion stay blocked until both terminal proofs pass.
+
 ## Product Purpose
 
 CCC-Fusion exists to turn large, user-owned product direction into recoverable coding campaigns:

@@ -1,0 +1,11 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+············
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  11:58:52
+   Duration  42.76s (transform 1.95s, setup 67ms, import 2.62s, tests 39.88s, environment 0ms)
+
+JSON report written to /tmp/ccc-semantic-terminal-core-final-20261016.json

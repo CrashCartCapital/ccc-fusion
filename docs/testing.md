@@ -27,6 +27,8 @@ Refresh and publish the weekly test velocity baseline with the canonical process
 
 ## Required workspace gates
 
+PostgreSQL fixtures require the exact `FUSION_PG_TEST_URL_BASE` pointing to an explicitly owned disposable server. Missing configuration never falls back to the shared local server. Local ports 5432 and 4040 and malformed/multi-host URLs are refused before probes or clients; psql strips inherited routing and service overrides. Use `FUSION_PG_TEST_SKIP=1` for non-PG checks; PG gate lanes provision their own server when no target is supplied. A URL alone does not prove server ownership: verify the fixture's PID, data directory and port before using it. See [the active implementation checkpoint](./plans/request-to-code-v3/implementation-2026-10-16.md) for the route incident and its unresolved shared-server cleanup boundary.
+
 Use the narrowest command that exercises the behavior you changed, then broaden before reporting completion.
 
 ```bash

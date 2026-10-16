@@ -1,0 +1,171 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+················xxxx··········xx·······xx······xxxxxxx··
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://unreachable.example,localhost:5432 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://unreachable.example%2clocalhost:5432 before invoking psql
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:72:56
+     70|   ])("refuses unsafe or malformed probe target %s before invoking psql…
+     71|     const { probePsqlReady } = await import("../../__test-utils__/pg-t…
+     72|     expect(probePsqlReady(target, "offline-fake-bin")).toBe(false);
+       |                                                        ^
+     73|     expect(offline.psql).not.toHaveBeenCalled();
+     74|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > scrubs ambient libpq routing, service and startup overrides before invoking psql
+AssertionError: expected [ 'PGHOSTADDR', 'PGHOST', …(9) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "PGHOSTADDR",
++   "PGHOST",
++   "PGPORT",
++   "PGSERVICE",
++   "PGSERVICEFILE",
++   "PGOPTIONS",
++   "PGDATABASE",
++   "PGAPPNAME",
++   "PGLOADBALANCEHOSTS",
++   "PGTARGETSESSIONATTRS",
++   "PGUNKNOWNFUTUREROUTE",
++ ]
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:93:51
+     91|     const call = offline.psql.mock.calls[0] as unknown as [string, str…
+     92|     const env = call[2].env;
+     93|     expect(overrides.filter((key) => key in env)).toEqual([]);
+       |                                                   ^
+     94|     expect(env.PGPASSWORD).toBe("offline-fake-password");
+     95|     expect(env.PGSSLMODE).toBe("verify-full");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > pins an omitted URL port before postgres.js can inherit PGPORT
+AssertionError: expected '' to be '5432' // Object.is equality
+
+- Expected
++ Received
+
+- 5432
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:108:35
+    106|     await expect(h.createTaskStoreForTest()).rejects.toThrow("offline …
+    107|     const call = offline.postgres.mock.calls[0] as unknown as [string];
+    108|     expect(new URL(call[0]).port).toBe("5432");
+       |                                   ^
+    109|   });
+    110|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses an explicitly unsafe gate target postgresql://unreachable.example,localhost:5432 before even an injected probe
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses an explicitly unsafe gate target postgresql://unreachable.example%2clocalhost:5432 before even an injected probe
+AssertionError: promise resolved "{ provisioned: null }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "provisioned": null,
+  }
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:153:9
+    151|       await expect(ensurePgGateTarget({ FUSION_PG_TEST_URL_BASE: targe…
+    152|         hasPsql: () => true, probe, provisionEmbedded,
+    153|       })).rejects.toThrow(/FUSION_PG_TEST_URL_BASE/);
+       |         ^
+    154|       expect(probe).not.toHaveBeenCalled();
+    155|       expect(provisionEmbedded).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > does not let published availability bypass target validation for postgresql://unreachable.example,localhost:5432
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > does not let published availability bypass target validation for postgresql://unreachable.example%2clocalhost:5432
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:184:28
+    182|       vi.stubEnv("FUSION_PG_TEST_URL_BASE", target);
+    183|       const { PG_AVAILABLE } = await import("../../__test-utils__/pg-t…
+    184|       expect(PG_AVAILABLE).toBe(false);
+       |                            ^
+    185|       expect(offline.psql).not.toHaveBeenCalled();
+    186|       expect(offline.postgres).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > guards direct, shared and template harness entry points for postgresql://unreachable.example,localhost:5432 before any DB client
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > guards direct, shared and template harness entry points for postgresql://unreachable.example%2clocalhost:5432 before any DB client
+AssertionError: expected 'Error: offline database client bounda…' to match /FUSION_PG_TEST_URL_BASE/
+
+- Expected:
+/FUSION_PG_TEST_URL_BASE/
+
++ Received:
+"Error: offline database client boundary reached"
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:211:42
+    209|         expect(outcome.status).toBe("rejected");
+    210|         if (outcome.status === "rejected") {
+    211|           expect(String(outcome.reason)).toMatch(/FUSION_PG_TEST_URL_B…
+       |                                          ^
+    212|         }
+    213|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses canonical target drift after a safe import to undefined before any DB client
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses canonical target drift after a safe import to malformed before any DB client
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses canonical target drift after a safe import to postgresql://localhost:5432 before any DB client
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses canonical target drift after a safe import to postgresql://127.0.0.1:4040 before any DB client
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses canonical target drift after a safe import to postgresql://127.0.0.1:61556 before any DB client
+AssertionError: expected 'Error: offline database client bounda…' to match /FUSION_PG_TEST_URL_BASE/
+
+- Expected:
+/FUSION_PG_TEST_URL_BASE/
+
++ Received:
+"Error: offline database client boundary reached"
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:238:40
+    236|       expect(outcome.status).toBe("rejected");
+    237|       if (outcome.status === "rejected") {
+    238|         expect(String(outcome.reason)).toMatch(/FUSION_PG_TEST_URL_BAS…
+       |                                        ^
+    239|       }
+    240|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 41 passed (56)
+   Start at  10:20:25
+   Duration  693ms (transform 111ms, setup 59ms, import 13ms, tests 447ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/postgres/pg-test-target-safety.test.ts -t PostgreSQL test target safety \(offline\) --silent=passed-only --reporter=dot

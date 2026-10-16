@@ -87,6 +87,8 @@ export type AuthorCccPrdInput = {
    * and executable identities are never executable authority.
    */
   semanticProofToolchainPaths?: CccPrdSemanticProofToolchainPaths;
+  /** FNXC:CccPlanningNativeCompile 2026-10-16-09:56: Controller-only read repository for a prepared baseline not yet installed in the admitted target. The frozen base OID is unchanged; proposal/model output cannot select this root. */
+  semanticProofCustodyRepositoryRoot?: string;
   /**
    * Resolve executable-author custody only after the adapter's proposal has
    * been parsed and its verifier profiles have been admitted. This keeps
@@ -1148,7 +1150,7 @@ export async function authorCccPrdPacket(input: AuthorCccPrdInput): Promise<CccP
         });
       }
       controllerOwnedV2Proofs = await hydrateCccPrdSemanticProofV2Custody({
-        repositoryRoot: input.constraints.targetRepository.path,
+        repositoryRoot: input.semanticProofCustodyRepositoryRoot ?? input.constraints.targetRepository.path,
         baseCommit: input.constraints.targetRepository.baseCommit,
         proofs: mapped.proofs as CccPrdProofV2[],
         modelWriteRoots: mapped.tasks.flatMap((task) => [

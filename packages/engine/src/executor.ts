@@ -29,6 +29,9 @@ import {
   isImportedCccCampaignWorkItem,
 } from "./ccc-campaign-routing.js";
 import { EngineError, PermanentError } from "./engine-errors.js";
+import { findCccPlanningRunForImport, openCccPlanningLinkedWriterAttempt } from "@fusion/core";
+import { openCccPlanningWriterSession } from "./ccc-planning/writer-session.js";
+import { resolveNativeCccPlanningWriterPolicy } from "./ccc-planning/native-context.js";
 import {
   CCC_CAMPAIGN_REQUEST_BUDGET_EXHAUSTED_CODE,
   CCC_PRD_EXECUTION_PROMPT_V1_SCHEMA_VERSION,
@@ -19216,7 +19219,12 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         : resolveExecutorThinkingLevel(workflowStepThinkingSource, settings);
       const workflowStepFallbackThinkingLevel = resolveExecutorFallbackThinkingLevel(workflowStepThinkingSource, settings);
       const sealedExecution = stepOptions?.execution;
-      const cccProviderAttemptBinding = sealedExecution?.executionFence
+      const linkedLayer = cccCampaignImplementation && sealedExecution?.executionFence
+        ? this.store.getAsyncLayer() : undefined;
+      const linkedRun = linkedLayer && campaignReadyContext
+        ? await linkedLayer.transaction((tx) => findCccPlanningRunForImport(tx, linkedLayer.projectId?.trim() || "__legacy_unscoped__", campaignReadyContext.importId))
+        : null;
+      const cccProviderAttemptBinding = sealedExecution?.executionFence && !linkedRun
         ? await this.createCccProviderAttemptBindingForWorkflowStep({
             execution: sealedExecution,
             provider,
@@ -19225,7 +19233,7 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
           })
         : undefined;
       let campaignTurnStartAllowedFingerprint: string | undefined;
-      const { session } = await createResolvedAgentSession({
+      const sessionOptions: Parameters<typeof createResolvedAgentSession>[0] = {
         sessionPurpose: "executor",
         runtimeHint: cccProviderAttemptBinding ? "pi" : workflowRuntimeHint,
         pluginRunner: this.options.pluginRunner,
@@ -19250,7 +19258,7 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         runAuditor: createRunAuditor(this.store, this.getRunContextFor(task.id)),
         settings,
         taskEnv: stepEnv,
-        mcpServers: await this.resolveMcpServers(undefined),
+        ...(linkedRun ? {} : { mcpServers: await this.resolveMcpServers(undefined) }),
         // FNXC:SessionRouting 2026-06-24-11:20:
         // #1675: propagate task id so workflow-step requests carry the same
         // X-Session-Id/X-Session-Affinity as the primary session.
@@ -19350,8 +19358,31 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
           },
         } : {}),
         ...(cccProviderAttemptBinding ? { profile: CCC_FUSION_PROFILE, subscriptionReady: true as const, cccProviderAttemptBinding } : {}),
-      });
-
+      };
+      const linkedWriterPolicy = linkedRun && linkedLayer
+        ? await resolveNativeCccPlanningWriterPolicy({ layer: linkedLayer, store: this.store, run: linkedRun }) : undefined;
+      const linkedWriter = linkedRun && linkedLayer && linkedWriterPolicy && sealedExecution?.executionFence && campaignReadyContext
+        ? await openCccPlanningWriterSession({
+            worktreePath, fusionDir: this.store.getFusionDir(), allowedWriteRoots: campaignAllowedWriteRoots, taskId: task.id,
+            signal: stepOptions?.signal, sessionOptions, readyTool: campaignReadyTools[0]!,
+            shellPolicy: linkedWriterPolicy.shell, providerPinCheck: linkedWriterPolicy.providerPinCheck, createStreamGuard: linkedWriterPolicy.createStreamGuard,
+            openAttempt: (toolsetDigest) => openCccPlanningLinkedWriterAttempt(linkedLayer, {
+              importId: campaignReadyContext.importId, semanticTaskId: sealedExecution.semanticTaskId,
+              baseTurnKey: sealedExecution.providerAttemptTurnKey!, nodeAttemptOrdinal: stepOptions?.executionContext?.nodeAttemptOrdinal ?? 0,
+              toolsetDigest, fence: { workItemId: sealedExecution.executionFence!.workItemId, runId: sealedExecution.executionFence!.runId, attempt: sealedExecution.executionFence!.attempt },
+            }),
+            createBinding: (turnKey) => createCccCampaignProviderAttemptBinding({
+              layer: linkedLayer, rootDir: this.rootDir, authorityStore: this.store, originTaskId: sealedExecution.originTaskId,
+              semanticTaskId: sealedExecution.semanticTaskId, nativeTaskId: sealedExecution.nativeTaskId, turnKey,
+              workItemFence: { workItemId: sealedExecution.executionFence!.workItemId, runId: sealedExecution.executionFence!.runId, attempt: sealedExecution.executionFence!.attempt },
+              workItemLeaseOwner: requireCccCampaignWorkItemLeaseOwner(sealedExecution.executionFence!.leaseOwner),
+              expectedRoute: { providerId: provider!, modelId: modelId!, transport: "pi" }, signal: stepOptions?.signal,
+            }),
+            recordFirstExec: async (elapsedMs) => { await this.store.logEntry(task.id, `[ccc-planning:shell-first-exec] elapsedMs=${elapsedMs}`); },
+          })
+        : undefined;
+      const { session } = linkedWriter ?? await createResolvedAgentSession(sessionOptions);
+      try {
       const workflowModelDetails = formatModelMarkerDetails(
         describeModel(session),
         workflowStepThinkingLevel,
@@ -20090,6 +20121,17 @@ You have access to the file system to review changes.${inlineFixBlock}${verdictB
         }
         // Suppress unused-variable warning; `timedOut` documents intent.
         void timedOut;
+      }
+      } finally {
+        await linkedWriter?.close().catch(async (error: unknown) => {
+          if (error instanceof PermanentError && error.code === "CCC_PLANNING_WRITER_CLOSURE_UNCONFIRMED") {
+            const key = this.cccPhaseVerificationKey(stepOptions?.executionContext);
+            if (key) this.cccPhaseVerifiedCandidateHandoffs.delete(key);
+            // A quarantined checkout is evidence. A later operator attempt must acquire a fresh checkout.
+            try { await this.store.updateTask(task.id, { worktree: null, branch: null }); } catch { /* The permanent refusal remains authoritative. */ }
+          }
+          throw error;
+        });
       }
     };
 

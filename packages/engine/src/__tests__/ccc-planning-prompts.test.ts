@@ -207,7 +207,8 @@ describe("ccc planning role prompts", () => {
     ]);
     for (const spec of POLICY_ROLES) {
       const prompt = promptFor(spec.roleId);
-      expect(prompt.promptVersion, spec.roleId).toBe(`ccc-planning.prompt.${spec.roleId}.v1`);
+      expect(prompt.promptVersion, spec.roleId)
+        .toBe(`ccc-planning.prompt.${spec.roleId}.${["verifier-author", "source-verifier"].includes(spec.roleId) ? "v2" : "v1"}`);
       expect(prompt.digest, spec.roleId).toMatch(HEX64);
     }
     expect(new Set(CCC_PLANNING_PROMPT_TABLE.prompts.map((prompt) => prompt.digest)).size).toBe(ROLE_COUNT);
@@ -317,7 +318,9 @@ describe("ccc planning role prompts", () => {
       }
     }
     expect(mentions).toBeGreaterThan(20);
-    expect(cccTokens(mainTemplate("verifier-author"))).toEqual([]);
+    expect(cccTokens(mainTemplate("verifier-author"))).toEqual(["ccc_submit_artifact"]);
+    expect(mainTemplate("verifier-author")).toContain("read-only");
+    expect(mainTemplate("verifier-author")).not.toContain("{{writeRoot}}");
     for (const spec of POLICY_ROLES.filter((role) => role.roleClass === "researcher" && role.counting !== "probe")) {
       expect(cccTokens(mainTemplate(spec.roleId)), spec.roleId).toContain("ccc_submit_artifact");
     }
@@ -333,6 +336,7 @@ describe("ccc planning role prompts", () => {
       "designer-b": ["design_alternative"],
       "spec-author": ["decision_record", "final_prd", "requirement_map", "technical_annex"],
       "execution-planner": ["routing_plan", "task_plan"],
+      "verifier-author": ["verifier_bundle"],
     };
     const controllerProduced = new Set(["objection", "model_receipt", "citation"]);
     let checked = 0;
@@ -352,6 +356,11 @@ describe("ccc planning role prompts", () => {
       checked += 1;
     }
     expect(checked).toBe(Object.keys(expected).length);
+    const sourceVerifier = mainTemplate("source-verifier");
+    expect(sourceVerifier).toContain("ccc-planning.source-verification.v1");
+    expect(sourceVerifier).toContain('"claims": []');
+    expect(sourceVerifier).toContain('"unchecked": []');
+    expect(sourceVerifier).toContain("not-found");
     for (const spec of POLICY_ROLES.filter((role) => role.roleClass === "critic" || role.roleClass === "writer")) {
       for (const variant of promptFor(spec.roleId).variants) {
         expect(variant.template, `${spec.roleId}/${variant.name}`).not.toMatch(/The only kinds you may submit are:/u);
@@ -382,7 +391,7 @@ describe("ccc planning role prompts", () => {
 
   it("embeds content examples that pass the core schema validators, and the validators refuse a corrupted copy", () => {
     const examples = Object.entries(CCC_PLANNING_PROMPT_CONTENT_EXAMPLES);
-    expect(examples.length).toBe(6);
+    expect(examples.length).toBe(7);
     const owners: Readonly<Record<string, CccPlanningRoleId>> = {
       [CCC_PLANNING_CONTENT_SCHEMAS.acceptanceCases]: "intent-assessor",
       [CCC_PLANNING_CONTENT_SCHEMAS.decisionRequest]: "intent-assessor",
@@ -390,6 +399,7 @@ describe("ccc planning role prompts", () => {
       [CCC_PLANNING_CONTENT_SCHEMAS.decisionRecord]: "spec-author",
       [CCC_PLANNING_CONTENT_SCHEMAS.taskPlan]: "execution-planner",
       [CCC_PLANNING_CONTENT_SCHEMAS.routingPlan]: "execution-planner",
+      [CCC_PLANNING_CONTENT_SCHEMAS.verifierBundle]: "verifier-author",
     };
     for (const [schemaId, example] of examples) {
       const validator = CCC_PLANNING_CONTENT_VALIDATORS[schemaId];
@@ -402,6 +412,12 @@ describe("ccc planning role prompts", () => {
       expect(template, schemaId).toContain(JSON.stringify(example, null, 2));
       expect(template, schemaId).toContain(schemaId);
     }
+    const verifier = mainTemplate("verifier-author");
+    expect(verifier).toContain("Taskfile.yml");
+    expect(verifier).toContain("actual application paths");
+    expect(verifier).not.toContain("each control's files in separate folders");
+    expect(verifier).toContain("node test/usage-line.test.mjs src/cli.mjs");
+    expect(verifier).toContain("exactly one literal node <harness> <candidate...> command");
   });
 
   it("declares every template placeholder as an input, uses each input once, and has no stray braces", () => {

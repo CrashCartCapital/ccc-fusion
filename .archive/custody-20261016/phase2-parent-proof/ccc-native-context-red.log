@@ -1,0 +1,29 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+x·
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-planning-native-context.test.ts > native planning provider custody > binds all three approved settings entries and refuses later byte drift
+Error: native pin binding is not implemented
+ ❯ nativeCccPlanningPins src/ccc-planning/native-context.ts:6:9
+      4| export type NativeCccPlanningPin = Readonly<{ providerId: string; mode…
+      5| export function nativeCccPlanningPins(_providers: readonly CustomProvi…
+      6|   throw new Error("native pin binding is not implemented");
+       |         ^
+      7| }
+      8| export function createNativeCccPlanningPinCheck(_pins: readonly Native…
+ ❯ src/__tests__/ccc-planning-native-context.test.ts:14:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  09:41:13
+   Duration  139ms (transform 22ms, setup 40ms, import 4ms, tests 3ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project=engine-default src/__tests__/ccc-planning-native-context.test.ts --silent=passed-only --reporter=dot

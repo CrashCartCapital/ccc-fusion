@@ -148,7 +148,8 @@ pgDescribe("ccc planning linked writer caps (card BF, PostgreSQL)", () => {
       UPDATE project.ccc_planning_runs SET import_id = ${i.importId}, implementation_transferred = 32
        WHERE project_id = ${i.projectId} AND run_id = ${runId}
     `);
-    await move(i.projectId, runId, i.state);
+    await move(i.projectId, runId, i.state,
+      i.state === "awaiting_execution_authority" ? "CCC_PLANNING_AWAITING_EXECUTION_AUTHORITY" : null);
     return { runId, planningTaskId };
   }
 

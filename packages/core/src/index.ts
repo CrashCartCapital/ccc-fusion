@@ -2683,6 +2683,7 @@ export * from "./task-document-concurrency.js";
 export * from "./ccc-campaign/index.js";
 export * from "./ccc-prd/index.js";
 export * from "./ccc-planning/index.js";
+export { readCccPlanningNativeAcceptanceWithinTransaction } from "./task-store/ccc-planning-native-acceptance.js";
 // FNXC:CccPlanning 2026-10-14-21:05 (INT-2d, D34 parent barrel): the planning store operations of cards A1
 // (artifact publish/read/list/closure) and L1 (call ledger, control, cancellation, including E7's
 // completeCccPlanningCancellationWithin) become package exports, so the engine and CLI cards (H1, RV, WR, CL1)
@@ -2695,3 +2696,5 @@ export * from "./task-store/ccc-planning-admission-ops.js";
 // FNXC:CccPlanning 2026-10-15-00:12 (INT-3c, D34 parent barrel): card IM1's import intent and write-once link, and
 // CccPlanningImportClosure, for the engine import bridge (IB2) and the live-execution release (AU2); core imports it relatively.
 export * from "./task-store/ccc-planning-import-ops.js";
+export * from "./task-store/ccc-planning-campaign-link-ops.js";
+export * from "./ccc-campaign/route-admission.js";

@@ -1,0 +1,64 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+--------x----------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-campaign-operator-control.test.ts > CCC campaign operator lifecycle controls > J03 pauses an exact live-approval park without approving execution and still refuses unrelated manual holds
+AssertionError: expected [ { action: 'pause', …(6) }, …(2) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   ObjectContaining {
++ [
++   {
+      "action": "pause",
++     "allowed": false,
++     "approvalExpiresAt": null,
++     "confirmation": null,
++     "consequence": "Parks the unleased workflow at its current safe boundary and pauses every imported task.",
++     "reason": "Campaign cannot pause from workflow state manual-required.",
++     "recovery": "Use resume with a fresh status confirmation. Worktrees, proof receipts, approvals, and Git state are preserved.",
++   },
++   {
++     "action": "resume",
++     "allowed": false,
++     "approvalExpiresAt": null,
++     "confirmation": null,
++     "consequence": "Unpauses imported tasks, then makes the operator-held workflow runnable.",
++     "reason": "Campaign cannot resume from workflow state manual-required without the exact operator pause receipt.",
++     "recovery": "Pause again at the next unleased safe boundary. Existing receipts and attempts are reused.",
++   },
++   {
++     "action": "stop",
+      "allowed": true,
++     "approvalExpiresAt": null,
++     "confirmation": "f174ae3eff937d2e8875e54ec4aab9bf595bdab844bdd68646f818ac16928e12",
++     "consequence": "Terminally cancels this campaign workflow. It does not delete worktrees, consume merge approval, or claim uncertain effects were settled.",
++     "reason": "Campaign is unleased and can be terminally stopped without deleting worktrees or receipts.",
++     "recovery": "There is no resume after stop. Start a new reviewed import; inspect preserved worktrees and receipts before cleanup.",
+    },
+  ]
+
+ ❯ src/__tests__/ccc-campaign-operator-control.test.ts:386:58
+    384|       lastError: `${hold}: ccc-planning:ccc-plan:0123456789abcdef01234…
+    385|     const taskStore = store();
+    386|     expect(describeCccCampaignOperatorControls(current)).toEqual(expec…
+       |                                                          ^
+    387|       expect.objectContaining({ action: "pause", allowed: true }),
+    388|     ]));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 skipped (19)
+   Start at  10:18:34
+   Duration  2.01s (transform 1.37s, setup 40ms, import 1.87s, tests 6ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project=engine-default src/__tests__/ccc-campaign-operator-control.test.ts -t J03 pauses --silent=passed-only --reporter=dot

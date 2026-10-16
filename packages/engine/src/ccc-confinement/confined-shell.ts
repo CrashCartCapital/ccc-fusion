@@ -1350,6 +1350,11 @@ const TEMPLATE_SENTINEL_PROFILE = assembleWriterProfile({
  * receipt binds and every earlier qualification becomes stale
  * (`qualification-missing`, E1-20).
  */
+declare const __CCC_CONFINEMENT_SOURCE_SHA256__: string | undefined;
+const compiledSourceDigest = typeof __CCC_CONFINEMENT_SOURCE_SHA256__ === "undefined" ? undefined : __CCC_CONFINEMENT_SOURCE_SHA256__;
+if (compiledSourceDigest !== undefined && !/^[a-f0-9]{64}$/u.test(compiledSourceDigest))
+  throw new Error("CCC_CONFINEMENT_REFUSED: invalid compiled confinement source digest");
+
 export const CCC_WRITER_SHELL_PROFILE_TEMPLATE_MATERIAL: readonly string[] = Object.freeze([
   PROFILE_ID,
   PROFILE_TEMPLATE,
@@ -1372,7 +1377,8 @@ export const CCC_WRITER_SHELL_PROFILE_TEMPLATE_MATERIAL: readonly string[] = Obj
   // E6-X item 7: the libraries the discovery finds become read roots, so its rules (otool's load commands, the
   // @rpath, @loader_path and @executable_path resolution, the Homebrew recursion) and the shell's own steps from the
   // sealed executables to a read root are material: a rule change that widens a read root changes the digest.
-  `dylib-closure-rules ${[
+  // FNXC:CccConfinementBuild 2026-10-16-10:04: Bundle-local helper names do not change sandbox semantics. The build injects exact frozen source-closure bytes; the installed dist manifest still binds every compiled entry.
+  `dylib-closure-rules ${compiledSourceDigest ?? [
     cccDarwinLinkedRuntimeFiles,
     cccResolveLinkedPath,
     cccSealedToolchainRoot,

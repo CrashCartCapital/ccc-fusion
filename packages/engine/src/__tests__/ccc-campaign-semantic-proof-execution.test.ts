@@ -701,6 +701,21 @@ afterEach(async () => {
 });
 
 describe("CCC semantic proof v2 execution", () => {
+  it("forwards the work item signal and refuses passing settlement after native proof cancellation", async () => {
+    const f = await fixture(); const controller = new AbortController(); const reason = new Error("semantic proof lease lost");
+    let received: unknown;
+    const { handler, attempts } = semanticHandler(f, { runSandbox: async input => {
+      received = input.signal; controller.abort(reason);
+      return processResult(`${canonicalCccPrdJson(evidenceFor(f, true))}\n`);
+    } });
+    const result = await handler(f.node, { ...f.context, signal: controller.signal }).catch((error: unknown) => error);
+    expect(received).toBe(controller.signal); expect(result).toBe(reason);
+    expect(attempts.settle).toHaveBeenCalledTimes(1);
+    expect(attempts.settle).toHaveBeenCalledWith(expect.objectContaining({ signal: controller.signal, terminalEnvelope: expect.objectContaining({
+      kind: "execution_refused", code: "sandbox_refused", warnings: ["proof cancelled after native closure; passing evidence refused"],
+    }) }));
+    expect(attempts.settle.mock.calls[0]![0].terminalEnvelope).not.toHaveProperty("passed");
+  });
   it("refuses an unavailable semantic-proof sandbox before materializing or reserving a proof attempt", async () => {
     const f = await fixture();
     const attempts = attemptApi();
@@ -2287,6 +2302,23 @@ describe("CCC semantic proof verifier conformance preflight (dependency-injected
       negativeControlResults: [{ controlId: "CONTROL-bad", passed: true }],
     };
   }
+
+  it("forwards preflight cancellation and starts no later phase after abort", async () => {
+    const { repo, baseCommit } = await minimalGitRepo();
+    const proof = readmitProofDefinition(admittedProof(), { phases: ["task", "final_integrated"] });
+    const materialized = materializedFixture(await freshOutputRoot(), proof.admission!, proof.executionToolchain);
+    const controller = new AbortController(); const reason = new Error("preflight cancelled"); let received: unknown;
+    const runSandbox = vi.fn(async (input: Parameters<typeof canonicalEvidenceFor>[1] & { signal?: AbortSignal }) => {
+      received = input.signal; controller.abort(reason);
+      return processResult(`${canonicalCccPrdJson(canonicalEvidenceFor(proof.id, input, true))}\n`);
+    });
+    const result = await assertCccSemanticProofVerifierConformance(
+      { repositoryRoot: repo, baseCommit, proofs: [proof], modelWriteRoots: [], signal: controller.signal },
+      { materialize: async () => materialized, verifyToolchain: async () => undefined,
+        inspectSandboxReadiness: async () => stubReadySandbox(), preflightSandbox: async () => undefined, runSandbox },
+    ).catch((error: unknown) => error);
+    expect(received).toBe(controller.signal); expect(result).toBe(reason); expect(runSandbox).toHaveBeenCalledTimes(1);
+  });
 
   it("denies the same host Python roots the live per-attempt path denies (sealing parity)", async () => {
     const { repo, baseCommit } = await minimalGitRepo();

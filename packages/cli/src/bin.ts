@@ -60,7 +60,10 @@ function configurePiPackage(): void {
   process.env.PI_PACKAGE_DIR = tmp;
 }
 
-configurePiPackage();
+// FNXC:CccPlanningAdmission 2026-10-16-12:50: Planning uses sealed in-memory resources; admission must precede temporary package writes and local environment discovery.
+const isPlanningCommand = process.argv[2] === "plan";
+if (isPlanningCommand) delete process.env.PI_PACKAGE_DIR;
+else configurePiPackage();
 
 /*
  * FNXC:DashboardTuiHeap 2026-06-23-12:08:
@@ -112,7 +115,7 @@ function loadLocalEnv(): void {
   loadEnvFile(join(cwd, ".env.local"));
 }
 
-loadLocalEnv();
+if (!isPlanningCommand) loadLocalEnv();
 
 // Command handlers are loaded lazily so --help can return immediately
 // without importing the full command graph.

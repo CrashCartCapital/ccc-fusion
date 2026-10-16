@@ -1,0 +1,16 @@
+{
+  "schema": "ccc-planning.cli-bootstrap-repair.v1",
+  "files": {
+    "packages/cli/bin.mjs": "202bcf881df01218ab2d7c670542c59db185f01a9d88d4e6e546685501cd049f",
+    "packages/cli/src/bin.ts": "73d647f439d6a7c8c12579c49a105301aa05dfd25bb8ddd658e1889ecff031a6",
+    "packages/cli/src/__tests__/bin-plan-routing.test.ts": "3ecd5650d31b90966e1b7427a992c24da87da8e9c1c3dc3fba3c222f0faac94d",
+    "scripts/lib/ccc-planning-proof-inventory/cards/cl1.mjs": "5a3e7596269e9ccbd98d25c0992b4abfe09c39583c1f0145afa4b7aa86761738"
+  },
+  "sourceRegression": "RED attempted pre-admission temporary package write; GREEN34/34 CL1",
+  "ordinaryCompatibility": 81,
+  "actualWrapper": "10/10 fn/fusion symlink cases; malformed inherited PI_PACKAGE_DIR ignored before SDK imports; zero local env reads/temp package writes/HOME/tmp/cwd mutations",
+  "cliTypecheck": "exit0",
+  "cliBuild": "Pueue1354 exit0",
+  "scopedLint": "exit0",
+  "scope": "published fn/fusion wrapper; direct node dist/bin.js is internal and does not sanitize before static external ESM imports"
+}

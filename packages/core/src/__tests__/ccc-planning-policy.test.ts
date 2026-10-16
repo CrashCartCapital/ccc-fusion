@@ -83,6 +83,16 @@ describe("FULL-v2 role policy", () => {
     const fixed = roles.filter((role) => role.counting === "fixed");
     expect(fixed).toHaveLength(14);
     expect(fixed.every((role) => role.phase === "planning")).toBe(true);
+    // Locked J02: even the verifier author submits a bundle through an artifact
+    // tool; no fixed planning role gets a shell or repository write authority.
+    for (const entry of fixed) {
+      const tools = cccPlanningSessionToolNames({ roleClass: entry.roleClass, scopeKind: "planning" });
+      expect(tools, `${entry.roleId} must be read-only`).not.toContain("bash");
+      expect(tools, `${entry.roleId} must be read-only`).not.toContain("edit");
+      expect(tools, `${entry.roleId} must be read-only`).not.toContain("write");
+    }
+    expect(cccPlanningSessionToolNames({ roleClass: cccPlanningRole("verifier-author").roleClass, scopeKind: "planning" }))
+      .toContain("ccc_submit_artifact");
     expect(roles.filter((role) => role.counting === "probe").map((role) => role.roleId))
       .toEqual(["preflight-writer", "preflight-critic", "preflight-researcher"]);
     expect(cccPlanningRole("implementation-writer")).toMatchObject({
@@ -433,6 +443,9 @@ The literal pair list of `project.ccc_planning_run_transition_allowed` exactly a
 plus the one pair leader adjudication item 38 adds. Kept in SQL form so the expectation is an independent copy of
 the migration text rather than a second copy of the TypeScript table.
 */
+const J03_SQL_PAIRS = `
+    ('paused', 'importing'), ('paused', 'awaiting_execution_authority'),
+    ('importing', 'paused'), ('awaiting_execution_authority', 'paused')`;
 const FROZEN_SQL_PAIRS = `
     ('admitted', 'running'), ('admitted', 'cancelling'), ('admitted', 'failed'), ('admitted', 'blocked_prerequisite'),
     ('running', 'awaiting_intent'), ('running', 'awaiting_budget'), ('running', 'blocked_prerequisite'),
@@ -467,11 +480,11 @@ function parseSqlPairs(text: string): Set<string> {
 }
 
 describe("run states and transitions", () => {
-  it("allows exactly the 64 frozen pairs, the adjudication-38 pair and identity, across all 400 pairs", () => {
+  it("allows exactly the 64 frozen pairs, the adjudication-38 pair, four J03 pairs and identity, across all 400 pairs", () => {
     const frozen = parseSqlPairs(FROZEN_SQL_PAIRS);
     expect(frozen.size).toBe(64);
-    const expected = new Set([...frozen, ...parseSqlPairs(ADJUDICATION_38_PAIR)]);
-    expect(expected.size).toBe(65);
+    const expected = new Set([...frozen, ...parseSqlPairs(J03_SQL_PAIRS), ...parseSqlPairs(ADJUDICATION_38_PAIR)]);
+    expect(expected.size).toBe(69);
     expect(CCC_PLANNING_RUN_STATES).toHaveLength(20);
     let allowedNonIdentity = 0;
     for (const from of CCC_PLANNING_RUN_STATES) {
@@ -481,7 +494,7 @@ describe("run states and transitions", () => {
         if (allowed && from !== to) allowedNonIdentity += 1;
       }
     }
-    expect(allowedNonIdentity).toBe(65);
+    expect(allowedNonIdentity).toBe(69);
   });
 
   it("refuses running -> importing and allows importing -> budget_exhausted (adjudication item 38)", () => {

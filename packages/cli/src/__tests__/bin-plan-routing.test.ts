@@ -19,6 +19,9 @@ const planState = vi.hoisted(() => {
     tripped: false,
     /** When set, the swapped factory throws it instead of returning deps (bin's catch branch for the plan route). */
     factoryError: undefined as Error | undefined,
+    guardBootstrap: false,
+    temporaryPackages: 0,
+    localEnvironmentReads: [] as string[],
     closeLayers: vi.fn(async (): Promise<void> => {}),
     tripwireDeps: undefined as unknown as () => unknown,
   };
@@ -36,6 +39,28 @@ const planState = vi.hoisted(() => {
     stderr: (line: string) => { console.error(line); },
   });
   return state;
+});
+
+vi.mock("node:fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs")>();
+  return {
+    ...actual,
+    mkdtempSync: (...args: Parameters<typeof actual.mkdtempSync>) => {
+      if (planState.guardBootstrap) {
+        planState.temporaryPackages += 1;
+        throw new Error("unexpected pre-admission temporary package write");
+      }
+      return actual.mkdtempSync(...args);
+    },
+    existsSync: (path: Parameters<typeof actual.existsSync>[0]) => {
+      const name = String(path);
+      if (planState.guardBootstrap && (name.endsWith("/.env") || name.endsWith("/.env.local"))) {
+        planState.localEnvironmentReads.push(name);
+        throw new Error("unexpected pre-admission local environment read");
+      }
+      return actual.existsSync(path);
+    },
+  };
 });
 
 vi.mock("../commands/plan.js", async (importOriginal) => {
@@ -141,12 +166,35 @@ describe("bin routes fn plan before the bin-level --project parse (card CL1, D35
     }
   });
 
+  it("invalid planning input refuses before temporary package writes or local environment reads", async () => {
+    const previousPackageDir = process.env.PI_PACKAGE_DIR;
+    delete process.env.PI_PACKAGE_DIR;
+    planState.guardBootstrap = true;
+    planState.temporaryPackages = 0;
+    planState.localEnvironmentReads = [];
+    try {
+      for (const args of [["plan", "start", "--json"], ["plan", "status", "malformed", "--json"]]) {
+        const outcome = await runBin(args);
+        expect(outcome.thrown).toBeUndefined();
+        expect(outcome.exitCode).toBe(2);
+        expect(JSON.parse(outcome.stdout[0]!)).toMatchObject({ kind: "usage_error", code: "PLAN_USAGE" });
+        expect(planState.tripped).toBe(false);
+      }
+      expect(planState.temporaryPackages).toBe(0);
+      expect(planState.localEnvironmentReads).toEqual([]);
+    } finally {
+      planState.guardBootstrap = false;
+      if (previousPackageDir === undefined) delete process.env.PI_PACKAGE_DIR;
+      else process.env.PI_PACKAGE_DIR = previousPackageDir;
+    }
+  });
+
   it("a duplicate --project on fn plan exits 2 with one usage_error JSON line, while the same flags on another command still hit the bin-level duplicate-project error", async () => {
     const outcome = await runBin(["plan", "status", RUN, "--project", "a", "--project", "b", "--json"]);
     expect(outcome.thrown, "bin must not throw the bin-level duplicate --project error for plan").toBeUndefined();
     expect(outcome.exitCode).toBe(2);
     expect(outcome.stdout).toHaveLength(1);
-    expect(JSON.parse(outcome.stdout[0]!)).toMatchObject({ schema: "ccc-planning.cli.v1", kind: "usage_error", code: "CCC_PLANNING_CLI_USAGE" });
+    expect(JSON.parse(outcome.stdout[0]!)).toMatchObject({ schema: "ccc-planning.cli.v1", kind: "usage_error", code: "PLAN_USAGE" });
     expect(exitSpy).not.toHaveBeenCalled();
     expect(planState.defaultFactoryCalls).toBe(1);
     expect(planState.tripped, "a usage error must never reach a store dep").toBe(false);

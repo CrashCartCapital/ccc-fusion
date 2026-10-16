@@ -141,7 +141,7 @@ export const cccPlanningRuns = cccPlanningSchema.table(
       "ccc_planning_runs_state_code_check",
       sql`
         (${t.stateCode} IS NULL OR ${t.stateCode} ~ '^CCC_[A-Z0-9_]{1,120}$')
-        AND (${t.state} NOT IN ('awaiting_budget', 'blocked_prerequisite', 'blocked_provider', 'budget_exhausted',
+        AND (${t.state} NOT IN ('awaiting_intent', 'awaiting_execution_authority', 'awaiting_budget', 'blocked_prerequisite', 'blocked_provider', 'budget_exhausted',
                                 'unknown_effect', 'verification_failed', 'failed') OR ${t.stateCode} IS NOT NULL)
       `,
     ),

@@ -1,0 +1,22 @@
+[
+  {
+    "from": ".archive/packaging-probe-20261016/one.mjs",
+    "to": ".archive/packaging-probe-20261016/one.mjs.txt",
+    "reason": "retain generated diagnostic bytes as nonexecutable evidence; exclude from source lint"
+  },
+  {
+    "from": ".archive/packaging-probe-20261016/two.mjs",
+    "to": ".archive/packaging-probe-20261016/two.mjs.txt",
+    "reason": "retain generated diagnostic bytes as nonexecutable evidence; exclude from source lint"
+  },
+  {
+    "from": "packages/engine/.archive/packaging-probe-20261016/one.mjs",
+    "to": "packages/engine/.archive/packaging-probe-20261016/one.mjs.txt",
+    "reason": "retain generated diagnostic bytes as nonexecutable evidence; exclude from source lint"
+  },
+  {
+    "from": "packages/engine/.archive/packaging-probe-20261016/two.mjs",
+    "to": "packages/engine/.archive/packaging-probe-20261016/two.mjs.txt",
+    "reason": "retain generated diagnostic bytes as nonexecutable evidence; exclude from source lint"
+  }
+]

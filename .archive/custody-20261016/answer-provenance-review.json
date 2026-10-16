@@ -1,0 +1,33 @@
+{
+  "scope": "answer provenance final25",
+  "manifestSha256": "3070ba16aea8cc10b78f165bbad5d5eb32e1f6006c3dffc0ae94cb26c3a7aa3a",
+  "verdict": "ACCEPT",
+  "reviewers": [
+    {
+      "context": "/root/answer_packet_design_check",
+      "requested": "gpt-6.1-sol/high",
+      "effective": "UNKNOWN",
+      "hashesMatched": 25,
+      "pgPassed": 11,
+      "offlinePassed": 52,
+      "skipped": 0,
+      "outputChunks": [
+        "0d0b05",
+        "febd8c"
+      ]
+    },
+    {
+      "context": "/root/answer_pipeline_adversary",
+      "requested": "gpt-6.1-sol/max",
+      "effective": "UNKNOWN",
+      "hashesMatched": 25,
+      "pgPassed": 32,
+      "offlinePassed": 64,
+      "skipped": 0
+    }
+  ],
+  "limitations": [
+    "source-scoped proof only",
+    "installed and live acceptance NOT RUN"
+  ]
+}

@@ -1,0 +1,11 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+·····························································
+
+ Test Files  4 passed (4)
+      Tests  61 passed (61)
+   Start at  11:30:37
+   Duration  2.21s (transform 5.51s, setup 192ms, import 7.90s, tests 74ms, environment 0ms)
+
+JSON report written to /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/.archive/answer-provenance-gg-final.json

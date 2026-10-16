@@ -1,0 +1,213 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+x·xxxxxxxxxxx····xxxxxxxxxxxxxx
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 26 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > leaves a missing canonical target unavailable despite misspelled aliases
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:48:62
+     46|     const { isPgTestAvailable } = await import("../../__test-utils__/p…
+     47|
+     48|     expect(isPgTestAvailable(undefined, "offline-fake-bin")).toBe(fals…
+       |                                                              ^
+     49|     expect(offline.psql).not.toHaveBeenCalled();
+     50|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/26]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target https://127.0.0.1:61555 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql:///postgres before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://localhost:5432 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://127.0.0.1 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://127.1:5432 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://2130706433:5432 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://[::1]:5432 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://[::ffff:127.0.0.1]:5432 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://localhost.:4040 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://127.0.0.1:61555?host=localhost&port=5432 before invoking psql
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses unsafe or malformed probe target postgresql://127.0.0.1:61555/other-database before invoking psql
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:67:56
+     65|   ])("refuses unsafe or malformed probe target %s before invoking psql…
+     66|     const { probePsqlReady } = await import("../../__test-utils__/pg-t…
+     67|     expect(probePsqlReady(target, "offline-fake-bin")).toBe(false);
+       |                                                        ^
+     68|     expect(offline.psql).not.toHaveBeenCalled();
+     69|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/26]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > provisions its own gate target without probing any implicit server
+AssertionError: expected null to be { …(2) } // Object.is equality
+
+- Expected:
+{
+  "shutdown": [Function Mock],
+  "urlBase": "postgresql://127.0.0.1:61555",
+}
+
++ Received:
+null
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:93:32
+     91|
+     92|     const result = await ensurePgGateTarget(env, { hasPsql: () => true…
+     93|     expect(result.provisioned).toBe(server);
+       |                                ^
+     94|     expect(provisionEmbedded).toHaveBeenCalledTimes(1);
+     95|     expect(probe.mock.calls).toEqual([[server.urlBase]]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/26]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses an explicitly unsafe gate target malformed before even an injected probe
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses an explicitly unsafe gate target postgresql://localhost:5432 before even an injected probe
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > refuses an explicitly unsafe gate target postgresql://127.0.0.1:4040 before even an injected probe
+AssertionError: promise resolved "{ provisioned: null }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "provisioned": null,
+  }
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:107:9
+    105|       await expect(ensurePgGateTarget({ FUSION_PG_TEST_URL_BASE: targe…
+    106|         hasPsql: () => true, probe, provisionEmbedded,
+    107|       })).rejects.toThrow(/FUSION_PG_TEST_URL_BASE/);
+       |         ^
+    108|       expect(probe).not.toHaveBeenCalled();
+    109|       expect(provisionEmbedded).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/26]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > rejects an unsafe provisioned gate target before publishing or probing it
+AssertionError: promise resolved "{ provisioned: null }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "provisioned": null,
+  }
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:122:7
+    120|       probe,
+    121|       provisionEmbedded: async () => ({ urlBase: "postgresql://localho…
+    122|     })).rejects.toThrow(/FUSION_PG_TEST_URL_BASE/);
+       |       ^
+    123|     expect(env.FUSION_PG_TEST_URL_BASE).toBeUndefined();
+    124|     expect(probe).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/26]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > does not let published availability bypass target validation for undefined
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > does not let published availability bypass target validation for malformed
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > does not let published availability bypass target validation for postgresql://localhost:5432
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > does not let published availability bypass target validation for postgresql://127.0.0.1:4040
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:132:28
+    130|       vi.stubEnv("FUSION_PG_TEST_URL_BASE", target);
+    131|       const { PG_AVAILABLE } = await import("../../__test-utils__/pg-t…
+    132|       expect(PG_AVAILABLE).toBe(false);
+       |                            ^
+    133|       expect(offline.psql).not.toHaveBeenCalled();
+    134|       expect(offline.postgres).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/26]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > guards direct, shared and template harness entry points for undefined before any DB client
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > guards direct, shared and template harness entry points for postgresql://localhost:5432 before any DB client
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > guards direct, shared and template harness entry points for postgresql://127.0.0.1:4040 before any DB client
+AssertionError: expected 'Error: offline database client bounda…' to match /FUSION_PG_TEST_URL_BASE/
+
+- Expected:
+/FUSION_PG_TEST_URL_BASE/
+
++ Received:
+"Error: offline database client boundary reached"
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:153:42
+    151|         expect(outcome.status).toBe("rejected");
+    152|         if (outcome.status === "rejected") {
+    153|           expect(String(outcome.reason)).toMatch(/FUSION_PG_TEST_URL_B…
+       |                                          ^
+    154|         }
+    155|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/26]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > guards direct, shared and template harness entry points for malformed before any DB client
+AssertionError: expected 'TypeError: Invalid URL' to match /FUSION_PG_TEST_URL_BASE/
+
+- Expected:
+/FUSION_PG_TEST_URL_BASE/
+
++ Received:
+"TypeError: Invalid URL"
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:153:42
+    151|         expect(outcome.status).toBe("rejected");
+    152|         if (outcome.status === "rejected") {
+    153|           expect(String(outcome.reason)).toMatch(/FUSION_PG_TEST_URL_B…
+       |                                          ^
+    154|         }
+    155|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/26]⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > honors explicit skip even when a safe target and availability were published
+AssertionError: expected [Function] to throw error matching /FUSION_PG_TEST_SKIP/ but got 'offline database client boundary reac…'
+
+- Expected:
+/FUSION_PG_TEST_SKIP/
+
++ Received:
+"offline database client boundary reached"
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:167:68
+    165|     const h = await import("../../__test-utils__/pg-test-harness.js");
+    166|     expect(h.PG_AVAILABLE).toBe(false);
+    167|     await expect(h.createSharedPgTaskStoreTestHarness().beforeAll()).r…
+       |                                                                    ^
+    168|     expect(offline.postgres).not.toHaveBeenCalled();
+    169|     expect(offline.connections).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/26]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  26 failed | 5 passed (31)
+   Start at  10:11:22
+   Duration  661ms (transform 132ms, setup 64ms, import 13ms, tests 409ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/postgres/pg-test-target-safety.test.ts -t PostgreSQL test target safety \(offline\) --silent=passed-only --reporter=dot

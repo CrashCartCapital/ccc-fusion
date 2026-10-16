@@ -26,6 +26,8 @@ import {
   assertCccPlanningRunRevision,
   cccPlanningGraphRefusal,
   cccPlanningPacketSourcePath,
+  cccPlanningOperatorAnswerSourcePath,
+  cccPlanningPacketSourceEntries,
   cccPlanningSourceVersion,
   deriveCccPlanningRequirementModel,
   deriveCccPlanningTaskModel,
@@ -38,6 +40,7 @@ import {
   type CccPlanningProofView,
   type CccPlanningTaskView,
 } from "./packet.js";
+import { resolveCccPlanningRequestQuote } from "./request-context.js";
 
 /*
 FNXC:CccPlanningProposal 2026-10-14-19:30:
@@ -56,8 +59,6 @@ const SOURCE_ID = "SOURCE-PLANNING";
 const ZERO_GIT_OID = "0".repeat(40);
 const ZERO_SHA256 = "0".repeat(64);
 const TASKFILE_PATH = "Taskfile.yml";
-
-const SOURCE_KEYS: readonly CccPlanningPacketSourceKey[] = ["originalRequest", "admissionFacts", "finalPrd", "technicalAnnex"];
 
 type Ref = CccPrdSourceReferenceProposal;
 
@@ -206,6 +207,15 @@ export function buildCccPlanningAuthoringProposal(input: Readonly<{
   const firstTaskId = sortedTasks[0]!.id;
 
   const ref = (key: CccPlanningPacketSourceKey, exactQuote: string): Ref => ({ path: cccPlanningPacketSourcePath(key), exactQuote });
+  const requestSources = [{ path: cccPlanningPacketSourcePath("originalRequest"), text: sources.originalRequest.toString("utf8") },
+    ...(sources.operatorAnswers ?? []).map((answer) => ({ path: cccPlanningOperatorAnswerSourcePath(answer), text: answer.text }))];
+  const requestRef = (quote: string): Ref => {
+    const resolution = resolveCccPlanningRequestQuote(requestSources.map((s) => s.text), quote);
+    if (resolution.kind !== "resolved") throw new CccPlanningRefusal(
+      resolution.kind === "ambiguous" ? "CCC_PLANNING_REQUEST_QUOTE_AMBIGUOUS" : "CCC_PLANNING_REQUEST_QUOTE_UNRESOLVED",
+      `request quote ${JSON.stringify(quote)} must occur exactly once across the sealed request and answers`, "requestQuotes");
+    return { path: requestSources[resolution.sourceIndex]!.path, exactQuote: quote };
+  };
 
   // ---- requirements and their clauses
   const requirements = requirementModel.requirements.map((requirement): CccPrdProposalRequirementV2 => {
@@ -213,7 +223,7 @@ export function buildCccPlanningAuthoringProposal(input: Readonly<{
     for (const clause of requirement.clauses) refs.push(ref("finalPrd", L.clause(clause.id, clause.text)));
     for (const clause of requirement.clauses) {
       if (clause.derivation.kind === "request") {
-        for (const quote of clause.derivation.requestQuotes) refs.push(ref("originalRequest", quote));
+        for (const quote of clause.derivation.requestQuotes) refs.push(requestRef(quote));
       } else {
         for (const decisionId of clause.derivation.decisionIds) {
           const line = decisionLines.get(decisionId);
@@ -290,7 +300,7 @@ export function buildCccPlanningAuthoringProposal(input: Readonly<{
       ...task.protectedActionIds.map((actionId) => ref("technicalAnnex", actionLine(actionById.get(actionId)!))),
     ];
     if (task.id === firstTaskId) {
-      for (const nonGoal of requirementModel.nonGoals) for (const quote of nonGoal.requestQuotes) refs.push(ref("originalRequest", quote));
+      for (const nonGoal of requirementModel.nonGoals) for (const quote of nonGoal.requestQuotes) refs.push(requestRef(quote));
       for (const action of taskModel.protectedActions) if (!referencedActions.has(action.id)) refs.push(ref("technicalAnnex", actionLine(action)));
     }
     return {
@@ -320,7 +330,7 @@ export function buildCccPlanningAuthoringProposal(input: Readonly<{
       { id: "AUTHORITY-PLANNING-PRD", role: "root", sourcePaths: [finalPrdPath], accountableProducer: "planning-spec-author" },
       {
         id: "AUTHORITY-PLANNING-SUPPORT", role: "support",
-        sourcePaths: [cccPlanningPacketSourcePath("technicalAnnex"), cccPlanningPacketSourcePath("admissionFacts"), cccPlanningPacketSourcePath("originalRequest")],
+        sourcePaths: [cccPlanningPacketSourcePath("technicalAnnex"), cccPlanningPacketSourcePath("admissionFacts"), ...requestSources.map((s) => s.path)],
         accountableProducer: "planning-controller",
       },
     ],
@@ -348,7 +358,7 @@ export function buildCccPlanningAuthoringProposal(input: Readonly<{
   };
 
   // ---- self-check: every quote occurs exactly once in the real source bytes
-  const sourceBytes = new Map(SOURCE_KEYS.map((key) => [cccPlanningPacketSourcePath(key), sources[key]] as const));
+  const sourceBytes = new Map(cccPlanningPacketSourceEntries(sources).map((source) => [source.path, source.bytes] as const));
   const requestPath = cccPlanningPacketSourcePath("originalRequest");
   const cited = [
     ...proposal.requirements.flatMap((requirement) => [...requirement.sourceRefs, ...requirement.acceptanceClauses.flatMap((clause) => clause.sourceRefs)]),

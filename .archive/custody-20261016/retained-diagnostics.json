@@ -1,0 +1,60 @@
+{
+  "inventoryPreview": "/tmp/ccc-r2c-current-commit-inventory.json",
+  "action": "reversible exact-file move; no bytes deleted",
+  "items": [
+    {
+      "original": "packages/engine/.archive/answer-provenance-gg-final.json",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/answer-provenance-gg-final.json",
+      "sha256": "ad74ee381a4ab9589ccb7938da5e57a700d29131b009dbebda8dab49015660ea",
+      "bytes": 22643
+    },
+    {
+      "original": "packages/engine/.archive/answer-provenance-offline-final.json",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/answer-provenance-offline-final.json",
+      "sha256": "76f9f2af1f057e37e457a2004fcdc1027b9cd3d829327e6abe7cbe5775ba2ebe",
+      "bytes": 42854
+    },
+    {
+      "original": "packages/engine/.archive/answer-provenance-pg-final.json",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/answer-provenance-pg-final.json",
+      "sha256": "73ada636baf10dc7d8af7facd630db65256a7c2fa843595209e2850eec92aeb0",
+      "bytes": 21382
+    },
+    {
+      "original": "packages/engine/.archive/packaging-probe-20261016/one.mjs.txt",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/packaging-probe-20261016/one.mjs.txt",
+      "sha256": "6bdde565528d587dfbfc0ea4048bf9d2745378289c2137ae5397ec92b97c33f6",
+      "bytes": 18999
+    },
+    {
+      "original": "packages/engine/.archive/packaging-probe-20261016/two.mjs.txt",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/packaging-probe-20261016/two.mjs.txt",
+      "sha256": "b6e72e4d9625d7144d3edf6fb81cf5778f9498b2edfabb77a06e134838ef9f0d",
+      "bytes": 342745
+    },
+    {
+      "original": ".archive/packaging-probe-20261016/one.mjs.txt",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/root-packaging-probe/one.mjs.txt",
+      "sha256": "6bdde565528d587dfbfc0ea4048bf9d2745378289c2137ae5397ec92b97c33f6",
+      "bytes": 18999
+    },
+    {
+      "original": ".archive/packaging-probe-20261016/one.ts",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/root-packaging-probe/one.ts",
+      "sha256": "8aab1fcc92dfbcc55dcc70bfd88f51a5467b4a0d8f05e3685140505fe92221d6",
+      "bytes": 164
+    },
+    {
+      "original": ".archive/packaging-probe-20261016/two.mjs.txt",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/root-packaging-probe/two.mjs.txt",
+      "sha256": "b6e72e4d9625d7144d3edf6fb81cf5778f9498b2edfabb77a06e134838ef9f0d",
+      "bytes": 342745
+    },
+    {
+      "original": ".archive/packaging-probe-20261016/two.ts",
+      "retained": "/private/tmp/ccc-r2c-retained-diagnostics-uy976pxk/root-packaging-probe/two.ts",
+      "sha256": "1d20b3b31caa00264c153dacf34c946df21ad7e2aa62c70a0df4b518a6f91d53",
+      "bytes": 229
+    }
+  ]
+}

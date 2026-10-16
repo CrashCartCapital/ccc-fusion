@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1347,
+    "name": "lint",
+    "path": ".archive/custody-20261016/final-combined-proof/lint.log",
+    "sha256": "8abb20a114d964bbc4281ecaaeba6dadb35b9367bf9f6fe2965ce11c8577ad6d",
+    "verdict": "PASS",
+    "start": "2026-10-16T12:01:24.767067-07:00",
+    "end": "2026-10-16T12:02:24.792781-07:00"
+  },
+  {
+    "id": 1348,
+    "name": "typecheck",
+    "path": ".archive/custody-20261016/final-combined-proof/typecheck.log",
+    "sha256": "399fef2aa858a575632659b06ca76a3b9018af19b74cf571c6adf470e434cfb9",
+    "verdict": "PASS",
+    "start": "2026-10-16T12:01:33.686493-07:00",
+    "end": "2026-10-16T12:06:20.921639-07:00"
+  },
+  {
+    "id": 1349,
+    "name": "build",
+    "path": ".archive/custody-20261016/final-combined-proof/build.log",
+    "sha256": "7696c86378a378447583980127733e680c6375ed994448fb6cf144ff3b28e0ce",
+    "verdict": "PASS",
+    "start": "2026-10-16T12:06:20.933059-07:00",
+    "end": "2026-10-16T12:10:02.322634-07:00"
+  },
+  {
+    "id": 1350,
+    "name": "test",
+    "path": ".archive/custody-20261016/final-combined-proof/test.log",
+    "sha256": "29a6a347ee3aa9ca180333181cb3275520dc2ab40f74c9b8da817b6a91d28202",
+    "verdict": "PASS",
+    "start": "2026-10-16T12:10:02.331688-07:00",
+    "end": "2026-10-16T12:11:34.586318-07:00"
+  }
+]

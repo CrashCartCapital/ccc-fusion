@@ -1,0 +1,40 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+x-----------------------------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-planning-proposal.test.ts > ccc planning packet sources > refuses answer support sources beyond existing packet bounds before writing
+AssertionError: promise resolved "{ …(3) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "manifestPath": "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/fusion-test-workers-jXbgOh/redir-90207/ccc-planning-ib1-BDjLPt/ccc-plan-0123456789abcdef01234567-r002/manifest.json",
++   "packetHash": "ae679f443ce18a03a0d23bf31dcefddb99be5e841ace5dc91d5bd665be7a506b",
++   "rootDir": "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/fusion-test-workers-jXbgOh/redir-90207/ccc-planning-ib1-BDjLPt/ccc-plan-0123456789abcdef01234567-r002",
+  }
+
+ ❯ src/__tests__/ccc-planning-proposal.test.ts:337:105
+    335|     ]) {
+    336|       const scratchRoot = scratch();
+    337|       await expect(materializeCccPlanningPacket({ scratchRoot, runId: …
+       |                                                                                                         ^
+    338|       expect(existsSync(join(scratchRoot, `${RUN_ID.replace(":", "-")}…
+    339|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 skipped (30)
+   Start at  11:20:00
+   Duration  2.01s (transform 1.28s, setup 41ms, import 1.77s, tests 60ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/ccc-planning-proposal.test.ts -t refuses answer support sources beyond existing packet bounds before writing --silent=passed-only --reporter=dot

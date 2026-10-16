@@ -1,0 +1,28 @@
+{
+  "verdict": "ACCEPT",
+  "scope": "stopped semantic proof settlement",
+  "manifestSha256": "897e8d016cd10bc4f7c50ec48f63199234dbda5e4b91a55335546e29203e80c2",
+  "reviewers": [
+    {
+      "context": "/root/cancel_settlement_strong_review",
+      "requested": "gpt-6.1-sol/high",
+      "effective": "UNKNOWN",
+      "passed": 4,
+      "skipped": 0,
+      "durationSeconds": 39.82
+    },
+    {
+      "context": "/root/oracle_cancellation_adversary",
+      "requested": "gpt-6.1-sol/max",
+      "effective": "UNKNOWN",
+      "passed": 4,
+      "skipped": 0,
+      "durationSeconds": 40.93
+    }
+  ],
+  "limitations": [
+    "component-only; explicit injected materialization and graph-repair seams",
+    "installed and live NOT RUN",
+    "no postcommit abort reversal guarantee"
+  ]
+}

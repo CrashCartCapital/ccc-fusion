@@ -11,6 +11,8 @@ export * from "./errors.js";
 export * from "./policy.js";
 export * from "./budget-fit.js";
 export * from "./artifacts.js";
+export * from "./artifact-provenance.js";
+export * from "./native-acceptance.js";
 export * from "./schemas.js";
 export * from "./marker.js";
 export * from "./workflow-ir.js";

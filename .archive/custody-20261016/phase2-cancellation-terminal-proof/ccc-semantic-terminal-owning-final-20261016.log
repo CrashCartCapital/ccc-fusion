@@ -1,0 +1,11 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+·······························································
+
+ Test Files  1 passed (1)
+      Tests  63 passed (63)
+   Start at  11:58:52
+   Duration  102.69s (transform 1.92s, setup 48ms, import 3.74s, tests 98.77s, environment 0ms)
+
+JSON report written to /tmp/ccc-semantic-terminal-owning-final-20261016.json

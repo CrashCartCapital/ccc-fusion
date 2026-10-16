@@ -1,0 +1,11 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+·································
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  10:57:16
+   Duration  11.20s (transform 1.09s, setup 56ms, import 1.51s, tests 9.49s, environment 0ms)
+
+JSON report written to /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/.archive/custody-20261016/phase2-terminal-pause-proof/final-core.json

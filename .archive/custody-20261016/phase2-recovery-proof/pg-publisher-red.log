@@ -1,0 +1,35 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+
+-----------------------------------------------------------x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/postgres/pg-test-target-safety.test.ts > PostgreSQL test target safety (offline) > never lets the global availability publisher reuse a target revoked after import
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/__tests__/postgres/pg-test-target-safety.test.ts:279:41
+    277|     const { publishPgTestAvailability } = await import("../../__test-u…
+    278|     vi.stubEnv("FUSION_PG_TEST_URL_BASE", undefined);
+    279|     expect(publishPgTestAvailability()).toBe(false);
+       |                                         ^
+    280|     expect(offline.psql).not.toHaveBeenCalled();
+    281|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 59 skipped (60)
+   Start at  10:24:41
+   Duration  239ms (transform 38ms, setup 56ms, import 13ms, tests 13ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/postgres/pg-test-target-safety.test.ts -t global availability publisher --silent=passed-only --reporter=dot

@@ -17,4 +17,7 @@ try {
   globalThis.process.exit(1);
 }
 
+// FNXC:CccPlanningAdmission 2026-10-16-12:50: Clear ambient Pi metadata before the bundle's external SDK imports initialize, including through the published fn/fusion symlinks.
+if (globalThis.process.argv[2] === "plan") delete globalThis.process.env.PI_PACKAGE_DIR;
+
 await import(pathToFileURL(distEntry).href);

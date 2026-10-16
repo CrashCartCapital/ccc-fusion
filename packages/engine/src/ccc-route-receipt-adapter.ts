@@ -241,6 +241,8 @@ async function runCccTerminalRouteReceiptRequest(
     try {
       response = await fetch(`${model.baseUrl.replace(/\/+$/u, "")}/chat/completions`, {
         method: "POST",
+        // FNXC:CccSealedEgress 2026-10-16-10:57: A receipt authorizes one endpoint; redirects must never resend sealed context elsewhere.
+        redirect: "error",
         headers,
         body,
         signal: requestController.signal,

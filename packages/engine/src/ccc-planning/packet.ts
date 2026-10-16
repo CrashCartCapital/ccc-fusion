@@ -3,6 +3,7 @@ import {
   CCC_PRD_PROTECTED_ACTION_KINDS,
   CccPlanningRefusal,
   isCccPlanningRunId,
+  decodeCccPlanningArtifactKey,
   normalizeCccPlanningTaskPlanV1,
   validateCccPlanningRequirementMapV1,
   validateCccPlanningTaskPlanV1,
@@ -16,6 +17,7 @@ import {
   type CccPrdTargetRepository,
 } from "@fusion/core";
 import { writeCccPrdPacketFiles } from "../ccc-prd/intake.js";
+import type { CccPlanningOperatorAnswerSource } from "./request-context.js";
 
 /*
 FNXC:CccPlanningPacket 2026-10-14-19:20:
@@ -52,7 +54,35 @@ export type CccPlanningPacketSources = Readonly<{
   admissionFacts: Buffer;
   finalPrd: Buffer;
   technicalAnnex: Buffer;
+  operatorAnswers?: readonly CccPlanningOperatorAnswerSource[];
 }>;
+
+/** FNXC:CccPlanningPacket 2026-10-16-11:23: The four canonical sources retain their identities. Clarifications use the existing support-file model with exact answer bytes and immutable artifact references, never an edited original request. */
+export function cccPlanningOperatorAnswerSourcePath(answer: CccPlanningOperatorAnswerSource): string {
+  const slot = decodeCccPlanningArtifactKey(answer.ref.artifactKey);
+  if (!slot || slot.stageId !== "operator" || slot.runRevision <= 1 || !/^[a-f0-9]{64}$/u.test(answer.ref.digest) || !answer.text.length)
+    throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "answer support source has invalid immutable identity");
+  return `sources/__fusion__/planning/operator-answers/${answer.ref.artifactKey}.md`;
+}
+
+export function cccPlanningPacketSourceEntries(sources: CccPlanningPacketSources) {
+  const canonical = (Object.keys(CCC_PLANNING_PACKET_SOURCES) as CccPlanningPacketSourceKey[]).map((key) => ({
+    projectRelativePath: CCC_PLANNING_PACKET_SOURCES[key].projectRelativePath,
+    path: cccPlanningPacketSourcePath(key), bytes: sources[key], role: CCC_PLANNING_PACKET_SOURCES[key].role,
+  }));
+  if ((sources.operatorAnswers?.length ?? 0) > 998) throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "answer sources exceed the admitted revision bound");
+  const seen = new Set<string>();
+  const answers = [...sources.operatorAnswers ?? []].sort((a, b) => a.ref.artifactKey.localeCompare(b.ref.artifactKey)).map((answer) => {
+    const path = cccPlanningOperatorAnswerSourcePath(answer);
+    if (seen.has(path)) throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "answer source identity is duplicated");
+    seen.add(path);
+    return { projectRelativePath: path.slice("sources/".length), path, bytes: Buffer.from(answer.text), role: "support" as const };
+  });
+  const entries = [...canonical, ...answers];
+  if (entries.length > 128 || entries.reduce((sum, source) => sum + source.bytes.byteLength, 0) > 10 * 1024 * 1024)
+    throw new CccPlanningRefusal("CCC_PLANNING_GRAPH_INADMISSIBLE", "packet exceeds the existing 128-source or 10-MiB intake bound");
+  return entries;
+}
 
 // ---------------------------------------------------------------- the line shapes
 
@@ -451,9 +481,9 @@ export async function materializeCccPlanningPacket(input: Readonly<{
   const written = writeCccPrdPacketFiles({
     outputDir: join(input.scratchRoot, `${input.runId.replace(":", "-")}-r${String(input.runRevision).padStart(3, "0")}`),
     sourceVersion: cccPlanningSourceVersion(input.runId, input.runRevision),
-    sources: (Object.keys(CCC_PLANNING_PACKET_SOURCES) as CccPlanningPacketSourceKey[]).map((key) => ({
-      projectRelativePath: CCC_PLANNING_PACKET_SOURCES[key].projectRelativePath,
-      bytes: input.sources[key], role: CCC_PLANNING_PACKET_SOURCES[key].role, authoritative: true,
+    sources: cccPlanningPacketSourceEntries(input.sources).map((source) => ({
+      projectRelativePath: source.projectRelativePath,
+      bytes: source.bytes, role: source.role, authoritative: true,
     })),
   });
   return { rootDir: written.rootDir, manifestPath: written.manifestPath, packetHash: written.packetHash };

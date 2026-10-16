@@ -1,0 +1,32 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+x--------------------------------------------------------------stderr | src/__tests__/ccc-campaign-semantic-proof-execution.test.ts
+[proof-host-tools] this host is missing capabilities; suites that declare them are skipped:
+  - NOT RUN: requires a python3 on PATH whose canonical (realpath) form is a versioned pythonX.Y binary; a shim or wrapper (for example a pyenv shim) that does not resolve to a versioned interpreter cannot build these fixtures [/Users/ryanpappal/.pyenv/shims/python3 does not resolve (realpath) to a versioned pythonX.Y binary]
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine-default| src/__tests__/ccc-campaign-semantic-proof-execution.test.ts > CCC semantic proof v2 execution > forwards the work item signal and refuses passing settlement after native proof cancellation
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+ ❯ src/__tests__/ccc-campaign-semantic-proof-execution.test.ts:713:29
+    711|     const result = await handler(f.node, { ...f.context, signal: contr…
+    712|     expect(received).toBe(controller.signal); expect(result).toBe(reas…
+    713|     expect(attempts.settle).toHaveBeenCalledTimes(1);
+       |                             ^
+    714|     expect(attempts.settle).toHaveBeenCalledWith(expect.objectContaini…
+    715|       kind: "execution_refused", code: "sandbox_refused", warnings: ["…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 62 skipped (63)
+   Start at  11:25:02
+   Duration  3.38s (transform 1.53s, setup 48ms, import 2.78s, tests 442ms, environment 0ms)
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project=engine-default src/__tests__/ccc-campaign-semantic-proof-execution.test.ts -t work item signal --silent=passed-only --reporter=dot

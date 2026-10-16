@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, exists, sql } from "drizzle-orm";
 import {
   canonicalCccPrdJson,
   computeCccPrdProofDefinitionSha256,
@@ -117,6 +117,11 @@ export type TransitionCccCampaignProofAttemptInput = TransactionalInput & Readon
 
 export type SettleCccCampaignProofAttemptInput =
   TransitionCccCampaignProofAttemptInput
+  & Readonly<{
+    workflowFence?: CccCampaignProofWorkItemFence & Readonly<{ originTaskId: string; leaseOwner: string }>;
+    /** Sampled immediately before the terminal write; never serialized into proof evidence. */
+    signal?: AbortSignal;
+  }>
   & (
     | Readonly<{
       result: CccCampaignProofExecutionResultInput;
@@ -937,6 +942,9 @@ function attemptFromRow(row: ProofAttemptRow): CccCampaignProofAttempt {
   return Object.freeze(attempt);
 }
 
+/** Shared decoder preserves native terminal-envelope and result validation for transactional planning acceptance. */
+export const decodeCccCampaignProofAttemptRow = attemptFromRow;
+
 function immutableAttemptIdentity(attempt: CccCampaignProofAttempt): Record<string, unknown> {
   return {
     schema: attempt.schema,
@@ -1449,8 +1457,29 @@ export async function settleCccCampaignProofAttempt(
 ): Promise<CccCampaignProofAttempt> {
   const attemptKey = requireAttemptKey(input.attemptKey);
   const controllerToken = requireControllerToken(input.controllerToken);
+  const workflowFence = input.workflowFence === undefined ? undefined : {
+    workItemId: requireIdentifier(input.workflowFence?.workItemId, "settlement work-item ID"),
+    runId: requireIdentifier(input.workflowFence?.runId, "settlement run ID"),
+    attempt: requirePositiveSafeInteger(input.workflowFence?.attempt, "settlement work-item attempt"),
+    originTaskId: requireIdentifier(input.workflowFence?.originTaskId, "settlement origin task ID"),
+    leaseOwner: requireIdentifier(input.workflowFence?.leaseOwner, "settlement lease owner"),
+  };
   return withinWriteTransaction(input, async (tx) => {
     const projectId = projectIdFor(input.layer);
+    // FNXC:CccProofCancellation 2026-10-16-11:35: Lock the native workflow anchor before the proof row. A closed cancelled proof may flush only while its exact native lease remains current.
+    const leaseSelection = () => tx.select({ id: schema.project.workflowWorkItems.id }).from(schema.project.workflowWorkItems).where(and(
+      eq(schema.project.workflowWorkItems.projectId, projectId),
+      eq(schema.project.workflowWorkItems.id, workflowFence!.workItemId),
+      eq(schema.project.workflowWorkItems.taskId, workflowFence!.originTaskId),
+      eq(schema.project.workflowWorkItems.runId, workflowFence!.runId),
+      eq(schema.project.workflowWorkItems.attempt, workflowFence!.attempt),
+      eq(schema.project.workflowWorkItems.leaseOwner, workflowFence!.leaseOwner),
+      eq(schema.project.workflowWorkItems.state, "running"),
+      sql`${schema.project.workflowWorkItems.leaseExpiresAt} IS NOT NULL AND ${schema.project.workflowWorkItems.leaseExpiresAt}::timestamptz > clock_timestamp()`,
+    ));
+    if (workflowFence && (await leaseSelection().for("update")).length !== 1) {
+      throw new CccCampaignProofAttemptStateError("CCC campaign proof settlement workflow lease fence refused");
+    }
     const attempt = await selectAttempt(tx, projectId, attemptKey, true);
     if (!attempt) {
       throw new CccCampaignProofAttemptStateError(
@@ -1458,6 +1487,10 @@ export async function settleCccCampaignProofAttempt(
       );
     }
     assertController(attempt, controllerToken);
+    if (workflowFence && (attempt.workItemId !== workflowFence.workItemId || attempt.runId !== workflowFence.runId
+      || attempt.workItemAttempt !== workflowFence.attempt)) {
+      throw new CccCampaignProofAttemptIdentityError("CCC campaign proof settlement workflow fence differs from reserved identity");
+    }
     const v2 = attempt.attemptContractVersion === CCC_CAMPAIGN_PROOF_ATTEMPT_CONTRACT_V2;
     const rawResult = "result" in input ? input.result : undefined;
     const rawEnvelope = "terminalEnvelope" in input ? input.terminalEnvelope : undefined;
@@ -1471,10 +1504,10 @@ export async function settleCccCampaignProofAttempt(
         "CCC campaign proof attempt v1 cannot acquire a v2 terminal envelope",
       );
     }
-    const terminalEnvelope = v2
+    let terminalEnvelope = v2
       ? prepareTerminalEnvelopeV2(rawEnvelope)
       : undefined;
-    const result: CccCampaignProofExecutionResult = v2
+    let result: CccCampaignProofExecutionResult = v2
       ? Object.freeze({
         success: terminalEnvelope!.kind === "verified" && terminalEnvelope!.passed,
         exitCode: terminalEnvelope!.exitCode,
@@ -1522,6 +1555,13 @@ export async function settleCccCampaignProofAttempt(
       );
     }
     const now = await databaseNow(tx);
+    // FNXC:CccProofCancellation 2026-10-16-11:55: This final synchronous decision follows all custody reads. Abort observed here records only native closure, with no passing evidence or caller reason; later abort cannot rewrite a committed receipt.
+    if (input.signal?.aborted && terminalEnvelope?.kind === "verified") {
+      const { passed: _passed, evidence: _evidence, evidenceSha256: _evidenceSha256, ...closure } = terminalEnvelope;
+      terminalEnvelope = prepareTerminalEnvelopeV2({ ...closure, kind: "execution_refused", code: "sandbox_refused",
+        warnings: ["proof cancelled after native closure; passing evidence refused"] });
+      result = Object.freeze({ ...result, success: false, warnings: terminalEnvelope.warnings });
+    }
     const state = result.success ? "committed" : "proved_failed";
     const terminalEnvelopeSha256 = terminalEnvelope
       ? sha256(canonicalCccPrdJson(terminalEnvelope))
@@ -1560,6 +1600,7 @@ export async function settleCccCampaignProofAttempt(
         eq(schema.project.cccCampaignProofAttempts.attemptKey, attemptKey),
         eq(schema.project.cccCampaignProofAttempts.controllerToken, controllerToken),
         eq(schema.project.cccCampaignProofAttempts.state, "dispatched_unknown"),
+        ...(workflowFence ? [exists(leaseSelection())] : []),
       ))
       .returning();
     if (updated.length !== 1) {

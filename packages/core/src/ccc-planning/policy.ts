@@ -163,7 +163,8 @@ export const CCC_PLANNING_ROLE_POLICY_FULL_V2: Readonly<{ policyId: "ccc-plannin
       role("design-b-reviewer", M3, "critic", "design-review", "planning", null, "fixed"),
       role("spec-author", GLM, "author", "spec", "planning", "product-adversary", "fixed"),
       role("execution-planner", GLM, "author", "plan", "planning", "technical-critic", "fixed"),
-      role("verifier-author", GLM, "writer", "verifier", "planning", "verifier-auditor", "fixed"),
+      /* FNXC:ReadOnlyPlanning 2026-10-16-09:04: J02 requires every planning role to submit artifacts through read-only tools; only the controller materializes verifier files in disposable targets. */
+      role("verifier-author", GLM, "author", "verifier", "planning", "verifier-auditor", "fixed"),
       role("verifier-auditor", M3, "critic", "verifier", "planning", null, "fixed"),
       role("product-adversary", M3, "critic", "review", "planning", null, "fixed"),
       role("technical-critic", M3, "critic", "review", "planning", null, "fixed"),

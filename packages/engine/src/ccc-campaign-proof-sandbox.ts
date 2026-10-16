@@ -130,6 +130,9 @@ export type RunCccSemanticProofSandboxedProcessInput =
     proofEnvironment?: CccSemanticProofControllerEnvironment;
     timeoutMs?: number;
     maxOutputBytes?: number;
+    /** FNXC:CccSemanticProofCancellation 2026-10-16-11:25: Keep processor cancellation and native child ownership intact through this shared proof runner. */
+    signal?: AbortSignal;
+    onSpawn?: (supervised: SupervisedChild) => void;
   };
 
 export type CccSemanticProofControllerEnvironment = Readonly<{
@@ -602,6 +605,7 @@ export type CccDarwinSandboxedProcessOutcome = Readonly<{
 export async function runCccDarwinSandboxedProcess(
   input: RunCccDarwinSandboxedProcessInput,
 ): Promise<CccDarwinSandboxedProcessOutcome> {
+  input.signal?.throwIfAborted();
   const { maxOutputBytes } = input;
   const supervised = superviseSpawn(
     DARWIN_SANDBOX_EXECUTABLE,
@@ -709,6 +713,7 @@ export async function runCccDarwinSandboxedProcess(
 export async function runCccSemanticProofSandboxedProcess(
   input: RunCccSemanticProofSandboxedProcessInput,
 ): Promise<CccSemanticProofSandboxedProcessResult> {
+  input.signal?.throwIfAborted();
   await assertCccSemanticProofSandboxReady(input);
   const canonical = canonicalPolicyInput(input);
   assertSealedNodeResolution(canonical);
@@ -778,6 +783,8 @@ export async function runCccSemanticProofSandboxedProcess(
     timeoutMs,
     maxOutputBytes,
     diagnosticLabel: "ccc-semantic-proof-v2",
+    signal: input.signal,
+    onSpawn: input.onSpawn,
   });
   return result;
 }

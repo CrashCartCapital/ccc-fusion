@@ -271,7 +271,7 @@ type SessionWatch = { routeRefused: boolean };
  * timer fires the attempt is aborted with CccPlanningSessionWatchdogError, and a pending open() or run() rejects, even
  * if the session ignores its signal. The stage keeps going: a stage of many short sessions is never killed for its length.
  */
-function watchedSessions(factory: CccPlanningSessionFactory, stageSignal: AbortSignal, watch: SessionWatch,
+export function createCccPlanningWatchedSessions(factory: CccPlanningSessionFactory, stageSignal: AbortSignal, watch: SessionWatch,
   limitMs: number): CccPlanningSessionFactory {
   return Object.freeze({
     async open(input: Parameters<CccPlanningSessionFactory["open"]>[0]): Promise<CccPlanningSession> {
@@ -405,7 +405,7 @@ export function createCccPlanningStageHandler(i: Readonly<{ stages: Readonly<Rec
       signal,
       ledger,
       artifacts: i.artifacts,
-      sessions: watchedSessions(i.sessions, signal, watch, CCC_PLANNING_SESSION_WATCHDOG_MS),
+      sessions: createCccPlanningWatchedSessions(i.sessions, signal, watch, CCC_PLANNING_SESSION_WATCHDOG_MS),
       descendants: host.descendants,
     });
     let outcome: CccPlanningStageOutcome | undefined;

@@ -33,11 +33,18 @@ import type { CccCampaignWorkItemFence, CccProviderAttemptReconciliation, CccPro
 import { registerCccRunningRuntimeDistManifest } from "../../ccc-planning/runtime-identity.js";
 import { cccPlanningRuns } from "../../postgres/schema/ccc-planning.js";
 import type { DbTransaction } from "../../postgres/data-layer.js";
+import { canonicalCccPrdJson } from "../../ccc-prd/contract.js";
+import { computeCccPlanningClosureDigest, type CccPlanningArtifactRef } from "../../ccc-planning/artifacts.js";
 import { publishCccPlanningArtifact } from "../../task-store/ccc-planning-artifact-ops.js";
+import { createCccPlanningNativeAcceptanceFixture, cccPlanningNativeAcceptanceProofRow } from "../../__test-utils__/ccc-planning-native-acceptance-fixture.js";
+import { cccCampaignProofAttempts } from "../../postgres/schema/ccc-campaign-proof-attempt.js";
+import { recordRunAuditEvent } from "../../postgres/data-layer.js";
+import { cccPlanningEventId } from "../../ccc-planning/policy.js";
 import {
   completeCccPlanningCancellationWithin,
   recordCccPlanningBuildControl,
   transitionCccPlanningRunStateWithin,
+  getCccPlanningRunForTask,
 } from "../../task-store/ccc-planning-ops.js";
 import {
   CccPlanningLinkedWriterLimitError,
@@ -130,7 +137,7 @@ pgDescribe("ccc planning campaign outcome mapping (card BF, PostgreSQL)", () => 
 
   async function move(projectId: string, runId: string, state: string, stateCode: string | null = null): Promise<void> {
     await admin().execute(sql`
-      UPDATE project.ccc_planning_runs SET state = ${state}, state_code = ${stateCode}
+      UPDATE project.ccc_planning_runs SET state = ${state}, state_code = ${stateCode ?? (state == "awaiting_execution_authority" ? "CCC_PLANNING_AWAITING_EXECUTION_AUTHORITY" : null)}
        WHERE project_id = ${projectId} AND run_id = ${runId}
     `);
   }
@@ -152,6 +159,12 @@ pgDescribe("ccc planning campaign outcome mapping (card BF, PostgreSQL)", () => 
       deadlineAt: FAR, planningAllocation: 1536, implementationAllocation: 64, reviewProofAllocation: 16,
       researchFetchAllocation: 5, researchBytesAllocation: 4 * 1_048_576, createdAt: NOW, updatedAt: NOW,
     });
+    await publishCccPlanningArtifact(h.layer(), { planningTaskId, runId,
+      slot: { runRevision: 1, stageId: "admission", slot: "request", version: 1 }, kind: "original_request",
+      contentSchema: "ccc-planning.original-request.v1", content: { type: "json", value: "Print hello" }, inputs: [],
+      producer: { kind: "controller", roleId: "controller", instanceId: "controller" },
+      policy: { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" },
+      status: "complete", fence: { kind: "admission" } });
     for (const state of ["running", "spec_ready", "importing"]) await move(i.projectId, runId, state);
     await admin().execute(sql`
       UPDATE project.ccc_planning_runs
@@ -262,6 +275,66 @@ pgDescribe("ccc planning campaign outcome mapping (card BF, PostgreSQL)", () => 
     });
   }
 
+  /** Negative control: matching hashes cannot manufacture semantic planning or native proof evidence. */
+  async function publishHashOnlyCertificate(f: Fixture, mutate: (content: Row) => Row = (c) => c): Promise<void> {
+    const planningItemId = `${f.planningTaskId}-certificate-fixture`;
+    await admin().execute(sql`INSERT INTO project.workflow_work_items
+      (project_id,id,run_id,task_id,node_id,kind,state,attempt,lease_owner,lease_expires_at,created_at,updated_at)
+      VALUES (${f.projectId}, ${planningItemId}, ${f.runId}, ${f.planningTaskId}, 'specready', 'task', 'running', 1,
+        ${f.leaseOwner}, ${FAR}, ${NOW}, ${NOW})`);
+    const publish = async (kind: "spec_ready" | "proof_results" | "proof_certificate", value: unknown,
+      inputs: readonly CccPlanningArtifactRef[] = []) => {
+      const r = await publishCccPlanningArtifact(h.layer(), { planningTaskId: f.planningTaskId, runId: f.runId,
+        slot: { runRevision: 1, stageId: kind === "spec_ready" ? "specready" : "g8", slot: kind.replaceAll("_", ""), version: 1 },
+        kind, contentSchema: `ccc-planning.${kind.replaceAll("_", "-")}.v1`, content: { type: "json", value }, inputs,
+        producer: { kind: "controller", roleId: "controller", instanceId: `component-${kind}` },
+        policy: { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" }, status: "complete",
+        fence: kind === "spec_ready" ? { kind: "work_item_lease", workItemId: planningItemId, runId: f.runId, leaseOwner: f.leaseOwner, attempt: 1 }
+          : { kind: "campaign_work_item_lease", workItemId: f.workItemId, runId: `ccc-prd:${f.importId}`, leaseOwner: f.leaseOwner, attempt: 1 } });
+      return { artifactKey: r.key, digest: r.envelope.outputDigest };
+    };
+    const specReady = await publish("spec_ready", { component: "spec-ready" });
+    const proofResults = await publish("proof_results", { component: "settled-proof-results" });
+    const [judgment] = await rows<{ key: string; metadata: Row }>(sql`SELECT key, metadata FROM project.task_documents
+      WHERE task_id = ${f.planningTaskId} AND metadata->>'kind' = 'final_judgment'`);
+    const finalJudgment = { artifactKey: judgment!.key, digest: String(judgment!.metadata.outputDigest) };
+    const closure = [specReady, proofResults, finalJudgment].sort((a, b) => a.artifactKey < b.artifactKey ? -1 : 1);
+    const content = mutate({ schema: "ccc-planning.proof-certificate.v1", projectId: f.projectId, runId: f.runId, runRevision: 1,
+      importId: f.importId, campaignId: "component-campaign", nativeTaskId: f.taskId, candidate: { commit: "a".repeat(40), tree: "b".repeat(40) },
+      oracleSuiteHash: sha("oracle"), specReady, proofResults, finalJudgment, modelRef: judgment!.metadata.producer,
+      closure, closureDigest: computeCccPlanningClosureDigest(closure) });
+    await publish("proof_certificate", { ...content, proofCertificateId: `ccc-proof:${sha(canonicalCccPrdJson(content))}` }, closure);
+  }
+
+  async function publishCertificate(f: Fixture, mutate: (content: Row) => Row = (c) => c): Promise<void> {
+    const planningItemId = `${f.planningTaskId}-certificate-fixture`;
+    await admin().execute(sql`INSERT INTO project.workflow_work_items
+      (project_id,id,run_id,task_id,node_id,kind,state,attempt,lease_owner,lease_expires_at,created_at,updated_at)
+      VALUES (${f.projectId}, ${planningItemId}, ${f.runId}, ${f.planningTaskId}, 'specready', 'task', 'running', 1,
+        ${f.leaseOwner}, ${FAR}, ${NOW}, ${NOW})`);
+    const run = (await getCccPlanningRunForTask(h.layer(), f.planningTaskId))!;
+    const native = createCccPlanningNativeAcceptanceFixture({ run, campaignId: f.campaign.campaignId, nativeTaskId: f.taskId,
+      semanticTaskId: f.semanticTaskId, target: f.campaign.targetRepository.path, base: "b".repeat(40), baseline: f.campaign.targetRepository.baseCommit,
+      workItemId: f.workItemId, leaseOwner: f.leaseOwner, planningItemId });
+    for (const value of native.evidence.artifacts.values()) {
+      const e = value.record.envelope; let content: unknown = JSON.parse(value.text);
+      if (e.kind === "proof_certificate") {
+        const { proofCertificateId: _id, ...withoutId } = content as Row;
+        const changed = mutate(withoutId);
+        content = { ...changed, proofCertificateId: `ccc-proof:${sha(canonicalCccPrdJson(changed))}` };
+      }
+      await publishCccPlanningArtifact(h.layer(), { planningTaskId: f.planningTaskId, runId: f.runId,
+        slot: { runRevision: e.runRevision, stageId: e.stageId, slot: e.slot, version: e.version }, kind: e.kind,
+        contentSchema: e.contentSchema, content: { type: "json", value: content }, inputs: e.inputs, producer: e.producer,
+        policy: e.policy, status: e.status, fence: e.fence });
+    }
+    await admin().insert(cccCampaignProofAttempts).values(native.evidence.proofAttempts.map(cccPlanningNativeAcceptanceProofRow));
+    for (const metadata of native.evidence.reviewAttempts) await recordRunAuditEvent(h.layer(), { taskId: f.planningTaskId,
+      agentId: "native-review-fixture", runId: f.runId, domain: "database", mutationType: "ccc-planning:call:terminal",
+      target: metadata.attemptKey, eventId: cccPlanningEventId({ projectId: f.projectId, runId: f.runId,
+        mutationType: "ccc-planning:call:terminal", subject: metadata.attemptKey }), timestamp: NOW, metadata });
+  }
+
   async function refusal(f: Fixture, reason: string): Promise<void> {
     await recordCccPlanningWriterRefusal(h.layer(), { runId: f.runId, importId: f.importId, turnKey: `turn-${reason}`,
       dispatchKey: "pi-stream:1", reason: reason as CccPlanningLinkedWriterLimitError["reason"], refusedAt: NOW });
@@ -293,7 +366,7 @@ pgDescribe("ccc planning campaign outcome mapping (card BF, PostgreSQL)", () => 
         await transition(parked, "manual-required", { expectedLeaseOwner: null, blockedReason: approvalReason,
           lastError: "ccc-planning:live-execution-release:awaiting-operator" });
         expect(await item(parked)).toMatchObject({ state: "manual-required", blocked_reason: approvalReason });
-        expect(await anchor(parked)).toMatchObject({ state, state_code: null });
+        expect(await anchor(parked)).toMatchObject({ state, state_code: state === "awaiting_execution_authority" ? "CCC_PLANNING_AWAITING_EXECUTION_AUTHORITY" : null });
         expect(await stateMoves(parked)).toEqual([]);
 
         const cancelled = await fixture(`approval-cancel-${state}`, { link: state });
@@ -339,6 +412,20 @@ pgDescribe("ccc planning campaign outcome mapping (card BF, PostgreSQL)", () => 
       expect(await stateMoves(other)).toEqual(["building->paused"]);
     });
 
+    it("J03 native pause and resume preserve prebuild authority state and clear the exact pending control", async () => {
+      for (const state of ["importing", "awaiting_execution_authority"] as const) {
+        const f = await fixture(`j03-resume-${state}`, { link: state });
+        await setItem(f, "runnable");
+        await recordCccPlanningBuildControl(h.layer(), { runId: f.runId, request: "pause", actor: "ryan" });
+        await transition(f, "held", { expectedLeaseOwner: null, blockedReason: PAUSED_REASON, leaseOwner: null, leaseExpiresAt: null });
+        expect(await anchor(f)).toMatchObject({ state: "paused", control_request: null });
+        await recordCccPlanningBuildControl(h.layer(), { runId: f.runId, request: "resume", actor: "ryan" });
+        await transition(f, "runnable", { expectedLeaseOwner: null, blockedReason: null, lastError: null });
+        expect(await anchor(f)).toMatchObject({ state, control_request: null });
+        expect(await stateMoves(f)).toEqual([`${state}->paused`, `paused->${state}`]);
+      }
+    });
+
     it("operator stop moves the current state to cancelled through cancelling and clears control_request", async () => {
       const f = await fixture("stop");
       await recordCccPlanningBuildControl(h.layer(), { runId: f.runId, request: "cancel", actor: "bf-operator" });
@@ -372,13 +459,88 @@ pgDescribe("ccc planning campaign outcome mapping (card BF, PostgreSQL)", () => 
       expect(await stateMoves(f)).toEqual(["building->cancelling", "cancelling->cancelled"]);
     });
 
-    it("every item succeeded with an accepted final_judgment moves building to accepted", async () => {
+    it("every item succeeded with a semantically proved native certificate moves building to accepted", async () => {
       const f = await fixture("accepted");
       await lease(f);
-      await publishVerdict(f, "final_judgment", "accept");
+      await publishCertificate(f);
       await transition(f, "succeeded", { leaseOwner: null, leaseExpiresAt: null });
       expect(await anchor(f)).toMatchObject({ state: "accepted", state_code: null });
       expect(await stateMoves(f)).toEqual(["building->accepted"]);
+    });
+
+    it("J03 terminal success parks a pending pause until explicit resume validates the native certificate", async () => {
+      const f = await fixture("success-pause-resume");
+      await lease(f);
+      await publishCertificate(f);
+      await recordCccPlanningBuildControl(h.layer(), { runId: f.runId, request: "pause", actor: "ryan" });
+      await transition(f, "succeeded", { leaseOwner: null, leaseExpiresAt: null });
+      expect(await anchor(f)).toMatchObject({ state: "building", control_request: "pause", control_seq: 1 });
+      // The separate planning fixture is still leased: terminal native work alone cannot prove all children stopped.
+      await admin().execute(sql`UPDATE project.workflow_work_items SET state = 'succeeded', lease_owner = NULL,
+        lease_expires_at = NULL WHERE project_id = ${f.projectId} AND run_id = ${f.runId}`);
+      await reconcileCccPlanningCampaignOutcome(h.layer(), f.runId);
+      expect(await anchor(f)).toMatchObject({ state: "paused", control_request: null, control_seq: 1 });
+      const completed = await item(f);
+      await reconcileCccPlanningCampaignOutcome(h.layer(), f.runId);
+      expect(await anchor(f)).toMatchObject({ state: "paused", control_request: null });
+      expect(await item(f)).toEqual(completed);
+      await recordCccPlanningBuildControl(h.layer(), { runId: f.runId, request: "resume", actor: "ryan" });
+      await reconcileCccPlanningCampaignOutcome(h.layer(), f.runId);
+      expect(await anchor(f)).toMatchObject({ state: "accepted", state_code: null, control_request: null, control_seq: 2 });
+      expect(await stateMoves(f)).toEqual(["building->paused", "paused->building", "building->accepted"]);
+      expect(await item(f)).toEqual(completed);
+      const accepted = await anchor(f);
+      const moves = await stateMoves(f);
+      await reconcileCccPlanningCampaignOutcome(h.layer(), f.runId);
+      expect(await anchor(f)).toEqual(accepted);
+      expect(await stateMoves(f)).toEqual(moves);
+      expect(await events(f, "ccc-planning:campaign-unmapped")).toEqual([]);
+    });
+
+    it("J03 terminal pause and cancellation preserve unsettled linked provider evidence", async () => {
+      const f = await fixture("success-pause-unsettled", { approval: true });
+      await lease(f);
+      const open = await dispatched(f, "success-pause-unsettled");
+      await recordCccPlanningBuildControl(h.layer(), { runId: f.runId, request: "pause", actor: "ryan" });
+      await transition(f, "succeeded", { leaseOwner: null, leaseExpiresAt: null });
+      await reconcileCccPlanningCampaignOutcome(h.layer(), f.runId);
+      expect(await anchor(f)).toMatchObject({ state: "building", control_request: "pause", control_seq: 1 });
+      await recordCccPlanningBuildControl(h.layer(), { runId: f.runId, request: "cancel", actor: "ryan" });
+      await reconcileCccPlanningCampaignOutcome(h.layer(), f.runId);
+      expect(await anchor(f)).toMatchObject({ state: "cancelling", control_request: null, control_seq: 2 });
+      expect(await rows(sql`SELECT 1 FROM project.run_audit_events WHERE campaign_import_id = ${f.importId}
+        AND mutation_type = 'ccc-campaign:provider-attempt:terminal' AND metadata->>'attemptKey' = ${open.attemptKey}`)).toEqual([]);
+      expect(await item(f)).toMatchObject({ state: "succeeded", attempt: 1, lease_owner: null, lease_expires_at: null });
+      expect(await events(f, "ccc-planning:campaign-unmapped")).toEqual([]);
+    });
+
+    it("J04 rejects matching certificate hashes around semantically empty spec and proof documents", async () => {
+      const f = await fixture("hash-only-certificate");
+      await lease(f); await publishVerdict(f, "final_judgment", "accept"); await publishHashOnlyCertificate(f);
+      await transition(f, "succeeded", { leaseOwner: null, leaseExpiresAt: null });
+      expect(await anchor(f)).toMatchObject({ state: "failed", state_code: "CCC_PLANNING_FINAL_JUDGMENT_MISSING" });
+    });
+
+    it("J04 an accepted final judgment without a current proof certificate cannot mark the linked build accepted", async () => {
+      const f = await fixture("j04-no-certificate");
+      await lease(f);
+      await publishVerdict(f, "final_judgment", "accept");
+      await transition(f, "succeeded", { leaseOwner: null, leaseExpiresAt: null });
+      expect(await anchor(f)).toMatchObject({ state: "failed", state_code: "CCC_PLANNING_FINAL_JUDGMENT_MISSING" });
+    });
+
+    it("J04 rejects a certificate bound to another run, a wrong judgment witness, or a malformed oracle hash", async () => {
+      const mutations: Array<(c: Row) => Row> = [
+        (c) => ({ ...c, runId: `ccc-plan:${"0".repeat(24)}` }),
+        (c) => ({ ...c, finalJudgment: { ...(c.finalJudgment as Row), digest: "0".repeat(64) } }),
+        (c) => ({ ...c, oracleSuiteHash: "unverified" }),
+      ];
+      for (const [n, mutate] of mutations.entries()) {
+        const f = await fixture(`j04-bad-certificate-${n}`);
+        await lease(f); await publishCertificate(f, mutate);
+        await transition(f, "succeeded", { leaseOwner: null, leaseExpiresAt: null });
+        expect(await anchor(f)).toMatchObject({ state: "failed", state_code: "CCC_PLANNING_FINAL_JUDGMENT_MISSING" });
+      }
     });
 
     it("every item succeeded without a final_judgment moves building to failed FINAL_JUDGMENT_MISSING", async () => {
@@ -662,13 +824,15 @@ pgDescribe("ccc planning campaign outcome mapping (card BF, PostgreSQL)", () => 
     it("maps the success row to cancelling while a cancel is pending", async () => {
       const f = await fixture("success-cancel");
       await lease(f);
-      await publishVerdict(f, "final_judgment", "accept");
+      await publishCertificate(f);
       await recordCccPlanningBuildControl(h.layer(), { runId: f.runId, request: "cancel", actor: "bf-operator" });
       await transition(f, "succeeded", { leaseOwner: null, leaseExpiresAt: null });
       expect(await anchor(f)).toMatchObject({ state: "cancelling", control_request: null });
       expect(await stateMoves(f)).toEqual(["building->cancelling"]);
       expect(vi.mocked(transitionCccPlanningRunStateWithin).mock.calls.map(([, i]) => `${i.from}->${i.to}`))
-        .toEqual(["building->accepted", "building->cancelling"]);
+        .toEqual(["building->cancelling"]);
+      // Its separate live planning fixture lease still prevents cancellation completion.
+      expect(vi.mocked(completeCccPlanningCancellationWithin)).toHaveBeenCalledOnce();
     });
   });
 

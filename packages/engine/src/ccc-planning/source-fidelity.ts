@@ -1,10 +1,14 @@
 import { createHash } from "node:crypto";
 import type { CccPlanningAcceptanceCasesV1, CccPlanningRequirementMapV1 } from "@fusion/core";
 import { computeCccPrdSourceLines } from "../ccc-prd/material-coverage.js";
+import { resolveCccPlanningRequestQuote, type CccPlanningOperatorAnswerSource } from "./request-context.js";
+import { cccPlanningOperatorAnswerSourcePath, cccPlanningPacketSourcePath } from "./packet.js";
 
 /*
 FNXC:CccPlanningSourceFidelity 2026-10-14-18:50:
 Card GG (ADR B Q2 item 5, T2.6 and T2.7). Provenance and meaning are checked separately: a model review judges what the plan means, and this pure check proves where its claims come from, against the sealed request bytes, by exact substring only (never the fuzzy locator). It runs two checks. The anchor: the request bytes being checked, and the custody hash of the packet's original-request.md, must both equal the G0 `original_request` artifact's outputDigest, which was published at admission before any model ran. Attribution and coverage: every request-derived clause quotes the request exactly once per quote and links G1 acceptance cases; annex-derived clauses cite annex `DEC-` ids and nothing in the request; every request unit (a non-blank, non-heading line outside code fences, or a whole fenced block) is overlapped by a G1 quote; every G1 case maps to a request-derived clause and every G1 exclusion to a non-goal that cites its request text. Compile's material coverage cannot do this for a plain request, because a request without headings or requirement tokens has no material items at all.
+
+FNXC:CccPlanningSourceFidelity 2026-10-16-11:23: Validated operator answers are separate exact sources. Quotes resolve uniquely across the original and answers, and coverage/exclusion ranges include their source path. The original request anchor still hashes only the immutable admission bytes.
 FNXC:CccPlanningSourceFidelity 2026-10-14-18:50:
 Two shapes of "an annex clause citing the request" are refused with ANNEX_ATTRIBUTED_TO_REQUEST: an annex derivation that carries request quotes or acceptance-case links (a shape the K1 schema refuses, caught here too because this check never assumes the schema ran), and a decision id that is not an annex `DEC-` id but is text found in the request, which is the schema-valid way to launder a request quote into an engineering decision. A decision id that is neither is ANNEX_DECISION_UNKNOWN. A request-derived clause with no request quote, or no acceptance-case link, is REQUEST_DERIVATION_MISSING.
 */
@@ -27,10 +31,11 @@ export type CccPlanningSourceFidelityInput = Readonly<{
   acceptanceCases: CccPlanningAcceptanceCasesV1;
   requirementMap: CccPlanningRequirementMapV1;
   annexBytes: Buffer;
+  operatorAnswers?: readonly CccPlanningOperatorAnswerSource[];
 }>;
 
 type Range = Readonly<{ start: number; end: number }>;
-type Resolution = Readonly<{ kind: "resolved"; range: Range }> | Readonly<{ kind: "unresolved" | "ambiguous" }>;
+type SourceRange = Range & Readonly<{ sourcePath: string }>;
 
 const ANNEX_DECISION_ID = /\bDEC-[A-Za-z0-9][A-Za-z0-9._-]*/gu;
 const HEADING = /^\s{0,3}#{1,6}\s+\S/u;
@@ -38,16 +43,6 @@ const FENCE_MARKER = /^\s*(`{3,}|~{3,})/u;
 
 function sha256(bytes: Buffer): string {
   return createHash("sha256").update(bytes).digest("hex");
-}
-
-/** Exact byte match only: a quote resolves when it occurs exactly once. An empty quote never resolves. */
-function resolveQuote(source: Buffer, quote: unknown): Resolution {
-  if (typeof quote !== "string" || quote.length === 0) return { kind: "unresolved" };
-  const needle = Buffer.from(quote, "utf8");
-  const start = source.indexOf(needle);
-  if (start < 0) return { kind: "unresolved" };
-  if (source.indexOf(needle, start + 1) >= 0) return { kind: "ambiguous" };
-  return { kind: "resolved", range: { start, end: start + needle.byteLength } };
 }
 
 function quoted(text: unknown): string {
@@ -88,8 +83,8 @@ function requestUnits(bytes: Buffer): Array<Readonly<{ line: number; range: Rang
   return units;
 }
 
-function overlaps(left: Range, right: Range): boolean {
-  return left.start < right.end && right.start < left.end;
+function overlaps(left: SourceRange, right: SourceRange): boolean {
+  return left.sourcePath === right.sourcePath && left.start < right.end && right.start < left.end;
 }
 
 function annexDecisionIds(bytes: Buffer): Set<string> {
@@ -106,6 +101,8 @@ export function checkCccPlanningSourceFidelity(input: CccPlanningSourceFidelityI
   const diagnostics: CccPlanningFidelityDiagnostic[] = [];
   const add = (code: CccPlanningFidelityCode, message: string) => diagnostics.push({ code, message });
   const request = input.requestBytes;
+  const sources = [request.toString("utf8"), ...(input.operatorAnswers ?? []).map((answer) => answer.text)];
+  const sourcePaths = [cccPlanningPacketSourcePath("originalRequest"), ...(input.operatorAnswers ?? []).map(cccPlanningOperatorAnswerSourcePath)];
 
   // Anchor.
   const checkedSha256 = sha256(request);
@@ -116,17 +113,17 @@ export function checkCccPlanningSourceFidelity(input: CccPlanningSourceFidelityI
   }
 
   /** Resolves a quote in the request; reports an unresolved or ambiguous quote; returns its range when resolved. */
-  const requestQuote = (owner: string, quote: unknown): Range | null => {
-    const resolution = resolveQuote(request, quote);
-    if (resolution.kind === "resolved") return resolution.range;
+  const requestQuote = (owner: string, quote: unknown): SourceRange | null => {
+    const resolution = resolveCccPlanningRequestQuote(sources, quote);
+    if (resolution.kind === "resolved") return { start: resolution.start, end: resolution.end, sourcePath: sourcePaths[resolution.sourceIndex]! };
     add(resolution.kind === "ambiguous" ? "CCC_PLANNING_REQUEST_QUOTE_AMBIGUOUS" : "CCC_PLANNING_REQUEST_QUOTE_UNRESOLVED",
-      `${owner} quote ${quoted(quote)} ${resolution.kind === "ambiguous" ? "occurs more than once in" : "does not occur in"} the original request`);
+      `${owner} quote ${quoted(quote)} ${resolution.kind === "ambiguous" ? "occurs more than once across" : "does not occur in"} the sealed request and operator answers`);
     return null;
   };
 
   // G1 quotes: they must resolve, and they are what disposes the request units.
-  const g1Ranges: Range[] = [];
-  const exclusionRanges = new Map<string, Range[]>();
+  const g1Ranges: SourceRange[] = [];
+  const exclusionRanges = new Map<string, SourceRange[]>();
   for (const entry of input.acceptanceCases.cases ?? []) {
     for (const quote of strings(entry.requestQuotes)) {
       const range = requestQuote(`acceptance case ${entry.id}`, quote);
@@ -134,7 +131,7 @@ export function checkCccPlanningSourceFidelity(input: CccPlanningSourceFidelityI
     }
   }
   for (const entry of input.acceptanceCases.exclusions ?? []) {
-    const ranges: Range[] = [];
+    const ranges: SourceRange[] = [];
     for (const quote of strings(entry.requestQuotes)) {
       const range = requestQuote(`exclusion ${entry.id}`, quote);
       if (range) ranges.push(range);
@@ -174,7 +171,7 @@ export function checkCccPlanningSourceFidelity(input: CccPlanningSourceFidelityI
         }
         for (const decisionId of decisions) {
           if (annexIds.has(decisionId)) continue;
-          if (resolveQuote(request, decisionId).kind !== "unresolved") {
+          if (resolveCccPlanningRequestQuote(sources, decisionId).kind !== "unresolved") {
             add("CCC_PLANNING_ANNEX_ATTRIBUTED_TO_REQUEST",
               `${owner} is annex-derived but cites request text ${quoted(decisionId)} instead of an annex decision`);
           } else {
@@ -188,9 +185,9 @@ export function checkCccPlanningSourceFidelity(input: CccPlanningSourceFidelityI
   }
 
   // Non-goals and exclusions.
-  const nonGoalRanges: Array<Readonly<{ exclusionIds: readonly string[]; ranges: readonly Range[] }>> = [];
+  const nonGoalRanges: Array<Readonly<{ exclusionIds: readonly string[]; ranges: readonly SourceRange[] }>> = [];
   for (const nonGoal of input.requirementMap.nonGoals ?? []) {
-    const ranges: Range[] = [];
+    const ranges: SourceRange[] = [];
     for (const quote of strings(nonGoal.requestQuotes)) {
       const range = requestQuote(`non-goal ${nonGoal.id}`, quote);
       if (range) ranges.push(range);
@@ -210,10 +207,10 @@ export function checkCccPlanningSourceFidelity(input: CccPlanningSourceFidelityI
   }
 
   // Request units.
-  for (const unit of requestUnits(request)) {
-    if (!g1Ranges.some((range) => overlaps(range, unit.range))) {
+  for (const [sourceIndex, text] of sources.entries()) for (const unit of requestUnits(Buffer.from(text))) {
+    if (!g1Ranges.some((range) => overlaps(range, { ...unit.range, sourcePath: sourcePaths[sourceIndex]! }))) {
       add("CCC_PLANNING_REQUEST_UNIT_UNDISPOSITIONED",
-        `original request line ${unit.line} (${quoted(unit.text.trim())}) is covered by no G1 acceptance case or exclusion quote`);
+        `${sourceIndex === 0 ? "original request" : `operator answer ${input.operatorAnswers![sourceIndex - 1]!.ref.artifactKey}`} line ${unit.line} (${quoted(unit.text.trim())}) is covered by no G1 acceptance case or exclusion quote`);
     }
   }
   return diagnostics;

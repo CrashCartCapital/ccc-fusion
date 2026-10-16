@@ -1,0 +1,87 @@
+┌──────────────────────────────────────┐
+│ Task 1348:    completed successfully │
+└──────────────────────────────────────┘
+Command: pnpm typecheck                                                     
+   Path: /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3 
+  Label: ccc-r2c:final-typecheck-20261016                                   
+  Start: Fri, 16 Oct 2026 12:01:33 -0700                                    
+    End: Fri, 16 Oct 2026 12:06:20 -0700                                    
+
+output:
+
+> fusion-workspace@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3
+> pnpm --filter @fusion/core build && pnpm --filter @fusion/engine build && pnpm -r --workspace-concurrency=1 --filter=!@fusion/desktop --filter=!@fusion/mobile typecheck
+
+
+> @fusion/core@0.73.0-beta.4 build /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+> tsc
+
+
+> @fusion/engine@0.73.0-beta.4 build /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+> tsc
+
+Scope: 34 of 36 workspace projects
+
+> @fusion/core@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core
+> tsc --noEmit
+
+
+> @fusion/pi-claude-cli@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/pi-claude-cli
+> tsc --noEmit
+
+
+> @fusion/pi-llama-cpp@0.17.2 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/pi-llama-cpp
+> tsc --noEmit
+
+
+> @fusion/engine@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+> tsc --noEmit
+
+
+> @fusion/i18n@0.39.31-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/i18n
+> tsc --noEmit
+
+
+> @fusion/plugin-sdk@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/plugin-sdk
+> tsc --noEmit --skipLibCheck
+
+
+> @fusion-plugin-examples/acp-runtime@0.1.31-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/plugins/fusion-plugin-acp-runtime
+> tsc --noEmit
+
+
+> @fusion-plugin-examples/hermes-runtime@0.2.81-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/plugins/fusion-plugin-hermes-runtime
+> tsc --noEmit
+
+
+> @fusion-plugin-examples/linear-import@0.1.13-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/plugins/fusion-plugin-linear-import
+> tsc --noEmit
+
+
+> @fusion-plugin-examples/omp-runtime@0.1.6-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/plugins/fusion-plugin-omp-runtime
+> tsc --noEmit
+
+
+> @fusion-plugin-examples/openclaw-runtime@0.2.81-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/plugins/fusion-plugin-openclaw-runtime
+> tsc --noEmit
+
+
+> @fusion-plugin-examples/paperclip-runtime@0.2.81-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/plugins/fusion-plugin-paperclip-runtime
+> tsc --noEmit
+
+
+> @fusion-plugin-examples/roadmap@0.1.50-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/plugins/fusion-plugin-roadmap
+> tsc --noEmit
+
+
+> @fusion/dashboard@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/dashboard
+> tsc --noEmit && tsc --noEmit -p tsconfig.app.json
+
+
+> @fusion/droid-cli@0.11.57-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/droid-cli
+> tsc --noEmit
+
+
+> @runfusion/fusion@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli
+> tsc --noEmit
+

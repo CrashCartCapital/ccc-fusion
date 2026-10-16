@@ -1,0 +1,236 @@
+{
+  "schema": "ccc-planning.cancellation-repair-proof.v1",
+  "recordedAt": "2026-10-16T18:19:58.198Z",
+  "candidateRoot": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+  "candidateHead": "bb8260f13d0e9ec652e521d61dbf65a4d3cc292c",
+  "status": "SOURCE_PROOF_PASS_INDEPENDENT_REVIEW_PENDING",
+  "files": [
+    {
+      "path": "packages/engine/src/ccc-planning/stages/verifier.ts",
+      "sha256": "ed4df62551293ba83a135816567b18d081becc4fde4f9832c609519b70ed67d8"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/verifier-prep.ts",
+      "sha256": "4ca475c2699b2f11e2045015eca6c05b28332de65824bf1cf6cd172008afa9a4"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/verifier-baseline-recipe.ts",
+      "sha256": "40fd9096e73a66c9f1c6a2466b5eea75c7db80c20057d9f85bb1f3eafce7175d"
+    },
+    {
+      "path": "packages/engine/src/ccc-campaign-proof-sandbox.ts",
+      "sha256": "02670a7f579170881d03a638eb7c50f382dd8779be88a5ec13b53bb17485eccd"
+    },
+    {
+      "path": "packages/engine/src/ccc-campaign-proof-execution.ts",
+      "sha256": "cc7923f955b7f530eb01c48e5f4a0ffb3c920d7256343d3c531857f0d027a71f"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-oracle-gate.darwin.test.ts",
+      "sha256": "ae6956b4a61e7cf48bc05200afa84497d06e5ce9f92e5220b525489d954ab7e4"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-stages-back.real-pg.test.ts",
+      "sha256": "d6ad1b33706d1cfb35e64d48dab7b00905b3b87f78836971a90d58710087383f"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-campaign-semantic-proof-execution.test.ts",
+      "sha256": "61f7fe4d5ef7d7f0a8570253e91a897ad6b304811444c0c57621467b3be181e3"
+    },
+    {
+      "path": "scripts/lib/ccc-planning-proof-inventory/cards/vp.mjs",
+      "sha256": "30e3ebff8e6fd34f2c944da8844e4d5abc72275a043be18c7e30ade18d851712"
+    },
+    {
+      "path": "scripts/lib/ccc-planning-proof-inventory/cards/st2.mjs",
+      "sha256": "4d8f36f1d52f4b15bf90f6ac0dca87c08aad6bb1f3de46076cc84874c63540e2"
+    }
+  ],
+  "closedNames": {
+    "hashMethod": "SHA-256 of sorted full names joined by LF plus final LF",
+    "semantic": {
+      "count": 63,
+      "sha256": "b15ef1d1abb002beb6a13c77d2e2d32222f0e212a9b713ed25487cee6c8342a2",
+      "names": [
+        "CCC semantic proof v2 execution > RED-G2-final-envelope-order: canonicalizes validated result sets before settlement",
+        "CCC semantic proof v2 execution > RED-G2-integrated-clause-order: compares exact evidence identifiers as a set",
+        "CCC semantic proof v2 execution > RED-G2-node-loopback-dispatch: gives only an opted-in proof one controller-selected port",
+        "CCC semantic proof v2 execution > RED-G2-node-loopback-dispatch: keeps the default semantic proof network-denied",
+        "CCC semantic proof v2 execution > RED-R11-proof-preflight-concurrency: serializes sealed toolchain preparation across concurrent proof nodes",
+        "CCC semantic proof v2 execution > RED-S5-controller-git-custody: proof execution refuses to spawn a fake git earlier on PATH",
+        "CCC semantic proof v2 execution > RED-S5-db-deadline replays an exact committed terminal receipt after campaign expiry",
+        "CCC semantic proof v2 execution > RED-S5-db-deadline translates a database-clock begin refusal without stranding a false dispatched effect",
+        "CCC semantic proof v2 execution > RED-S5-db-deadline translates a database-clock reservation refusal into a stable permanent campaign hold",
+        "CCC semantic proof v2 execution > RED-S5-predecessor-before-base refuses a join predecessor rewound before the frozen base",
+        "CCC semantic proof v2 execution > RED-S5-predecessor-before-base refuses a serial predecessor rewound before the frozen base",
+        "CCC semantic proof v2 execution > RED-S5-predecessor-custody refuses a join predecessor rewound to the frozen base",
+        "CCC semantic proof v2 execution > RED-S5-predecessor-custody refuses a serial predecessor rewound to the frozen base",
+        "CCC semantic proof v2 execution > RED-S5-predecessor-custody refuses disagreeing live predecessor custody sources",
+        "CCC semantic proof v2 execution > RED-S5-sealed-toolchain-wiring: preflights and launches with materialized sealed toolchain paths only",
+        "CCC semantic proof v2 execution > RED-S5-task-delta proves a join successor from full integrated HEAD but binds only its own delta",
+        "CCC semantic proof v2 execution > RED-S5-task-delta proves a serial successor from full HEAD but binds only its own delta",
+        "CCC semantic proof v2 execution > RED-S5-task-delta refuses a join successor whose join base loses one predecessor",
+        "CCC semantic proof v2 execution > RED-S5-task-delta refuses a serial successor when predecessor custody is missing",
+        "CCC semantic proof v2 execution > RED-S5-task-delta refuses a serial successor with unresolvable predecessor commit custody",
+        "CCC semantic proof v2 execution > RED-S5-task-delta refuses a successor that made no commit after its predecessor",
+        "CCC semantic proof v2 execution > RED-S5-task-proof-custody refuses candidate inputs owned only by a sibling route",
+        "CCC semantic proof v2 execution > RED-S5-temp-cleanup-symlink: does not chmod an external target through a scratch symlink",
+        "CCC semantic proof v2 execution > allows candidate inputs owned by a transitive dependency route",
+        "CCC semantic proof v2 execution > blocks downstream work when canonical task evidence reports a semantic failure",
+        "CCC semantic proof v2 execution > captures a clause-results ID set mismatch as a bounded warning",
+        "CCC semantic proof v2 execution > captures a passed-with-nonzero-exit warning without inventing evidence",
+        "CCC semantic proof v2 execution > captures a proof-id mismatch as a warning instead of only malformed_output",
+        "CCC semantic proof v2 execution > distinguishes stdout that is not JSON at all from JSON that is merely non-canonical",
+        "CCC semantic proof v2 execution > durably refuses malformed stdout instead of treating exit zero as proof",
+        "CCC semantic proof v2 execution > forwards the work item signal and refuses passing settlement after native proof cancellation",
+        "CCC semantic proof v2 execution > keeps durable branch fallback when the predecessor worktree was disposed",
+        "CCC semantic proof v2 execution > keeps not-canonical-json for stdout that parses but is not the canonical byte form",
+        "CCC semantic proof v2 execution > marks an entirely empty evidence payload as unexpected-keys",
+        "CCC semantic proof v2 execution > names an aggregate/result inconsistency instead of a generic parse failure",
+        "CCC semantic proof v2 execution > rechecks the app-clock deadline after persisted replay lookup and refuses before dispatch",
+        "CCC semantic proof v2 execution > rechecks the campaign deadline after reservation and refuses before beginning dispatch",
+        "CCC semantic proof v2 execution > refreshes the verifier timeout after preflight instead of spending stale campaign time",
+        "CCC semantic proof v2 execution > refuses a verifier closure owned by any campaign task before reservation",
+        "CCC semantic proof v2 execution > refuses an unavailable semantic-proof sandbox before materializing or reserving a proof attempt",
+        "CCC semantic proof v2 execution > refuses sealed toolchain drift before reserving, beginning, or spawning",
+        "CCC semantic proof v2 execution > replays a committed terminal attempt without beginning or spawning again",
+        "CCC semantic proof v2 execution > reserves the exact final-integrated phase for the final proof suite",
+        "CCC semantic proof v2 execution > runs a task-phase proof from the sealed commit and settles canonical passing evidence",
+        "CCC semantic proof v2 execution > runs the real admitted Task and Node toolchain inside the semantic sandbox",
+        "CCC semantic proof v2 execution > settles a dispatched proof after the deadline so its durable effect is not stranded",
+        "CCC semantic proof v2 execution > settles a post-preflight sandbox launch refusal without inventing evidence",
+        "CCC semantic proof v2 execution > settles the killed process terminal with its exact stable refusal code",
+        "CCC semantic proof v2 execution > settles the no_output process terminal with its exact stable refusal code",
+        "CCC semantic proof v2 execution > settles the output_over_limit process terminal with its exact stable refusal code",
+        "CCC semantic proof v2 execution > settles the spawn_refused process terminal with its exact stable refusal code",
+        "CCC semantic proof v2 execution > settles the timeout process terminal with its exact stable refusal code",
+        "CCC semantic proof verifier conformance preflight (dependency-injected) > accepts canonical evidence reporting passed:false as conforming",
+        "CCC semantic proof verifier conformance preflight (dependency-injected) > denies the same host Python roots the live per-attempt path denies (sealing parity)",
+        "CCC semantic proof verifier conformance preflight (dependency-injected) > forwards preflight cancellation and starts no later phase after abort",
+        "CCC semantic proof verifier conformance preflight (dependency-injected) > keeps not-canonical-json for stdout that parses but is not the canonical byte form",
+        "CCC semantic proof verifier conformance preflight (dependency-injected) > refuses empty stdout on a nonzero exit as no_output",
+        "CCC semantic proof verifier conformance preflight (dependency-injected) > refuses prose stdout with the structured code, proof id, phase, not-json warning, first stdout line, and a bounded stderr excerpt",
+        "CCC semantic proof verifier conformance preflight (dependency-injected) > seals the toolchain exactly once per proof even across multiple phases",
+        "CCC semantic proof verifier conformance preflight (dependency-injected) > throws a distinct sandbox-unavailable error, never the nonconforming code, and never runs the verifier when the sandbox is not ready",
+        "CCC semantic proof verifier conformance preflight > passes a verifier that emits valid evidence even before any candidate exists",
+        "CCC semantic proof verifier conformance preflight > passes a verifier that refuses (exit 2, no stdout) only when src/ itself is absent, distinguishing that from a merely-missing candidate file",
+        "CCC semantic proof verifier conformance preflight > refuses a verifier that never emits the proof-evidence contract, naming the proof and the first stdout line"
+      ],
+      "outsidePlanningInventory": true
+    },
+    "oracle": {
+      "count": 13,
+      "sha256": "a58e09d688d957274bcc58f2dbe6f188ee5333dd9ffeb2d3fb85c9cf42e421ac",
+      "names": [
+        "ccc planning G5 oracle gate > blocks unavailable sandbox readiness before calling a runner",
+        "ccc planning G5 oracle gate > cancels a native sleeper within two seconds and awaits its exit before returning",
+        "ccc planning G5 oracle gate > does not count a printed requirement tag as a tagged failed assertion",
+        "ccc planning G5 oracle gate > never starts a control or reports pass after abort during a completed probe",
+        "ccc planning G5 oracle gate > qualifies tagged B0 and defective-control failures through the native sandbox",
+        "ccc planning G5 oracle gate > refuses a control replacing a verifier directory as an untagged control failure",
+        "ccc planning G5 oracle gate > refuses a pre-aborted semantic proof before any native spawn",
+        "ccc planning G5 oracle gate > refuses an already aborted oracle before readiness or native spawn",
+        "ccc planning G5 oracle gate > refuses omitted controls and altered on-disk verifier bytes",
+        "ccc planning G5 oracle gate > refuses pre-aborted preparation Git before spawning a child",
+        "ccc planning G5 oracle gate > rejects a verifier that accepts B0 or a defective control",
+        "ccc planning G5 oracle gate > rejects an untagged assertion on B0 and on a defective control",
+        "ccc planning G5 oracle gate > rejects syntax errors, missing module imports and zero tests as setup failures"
+      ]
+    },
+    "st2": {
+      "count": 20,
+      "names": [
+        "back planning stages (ST2, PostgreSQL) > ST2 authors publish validated native artifacts and replay spends no additional calls",
+        "back planning stages (ST2, PostgreSQL) > ST2 G4 rejects an inadmissible graph before reserving any product or technical critic call",
+        "back planning stages (ST2, PostgreSQL) > ST2 first acceptance seals G0-G5 and native spec_ready without a repair chunk",
+        "back planning stages (ST2, PostgreSQL) > ST2 a newer spec-ready revision cannot re-seal old model output",
+        "back planning stages (ST2, PostgreSQL) > ST2 rejects unresolved blocking objections and never seals an unreviewed candidate",
+        "back planning stages (ST2, PostgreSQL) > ST2 rejection claims native inherited author repairs and fresh critic nodes then re-reviews the repaired closure",
+        "back planning stages (ST2, PostgreSQL) > ST2 two stagnant re-reviews fail before any third author repair is claimed",
+        "back planning stages (ST2, PostgreSQL) > ST2 the shared native epoch admits four fresh critic nodes and refuses the fifth chunk",
+        "back planning stages (ST2, PostgreSQL) > ST2 a repairing author inherits attempts and its third repair is refused before chunk four",
+        "back planning stages (ST2, PostgreSQL) > ST2 G5 rejects a non-discriminating oracle after bounded native verifier repairs",
+        "back planning stages (ST2, PostgreSQL) > ST2 native build mode moves through spec_ready to importing without a campaign import",
+        "back planning stages (ST2, PostgreSQL) > ST2 spec_ready replay rejects a newer unreviewed specification version",
+        "back planning stages (ST2, PostgreSQL) > ST2 rejects a replayed critic verdict that contains an extra previous-review input",
+        "back planning stages (ST2, PostgreSQL) > ST2 sandbox prerequisite failure blocks before auditor spend or repair allocation",
+        "back planning stages (ST2, PostgreSQL) > ST2 an auditor rejection is repaired and adjudicated through spec-author decision records",
+        "back planning stages (ST2, PostgreSQL) > ST2 preserves freeform model documents while gating their deterministic structured projection",
+        "back planning stages (ST2, PostgreSQL) > ST2 G4 fails before any auditor call when a final submitted plan violates ownership",
+        "back planning stages (ST2, PostgreSQL) > ST2 a crash after spec_ready publication resumes the one-way repair-epoch close",
+        "back planning stages (ST2, PostgreSQL) > ST2 forwards the owning signal through verifier preparation and the oracle",
+        "back planning stages (ST2, PostgreSQL) > ST2 cancellation awaits the registered oracle child and forbids passing publication"
+      ]
+    }
+  },
+  "evidence": {
+    "red": {
+      "oracle": 4,
+      "stage": 2,
+      "sharedCallersAndPreparation": 3,
+      "signature": "sleeper remained running 5534 ms after abort; pre-aborted native/Git spawned; stage received undefined signals and no child ownership; probe loop passed after abort"
+    },
+    "green": {
+      "owningFiles": {
+        "oracle": 13,
+        "semantic": 63,
+        "combined": 76,
+        "skipped": 0,
+        "log": "ccc-g5-files-green-20261016.log"
+      },
+      "stage": {
+        "passed": 20,
+        "skipped": 0,
+        "log": "ccc-g5-stage-files-green-20261016.log"
+      },
+      "typecheck": {
+        "exitCode": 0,
+        "log": "ccc-g5-typecheck-20261016.log"
+      },
+      "lint": {
+        "exitCode": 0,
+        "log": "ccc-g5-eslint-20261016.log",
+        "limitation": "Repository ESLint ignores all three test files; production and cards checked"
+      },
+      "finalStrengthenedStageSignalIdentity": {
+        "passed": 2,
+        "skippedByNameFilter": 18,
+        "log": "ccc-g5-stage-final-20261016.log"
+      }
+    },
+    "native": {
+      "name": "cancels a native sleeper within two seconds and awaits its exit before returning",
+      "status": "passed",
+      "wholeTestDurationMs": 1733.627375,
+      "abortToReturnBoundMs": 2000,
+      "existingTermGraceMs": 1000,
+      "ignoresSigterm": true,
+      "parentGoneAssertion": "PASS",
+      "nodeSleeperGoneAssertion": "PASS",
+      "pids": "asserted in test; raw PID values not persisted",
+      "json": "ccc-g5-native-final-20261016.json"
+    }
+  },
+  "commands": {
+    "redOracle": "env PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 pnpm --filter @fusion/engine exec vitest run --project=engine-default src/__tests__/ccc-planning-oracle-gate.darwin.test.ts -t 'aborted|cancels a native|after abort' --silent=passed-only --reporter=dot",
+    "redStage": "env PI_OFFLINE=1 FUSION_PG_TEST_URL_BASE=postgresql://postgres@127.0.0.1:64471 pnpm --filter @fusion/engine exec vitest run --project=engine-default src/__tests__/ccc-planning-stages-back.real-pg.test.ts -t 'owning signal|registered oracle child' --silent=passed-only --reporter=dot",
+    "owningFiles": "env PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 pnpm --filter @fusion/engine exec vitest run --project=engine-default src/__tests__/ccc-planning-oracle-gate.darwin.test.ts src/__tests__/ccc-campaign-semantic-proof-execution.test.ts --silent=passed-only --reporter=dot",
+    "stage": "env PI_OFFLINE=1 FUSION_PG_TEST_URL_BASE=postgresql://postgres@127.0.0.1:64471 pnpm --filter @fusion/engine exec vitest run --project=engine-default src/__tests__/ccc-planning-stages-back.real-pg.test.ts --silent=passed-only --reporter=dot",
+    "typecheck": "pnpm --filter @fusion/engine typecheck",
+    "native": "env PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 pnpm --filter @fusion/engine exec vitest run --project=engine-default src/__tests__/ccc-planning-oracle-gate.darwin.test.ts -t 'cancels a native' --reporter=json --outputFile=/tmp/ccc-g5-native-final-20261016.json"
+  },
+  "limits": [
+    "No timeout/retry/concurrency ceiling raised",
+    "No Wave 5 mapping edit or new planning inventory group",
+    "No production checkout, provider/network/auth/install, remote write or commit",
+    "Known baseline checkout exit-126 action not retried; actual baseline checkout UNVERIFIED",
+    "Final independent review and CLI rebuild belong to root; compiled qualification identity is not yet refreshed",
+    "Full owning source proofs preceded final comment-only production edits; strengthened strict-identity stage tests and native proof reran after those edits"
+  ],
+  "ownedPg": {
+    "pid": 91996,
+    "port": 64471,
+    "dataDir": "/private/tmp/ccc-planning-implementation-pg-tIfHOz/pg",
+    "ownership": "receipt, postmaster.pid, ps and loopback lsof matched before PG runs"
+  }
+}

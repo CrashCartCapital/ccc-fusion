@@ -4,10 +4,12 @@ FNXC:CccPlanningCli 2026-10-14-22:42:
 
 A thrown error never leaves this file: an error carrying a `CCC_PLANNING_*`, `CCC_ROUTE_*`, `CCC_CONFINEMENT_*`, `CCC_PROVIDER_*` or `CCC_CAMPAIGN_OPERATOR_*` code is a refusal that keeps its code, and everything else is a refusal with `CCC_PLANNING_INTERNAL_ERROR`. Both exit 1, so bin's catch (which maps a unique violation to FUSION_NON_RETRYABLE_EXIT_CODE) is never reached.
 
-CL2 adds the `start` path and wires the build control bridge into `deps.applyBuildControl`; CL1 parses the whole `start` grammar (its usage errors are CL1's) and refuses a well-formed start with CCC_PLANNING_COMMAND_NOT_SUPPORTED until then. The L1 store operations are the injected `deps.ledger`, so the grammar and routing run without PostgreSQL; `createDefaultPlanCommandDeps` binds the real ones from @fusion/core and loads them lazily, the way bin.ts keeps application imports dynamic until its environment is configured.
+FNXC:CccPlanningCli 2026-10-16-09:55:
+CL2 binds start to native G0 admission, preserves all flags and actor, and delegates linked controls to the native bridge. The locked J01–J04 PRD supplies PLAN_USAGE, answer aliases, reason, revision/noop, and the public completed projection. Completion requires validated native closure or a build proof certificate. The existing PostgreSQL work item hands admission to serve; the CLI creates no background runner.
 */
 import { readFile } from "node:fs/promises";
 import { userInfo } from "node:os";
+import { isCccPlanningRunId } from "@fusion/core";
 import type {
   AsyncDataLayer,
   CccPlanningLinkedOutcomePorts,
@@ -17,20 +19,24 @@ import type {
   requestCccPlanningControl,
   resolveCccPlanningRunProject,
 } from "@fusion/core";
+import type { CccPlanningStartResult } from "@fusion/engine";
 
 export const CCC_PLANNING_CLI_SCHEMA = "ccc-planning.cli.v1" as const;
 
 export type CccPlanningCliLineV1 =
   | Readonly<{ schema: typeof CCC_PLANNING_CLI_SCHEMA; kind: "run_admitted"; runId: string; projectId: string;
-      planningTaskId: string; state: "admitted"; deadlineAt: string; receiptSha256: string;
+      planningTaskId: string; state: CccPlanningStartResult["state"]; revision: number; stateCode: string | null; nativeStateCode: string | null;
+      mode: "spec" | "build"; budgetProfile: "standard" | "large"; policyDigest: string; deadlineAt: string; receiptSha256: string;
       allocations: Readonly<{ planning: number; implementation: number; reviewProof: number }>; plannedPlanningNodes: number }>
-  | Readonly<{ schema: typeof CCC_PLANNING_CLI_SCHEMA; kind: "status"; status: CccPlanningRunStatusV1 }>
+  | Readonly<{ schema: typeof CCC_PLANNING_CLI_SCHEMA; kind: "status"; status: CccPlanningRunStatusV1;
+      state: string; stateCode: string | null; nativeStateCode: string | null; revision: number; oracleSuiteHash?: string; proofCertificateId?: string }>
   | Readonly<{ schema: typeof CCC_PLANNING_CLI_SCHEMA; kind: "control_accepted"; runId: string;
-      request: "pause" | "cancel" | "resume"; controlSeq: number; appliedDirectly: boolean; route: "planning" | "campaign-bridge" }>
+      request: "pause" | "cancel" | "resume"; controlSeq: number; appliedDirectly: boolean; route: "planning" | "campaign-bridge";
+      state: string; stateCode: string | null; revision: number; noop: boolean }>
   | Readonly<{ schema: typeof CCC_PLANNING_CLI_SCHEMA; kind: "answer_accepted"; runId: string; decisionId: string;
-      controlSeq: number; answerArtifactKey: string }>
+      controlSeq: number; answerArtifactKey: string; revision: number; state: string; stateCode: string | null; noop: false }>
   | Readonly<{ schema: typeof CCC_PLANNING_CLI_SCHEMA; kind: "refusal"; code: string; detail: string; field?: string; runId?: string }>
-  | Readonly<{ schema: typeof CCC_PLANNING_CLI_SCHEMA; kind: "usage_error"; code: "CCC_PLANNING_CLI_USAGE"; detail: string; usage: string }>;
+  | Readonly<{ schema: typeof CCC_PLANNING_CLI_SCHEMA; kind: "usage_error"; ok: false; code: "PLAN_USAGE"; error: string; detail: string; usage: string }>;
 
 export const CCC_PLANNING_CLI_EXIT = { success: 0, refusal: 1, usage: 2 } as const;
 
@@ -43,14 +49,15 @@ export type PlanLedgerOps = Readonly<{
 }>;
 
 export type PlanCommandDeps = Readonly<{
+  startRun: (input: StartPlanCommand) => Promise<CccPlanningStartResult>;
+  completionEvidence?: (layer: AsyncDataLayer, status: CccPlanningRunStatusV1) => Promise<Readonly<{ oracleSuiteHash: string; proofCertificateId?: string }>>;
   ledger: PlanLedgerOps;
   /** Opens a PostgreSQL layer: for the named project, or for the ambient (default or working-directory) project when none is named. */
   openLayer: (i: Readonly<{ projectId?: string }>) => Promise<Readonly<{ layer: AsyncDataLayer; close: () => Promise<void> }>>;
   /** Handed to L1 `inspectCccPlanningRun` by `fn plan status` (BF's reconcile; CL2 wires it). */
   linkedOutcomePorts?: CccPlanningLinkedOutcomePorts;
-  applyBuildControl: (i: Readonly<{ projectId: string; runId: string; request: "pause" | "cancel" | "resume"; actor: string }>) =>
-    Promise<Readonly<{ kind: "applied" | "pending-in-lease"; controlSeq: number } | { kind: "refused"; code: string; detail: string }>>;
-  // CL1 default: refused CCC_PLANNING_COMMAND_NOT_SUPPORTED ("build control bridge not wired"); CL2 wires CB
+  applyBuildControl: (i: Readonly<{ projectId: string; runId: string; request: "pause" | "cancel" | "resume"; actor: string; reason?: string }>) =>
+    Promise<Readonly<{ kind: "applied" | "pending-in-lease"; controlSeq: number; noop?: true } | { kind: "refused"; code: string; detail: string }>>;
   osUserName: () => string;
   readTextFile: (path: string) => Promise<string>;
   stdout: (line: string) => void;
@@ -69,19 +76,19 @@ type Spec = Readonly<{
   usage: string;
 }>;
 
-const START_USAGE = "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--json]";
+const START_USAGE = "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]";
 const STATUS_USAGE = "fn plan status RUN_ID [--project <id>] [--json]";
-const ANSWER_USAGE = "fn plan answer RUN_ID --decision <decisionId> (--value <text> | --value-file <path>) [--actor <name>] [--project <id>] [--json]";
-const CONTROL_USAGE = "fn plan pause|cancel|resume RUN_ID [--actor <name>] [--project <id>] [--json]";
+const ANSWER_USAGE = "fn plan answer RUN_ID --question-id <id> (--answer <text> | --answer-file <path>) [--actor <name>] [--project <id>] [--json]";
+const CONTROL_USAGE = "fn plan pause|cancel|resume RUN_ID [--reason <text>] [--actor <name>] [--project <id>] [--json]";
 const BUILD_USAGE = "fn plan build RUN_ID --budget-profile standard|large [--project <id>] [--json]";
 const BUDGET_USAGE = "fn plan budget RUN_ID --amendment <file> [--project <id>] [--json]";
 const ALL_USAGE = [START_USAGE, STATUS_USAGE, ANSWER_USAGE, CONTROL_USAGE, BUILD_USAGE, BUDGET_USAGE].join("\n");
 
 const START_FLAGS = ["--project", "--request-file", "--mode", "--budget-profile", "--authority-receipt", "--confirm-authority"] as const;
-const CONTROL_SPEC: Spec = { runId: true, valueFlags: ["--actor", "--project"], required: [], usage: CONTROL_USAGE };
+const CONTROL_SPEC: Spec = { runId: true, valueFlags: ["--actor", "--project", "--reason"], required: [], usage: CONTROL_USAGE };
 
 const SPECS: ReadonlyMap<string, Spec> = new Map<string, Spec>([
-  ["start", { runId: false, valueFlags: START_FLAGS, required: START_FLAGS, usage: START_USAGE }],
+  ["start", { runId: false, valueFlags: [...START_FLAGS, "--actor"], required: START_FLAGS, usage: START_USAGE }],
   ["status", { runId: true, valueFlags: ["--project"], required: [], usage: STATUS_USAGE }],
   ["answer", { runId: true, valueFlags: ["--decision", "--value", "--value-file", "--actor", "--project"], required: ["--decision"], usage: ANSWER_USAGE }],
   ["pause", CONTROL_SPEC],
@@ -99,13 +106,15 @@ const ACTOR_MAX = 200;
 const DETAIL_MAX = 1000;
 
 type Fault = Readonly<{ kind: "fault"; detail: string; usage: string }>;
+export type StartPlanCommand = Readonly<{ projectId: string; requestFile: string; mode: "spec" | "build";
+  budgetProfile: "standard" | "large"; authorityReceipt: string; confirmAuthority: string; actor: string }>;
 
 type ParsedPlan = Readonly<
-  | { kind: "start" }
+  | ({ kind: "start" } & StartPlanCommand)
   | { kind: "status"; runId: string; project: string | undefined }
   | { kind: "answer"; runId: string; project: string | undefined; decisionId: string; actor: string;
       value: Readonly<{ kind: "inline"; text: string } | { kind: "file"; path: string }> }
-  | { kind: "control"; request: ControlRequest; runId: string; project: string | undefined; actor: string }
+  | { kind: "control"; request: ControlRequest; runId: string; project: string | undefined; actor: string; reason?: string }
   | { kind: "build"; runId: string }
   | { kind: "budget"; runId: string }
 >;
@@ -124,6 +133,8 @@ function fault(detail: string, usage: string): Fault {
  * subcommand's own flags is a missing value instead.
  */
 function parsePlanArgs(argv: readonly string[], osUserName: () => string): ParsedPlan | Fault {
+  const aliases: Readonly<Record<string, string>> = { "--question-id": "--decision", "--answer": "--value", "--answer-file": "--value-file" };
+  if (argv[0] === "answer") argv = argv.map((token, index) => index > 0 ? aliases[token] ?? token : token);
   const name = argv[0];
   if (name === undefined || name.startsWith("-")) return fault("a subcommand is required", ALL_USAGE);
   const spec = SPECS.get(name);
@@ -157,6 +168,8 @@ function parsePlanArgs(argv: readonly string[], osUserName: () => string): Parse
     if (positionals.length === 0) return fault("RUN_ID is required", spec.usage);
     if (positionals.length > 1) return fault(`unexpected argument ${JSON.stringify(clip(positionals[1]!))}; fn plan ${name} takes one RUN_ID`, spec.usage);
     runId = positionals[0]!;
+    // FNXC:CccPlanningCli 2026-10-16-11:11: J03 rejects malformed run ids before actor lookup, file reads or store access.
+    if (!isCccPlanningRunId(runId)) return fault("RUN_ID must be ccc-plan: followed by 24 lowercase hex characters", spec.usage);
   } else if (positionals.length > 0) {
     return fault(`unexpected argument ${JSON.stringify(clip(positionals[0]!))}; fn plan ${name} takes no RUN_ID`, spec.usage);
   }
@@ -186,7 +199,11 @@ function parsePlanArgs(argv: readonly string[], osUserName: () => string): Parse
       if (!MODES.includes(values.get("--mode")!)) return fault("--mode must be spec or build", spec.usage);
       if (!BUDGET_PROFILES.includes(values.get("--budget-profile")!)) return fault("--budget-profile must be standard or large", spec.usage);
       if (!SHA256_PATTERN.test(values.get("--confirm-authority")!)) return fault("--confirm-authority must be 64 lowercase hex characters (a sha256)", spec.usage);
-      return { kind: "start" };
+      const actor = resolveActor();
+      if (typeof actor !== "string") return actor;
+      return { kind: "start", projectId: project!, requestFile: values.get("--request-file")!, mode: values.get("--mode") as "spec" | "build",
+        budgetProfile: values.get("--budget-profile") as "standard" | "large", authorityReceipt: values.get("--authority-receipt")!,
+        confirmAuthority: values.get("--confirm-authority")!, actor };
     }
     case "status":
       return { kind: "status", runId: runId!, project };
@@ -207,7 +224,9 @@ function parsePlanArgs(argv: readonly string[], osUserName: () => string): Parse
     case "resume": {
       const actor = resolveActor();
       if (typeof actor !== "string") return actor;
-      return { kind: "control", request: name, runId: runId!, project, actor };
+      const reason = values.get("--reason")?.trim();
+      if (reason !== undefined && (reason.length < 1 || reason.length > 1000)) return fault("--reason must be 1 to 1000 characters after trimming", spec.usage);
+      return { kind: "control", request: name, runId: runId!, project, actor, ...(reason === undefined ? {} : { reason }) };
     }
     case "build":
       if (!BUDGET_PROFILES.includes(values.get("--budget-profile")!)) return fault("--budget-profile must be standard or large", spec.usage);
@@ -220,10 +239,10 @@ function parsePlanArgs(argv: readonly string[], osUserName: () => string): Parse
 // ---------------------------------------------------------------- lines
 
 function usageLine(detail: string, usage: string): CccPlanningCliLineV1 {
-  return { schema: CCC_PLANNING_CLI_SCHEMA, kind: "usage_error", code: "CCC_PLANNING_CLI_USAGE", detail: clip(detail), usage };
+  return { schema: CCC_PLANNING_CLI_SCHEMA, kind: "usage_error", ok: false, code: "PLAN_USAGE", error: clip(detail), detail: clip(detail), usage };
 }
 
-const REFUSAL_CODE_FAMILIES = ["CCC_PLANNING_", "CCC_ROUTE_", "CCC_CONFINEMENT_", "CCC_PROVIDER_", "CCC_CAMPAIGN_OPERATOR_"] as const;
+const REFUSAL_CODE_FAMILIES = ["G0_", "CCC_PLANNING_", "CCC_ROUTE_", "CCC_CONFINEMENT_", "CCC_PROVIDER_", "CCC_CAMPAIGN_OPERATOR_"] as const;
 
 function isRefusalCode(code: unknown): code is string {
   return typeof code === "string" && REFUSAL_CODE_FAMILIES.some((family) => code.startsWith(family));
@@ -261,10 +280,10 @@ function refusalFromError(error: unknown, runId: string | undefined): CccPlannin
   return refusalLine({ code: "CCC_PLANNING_INTERNAL_ERROR", detail: describeThrown(error), ...(runId === undefined ? {} : { runId }) });
 }
 
-function renderStatus(status: CccPlanningRunStatusV1): string[] {
+function renderStatus(status: CccPlanningRunStatusV1, displayState: string = status.state): string[] {
   const out = [
     `run ${status.runId}  project ${status.projectId}  task ${status.planningTaskId}`,
-    `state ${status.state}${status.stateCode === null ? "" : ` (${status.stateCode})`}  mode ${status.mode}  budget ${status.budgetProfile}  revision ${status.revision}  control ${status.controlSeq}`,
+    `state ${displayState}${status.stateCode === null ? "" : ` (${status.stateCode})`}  mode ${status.mode}  budget ${status.budgetProfile}  revision ${status.revision}  control ${status.controlSeq}`,
     `deadline ${status.deadlineAt}`,
   ];
   if (status.pendingControl !== null) out.push(`pending control: ${status.pendingControl.request} since ${status.pendingControl.requestedAt}`);
@@ -283,9 +302,11 @@ function renderStatus(status: CccPlanningRunStatusV1): string[] {
 function renderHuman(line: CccPlanningCliLineV1): string[] {
   switch (line.kind) {
     case "run_admitted":
-      return [`run ${line.runId} admitted in project ${line.projectId}: task ${line.planningTaskId}, deadline ${line.deadlineAt}, ${line.plannedPlanningNodes} planned nodes`];
+      return [`run ${line.runId} in project ${line.projectId}: state ${line.state}${line.stateCode ? ` (${line.stateCode})` : ""}, revision ${line.revision}, mode ${line.mode}, budget ${line.budgetProfile}`,
+        `task ${line.planningTaskId}, deadline ${line.deadlineAt}, ${line.plannedPlanningNodes} planned nodes, policy ${line.policyDigest}`];
     case "status":
-      return renderStatus(line.status);
+      return [...renderStatus({ ...line.status, stateCode: line.stateCode }, line.state), ...(line.oracleSuiteHash ? [`oracle ${line.oracleSuiteHash}`] : []),
+        ...(line.proofCertificateId ? [`proof certificate ${line.proofCertificateId}`] : [])];
     case "control_accepted":
       return [`${line.request} accepted for run ${line.runId}: control ${line.controlSeq}, ${line.appliedDirectly ? "applied directly" : "pending"}, route ${line.route}`];
     case "answer_accepted":
@@ -355,25 +376,41 @@ async function withRunProject<T>(deps: PlanCommandDeps, i: Readonly<{ runId: str
   }
 }
 
+function publicStateCode(state: string, nativeCode: string | null): string | null {
+  return state === "completed" ? null : nativeCode ?? (state === "running" ? null : `CCC_PLANNING_STATE_${state.toUpperCase()}`);
+}
+
 function controlLine(i: Readonly<{ runId: string; request: ControlRequest; controlSeq: number; appliedDirectly: boolean;
-  route: "planning" | "campaign-bridge" }>): CccPlanningCliLineV1 {
+  route: "planning" | "campaign-bridge"; state: string; stateCode: string | null; revision: number; noop: boolean }>): CccPlanningCliLineV1 {
   return { schema: CCC_PLANNING_CLI_SCHEMA, kind: "control_accepted", runId: i.runId, request: i.request, controlSeq: i.controlSeq,
-    appliedDirectly: i.appliedDirectly, route: i.route };
+    appliedDirectly: i.appliedDirectly, route: i.route, state: i.state, stateCode: publicStateCode(i.state, i.stateCode), revision: i.revision, noop: i.noop };
 }
 
 async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps): Promise<CccPlanningCliLineV1> {
   switch (parsed.kind) {
-    case "start":
-      return refusalLine({ code: "CCC_PLANNING_COMMAND_NOT_SUPPORTED", detail: "fn plan start is not available in this build" });
+    case "start": {
+      const { kind: _kind, ...input } = parsed;
+      const admitted = await deps.startRun(input);
+      return { schema: CCC_PLANNING_CLI_SCHEMA, kind: "run_admitted", ...admitted,
+        nativeStateCode: admitted.stateCode, stateCode: publicStateCode(admitted.state, admitted.stateCode) };
+    }
     case "build":
       return refusalLine({ code: "CCC_PLANNING_COMMAND_NOT_SUPPORTED", detail: "fn plan build is not supported until a later increment (I4)", runId: parsed.runId });
     case "budget":
       return refusalLine({ code: "CCC_PLANNING_COMMAND_NOT_SUPPORTED", detail: "fn plan budget is not supported until a later increment (I4)", runId: parsed.runId });
     case "status":
-      return withRunProject(deps, parsed, async (layer) => ({
-        schema: CCC_PLANNING_CLI_SCHEMA, kind: "status" as const,
-        status: await deps.ledger.inspectRun(layer, parsed.runId, deps.linkedOutcomePorts),
-      }));
+      return withRunProject(deps, parsed, async (layer) => {
+        const status = await deps.ledger.inspectRun(layer, parsed.runId, deps.linkedOutcomePorts);
+        const terminal = (status.mode === "spec" && status.state === "spec_ready") || (status.mode === "build" && status.state === "accepted");
+        if (terminal && !deps.completionEvidence) return refusalLine({ code: "CCC_PLANNING_FINAL_JUDGMENT_MISSING", detail: "completed requires validated native completion evidence", runId: status.runId });
+        const evidence = terminal ? await deps.completionEvidence!(layer, status) : {};
+        if (terminal && (!("oracleSuiteHash" in evidence) || typeof evidence.oracleSuiteHash !== "string" || !SHA256_PATTERN.test(evidence.oracleSuiteHash)
+          || (status.mode === "build" && (!("proofCertificateId" in evidence) || typeof evidence.proofCertificateId !== "string" || evidence.proofCertificateId.length === 0))))
+          return refusalLine({ code: "CCC_PLANNING_FINAL_JUDGMENT_MISSING", detail: "native completion evidence is incomplete", runId: status.runId });
+        return { schema: CCC_PLANNING_CLI_SCHEMA, kind: "status" as const, status,
+          state: terminal ? "completed" : status.state, stateCode: publicStateCode(terminal ? "completed" : status.state, status.stateCode),
+          nativeStateCode: status.stateCode, revision: status.revision, ...evidence };
+      });
     case "answer": {
       let answer: string;
       if (parsed.value.kind === "inline") {
@@ -386,10 +423,13 @@ async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps): Promise<C
         }
         if (answer.length === 0) return usageLine(`--value-file ${JSON.stringify(clip(parsed.value.path))} is empty`, ANSWER_USAGE);
       }
-      const accepted = await withRunProject(deps, parsed, (layer) =>
-        deps.ledger.answerDecision(layer, { runId: parsed.runId, decisionId: parsed.decisionId, answer, actor: parsed.actor }));
+      const { accepted, status } = await withRunProject(deps, parsed, async (layer) => {
+        const accepted = await deps.ledger.answerDecision(layer, { runId: parsed.runId, decisionId: parsed.decisionId, answer, actor: parsed.actor });
+        return { accepted, status: await deps.ledger.inspectRun(layer, parsed.runId) };
+      });
       return { schema: CCC_PLANNING_CLI_SCHEMA, kind: "answer_accepted", runId: parsed.runId, decisionId: parsed.decisionId,
-        controlSeq: accepted.controlSeq, answerArtifactKey: accepted.answerArtifactKey };
+        controlSeq: accepted.controlSeq, answerArtifactKey: accepted.answerArtifactKey, revision: accepted.revision ?? status.revision,
+        state: status.state, stateCode: publicStateCode(status.state, status.stateCode), noop: false };
     }
     case "control": {
       /*
@@ -400,17 +440,22 @@ async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps): Promise<C
       const routed = await withRunProject(deps, parsed, async (layer, projectId) => {
         const status = await deps.ledger.inspectRun(layer, parsed.runId);
         if (status.import !== null && status.import.importId !== null) return { linked: true as const, projectId };
-        const accepted = await deps.ledger.requestControl(layer, { runId: parsed.runId, request: parsed.request, actor: parsed.actor });
-        return { linked: false as const, accepted };
+        const accepted = await deps.ledger.requestControl(layer, { runId: parsed.runId, request: parsed.request, actor: parsed.actor,
+          ...(parsed.reason === undefined ? {} : { reason: parsed.reason }) });
+        return { linked: false as const, accepted, status: await deps.ledger.inspectRun(layer, parsed.runId) };
       });
       if (!routed.linked) {
         return controlLine({ runId: parsed.runId, request: parsed.request, controlSeq: routed.accepted.controlSeq,
-          appliedDirectly: routed.accepted.appliedDirectly, route: "planning" });
+          appliedDirectly: routed.accepted.appliedDirectly, route: "planning", state: routed.status.state, stateCode: routed.status.stateCode,
+          revision: routed.status.revision, noop: routed.accepted.noop === true });
       }
-      const result = await deps.applyBuildControl({ projectId: routed.projectId, runId: parsed.runId, request: parsed.request, actor: parsed.actor });
+      const result = await deps.applyBuildControl({ projectId: routed.projectId, runId: parsed.runId, request: parsed.request, actor: parsed.actor,
+        ...(parsed.reason === undefined ? {} : { reason: parsed.reason }) });
       if (result.kind === "refused") return refusalLine({ code: result.code, detail: result.detail, runId: parsed.runId });
+      const status = await withRunProject(deps, parsed, (layer) => deps.ledger.inspectRun(layer, parsed.runId));
       return controlLine({ runId: parsed.runId, request: parsed.request, controlSeq: result.controlSeq,
-        appliedDirectly: result.kind === "applied", route: "campaign-bridge" });
+        appliedDirectly: result.kind === "applied", route: "campaign-bridge", state: status.state, stateCode: status.stateCode,
+        revision: status.revision, noop: result.noop === true });
     }
   }
 }
@@ -437,6 +482,27 @@ export async function runPlanCommand(argv: readonly string[], deps: PlanCommandD
 
 export function createDefaultPlanCommandDeps(): PlanCommandDeps {
   return {
+    startRun: async (input) => {
+      const engine = await import("@fusion/engine");
+      const deps = engine.createNativeCccPlanningG0Deps(async (projectId: string) => {
+        const { resolveProject, closeProjectStore } = await import("../project-context.js");
+        const context = await resolveProject(projectId);
+        const layer = context.store.getAsyncLayer();
+        if (!layer) { await closeProjectStore(context); const { CccPlanningRefusal } = await import("@fusion/core");
+          throw new CccPlanningRefusal("CCC_PLANNING_POSTGRES_REQUIRED", "planning admission requires PostgreSQL"); }
+        return { layer, projectPath: context.projectPath, close: () => closeProjectStore(context) };
+      });
+      const { CccPlanningRefusal } = await import("@fusion/core");
+      let receiptBytes: Buffer;
+      let requestBytes: Buffer;
+      try { receiptBytes = await readFile(input.authorityReceipt); }
+      catch { throw new CccPlanningRefusal("CCC_PLANNING_AUTHORITY_RECEIPT_REQUIRED", "authority receipt file cannot be read", "authorityReceipt"); }
+      try { requestBytes = await readFile(input.requestFile); }
+      catch { throw new CccPlanningRefusal("CCC_PLANNING_REQUEST_INVALID", "request file cannot be read", "requestFile"); }
+      return engine.startCccPlanningRun({ projectId: input.projectId, requestBytes, receiptBytes, confirmAuthority: input.confirmAuthority,
+        mode: input.mode, budgetProfile: input.budgetProfile, actor: input.actor }, deps);
+    },
+    completionEvidence: async (layer, status) => (await import("@fusion/engine")).readNativeCccPlanningCompletionEvidence(layer, status),
     ledger: {
       resolveRunProject: async (layer, input) => (await import("@fusion/core")).resolveCccPlanningRunProject(layer, input),
       inspectRun: async (layer, runId, ports) => (await import("@fusion/core")).inspectCccPlanningRun(layer, runId, ports),
@@ -454,11 +520,17 @@ export function createDefaultPlanCommandDeps(): PlanCommandDeps {
       }
       return { layer, close: () => closeProjectStore(context) };
     },
-    applyBuildControl: async () => ({
-      kind: "refused",
-      code: "CCC_PLANNING_COMMAND_NOT_SUPPORTED",
-      detail: "build control bridge not wired",
-    }),
+    applyBuildControl: async ({ projectId, ...input }) => {
+      const { resolveProject, closeProjectStore } = await import("../project-context.js");
+      const context = await resolveProject(projectId);
+      try {
+        const result = await (await import("@fusion/engine")).applyCccPlanningBuildControl({ store: context.store, ...input });
+        return { kind: result.appliedDirectly ? "applied" : "pending-in-lease", controlSeq: result.controlSeq, ...(result.noop === true ? { noop: true } : {}) };
+      } finally { await closeProjectStore(context); }
+    },
+    linkedOutcomePorts: { reconcileLinkedOutcome: async (layer, runId) => {
+      await (await import("@fusion/core")).reconcileCccPlanningCampaignOutcome(layer, runId);
+    } },
     osUserName: () => {
       try {
         return userInfo().username;

@@ -1,7 +1,7 @@
 /**
  * FNXC:CccPlanningTransitionParity 2026-10-14-13:51 (card L1):
  * K1's `cccPlanningTransitionAllowed` must equal `project.ccc_planning_run_transition_allowed` (migration 0042) for all
- * 400 (from, to) pairs, with exactly 65 non-identity pairs allowed. L1's `transitionCccPlanningRunState` refuses a
+ * 400 (from, to) pairs, with exactly 69 non-identity pairs allowed. L1's `transitionCccPlanningRunState` refuses a
  * pair outside that table before any write, and the anchor trigger agrees with it on an allowed pair.
  */
 import { createHash } from "node:crypto";
@@ -42,7 +42,7 @@ pgDescribe("ccc planning transition parity (card L1, PostgreSQL)", () => {
     await harness?.teardown();
   });
 
-  it("K1 and the SQL function agree on all 400 pairs, and exactly 65 non-identity pairs are allowed", async () => {
+  it("K1 and the SQL function agree on all 400 pairs, and exactly 69 non-identity pairs are allowed", async () => {
     const values = CCC_PLANNING_RUN_STATES.map((state) => `('${state}')`).join(", ");
     const rows = (await db.execute(sql.raw(`
       SELECT f.s AS from_state, t.s AS to_state, project.ccc_planning_run_transition_allowed(f.s, t.s) AS allowed
@@ -53,7 +53,7 @@ pgDescribe("ccc planning transition parity (card L1, PostgreSQL)", () => {
       .filter((row) => row.allowed !== cccPlanningTransitionAllowed(row.from_state, row.to_state))
       .map((row) => `${row.from_state}->${row.to_state}`);
     expect(disagreements).toEqual([]);
-    expect(rows.filter((row) => row.allowed && row.from_state !== row.to_state)).toHaveLength(65);
+    expect(rows.filter((row) => row.allowed && row.from_state !== row.to_state)).toHaveLength(69);
     expect(rows.filter((row) => row.allowed && row.from_state === row.to_state)).toHaveLength(20);
   });
 

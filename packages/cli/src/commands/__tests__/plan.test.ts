@@ -96,16 +96,18 @@ function harness(options: HarnessOptions = {}) {
     if (content === undefined) throw Object.assign(new Error(`ENOENT: no such file ${path}`), { code: "ENOENT" });
     return content;
   });
+  const startRun = vi.fn(async () => { throw new CccPlanningRefusal("CCC_PLANNING_COMMAND_NOT_SUPPORTED", "test has no start fixture"); });
   const deps: PlanCommandDeps = {
     ledger: { resolveRunProject, inspectRun, requestControl, answerDecision } as unknown as PlanCommandDeps["ledger"],
     openLayer,
+    startRun,
     applyBuildControl,
     osUserName,
     readTextFile,
     stdout: (line) => { stdout.push(line); },
     stderr: (line) => { stderr.push(line); },
   };
-  const spies = { openLayer, resolveRunProject, inspectRun, requestControl, answerDecision, applyBuildControl, osUserName, readTextFile };
+  const spies = { openLayer, resolveRunProject, inspectRun, requestControl, answerDecision, applyBuildControl, osUserName, readTextFile, startRun };
   return { deps, stdout, stderr, closed, events, spies };
 }
 
@@ -202,13 +204,45 @@ describe("fn plan CLI (card CL1)", () => {
       const h = harness();
       expect(await run(h, argv), argv.join(" ")).toBe(2);
       const line = only(h);
-      expect(line, argv.join(" ")).toMatchObject({ schema: CCC_PLANNING_CLI_SCHEMA, kind: "usage_error", code: "CCC_PLANNING_CLI_USAGE" });
+      expect(line, argv.join(" ")).toMatchObject({ schema: CCC_PLANNING_CLI_SCHEMA, kind: "usage_error", code: "PLAN_USAGE" });
       expect(typeof line.detail).toBe("string");
       expect(String(line.usage)).toContain("fn plan");
       expect(totalDepCalls(h), argv.join(" ")).toBe(0);
     }
     const twin = harness();
     expect(await run(twin, ["status", RUN, "--json"])).toBe(0);
+  });
+
+  it("J03 malformed positional RUN_ID exits 2 with PLAN_USAGE before every dependency for all run subcommands; valid twins keep their outcomes", async () => {
+    const cases: ReadonlyArray<Readonly<{ command: string; flags: readonly string[]; exit: number; kind: string }>> = [
+      { command: "status", flags: [], exit: 0, kind: "status" },
+      { command: "answer", flags: ["--question-id", "d1", "--answer-file", "answer.txt"], exit: 0, kind: "answer_accepted" },
+      { command: "pause", flags: [], exit: 0, kind: "control_accepted" },
+      { command: "cancel", flags: [], exit: 0, kind: "control_accepted" },
+      { command: "resume", flags: [], exit: 0, kind: "control_accepted" },
+      { command: "build", flags: ["--budget-profile", "standard"], exit: 1, kind: "refusal" },
+      { command: "budget", flags: ["--amendment", "a.json"], exit: 1, kind: "refusal" },
+    ];
+    const malformedIds = [
+      "not-a-run", "", " ", "ccc-plan:", `ccc-plan:${"a".repeat(23)}`, `ccc-plan:${"a".repeat(25)}`,
+      `ccc-plan:${"A".repeat(24)}`, `ccc-plan:${"a".repeat(23)}g`, `ccc-prd:${"a".repeat(24)}`,
+      `CCC-plan:${"a".repeat(24)}`, ` ${RUN}`, `${RUN} `, `${RUN}\n`, `${RUN}\u0000`,
+    ];
+    for (const { command, flags, exit, kind } of cases) {
+      for (const runId of malformedIds) {
+        const h = harness({ files: { "answer.txt": "x" } });
+        const label = `${command} ${JSON.stringify(runId)}`;
+        expect(await run(h, [command, runId, ...flags, "--json"]), label).toBe(2);
+        expect(only(h), label).toMatchObject({ schema: CCC_PLANNING_CLI_SCHEMA, kind: "usage_error", code: "PLAN_USAGE" });
+        for (const [name, spy] of Object.entries(h.spies)) expect(spy, `${label}: ${name}`).not.toHaveBeenCalled();
+        expect(h.events, label).toEqual([]);
+        expect(h.closed, label).toEqual([]);
+      }
+      const twin = harness({ files: { "answer.txt": "x" } });
+      expect(await run(twin, [command, RUN, ...flags, "--json"]), command).toBe(exit);
+      expect(only(twin), command).toMatchObject({ kind });
+      if (exit === 1) expect(only(twin), command).toMatchObject({ code: "CCC_PLANNING_COMMAND_NOT_SUPPORTED" });
+    }
   });
 
   it("a --run flag grammar is not accepted: the run id is positional only", async () => {
@@ -253,7 +287,7 @@ describe("fn plan CLI (card CL1)", () => {
     for (const fault of faults) {
       const h = harness({ files: { "f.txt": "x" } });
       expect(await run(h, fault.argv), fault.label).toBe(2);
-      expect(only(h), fault.label).toMatchObject({ schema: CCC_PLANNING_CLI_SCHEMA, kind: "usage_error", code: "CCC_PLANNING_CLI_USAGE" });
+      expect(only(h), fault.label).toMatchObject({ schema: CCC_PLANNING_CLI_SCHEMA, kind: "usage_error", code: "PLAN_USAGE" });
       expect(totalDepCalls(h), fault.label).toBe(0);
 
       const twin = harness({ files: { "f.txt": "x" } });
@@ -275,7 +309,7 @@ describe("fn plan CLI (card CL1)", () => {
       for (const [label, actor] of [["2000 characters", long], ["201 characters", "y".repeat(201)], ["empty", ""], ["blank", "   \t "]] as const) {
         const h = harness();
         expect(await run(h, [...base, "--actor", actor, "--json"]), `${base[0]} ${label}`).toBe(2);
-        expect(only(h), `${base[0]} ${label}`).toMatchObject({ kind: "usage_error", code: "CCC_PLANNING_CLI_USAGE" });
+        expect(only(h), `${base[0]} ${label}`).toMatchObject({ kind: "usage_error", code: "PLAN_USAGE" });
         expect(totalDepCalls(h, []), `${base[0]} ${label}: every spy, the OS user lookup included`).toBe(0);
       }
       const exact = harness();
@@ -335,7 +369,7 @@ describe("fn plan CLI (card CL1)", () => {
       expect(await run(h, [request, RUN, "--actor", "alice", "--json"]), request).toBe(0);
       expect(only(h), request).toEqual({
         schema: CCC_PLANNING_CLI_SCHEMA, kind: "control_accepted", runId: RUN, request,
-        controlSeq: 7, appliedDirectly: request !== "pause", route: "planning",
+        controlSeq: 7, appliedDirectly: request !== "pause", route: "planning", state: "running", stateCode: null, revision: 1, noop: false,
       });
       expect(h.spies.requestControl.mock.calls[0]![1], request).toEqual({ runId: RUN, request, actor: "alice" });
       expect(h.spies.applyBuildControl, request).not.toHaveBeenCalled();
@@ -377,13 +411,13 @@ describe("fn plan CLI (card CL1)", () => {
     const applied = harness({ status: statusFixture("imp-1"), applyBuildControl: async () => ({ kind: "applied", controlSeq: 9 }) });
     expect(await run(applied, ["cancel", RUN, "--actor", "alice", "--json"])).toBe(0);
     expect(only(applied)).toEqual({
-      schema: CCC_PLANNING_CLI_SCHEMA, kind: "control_accepted", runId: RUN, request: "cancel", controlSeq: 9, appliedDirectly: true, route: "campaign-bridge",
+      schema: CCC_PLANNING_CLI_SCHEMA, kind: "control_accepted", runId: RUN, request: "cancel", controlSeq: 9, appliedDirectly: true, route: "campaign-bridge", state: "running", stateCode: null, revision: 1, noop: false,
     });
 
     const pending = harness({ status: statusFixture("imp-1"), applyBuildControl: async () => ({ kind: "pending-in-lease", controlSeq: 10 }) });
     expect(await run(pending, ["cancel", RUN, "--actor", "alice", "--json"])).toBe(0);
     expect(only(pending)).toEqual({
-      schema: CCC_PLANNING_CLI_SCHEMA, kind: "control_accepted", runId: RUN, request: "cancel", controlSeq: 10, appliedDirectly: false, route: "campaign-bridge",
+      schema: CCC_PLANNING_CLI_SCHEMA, kind: "control_accepted", runId: RUN, request: "cancel", controlSeq: 10, appliedDirectly: false, route: "campaign-bridge", state: "running", stateCode: null, revision: 1, noop: false,
     });
 
     const refused = harness({ status: statusFixture("imp-1"),
@@ -401,7 +435,7 @@ describe("fn plan CLI (card CL1)", () => {
     expect(await run(inline, ["answer", RUN, "--decision", "decision-1", "--value", "use the blue one", "--actor", "alice", "--json"])).toBe(0);
     expect(only(inline)).toEqual({
       schema: CCC_PLANNING_CLI_SCHEMA, kind: "answer_accepted", runId: RUN, decisionId: "decision-1", controlSeq: 4,
-      answerArtifactKey: "cccplan-r001-operator-answer4-v001",
+      answerArtifactKey: "cccplan-r001-operator-answer4-v001", state: "running", stateCode: null, revision: 1, noop: false,
     });
     expect(inline.spies.answerDecision.mock.calls[0]![1]).toEqual({ runId: RUN, decisionId: "decision-1", answer: "use the blue one", actor: "alice" });
     expect(inline.spies.readTextFile).not.toHaveBeenCalled();
@@ -531,6 +565,48 @@ describe("fn plan CLI (card CL1)", () => {
     const control = harness();
     expect(await runPlanCommand(["pause", RUN, "--actor", "a", "--json"], { ...control.deps, linkedOutcomePorts: { reconcileLinkedOutcome } })).toBe(0);
     expect(control.spies.inspectRun.mock.calls[0]![2]).toBeUndefined();
+  });
+
+  it("J03 accepts the question and answer aliases and reports the committed revision", async () => {
+    const h = harness({ files: { "answer.md": "Use the blue one." } });
+    h.spies.answerDecision.mockResolvedValueOnce({ controlSeq: 4, answerArtifactKey: "cccplan-r002-operator-answer4-v01", revision: 2 } as never);
+    expect(await run(h, ["answer", RUN, "--question-id", "q1", "--answer-file", "answer.md", "--actor", "Ryan", "--json"])).toBe(0);
+    expect(h.spies.answerDecision.mock.calls[0]![1]).toEqual({ runId: RUN, decisionId: "q1", answer: "Use the blue one.", actor: "Ryan" });
+    expect(only(h)).toMatchObject({ revision: 2, state: "running", noop: false });
+    const inline = harness();
+    expect(await run(inline, ["answer", RUN, "--question-id", "q1", "--answer", "blue", "--json"])).toBe(0);
+    expect(inline.spies.answerDecision.mock.calls[0]![1]).toMatchObject({ answer: "blue" });
+  });
+
+  it("J03 forwards a bounded reason and propagates an idempotent control acknowledgement", async () => {
+    const h = harness({ status: { ...statusFixture(), state: "paused" } as CccPlanningRunStatusV1 });
+    h.spies.requestControl.mockResolvedValueOnce({ controlSeq: 7, appliedDirectly: true, noop: true } as never);
+    expect(await run(h, ["cancel", RUN, "--reason", "  Operator requested stop.  ", "--actor", "Ryan", "--json"])).toBe(0);
+    expect(h.spies.requestControl.mock.calls[0]![1]).toEqual({ runId: RUN, request: "cancel", actor: "Ryan", reason: "Operator requested stop." });
+    expect(only(h)).toMatchObject({ state: "paused", stateCode: "CCC_PLANNING_STATE_PAUSED", revision: 1, noop: true });
+    const invalid = harness();
+    expect(await run(invalid, ["cancel", RUN, "--reason", " ", "--json"])).toBe(2);
+    expect(invalid.spies.openLayer).not.toHaveBeenCalled();
+  });
+
+  it("J02 exposes completed only after valid native closure evidence and keeps the oracle hash", async () => {
+    const ready = { ...statusFixture(), mode: "spec", state: "spec_ready" } as CccPlanningRunStatusV1;
+    const h = harness({ status: ready });
+    expect(await run(h, ["status", RUN, "--json"])).toBe(1);
+    expect(only(h)).toMatchObject({ code: "CCC_PLANNING_FINAL_JUDGMENT_MISSING" });
+    const valid = harness({ status: ready });
+    const completionEvidence = vi.fn(async () => ({ oracleSuiteHash: DIGEST }));
+    expect(await runPlanCommand(["status", RUN, "--json"], { ...valid.deps, completionEvidence })).toBe(0);
+    expect(only(valid)).toMatchObject({ state: "completed", stateCode: null, revision: 1, oracleSuiteHash: DIGEST });
+    expect(completionEvidence).toHaveBeenCalledTimes(1);
+    const invalid = harness({ status: ready });
+    expect(await runPlanCommand(["status", RUN, "--json"], { ...invalid.deps, completionEvidence: async () => ({ oracleSuiteHash: "bad" }) })).toBe(1);
+    const accepted = harness({ status: { ...statusFixture("imp-1"), state: "accepted" } as CccPlanningRunStatusV1 });
+    expect(await runPlanCommand(["status", RUN, "--json"], { ...accepted.deps, completionEvidence })).toBe(1);
+    const certified = harness({ status: { ...statusFixture("imp-1"), state: "accepted" } as CccPlanningRunStatusV1 });
+    expect(await runPlanCommand(["status", RUN, "--json"], { ...certified.deps,
+      completionEvidence: async () => ({ oracleSuiteHash: DIGEST, proofCertificateId: "native-certificate-1" }) })).toBe(0);
+    expect(only(certified)).toMatchObject({ state: "completed", oracleSuiteHash: DIGEST, proofCertificateId: "native-certificate-1" });
   });
 });
 

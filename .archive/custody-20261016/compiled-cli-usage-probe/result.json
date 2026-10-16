@@ -1,0 +1,7 @@
+{
+  "code": 2,
+  "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"usage_error\",\"ok\":false,\"code\":\"PLAN_USAGE\",\"error\":\"--project is required\",\"detail\":\"--project is required\",\"usage\":\"fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]\"}\n",
+  "stderr": "usage error: --project is required\nusage:\n  fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]\n",
+  "homeEntries": [],
+  "neutralEntries": []
+}

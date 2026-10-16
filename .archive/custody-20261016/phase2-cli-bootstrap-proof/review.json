@@ -1,0 +1,27 @@
+{
+  "schema": "ccc-planning.critical-review.v1",
+  "frozenFiles": {
+    "packages/cli/bin.mjs": "202bcf881df01218ab2d7c670542c59db185f01a9d88d4e6e546685501cd049f",
+    "packages/cli/src/bin.ts": "73d647f439d6a7c8c12579c49a105301aa05dfd25bb8ddd658e1889ecff031a6",
+    "packages/cli/src/__tests__/bin-plan-routing.test.ts": "3ecd5650d31b90966e1b7427a992c24da87da8e9c1c3dc3fba3c222f0faac94d",
+    "scripts/lib/ccc-planning-proof-inventory/cards/cl1.mjs": "5a3e7596269e9ccbd98d25c0992b4abfe09c39583c1f0145afa4b7aa86761738"
+  },
+  "strong": {
+    "reviewer": "/root/cancel_settlement_strong_review",
+    "requested": "gpt-6.1-sol/high",
+    "effective": "UNKNOWN",
+    "verdict": "ACCEPT",
+    "freshTests": 34,
+    "skips": 0
+  },
+  "adversarial": {
+    "reviewer": "/root/oracle_cancellation_adversary",
+    "requested": "gpt-6.1-sol/max",
+    "effective": "UNKNOWN",
+    "verdict": "ACCEPT",
+    "actualWrapper": "PLAN_USAGE exit2; dotenv/metadata reads0 temporary-packages0 child-calls0",
+    "finding": "sole global.fetch was data: embedded WASM, not outbound network; initial network-tripwire classification failure",
+    "stack": "UNVERIFIED due diagnostic truncation; no embedded payload copied"
+  },
+  "operatorBoundary": "published fn/fusion wrapper; direct-dist limitation retained"
+}

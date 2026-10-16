@@ -118,6 +118,25 @@ function codes(diagnostics: readonly { code: string }[]): string[] {
 }
 
 describe("checkCccPlanningSourceFidelity", () => {
+  it("resolves answer quotes per admitted source while preserving the original anchor and answer coverage", () => {
+    const original = "Add the requested command.";
+    const answer = { ref: { artifactKey: "cccplan-r002-operator-answer1-v01", digest: "a".repeat(64) }, text: "Print JSON.\nNo network." };
+    const i = { ...input({ request: original }), operatorAnswers: [answer],
+      acceptanceCases: { schema: "ccc-planning.acceptance-cases.v1" as const,
+        cases: [{ id: "AC-1", statement: "Print JSON.", requestQuotes: [original, "Print JSON."] }],
+        exclusions: [{ id: "EX-1", statement: "No network.", requestQuotes: ["No network."] }] },
+      requirementMap: { schema: "ccc-planning.requirement-map.v1" as const,
+        requirements: [{ id: "REQ-1", title: "Command", statement: "Print JSON.", proofIds: ["json"], clauses: [requestClause("001", "Print JSON.", "AC-1")] }],
+        nonGoals: [{ id: "NG-1", text: "No network.", requestQuotes: ["No network."], exclusionIds: ["EX-1"] }] } as unknown as CccPlanningRequirementMapV1 };
+    expect(checkCccPlanningSourceFidelity(i)).toEqual([]);
+    expect(codes(checkCccPlanningSourceFidelity({ ...i, operatorAnswers: [{ ...answer, text: `${answer.text}\nNo file writes.` }] }))).toContain("CCC_PLANNING_REQUEST_UNIT_UNDISPOSITIONED");
+    expect(codes(checkCccPlanningSourceFidelity({ ...i, operatorAnswers: [answer, { ref: { ...answer.ref, artifactKey: "cccplan-r003-operator-answer2-v01" }, text: "Print JSON." }] }))).toContain("CCC_PLANNING_REQUEST_QUOTE_AMBIGUOUS");
+    expect(codes(checkCccPlanningSourceFidelity({ ...i, operatorAnswers: [{ ...answer, text: "No network." }, { ref: { ...answer.ref, artifactKey: "cccplan-r003-operator-answer2-v01" }, text: "No file writes." }],
+      acceptanceCases: { ...i.acceptanceCases, cases: [{ ...i.acceptanceCases.cases[0]!, requestQuotes: [original, "No file writes."] }] },
+      requirementMap: { ...i.requirementMap, requirements: [{ ...i.requirementMap.requirements[0]!, clauses: [requestClause("001", original, "AC-1")] }],
+        nonGoals: [{ id: "NG-1", text: "No files.", requestQuotes: ["No file writes."], exclusionIds: ["EX-1"] }] } as unknown as CccPlanningRequirementMapV1 }))).toContain("CCC_PLANNING_EXCLUSION_UNMAPPED");
+  });
+
   it("positive control: a correctly attributed map yields zero diagnostics", () => {
     expect(checkCccPlanningSourceFidelity(input())).toEqual([]);
   });

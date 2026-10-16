@@ -13,7 +13,7 @@ Refusals are `CccPlanningDisposableTargetError` with a `CCC_PLANNING_DISPOSABLE_
 */
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { access, constants, lstat, mkdir, open, readdir, realpath, writeFile } from "node:fs/promises";
+import { access, appendFile, constants, lstat, mkdir, open, readdir, realpath, writeFile } from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
 import { URL, fileURLToPath, pathToFileURL } from "node:url";
@@ -419,6 +419,11 @@ export async function buildCccPlanningDisposableTarget(options) {
   await mkdir(repositoryPath);
   const repositoryRealpath = await realpath(repositoryPath);
   await git(scratchRoot, repositoryRealpath, ["init", "-b", "main"]);
+  /*
+  FNXC:CccPlanningDisposableTarget 2026-10-16-10:57:
+  Installed project registration writes identity and memory under the root .fusion directory. These are runtime administration, not application inputs. Keep their exclusion repository-local and outside B0's four sealed files; ordinary src/ and test/ changes must still fail G0's strict clean-worktree check.
+  */
+  await appendFile(path.join(repositoryRealpath, ".git", "info", "exclude"), "\n/.fusion/\n", "utf8");
   await git(scratchRoot, repositoryRealpath, ["config", "user.name", GIT_IDENTITY.name]);
   await git(scratchRoot, repositoryRealpath, ["config", "user.email", GIT_IDENTITY.email]);
   for (const [name, content] of Object.entries(CCC_PLANNING_BASELINE_FILES)) {

@@ -1,0 +1,430 @@
+{
+  "schema": "ccc-planning.cli-bootstrap-probe.v1",
+  "root": "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd",
+  "wrapper": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli/bin.mjs",
+  "wrapperSha256": "202bcf881df01218ab2d7c670542c59db185f01a9d88d4e6e546685501cd049f",
+  "distSha256": "e474fbd23c11096d31e158a2834351b130cf20405fb6055b53b5b34aa9bdb3c4",
+  "outcomes": [
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fn",
+        "plan",
+        "start",
+        "--json"
+      ],
+      "case": "missing-flags",
+      "code": 2,
+      "signal": null,
+      "elapsedMs": 1642,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "usage_error",
+        "ok": false,
+        "code": "PLAN_USAGE",
+        "error": "--project is required",
+        "detail": "--project is required",
+        "usage": "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "synthetic-project",
+        "--request-file",
+        "request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "unbounded",
+        "--authority-receipt",
+        "receipt.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "case": "bad-budget",
+      "code": 2,
+      "signal": null,
+      "elapsedMs": 751,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "usage_error",
+        "ok": false,
+        "code": "PLAN_USAGE",
+        "error": "--budget-profile must be standard or large",
+        "detail": "--budget-profile must be standard or large",
+        "usage": "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "synthetic-project",
+        "--request-file",
+        "request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "receipt.json",
+        "--confirm-authority",
+        "yes",
+        "--json"
+      ],
+      "case": "bad-confirmation",
+      "code": 2,
+      "signal": null,
+      "elapsedMs": 754,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "usage_error",
+        "ok": false,
+        "code": "PLAN_USAGE",
+        "error": "--confirm-authority must be 64 lowercase hex characters (a sha256)",
+        "detail": "--confirm-authority must be 64 lowercase hex characters (a sha256)",
+        "usage": "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fn",
+        "plan",
+        "status",
+        "bad-run",
+        "--json"
+      ],
+      "case": "malformed-run",
+      "code": 2,
+      "signal": null,
+      "elapsedMs": 761,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "usage_error",
+        "ok": false,
+        "code": "PLAN_USAGE",
+        "error": "RUN_ID must be ccc-plan: followed by 24 lowercase hex characters",
+        "detail": "RUN_ID must be ccc-plan: followed by 24 lowercase hex characters",
+        "usage": "fn plan status RUN_ID [--project <id>] [--json]"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "synthetic-project",
+        "--request-file",
+        "request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "receipt.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "case": "invalid-receipt",
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 781,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+        "detail": "is missing",
+        "field": "schema"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fusion",
+        "plan",
+        "start",
+        "--json"
+      ],
+      "case": "missing-flags",
+      "code": 2,
+      "signal": null,
+      "elapsedMs": 753,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "usage_error",
+        "ok": false,
+        "code": "PLAN_USAGE",
+        "error": "--project is required",
+        "detail": "--project is required",
+        "usage": "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fusion",
+        "plan",
+        "start",
+        "--project",
+        "synthetic-project",
+        "--request-file",
+        "request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "unbounded",
+        "--authority-receipt",
+        "receipt.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "case": "bad-budget",
+      "code": 2,
+      "signal": null,
+      "elapsedMs": 779,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "usage_error",
+        "ok": false,
+        "code": "PLAN_USAGE",
+        "error": "--budget-profile must be standard or large",
+        "detail": "--budget-profile must be standard or large",
+        "usage": "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fusion",
+        "plan",
+        "start",
+        "--project",
+        "synthetic-project",
+        "--request-file",
+        "request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "receipt.json",
+        "--confirm-authority",
+        "yes",
+        "--json"
+      ],
+      "case": "bad-confirmation",
+      "code": 2,
+      "signal": null,
+      "elapsedMs": 754,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "usage_error",
+        "ok": false,
+        "code": "PLAN_USAGE",
+        "error": "--confirm-authority must be 64 lowercase hex characters (a sha256)",
+        "detail": "--confirm-authority must be 64 lowercase hex characters (a sha256)",
+        "usage": "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fusion",
+        "plan",
+        "status",
+        "bad-run",
+        "--json"
+      ],
+      "case": "malformed-run",
+      "code": 2,
+      "signal": null,
+      "elapsedMs": 760,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "usage_error",
+        "ok": false,
+        "code": "PLAN_USAGE",
+        "error": "RUN_ID must be ccc-plan: followed by 24 lowercase hex characters",
+        "detail": "RUN_ID must be ccc-plan: followed by 24 lowercase hex characters",
+        "usage": "fn plan status RUN_ID [--project <id>] [--json]"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fusion",
+        "plan",
+        "start",
+        "--project",
+        "synthetic-project",
+        "--request-file",
+        "request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "receipt.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "case": "invalid-receipt",
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 782,
+      "body": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+        "detail": "is missing",
+        "field": "schema"
+      },
+      "observation": {
+        "reads": 0,
+        "writes": 0,
+        "poison": null
+      },
+      "home": [],
+      "tmp": [],
+      "cwd": [
+        ".env",
+        ".env.local",
+        "receipt.json",
+        "request.md"
+      ],
+      "passed": true
+    }
+  ],
+  "passed": true
+}

@@ -2,7 +2,7 @@
 FNXC:CccPlanningProof 2026-10-15-00:43:
 Proof inventory for request-to-code v3 card AU4 (owned disposable target, D24, PRD section 7:213-215, CONTRACT-v3.5 section 4.1 and section 4.2 step 2, ADR D Q3 and Q4). One module per card keeps the inventory files disjoint; `index.mjs` (card P0) loads `cards/*.mjs` in sorted order and rejects duplicate command ids.
 
-TARGETED is file-closed over the card's one real-git test file. OFFLINE is name-closed over the same file: the names below are exactly its 33 tests, built the way `assertionName` builds them (ancestor titles and the title joined by " > "), so a skipped, renamed, missing or extra test fails the command instead of passing quietly. The file holds two groups: the target builder (`scripts/lib/ccc-planning-disposable-target.mjs`, 15 tests: layout and receipt facts, home settings, K1 pins, base URL policy, refusals, the directories step 1 leaves behind, output symlink refusal, and the PostgreSQL argv, root ownership, log confinement, port and failure-cleanup tests) and `assertCccPlanningOwnedDisposableTarget` (18 tests, each a flip on the owned control repository).
+TARGETED is file-closed over the card's one real-git test file. OFFLINE is name-closed over the same file: the names below are exactly its 34 tests, built the way `assertionName` builds them (ancestor titles and the title joined by " > "), so a skipped, renamed, missing or extra test fails the command instead of passing quietly. The file holds two groups: the target builder (`scripts/lib/ccc-planning-disposable-target.mjs`, 15 tests: layout and receipt facts, home settings, K1 pins, base URL policy, refusals, the directories step 1 leaves behind, output symlink refusal, and the PostgreSQL argv, root ownership, log confinement, port and failure-cleanup tests) and `assertCccPlanningOwnedDisposableTarget` (19 tests, each a flip on the owned control repository).
 
 The command is `platform: "any"` and `needsPostgres: false`: every repository is a real git repository under os.tmpdir(), with HOME and GIT_CONFIG_NOSYSTEM set, no network and no PostgreSQL; the tests that cover PostgreSQL provisioning use argv and a fake runner and never start a server. The default-pins test reads `packages/core/dist/ccc-planning/policy.js`, so core must be built first, as for every engine run. The engine project is pinned to `engine-default` so the `engine-core` build-on-setup never fires.
 
@@ -74,6 +74,7 @@ export const OFFLINE = Object.freeze([
       `${ASSERT} > runs no git command until the ownership marker matches its digest`,
       `${ASSERT} > runs git status with core.fsmonitor off, so a repository config cannot make git run a program`,
       `${ASSERT} > has refused with every named check at least once in this file`,
+      `${ASSERT} > admits installed registration metadata without changing B0 and still refuses untracked application files`,
     ]),
   }),
 ]);

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -23,6 +23,7 @@ import {
 } from "@fusion/core";
 import { CCC_CAMPAIGN_PROOF_ADMISSION_CONTRIBUTION, CCC_CAMPAIGN_PROOF_ADMISSION_PLUGIN_ID } from "../ccc-campaign-proof-admission.js";
 import { parseCccPrdAcceptanceClauseInventory } from "../ccc-prd/acceptance-clauses.js";
+import { projectCccPlanningSources } from "../ccc-planning/source-projection.js";
 import { authorCccPrdPacket } from "../ccc-prd/authoring.js";
 import { compileCccPrdPacket } from "../ccc-prd/compiler.js";
 import { readCccPrdPacketCustody } from "../ccc-prd/custody.js";
@@ -327,6 +328,17 @@ function compileCodes(packet: Readonly<{ rootDir: string; manifestPath: string }
 /* ================================================================== packet sources */
 
 describe("ccc planning packet sources", () => {
+  it("refuses answer support sources beyond existing packet bounds before writing", async () => {
+    for (const sources of [
+      { ...sourcesFor(BASE_FIXTURE), operatorAnswers: Array.from({ length: 125 }, (_, index) => ({ ref: { artifactKey: `cccplan-r002-operator-answer${index}-v01`, digest: "a".repeat(64) }, text: `Answer ${index}.` })) },
+      { ...sourcesFor(BASE_FIXTURE), operatorAnswers: [{ ref: { artifactKey: "cccplan-r002-operator-answer1-v01", digest: "a".repeat(64) }, text: "a".repeat(10 * 1024 * 1024) }] },
+    ]) {
+      const scratchRoot = scratch();
+      await expect(materializeCccPlanningPacket({ scratchRoot, runId: RUN_ID, runRevision: 2, sources })).rejects.toMatchObject({ code: "CCC_PLANNING_GRAPH_INADMISSIBLE" });
+      expect(existsSync(join(scratchRoot, `${RUN_ID.replace(":", "-")}-r002`))).toBe(false);
+    }
+  });
+
   it("renders the admission facts with the labels the implementation-fact binder reads", () => {
     const text = lines(renderCccPlanningAdmissionFacts(FACTS));
     for (const expected of [
@@ -396,6 +408,9 @@ describe("ccc planning packet sources", () => {
 
   it("renders identical bytes twice and different bytes when one input changes", () => {
     const first = sourcesFor(BASE_FIXTURE);
+    const projected = projectCccPlanningSources({ originalRequest: Buffer.from(REQUEST), requirementMap: REQUIREMENT_MAP,
+      taskPlan: TASK_PLAN, verifierBundle: VERIFIER_BUNDLE, facts: FACTS });
+    expect(projected).toEqual(first);
     const second = sourcesFor(BASE_FIXTURE);
     for (const key of ["admissionFacts", "finalPrd", "technicalAnnex"] as const) {
       expect(first[key].byteLength, `${key} must not be empty`).toBeGreaterThan(0);
@@ -410,6 +425,7 @@ describe("ccc planning packet sources", () => {
       taskPlan: edit(TASK_PLAN, (draft) => { draft.tasks[0]!.ownedPaths = ["src/tokens.mjs"]; draft.tasks[0]!.allowedWriteRoots = ["src/tokens.mjs"]; }),
     });
     expect(pathChanged.equals(first.technicalAnnex)).toBe(false);
+    expect(projected.originalRequest.equals(Buffer.from(REQUEST))).toBe(true);
   });
 
   it("refuses admission facts the binder could not read back, each next to the passing twin", () => {
@@ -594,6 +610,24 @@ describe("ccc planning truthful authorship", () => {
 /* ================================================================== the proposal against the real authoring path */
 
 describe("ccc planning authoring proposal", () => {
+  it("attributes clarified quotes to exact answer support bytes and keeps the original packet source unchanged", async () => {
+    const fixture = edit(BASE_FIXTURE, (draft) => {
+      const clause = draft.requirementMap.requirements[0]!.clauses.find((c) => c.derivation.kind === "request")!;
+      if (clause.derivation.kind !== "request") throw new Error("fixture requires a request clause");
+      clause.derivation.requestQuotes.push("Print JSON details.");
+    });
+    const answer = { ref: { artifactKey: "cccplan-r002-operator-answer1-v01", digest: "a".repeat(64) }, text: "Print JSON details." };
+    const sources = { ...sourcesFor(fixture), operatorAnswers: [answer] };
+    const proposal = buildProposal(fixture, sources);
+    const path = `sources/__fusion__/planning/operator-answers/${answer.ref.artifactKey}.md`;
+    expect(proposal.requirements[0]!.sourceRefs).toContainEqual({ path, exactQuote: answer.text });
+    const { packet, result } = await authorThrough(adapterFor(proposal), sources);
+    expect(result.kind, JSON.stringify(result)).toBe("candidate");
+    const custody = readCccPrdPacketCustody(packet);
+    expect(custody.sourceBytes.get(path)?.toString()).toBe(answer.text);
+    expect(custody.sourceBytes.get(PATHS.originalRequest)?.toString()).toBe(REQUEST);
+  });
+
   it("is accepted by authorCccPrdPacket and the sidecar carries the derived provenance", async () => {
     const sources = sourcesFor(BASE_FIXTURE);
     const proposal = buildProposal(BASE_FIXTURE, sources);

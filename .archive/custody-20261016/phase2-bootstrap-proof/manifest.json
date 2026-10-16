@@ -1,0 +1,74 @@
+[
+  {
+    "source": "/tmp/ccc-policy-bootstrap-red-20261016.log",
+    "file": "ccc-policy-bootstrap-red-20261016.log",
+    "sha256": "8c2501e59f8a8f58d3e97b9e175bd0d04c7b33579882603440bea9997ad77d7f",
+    "bytes": 4398
+  },
+  {
+    "source": "/tmp/ccc-policy-bootstrap-resource-red-20261016.log",
+    "file": "ccc-policy-bootstrap-resource-red-20261016.log",
+    "sha256": "9ad0fc39a6c70c1e6ff2392031dd6c40303dd189efa5e95fd10a1d69dd3184f5",
+    "bytes": 1977
+  },
+  {
+    "source": "/tmp/ccc-policy-bootstrap-skills-red-20261016.log",
+    "file": "ccc-policy-bootstrap-skills-red-20261016.log",
+    "sha256": "53d913211261bf35288b35f21c81ef92f201d20096f637df3c85f39513ea6508",
+    "bytes": 2382
+  },
+  {
+    "source": "/tmp/ccc-policy-bootstrap-headers-red-20261016.log",
+    "file": "ccc-policy-bootstrap-headers-red-20261016.log",
+    "sha256": "5a0fd9567921064d6587b469dd95a74ffac5385d307027bee20a5354d6b3adb4",
+    "bytes": 2065
+  },
+  {
+    "source": "/tmp/ccc-policy-bootstrap-final-green-20261016.log",
+    "file": "ccc-policy-bootstrap-final-green-20261016.log",
+    "sha256": "3c6d7d33d1ca981fe392e4e39356424b909a039d8a08cb5b2fcf6250ae974970",
+    "bytes": 321
+  },
+  {
+    "source": "/tmp/ccc-policy-bootstrap-final-typecheck-20261016.log",
+    "file": "ccc-policy-bootstrap-final-typecheck-20261016.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "source": "/tmp/ccc-policy-bootstrap-final-lint-20261016.log",
+    "file": "ccc-policy-bootstrap-final-lint-20261016.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "source": "/tmp/ccc-policy-bootstrap-new-module-guard-20261016.log",
+    "file": "ccc-policy-bootstrap-new-module-guard-20261016.log",
+    "sha256": "469d9bad6423d15854def7c8bc597ea720169278bc7d830844d845fba9699930",
+    "bytes": 215
+  },
+  {
+    "source": "/tmp/ccc-sf-sealed-pin-fixture-red-20261016.log",
+    "file": "ccc-sf-sealed-pin-fixture-red-20261016.log",
+    "sha256": "5227f824da127615ecb80c9e590edfdd078b447e08877de0c36cfc3b818fa60c",
+    "bytes": 5205
+  },
+  {
+    "source": "/tmp/ccc-sf-sealed-pin-fixture-green-20261016.log",
+    "file": "ccc-sf-sealed-pin-fixture-green-20261016.log",
+    "sha256": "70a050b2a3bb3d7787dae7ac599306117d5f7ea4d05a14b738377b4f1d3e217d",
+    "bytes": 307
+  },
+  {
+    "source": "/tmp/ccc-receipt-redirect-red-20261016.log",
+    "file": "ccc-receipt-redirect-red-20261016.log",
+    "sha256": "ad68dda2eed3a57d2d90485e2f40f4bbd958f212f6a6dd9ae750a098a050fc8a",
+    "bytes": 1640
+  },
+  {
+    "source": "/tmp/ccc-receipt-redirect-green-20261016.log",
+    "file": "ccc-receipt-redirect-green-20261016.log",
+    "sha256": "707502c8593b2120ee57a71bd1fcc02d2e86eaf9cbc322f91dafe337f36f7521",
+    "bytes": 311
+  }
+]

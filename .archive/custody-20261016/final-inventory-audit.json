@@ -1,0 +1,56 @@
+{
+  "verdict": "PASS",
+  "scope": "Declaration-name inventory audit only; no test execution or acceptance proof",
+  "timestampUtc": "2026-10-16T18:59:22.001933+00:00",
+  "root": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+  "head": "bb8260f13d0e9ec652e521d61dbf65a4d3cc292c",
+  "branch": "agent/request-to-code-v3",
+  "requestedRoute": {
+    "model": "gpt-6.1-sol",
+    "effort": "high"
+  },
+  "effectiveRoute": "UNKNOWN",
+  "inventorySha256": "336fd3f2ef3544ad8f34617fdde4b8d78bd1c323a81129d161597d042e9b7271",
+  "cards": 43,
+  "targetedCommands": 57,
+  "offlineCommands": 51,
+  "namesClosedCommandsCompared": 57,
+  "expectedNameOccurrences": 1570,
+  "actualNameOccurrences": 1570,
+  "mismatchCount": 0,
+  "comparisonMethods": {
+    "freshVitestListCommands": 38,
+    "nodeAstCommands": 3,
+    "postgresBackedAstCommands": 16
+  },
+  "hashPreservation": {
+    "beforePath": "/tmp/ccc-planning-final-inventory-audit-hashes-before.json",
+    "afterPath": "/tmp/ccc-planning-final-inventory-audit-hashes-after.json",
+    "filesHashed": 163,
+    "changedPaths": [],
+    "preserved": true,
+    "protectedProofRunnerSha256": "18027a30a0606d0b73399a3a76abaf19562379ebd5ff6ab3d40b61d619f24591"
+  },
+  "missingNames": [],
+  "extraNames": [],
+  "duplicateExpectedNames": [],
+  "duplicateActualNames": [],
+  "unresolvedDeclarations": [],
+  "reportPath": "/tmp/ccc-planning-final-inventory-audit-report.json",
+  "commandsPath": "/tmp/ccc-planning-final-inventory-audit-commands.json",
+  "nodeDeclarationsPath": "/tmp/ccc-planning-final-inventory-audit-node-declarations.json",
+  "postgresDeclarationsPath": "/tmp/ccc-planning-final-inventory-audit-pg-static-declarations.json",
+  "logs": [
+    "/tmp/ccc-planning-final-inventory-audit-group-0.log",
+    "/tmp/ccc-planning-final-inventory-audit-group-1.log",
+    "/tmp/ccc-planning-final-inventory-audit-group-2.log",
+    "/tmp/ccc-planning-final-inventory-audit-group-3.log"
+  ],
+  "limitations": [
+    "Declaration-name audit only. No test bodies were run; this does not establish passing tests, no skips, or runtime acceptance.",
+    "Sixteen PostgreSQL-backed command sets were compared against source AST declarations because PI_OFFLINE=1/FUSION_PG_TEST_SKIP=1 intentionally suppresses their Vitest child collection. Exactly seven literal parameter tables and two literal for-of declaration loops were expanded; zero unresolved declarations. Canonical owned-PostgreSQL execution remains required.",
+    "Core list used inherited base vitest.config.ts; the canonical vitest.pg.config.ts was not invoked because it requires PostgreSQL. It changes worker limits/globalSetup while inheriting the same aliases/include/exclude. Its PG-backed command verdicts here use AST evidence, not the empty list.",
+    "Node test declarations were parsed without module import/execution.",
+    "Cross-command repeated names are intentional inventory overlap; no duplicates are permitted within a command."
+  ]
+}

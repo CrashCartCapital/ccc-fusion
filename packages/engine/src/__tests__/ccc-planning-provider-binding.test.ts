@@ -16,6 +16,7 @@ import {
 import { attachCccProviderAttemptBoundRoute, CCC_PROVIDER_ATTEMPT_ROUTE_MARKER, createFnAgent } from "../pi.js";
 import { createCccPlanningProviderAttemptBinding } from "../ccc-planning/provider-binding.js";
 import { createCccCampaignReadyTool } from "../ccc-campaign-ready.js";
+import { CCC_TERMINAL_ROUTE_RECEIPT_API } from "../ccc-route-receipt-adapter.js";
 import { createCccProbeEchoTool } from "../ccc-confinement/probe-echo-tool.js";
 import { buildCccSessionToolPolicy, createCccConfinedSessionTools } from "../ccc-confinement/session-tool-policy.js";
 import { createCccVerdictTool } from "../ccc-confinement/verdict-tool.js";
@@ -70,7 +71,9 @@ vi.mock("@earendil-works/pi-coding-agent", () => ({
   discoverAndLoadExtensions: vi.fn().mockResolvedValue({ errors: [], runtime: { pendingProviderRegistrations: [] } }),
   getAgentDir: vi.fn(() => "/test/agent-dir"),
   ModelRuntime: { create: vi.fn() },
-  ModelRegistry: vi.fn().mockImplementation(function () {
+  ModelRegistry: vi.fn().mockImplementation(function (runtime: Record<string, unknown>) {
+    // Keep real sealed registration; only the fixture's outbound streams/auth are injected.
+    Object.assign(runtime, BOOTSTRAP.runtime);
     return {
       find: vi.fn((provider: string, id: string) => ({ provider, id, name: id })),
       getAll: vi.fn().mockReturnValue([]),
@@ -87,12 +90,14 @@ vi.mock("../mcp-session-tools.js", () => ({
   buildMcpCapabilityPrompt: vi.fn(() => ""),
 }));
 
-const { PROVIDERS } = vi.hoisted(() => ({
+const { PROVIDERS, BOOTSTRAP } = vi.hoisted(() => ({
+  BOOTSTRAP: { runtime: {} as Record<string, unknown> },
   PROVIDERS: [
     {
       id: "provider-m3",
       name: "OmniRoute MiniMax M3 Pinned",
       apiType: "openai-compatible",
+      modelSync: "disabled",
       baseUrl: "http://127.0.0.1:8092/v1",
       models: [{ id: "minimax/MiniMax-M3", name: "MiniMax M3" }],
     },
@@ -100,6 +105,7 @@ const { PROVIDERS } = vi.hoisted(() => ({
       id: "provider-glm",
       name: "OmniRoute GLM Pinned",
       apiType: "openai-compatible",
+      modelSync: "disabled",
       baseUrl: "http://127.0.0.1:8093/v1",
       models: [{ id: "glm/glm-5.3", name: "GLM 5.3" }],
     },
@@ -413,6 +419,7 @@ describe("planning session creation enforces the bound route and the planning se
       completeSimple: vi.fn(),
     };
     const session = { model, prompt: vi.fn(), subscribe: vi.fn(), dispose: vi.fn(), sessionFile: undefined } as unknown as AgentSession;
+    BOOTSTRAP.runtime = modelRuntime;
     vi.mocked(ModelRuntime.create).mockResolvedValueOnce(modelRuntime as any);
     vi.mocked(createAgentSession).mockReset();
     vi.mocked(createAgentSession).mockResolvedValueOnce({ session } as any);
@@ -435,9 +442,11 @@ describe("planning session creation enforces the bound route and the planning se
     };
   }
 
-  function registeredProviders(): Map<string, Record<string, unknown>> {
-    const registry = vi.mocked(ModelRegistry).mock.results.at(-1)?.value as { registerProvider: ReturnType<typeof vi.fn> };
-    return new Map(registry.registerProvider.mock.calls.map(([key, config]) => [key as string, config as Record<string, unknown>]));
+  function registeredModels(): Map<string, Record<string, unknown>> {
+    const registry = vi.mocked(ModelRegistry).mock.results.at(-1)?.value as {
+      modelRuntime: { getModels(): Array<Record<string, unknown> & { provider: string }> };
+    };
+    return new Map(registry.modelRuntime.getModels().map((model) => [model.provider, model]));
   }
 
   it("refuses a planning binding whose provider is not the session's default provider, before any provider is registered", async () => {
@@ -453,10 +462,10 @@ describe("planning session creation enforces the bound route and the planning se
     prepareSession({ provider: M3_KEY, id: "minimax/MiniMax-M3" });
 
     await expect(createFnAgent(sessionOptions() as any)).resolves.toBeDefined();
-    const registered = registeredProviders();
-    expect(registered.get(M3_KEY)).toHaveProperty("streamSimple");
-    expect(registered.get(GLM_KEY)).toBeDefined();
-    expect(registered.get(GLM_KEY)).not.toHaveProperty("streamSimple");
+    const registered = registeredModels();
+    expect([...registered.keys()]).toEqual([M3_KEY]);
+    expect(registered.get(M3_KEY)).toMatchObject({ id: "minimax/MiniMax-M3", api: CCC_TERMINAL_ROUTE_RECEIPT_API });
+    expect(registered.has(GLM_KEY)).toBe(false);
     expect(pinCheck).toHaveBeenCalledTimes(1);
     expect(pinCheck).toHaveBeenCalledWith(PROVIDERS);
   });
@@ -710,7 +719,9 @@ describe("planning session creation enforces the bound route and the planning se
       customTools: [READY_TOOL],
     }) as any)).resolves.toBeDefined();
     expect(pinCheck).toHaveBeenCalledWith(PROVIDERS);
-    expect(ModelRuntime.create).toHaveBeenCalledTimes(1);
+    expect(ModelRuntime.create).not.toHaveBeenCalled();
+    expect(ModelRegistry).toHaveBeenCalledTimes(1);
+    expect([...registeredModels().keys()]).toEqual([M3_KEY]);
   });
 
   it("positive control: a probe tool policy with exactly the role toolset plus the probe tool creates its session", async () => {

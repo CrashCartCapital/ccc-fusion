@@ -1,0 +1,11 @@
+
+ RUN  v4.1.8 /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+
+············································································································
+
+ Test Files  10 passed (10)
+      Tests  108 passed (108)
+   Start at  11:29:40
+   Duration  14.40s (transform 10.44s, setup 447ms, import 21.31s, tests 10.38s, environment 1ms)
+
+JSON report written to /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/.archive/answer-provenance-offline-final.json

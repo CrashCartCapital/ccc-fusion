@@ -378,6 +378,25 @@ describe("CCC campaign operator lifecycle controls", () => {
       .toBeLessThan(taskStore.pauseTask.mock.invocationCallOrder[0]!);
   });
 
+  it("J03 pauses an exact live-approval park without approving execution and still refuses unrelated manual holds", async () => {
+    const hold = "ccc-permanent:CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED";
+    const current = status("manual-required", { blockedReason: hold,
+      lastError: `${hold}: ccc-planning:ccc-plan:0123456789abcdef01234567:r1:a2` });
+    const taskStore = store();
+    expect(describeCccCampaignOperatorControls(current)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ action: "pause", allowed: true }),
+    ]));
+    await expect(applyCccCampaignOperatorControl({ action: "pause", status: current, store: taskStore })).resolves.toMatchObject({ workItemState: "held" });
+    expect(taskStore.transitionWorkflowWorkItem).toHaveBeenCalledWith("work-1", "held", expect.objectContaining({
+      expectedState: "manual-required", lastError: current.workItems[0]!.lastError, blockedReason: PAUSED_REASON,
+    }));
+    expect(closeUnopenedExecutionAuthorizationMembers).not.toHaveBeenCalled();
+    expect(current.approvals).toEqual([]);
+    expect(describeCccCampaignOperatorControls(status("manual-required"))).toEqual(expect.arrayContaining([
+      expect.objectContaining({ action: "pause", allowed: false }),
+    ]));
+  });
+
   it("unpauses tasks before making a held campaign runnable", async () => {
     const current = status("held");
     const taskStore = store();

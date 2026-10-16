@@ -89,6 +89,32 @@ describe("CCC terminal route SSE comment parser", () => {
 });
 
 describe("CCC terminal route receipt request transport", () => {
+  it.each([307, 308])("refuses HTTP %s redirects before sending the sealed request to another endpoint", async (status) => {
+    let forwardedRequests = 0;
+    const destination = createServer((request, response) => {
+      forwardedRequests += 1;
+      request.resume();
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      response.end("data: [DONE]\n\n");
+    });
+    await new Promise<void>((resolve, reject) => { destination.once("error", reject); destination.listen(0, "127.0.0.1", resolve); });
+    const destinationPort = (destination.address() as AddressInfo).port;
+    const admitted = createServer((request, response) => {
+      request.resume();
+      response.writeHead(status, { location: `http://127.0.0.1:${destinationPort}/unapproved` });
+      response.end();
+    });
+    await new Promise<void>((resolve, reject) => { admitted.once("error", reject); admitted.listen(0, "127.0.0.1", resolve); });
+    try {
+      const baseUrl = `http://127.0.0.1:${(admitted.address() as AddressInfo).port}/v1`;
+      const result = await streamCccTerminalRouteReceipt(receiptModel(baseUrl), receiptContext, { apiKey: "fixture-key", maxRetries: 0 }).result();
+      expect(result.stopReason).toBe("error");
+      expect(forwardedRequests).toBe(0);
+    } finally {
+      await Promise.all([admitted, destination].map((server) => new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()))));
+    }
+  });
+
   it("RED-RECEIPT-TRANSPORT-1: one loopback SSE response produces normal text plus the terminal receipt", async () => {
     let requestCount = 0;
     const server = createServer((request, response) => {

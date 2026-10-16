@@ -69,6 +69,9 @@ import {
   type CccPlanningStageFn,
 } from "../ccc-planning/ports.js";
 import { recoverCccPlanningRuns } from "../ccc-planning/recovery.js";
+import { createNativeCccPlanningComposition } from "../ccc-planning/native-composition.js";
+import { applyPendingCccPlanningBuildControls } from "../ccc-planning/build-control.js";
+import type { WorkflowNodeHandler } from "../workflow-graph-executor.js";
 import { registerCccRunningRuntimeAtEngineStart, resolveCccRuntimeDistRoot } from "../ccc-planning/runtime-digest.js";
 import type { CccPlanningIrStageId, CccPlanningLinkedOutcomePorts } from "@fusion/core";
 import { claimDueWorkflowWorkItem } from "../workflow-work-scheduler.js";
@@ -125,6 +128,7 @@ export type CccPlanningHostWiring = Readonly<{
   stages: Readonly<Record<CccPlanningIrStageId, CccPlanningStageFn>>;
   sessions: CccPlanningSessionFactory;
   linkedOutcomePorts?: CccPlanningLinkedOutcomePorts;
+  reviewPort?: (handler: WorkflowNodeHandler) => WorkflowNodeHandler;
 }>;
 
 /** W3 repairs 1 and 2: planning items offered per drain pass, applied after the planning filter. */
@@ -518,6 +522,13 @@ export class InProcessRuntime
         runtimeLog.warn(
           `CCC planning runtime digest not registered; planning stages will refuse: ${error instanceof Error ? error.message : String(error)}`,
         );
+      }
+      if (!this.cccPlanningHost) {
+        this.setCccPlanningHost(await createNativeCccPlanningComposition({
+          layer: messageLayer, store: this.taskStore, rootDir: this.config.workingDirectory,
+          fusionDir: this.taskStore.getFusionDir(), getSettings: () => this.taskStore!.getSettings(),
+          runtimeDistRoot: resolveCccRuntimeDistRoot(import.meta.url),
+        }));
       }
       if (this.config.engineInstanceId) {
         try {
@@ -2182,6 +2193,7 @@ export class InProcessRuntime
       runCccProofSuite: createCccCampaignProofSuiteHandler({
         rootDir: this.config.workingDirectory,
         store: this.taskStore,
+        ...(this.cccPlanningHost?.reviewPort ? { reviewPort: this.cccPlanningHost.reviewPort } : {}),
       }),
       handlers: {},
     });
@@ -2346,6 +2358,8 @@ export class InProcessRuntime
         }
       }
       if (this.startupRecoveryError || this.status !== "active") return;
+      // FNXC:CccPlanningBuildControl 2026-10-16-09:51: Apply remote CLI controls on the serving store before dispatch selection; active graphs settle concurrently with this tick.
+      if (this.taskStore.getAsyncLayer()) await applyPendingCccPlanningBuildControls({ store: this.taskStore });
       const items = await this.taskStore.listDueWorkflowWorkItems({
         kinds: ["task"],
         states: ["runnable", "retrying"],

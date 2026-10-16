@@ -1,0 +1,45 @@
+{
+  "status": "component-PASS-independent-acceptance-pending",
+  "postgresOwnedPort": 64471,
+  "requestedModel": "gpt-6.1-sol",
+  "requestedEffort": "xhigh",
+  "effectiveModel": "UNKNOWN",
+  "red": {
+    "passed": 10,
+    "failed": 1,
+    "signature": "pause returned controlSeq 2 / appliedDirectly true instead of recorded controlSeq 1 / false"
+  },
+  "green": {
+    "wrapper-sequence-green": {
+      "numTotalTests": 11,
+      "numPassedTests": 11,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "numTodoTests": 0
+    },
+    "wrapper-sequence-core-green": {
+      "numTotalTests": 33,
+      "numPassedTests": 33,
+      "numFailedTests": 0,
+      "numPendingTests": 0,
+      "numTodoTests": 0
+    }
+  },
+  "typecheckEngineExit": 0,
+  "scopedEslintExit": 0,
+  "diffCheckExit": 0,
+  "hashes": {
+    "packages/engine/src/ccc-planning/build-control.ts": "4c39b0b3faa2435a61cac382e982fa1a4bee45e24e2d9c20f549f669ac23c971",
+    "packages/engine/src/__tests__/ccc-planning-build-control.real-pg.test.ts": "50ce31903d2f6c6623643a788af13f686669d5eb8ec66195c6194180a542bcd1",
+    "scripts/lib/ccc-planning-proof-inventory/cards/cb.mjs": "a5f27cd448509f5ca0bc4a5ae95063ea07c4a2b0efd4c70c5028f6a8409acb06",
+    "packages/core/src/task-store/ccc-planning-campaign-link-ops.ts": "facc3f4443b8d38371e533f7c12da97e632ef6bbb3f01b1ae4b3fc906996b41f",
+    "packages/core/src/__tests__/postgres/ccc-planning-campaign-outcome.pg.test.ts": "05e21b57c85148356144dfef6f8fbfb2f62c71adf9aaca1c783ca74ceb942b57"
+  },
+  "logs": [
+    "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/.archive/custody-20261016/phase2-terminal-pause-proof/wrapper-sequence-red.log",
+    "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/.archive/custody-20261016/phase2-terminal-pause-proof/wrapper-sequence-green.log",
+    "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/.archive/custody-20261016/phase2-terminal-pause-proof/wrapper-sequence-core-green.log",
+    "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/.archive/custody-20261016/phase2-terminal-pause-proof/wrapper-sequence-typecheck.log",
+    "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/.archive/custody-20261016/phase2-terminal-pause-proof/wrapper-sequence-lint.log"
+  ]
+}

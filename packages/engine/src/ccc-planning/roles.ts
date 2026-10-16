@@ -29,6 +29,7 @@ import {
   type CccPlanningRoleId,
   type CccPlanningRoutingPlanV1,
   type CccPlanningTaskPlanV1,
+  type CccPlanningVerifierBundleV1,
 } from "@fusion/core";
 
 export type CccPlanningPromptInputKind = "text" | "list";
@@ -137,6 +138,16 @@ const ROUTING_PLAN_EXAMPLE: CccPlanningRoutingPlanV1 = {
   ],
 };
 
+const VERIFIER_BUNDLE_EXAMPLE: CccPlanningVerifierBundleV1 = {
+  schema: CCC_PLANNING_CONTENT_SCHEMAS.verifierBundle,
+  files: [
+    { path: "Taskfile.yml", mode: "100644", content: "version: '3'\ntasks:\n  verify:usage-line:\n    cmds:\n      - node test/usage-line.test.mjs src/cli.mjs\n" },
+    { path: "test/usage-line.test.mjs", mode: "100644", content: "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { spawnSync } from 'node:child_process';\ntest('[REQ-1] usage line', () => {\n  const result = spawnSync(process.execPath, [process.argv[2]], { encoding: 'utf8' });\n  assert.equal(result.status, 0, '[REQ-1] exits successfully');\n  assert.match(result.stdout, /^Usage: [^\\n]+\\n$/, '[REQ-1] prints one usage line');\n});\n" },
+  ],
+  proofs: [{ id: "usage-line", requirementIds: ["REQ-1"], files: ["Taskfile.yml", "test/usage-line.test.mjs"], taskfileTask: "verify:usage-line" }],
+  controls: [{ id: "wrong-usage", requirementId: "REQ-1", files: [{ path: "src/cli.mjs", content: "console.log('wrong');\n" }] }],
+};
+
 /** Content schema id to the example the prompts embed; the tests run each one through the core validator for that schema. */
 export const CCC_PLANNING_PROMPT_CONTENT_EXAMPLES: Readonly<Record<string, unknown>> = deepFreezeCccPlanningConstant({
   [CCC_PLANNING_CONTENT_SCHEMAS.acceptanceCases]: ACCEPTANCE_CASES_EXAMPLE,
@@ -145,6 +156,7 @@ export const CCC_PLANNING_PROMPT_CONTENT_EXAMPLES: Readonly<Record<string, unkno
   [CCC_PLANNING_CONTENT_SCHEMAS.decisionRecord]: DECISION_RECORD_EXAMPLE,
   [CCC_PLANNING_CONTENT_SCHEMAS.taskPlan]: TASK_PLAN_EXAMPLE,
   [CCC_PLANNING_CONTENT_SCHEMAS.routingPlan]: ROUTING_PLAN_EXAMPLE,
+  [CCC_PLANNING_CONTENT_SCHEMAS.verifierBundle]: VERIFIER_BUNDLE_EXAMPLE,
 });
 
 // ---------------------------------------------------------------- building blocks
@@ -194,10 +206,10 @@ function variant(
   return Object.freeze({ name, inputs: Object.freeze([...inputs]), template: `${parts.join("\n\n")}\n` });
 }
 
-function role(roleId: CccPlanningRoleId, variants: readonly CccPlanningPromptVariantSource[]): CccPlanningRolePromptSource {
+function role(roleId: CccPlanningRoleId, variants: readonly CccPlanningPromptVariantSource[], version = "v1"): CccPlanningRolePromptSource {
   return Object.freeze({
     roleId,
-    promptVersion: `ccc-planning.prompt.${roleId}.v1`,
+    promptVersion: `ccc-planning.prompt.${roleId}.${version}`,
     variants: Object.freeze([...variants]),
   });
 }
@@ -362,12 +374,12 @@ export const CCC_PLANNING_ROLE_PROMPT_SOURCES: readonly CccPlanningRolePromptSou
       [
         "## Your task",
         "1. For each consequential claim in the research evidence, re-read the original: stored citation bytes with `ccc_citation_read` (the same bytes the researcher saw) or the repository file with your read tools. Do not trust the researcher's quote; compare it with the source.",
-        "2. Decide for each claim: supported, contradicted, or not found in the source. Quote the source exactly.",
-        "3. End with the claims you did not check and why.",
+        "2. Return a JSON object with schema ccc-planning.source-verification.v1. Each claims entry has exactly citationId (32 lowercase hex characters), quote (verbatim source bytes), and status (supported, contradicted, or not-found). Check every cited public source; unchecked holds descriptions of any claims you could not check.",
+        "3. Use empty claims and unchecked arrays only when the evidence uses repository files and contains no public citations. Never invent a public citation or quote. Unsupported or unchecked claims block design.",
       ].join("\n"),
-      submit(["source_verification"], [markdownForm("source_verification", "Checked claims (each with its verdict, citation id and exact source quote), Not checked")]),
+      submit(["source_verification"], [`Submit JSON content with this exact shape (replace empty arrays with checked claims and remaining unchecked descriptions):\n${json({ schema: "ccc-planning.source-verification.v1", claims: [], unchecked: [] })}`]),
     ]),
-  ]),
+  ], "v2"),
 
   designer(
     "designer-a",
@@ -441,23 +453,23 @@ export const CCC_PLANNING_ROLE_PROMPT_SOURCES: readonly CccPlanningRolePromptSou
     variant("main", [
       list("requirementMap", `the requirement map, ${ARTIFACT_LINES}`),
       list("taskPlan", `the task plan, ${ARTIFACT_LINES}`),
-      text("writeRoot", "the one directory you may write in"),
       list("objections", "objections on the verifier to answer when you repair it, one per line; the line (none) means a first draft"),
     ], [
-      "You are the verifier author of a CCC-Fusion request-to-code planning run. Before any code exists, you write the independent checks that will decide whether the finished build is correct, and deliberately wrong controls that those checks must reject. You cannot see the build.",
+      "You are the read-only verifier author of a CCC-Fusion request-to-code planning run. Before any code exists, you describe the independent checks that will decide whether the finished build is correct, and deliberately wrong controls that those checks must reject. You cannot see the build.",
       [
         "## Your task",
-        "1. Write only under the directory in the `writeRoot` input. Your shell is sandboxed: it has no network and cannot reach secrets. Do not try to get around that.",
-        "2. For each requirement in the requirement map, write checks that fail when the requirement is not met and pass when it is. Each proof has the id its requirement names in `proofIds`, and a Taskfile target named `verify:<proofId>` that runs exactly that proof. Keep each proof's files and each control's files in separate folders named after the proof id or the control id.",
+        "1. Return every proposed file path and its complete content inside the verifier bundle. You have no shell, edit or write tools. The controller alone materializes the validated bundle in an isolated disposable directory.",
+        "2. For each requirement in the requirement map, write checks that fail when the requirement is not met and pass when it is. Each proof has the id its requirement names in `proofIds`, and a Taskfile target named `verify:<proofId>` that runs exactly that proof. Include Taskfile.yml in files with mode 100644. Each Taskfile target contains exactly one literal node <harness> <candidate...> command, with candidate arguments inside the owning task write roots; never add node flags, shell operators, variables or setup commands. Keep independent checks in test or proof folders; each control replaces actual application paths such as src/cli.mjs, never a control-id folder or verifier file.",
         "3. Import the code under test dynamically inside each test body, never at the top of a file, so a missing implementation fails that one test and never the whole file at load time.",
         "4. Put the requirement id in square brackets, for example [REQ-1], in the failure message of every assertion.",
         "5. Defective controls: for each requirement, write at least one deliberately wrong implementation that your check must reject. Each control must fail with a requirement-tagged assertion. A check that passes a control, or a control that fails without a tag, is refused.",
-        "6. A setup failure (a syntax error, a missing file, zero tests run) is a refusal, not a failing check. Run your own files once to be sure they load.",
-        "7. Do not write or change application code, and do not read anything outside the `writeRoot` directory and the packet inputs.",
-        "8. When the `objections` input lists objections on the verifier, repair it so each is answered, and keep what was not objected to. When you are done, stop; the controller reads the files you wrote.",
+        "6. A setup failure (a syntax error, a missing file, zero tests run) is a refusal, not a failing check. The controller runs the submitted files and returns its observations for independent audit.",
+        "7. Do not write or change application code. Read only the admitted repository snapshot and packet inputs.",
+        "8. When the `objections` input lists objections on the verifier, repair the submitted bundle so each is answered, and keep what was not objected to.",
       ].join("\n"),
+      submit(["verifier_bundle"], [jsonForm("verifier_bundle", CCC_PLANNING_CONTENT_SCHEMAS.verifierBundle)]),
     ]),
-  ]),
+  ], "v2"),
 
   role("verifier-auditor", [
     variant("main", [
