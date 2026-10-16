@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@fusion/engine",
+    "typecheck"
+  ],
+  "result": {
+    "code": 2,
+    "signal": null
+  },
+  "stdout": "\n> @fusion/engine@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine\n> tsc --noEmit\n\nsrc/ccc-planning/stages/verifier.ts(62,34): error TS2345: Argument of type '(confirmed?: boolean | undefined) => void' is not assignable to parameter of type '(value: SupervisedExit) => void | PromiseLike<void>'.\n  Types of parameters 'confirmed' and 'value' are incompatible.\n    Type 'SupervisedExit' is not assignable to type 'boolean | undefined'.\n/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:\n ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @fusion/engine@0.73.0-beta.4 typecheck: `tsc --noEmit`\nExit status 2\n",
+  "stderr": ""
+}

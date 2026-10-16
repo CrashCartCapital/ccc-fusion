@@ -116,7 +116,10 @@ export async function runCccPlanningStageRole(ctx: CccPlanningStageContext, deps
     }
     for (const value of submitted) assertCccPlanningArtifactInputs(value, input.inputs);
     return { submitted, verdict: result.verdict };
-  } finally { try { await session.dispose(); } finally { unregister(); } }
+  } finally {
+    let confirmed = false;
+    try { await session.dispose(); confirmed = true; } finally { unregister(confirmed); }
+  }
 }
 
 /** Verdict-derived objections are controller-owned and durably name the exact reviewed bytes. */

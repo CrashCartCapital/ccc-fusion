@@ -4,6 +4,7 @@ import {
   CCC_PLANNING_IR_STAGES,
   CCC_PLANNING_TERMINAL_STATES,
   CccPlanningRefusal,
+  CccProviderAttemptLimitError,
   cccPlanningTransitionAllowed,
   cccPlanningWorkflowIrHash,
   type CccPlanningIrStageId,
@@ -73,20 +74,28 @@ export class CccPlanningSessionWatchdogError extends Error {
 /** The registry the processor hands each planning run; cancelAll settles every registered handle (D45). */
 export function createCccPlanningDescendantRegistry(): CccPlanningDescendantRegistry {
   const handles = new Map<symbol, Readonly<{ id: string; cancel(reason: Error): Promise<void> }>>();
+  const pending = new Set<Promise<void>>();
+  let closureFailed = false;
   return Object.freeze({
-    register(handle: Readonly<{ id: string; cancel(reason: Error): Promise<void> }>): () => void {
+    register(handle: Readonly<{ id: string; cancel(reason: Error): Promise<void> }>): (confirmed?: boolean) => void {
       const key = Symbol(handle.id);
       handles.set(key, handle);
-      return () => {
-        handles.delete(key);
-      };
+      return (confirmed = true) => { if (!confirmed) closureFailed = true; handles.delete(key); };
     },
-    async cancelAll(reason: Error): Promise<void> {
-      // A handle registered while others are being cancelled is cancelled too; the loop ends only when none is left.
-      while (handles.size > 0) {
+    async cancelAll(reason: Error, options?: Readonly<{ requireConfirmed: boolean }>): Promise<void> {
+      while (handles.size > 0 || pending.size > 0) {
         const batch = [...handles.entries()];
         for (const [key] of batch) handles.delete(key);
-        await Promise.allSettled(batch.map(([, handle]) => Promise.resolve().then(() => handle.cancel(reason))));
+        if (batch.length > 0) {
+          const closing = Promise.allSettled(batch.map(([, handle]) => Promise.resolve().then(() => handle.cancel(reason))))
+            .then((results) => { if (results.some((result) => result.status === "rejected")) closureFailed = true; });
+          pending.add(closing);
+          void closing.finally(() => { pending.delete(closing); });
+        }
+        await Promise.all([...pending]);
+      }
+      if (options?.requireConfirmed && closureFailed) {
+        throw new CccPlanningRefusal("CCC_PLANNING_DESCENDANTS_UNSETTLED", "descendant closure is unconfirmed");
       }
     },
   });
@@ -110,6 +119,14 @@ function isRouteRefusal(error: unknown): boolean {
 
 function refusalCode(error: unknown): string | null {
   return error instanceof CccPlanningRefusal ? error.code : null;
+}
+
+/** Fixed machine facts only; unknown exceptions never leak their message into run audit. */
+function stageFailureCode(error: unknown): string {
+  if (error instanceof CccProviderAttemptLimitError && error.reason === "iteration-cap") return "CCC_PLANNING_ITERATION_CAP";
+  const code = refusalCode(error);
+  return code === "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED" || code === "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID"
+    ? code : CODE_INTERNAL_ERROR;
 }
 
 function readHost(context: unknown): CccPlanningStageHost | null {
@@ -439,7 +456,7 @@ export function createCccPlanningStageHandler(i: Readonly<{ stages: Readonly<Rec
     if (threw || !outcome) {
       return after.unreconciled.length > 0
         ? park(after.state, "unknown_effect", CODE_UNRECONCILED_DISPATCH)
-        : fail(after.state, CODE_INTERNAL_ERROR);
+        : fail(after.state, stageFailureCode(thrown));
     }
     switch (outcome.kind) {
       case "committed":

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@runfusion/fusion",
+    "typecheck"
+  ],
+  "result": {
+    "code": 2,
+    "signal": null
+  },
+  "stdout": "\n> @runfusion/fusion@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli\n> tsc --noEmit\n\nsrc/commands/plan.ts(19,3): error TS2305: Module '\"@fusion/core\"' has no exported member 'inspectCccPlanningControlSettlement'.\nsrc/commands/plan.ts(459,34): error TS2322: Type 'CccPlanningCliLineV1 | undefined' is not assignable to type 'CccPlanningCliLineV1'.\n  Type 'undefined' is not assignable to type 'CccPlanningCliLineV1'.\nsrc/commands/plan.ts(528,33): error TS7006: Parameter 'layer' implicitly has an 'any' type.\nsrc/commands/plan.ts(528,40): error TS7006: Parameter 'input' implicitly has an 'any' type.\nsrc/commands/plan.ts(528,81): error TS2339: Property 'inspectCccPlanningControlSettlement' does not exist on type 'typeof import(\"/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core/dist/index\", { with: { \"resolution-mode\": \"import\" } })'.\n/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli:\n ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @runfusion/fusion@0.73.0-beta.4 typecheck: `tsc --noEmit`\nExit status 2\n",
+  "stderr": ""
+}

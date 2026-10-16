@@ -1,0 +1,72 @@
+[
+  {
+    "at": "2026-10-16T22:35:16.631Z",
+    "command": [
+      "plan",
+      "cancel",
+      "ccc-plan:db49eca5529c5f0f84a95207",
+      "--project",
+      "proj_d3f542438f73482d",
+      "--actor",
+      "ryan-pappal",
+      "--reason",
+      "Duplicate read-only cancel proof",
+      "--json"
+    ],
+    "elapsedMs": 1576,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"control_accepted\",\"runId\":\"ccc-plan:db49eca5529c5f0f84a95207\",\"request\":\"cancel\",\"controlSeq\":3,\"appliedDirectly\":true,\"route\":\"planning\",\"state\":\"cancelled\",\"stateCode\":\"CCC_PLANNING_CANCELLED\",\"revision\":1,\"noop\":true}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 37ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 84ms\n"
+  },
+  {
+    "at": "2026-10-16T22:35:17.513Z",
+    "command": [
+      "plan",
+      "status",
+      "ccc-plan:170db2694fc5d3602585ec4b",
+      "--project",
+      "proj_d3f542438f73482d",
+      "--json"
+    ],
+    "elapsedMs": 880,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"status\",\"status\":{\"schema\":\"ccc-planning.run-status.v1\",\"runId\":\"ccc-plan:170db2694fc5d3602585ec4b\",\"projectId\":\"proj_d3f542438f73482d\",\"planningTaskId\":\"KB-001\",\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"roleProfile\":\"full-v2\",\"state\":\"awaiting_intent\",\"stateCode\":\"CCC_PLANNING_AWAITING_INTENT\",\"revision\":1,\"controlSeq\":0,\"deadlineAt\":\"2026-10-17T09:13:32.896Z\",\"pendingControl\":null,\"lastControl\":null,\"awaitingDecision\":{\"decisionId\":\"ccc-plan-decision-r001-e0b4503d9572a447\",\"questionArtifactKey\":\"cccplan-r001-intent-50e6ccc8ab21fd032437-v01\",\"questionDigest\":\"e0b4503d9572a44768136d6a21880fd7dbcdd4ce2e932d3fec742600e15cc612\"},\"budgets\":{\"planning\":{\"allocation\":1536,\"spent\":18,\"preflightSpent\":9},\"implementation\":{\"allocation\":0,\"transferred\":null,\"spent\":null},\"reviewProof\":{\"allocation\":0,\"spent\":0},\"researchFetches\":{\"allocation\":24,\"spent\":0},\"researchBytes\":{\"allocation\":16777216,\"spent\":0}},\"counters\":{\"repairEpochState\":\"unopened\",\"repairChunksUsed\":0,\"reviewEpochs\":0,\"stagnantEpochs\":0},\"stages\":[{\"stageId\":\"preflight\",\"status\":\"committed\",\"artifactKeys\":[\"cccplan-r001-preflight-criticverdict-v01\",\"cccplan-r001-preflight-fidelity-v01\",\"cccplan-r001-preflight-qualification-v01\"]},{\"stageId\":\"intent\",\"status\":\"committed\",\"artifactKeys\":[\"cccplan-r001-intent-50e6ccc8ab21fd032437-v01\"]},{\"stageId\":\"research\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design-review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"spec\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"plan\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"verifier\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"repair\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"specready\",\"status\":\"pending\",\"artifactKeys\":[]}],\"unreconciled\":[],\"writerAttempts\":[],\"import\":null,\"executionAuthority\":null,\"notRun\":[]},\"state\":\"awaiting_intent\",\"stateCode\":\"CCC_PLANNING_AWAITING_INTENT\",\"nativeStateCode\":\"CCC_PLANNING_AWAITING_INTENT\",\"revision\":1}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 38ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 82ms\n"
+  },
+  {
+    "at": "2026-10-16T22:35:18.440Z",
+    "command": [
+      "plan",
+      "answer",
+      "ccc-plan:170db2694fc5d3602585ec4b",
+      "--question-id",
+      "ccc-plan-decision-r001-e0b4503d9572a447",
+      "--answer",
+      "Use lowercase by default. Setting options.caseSensitive to true preserves the original case; false lowercases.",
+      "--project",
+      "proj_d3f542438f73482d",
+      "--actor",
+      "ryan-pappal",
+      "--json"
+    ],
+    "elapsedMs": 926,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"answer_accepted\",\"runId\":\"ccc-plan:170db2694fc5d3602585ec4b\",\"decisionId\":\"ccc-plan-decision-r001-e0b4503d9572a447\",\"controlSeq\":1,\"answerArtifactKey\":\"cccplan-r002-operator-answer1-v01\",\"revision\":2,\"state\":\"running\",\"stateCode\":null,\"noop\":false}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 37ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 83ms\n"
+  },
+  {
+    "at": "2026-10-16T22:35:19.312Z",
+    "command": [
+      "plan",
+      "status",
+      "ccc-plan:170db2694fc5d3602585ec4b",
+      "--project",
+      "proj_d3f542438f73482d",
+      "--json"
+    ],
+    "elapsedMs": 872,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"status\",\"status\":{\"schema\":\"ccc-planning.run-status.v1\",\"runId\":\"ccc-plan:170db2694fc5d3602585ec4b\",\"projectId\":\"proj_d3f542438f73482d\",\"planningTaskId\":\"KB-001\",\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"roleProfile\":\"full-v2\",\"state\":\"running\",\"stateCode\":null,\"revision\":2,\"controlSeq\":1,\"deadlineAt\":\"2026-10-17T09:13:32.896Z\",\"pendingControl\":null,\"lastControl\":null,\"awaitingDecision\":null,\"budgets\":{\"planning\":{\"allocation\":1536,\"spent\":18,\"preflightSpent\":9},\"implementation\":{\"allocation\":0,\"transferred\":null,\"spent\":null},\"reviewProof\":{\"allocation\":0,\"spent\":0},\"researchFetches\":{\"allocation\":24,\"spent\":0},\"researchBytes\":{\"allocation\":16777216,\"spent\":0}},\"counters\":{\"repairEpochState\":\"unopened\",\"repairChunksUsed\":0,\"reviewEpochs\":0,\"stagnantEpochs\":0},\"stages\":[{\"stageId\":\"preflight\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"intent\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"research\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design-review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"spec\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"plan\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"verifier\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"repair\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"specready\",\"status\":\"pending\",\"artifactKeys\":[]}],\"unreconciled\":[],\"writerAttempts\":[],\"import\":null,\"executionAuthority\":null,\"notRun\":[]},\"state\":\"running\",\"stateCode\":null,\"nativeStateCode\":null,\"revision\":2}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 38ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 12ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 82ms\n"
+  }
+]

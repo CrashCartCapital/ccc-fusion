@@ -1,0 +1,22 @@
+{
+  "command": [
+    "pnpm",
+    "exec",
+    "eslint",
+    "packages/core/src/task-store/ccc-planning-ops.ts",
+    "packages/engine/src/ccc-planning/active-control.ts",
+    "packages/engine/src/ccc-planning/controller.ts",
+    "packages/engine/src/ccc-planning/ports.ts",
+    "packages/engine/src/ccc-planning/session-factory.ts",
+    "packages/engine/src/ccc-planning/stages/shared.ts",
+    "packages/engine/src/ccc-planning/stages/verifier.ts",
+    "packages/engine/src/workflow-work-processor.ts",
+    "packages/cli/src/commands/plan.ts"
+  ],
+  "result": {
+    "code": 0,
+    "signal": null
+  },
+  "stdout": "",
+  "stderr": ""
+}

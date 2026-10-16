@@ -19,6 +19,7 @@ import {
   canonicalCccPrdJson,
   CCC_PLANNING_IR_STAGES,
   CccPlanningRefusal,
+  CccProviderAttemptLimitError,
   cccPlanningTransitionAllowed,
   cccPlanningWorkflowIrHash,
   readCccRunningRuntimeDistManifest,
@@ -30,6 +31,7 @@ import {
   type CccPlanningWorkItemFence,
   type WorkflowIr,
 } from "@fusion/core";
+import { observeCccPlanningActiveControl } from "../ccc-planning/active-control.js";
 import { CccProviderRouteReceiptError } from "../pi.js";
 import { processDueWorkflowWorkItem } from "../workflow-work-processor.js";
 import { CCC_PLANNING_HOLD_CONTEXT_KEY, WorkflowTaskRuntime } from "../workflow-task-runtime.js";
@@ -105,6 +107,7 @@ function createWorld(options: {
     state: options.state ?? "running" as CccPlanningRunState,
     stateCode: null as string | null,
     controlRequest: null as null | "pause" | "cancel",
+    closureUnconfirmed: false,
     unreconciled: [...(options.unreconciled ?? [])] as Unreconciled[],
     committed: new Set<string>(),
     runtimeDigest: options.runtimeDigest ?? RUNTIME_DIGEST,
@@ -161,6 +164,9 @@ function createWorld(options: {
     inspectCccPlanningRun: vi.fn(async (runId: string) => {
       if (runId !== RUN_ID) throw new CccPlanningRefusal("CCC_PLANNING_RUN_NOT_FOUND", runId, "runId");
       return status();
+    }),
+    assertCccPlanningDescendantsSettled: vi.fn(async () => {
+      if (run.closureUnconfirmed || run.unreconciled.length > 0) throw new CccPlanningRefusal("CCC_PLANNING_DESCENDANTS_UNSETTLED", "unconfirmed fixture closure");
     }),
     transitionCccPlanningRunState: vi.fn(async (i: { runId: string; from: CccPlanningRunState; to: CccPlanningRunState;
       stateCode: string | null; fence: CccPlanningWorkItemFence | null }) => {
@@ -228,6 +234,7 @@ function createWorld(options: {
     inspectCccPlanningRun: (runId: string) => ledger.inspectCccPlanningRun(runId),
     transitionCccPlanningRunState: (i: Parameters<typeof ledger.transitionCccPlanningRunState>[0]) =>
       ledger.transitionCccPlanningRunState(i),
+    assertCccPlanningDescendantsSettled: (runId: string) => ledger.assertCccPlanningDescendantsSettled(),
     completeCccPlanningCancellation: async (runId: string) => {
       order.push("completeCancellation");
       return ledger.completeCccPlanningCancellation({ runId });
@@ -447,6 +454,100 @@ describe("ccc planning host with a registered runtime", () => {
     expect(world.workItem).toMatchObject({ state: "runnable", leaseOwner: null });
     expect(result.runtime?.disposition).not.toBe("completed");
   });
+
+  it.each(["pause", "cancel"] as const)("H1 live J03: active %s aborts the owning stage before it returns", async (request) => {
+    vi.useFakeTimers();
+    const world = createWorld({ state: "running" });
+    let entered!: () => void;
+    const ready = new Promise<void>((resolve) => { entered = resolve; });
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => { finish = resolve; });
+    let stageSignal: AbortSignal | undefined;
+    const { stages, calls } = recordingStages(world, { preflight: async (ctx) => {
+      stageSignal = ctx.signal;
+      ctx.descendants.register({ id: "active-session", cancel: async () => { world.order.push("cancelAll"); finish(); } });
+      entered();
+      await pending;
+      world.order.push("flush");
+      return { kind: "committed", artifactKeys: [] };
+    } });
+    const processing = processPlanning(world, planningRuntime(world, stages));
+    await ready;
+    world.run.controlRequest = request;
+    try {
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(stageSignal?.aborted).toBe(true);
+      await processing;
+      expect(world.run.state).toBe(request === "pause" ? "paused" : "cancelled");
+      expect(world.workItem.state).toBe(request === "pause" ? "held" : "cancelled");
+      expect(calls.map((call) => call.stageId)).toEqual(["preflight"]);
+      expect(world.order.indexOf("cancelAll")).toBeLessThan(world.order.indexOf("flush"));
+      expect(world.order).not.toContain("release");
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { finish(); await processing; }
+  });
+
+  it("H1 live J03: active control reads never overlap and stop drains without a late abort", async () => {
+    vi.useFakeTimers();
+    const owner = new AbortController();
+    let release!: (value: unknown) => void;
+    const inspect = vi.fn(() => new Promise((resolve) => { release = resolve; }));
+    const observer = observeCccPlanningActiveControl({ ledger: { inspectCccPlanningRun: inspect } as never, runId: RUN_ID, owner });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(inspect).toHaveBeenCalledTimes(1);
+    let stopped = false;
+    const stopping = observer.stop().then(() => { stopped = true; });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(stopped).toBe(false); expect(inspect).toHaveBeenCalledTimes(1);
+    release({ state: "running", pendingControl: { request: "pause" } }); await stopping;
+    expect(owner.signal.aborted).toBe(false); expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(["cancel-wins", "resume-clears", "dispose-fails", "unregistered-negative", "park-takeover"] as const)(
+    "H1 live J03: active pause settlement handles %s", async (scenario) => {
+      vi.useFakeTimers();
+      const world = createWorld({ state: "running" });
+      let entered!: () => void;
+      const ready = new Promise<void>((resolve) => { entered = resolve; });
+      let finish!: () => void;
+      const pending = new Promise<void>((resolve) => { finish = resolve; });
+      const { stages, calls } = recordingStages(world, { preflight: async (ctx) => {
+        if (scenario !== "unregistered-negative") ctx.descendants.register({ id: "owned", cancel: async () => {
+          if (scenario === "cancel-wins") world.run.controlRequest = "cancel";
+          if (scenario === "resume-clears") world.run.controlRequest = null;
+          if (scenario === "park-takeover") { world.run.closureUnconfirmed = true; world.workItem.leaseOwner = "new-owner"; }
+          finish();
+          if (scenario === "dispose-fails") throw new Error("fixture closure failure");
+        } });
+        else ctx.signal.addEventListener("abort", () => { world.run.closureUnconfirmed = true; finish(); }, { once: true });
+        entered(); await pending;
+        return { kind: "committed", artifactKeys: [] };
+      } });
+      const processing = processPlanning(world, planningRuntime(world, stages));
+      await ready; world.run.controlRequest = "pause";
+      try {
+        await vi.advanceTimersByTimeAsync(1000);
+        const result = await processing;
+        expect(calls.map((call) => call.stageId)).toEqual(["preflight"]);
+        expect(vi.getTimerCount()).toBe(0);
+        if (scenario === "cancel-wins") expect(world.run.state).toBe("cancelled");
+        else if (scenario === "resume-clears") {
+          expect(world.run.state).toBe("running"); expect(world.workItem.state).toBe("runnable");
+          expect(world.stateEvents).toEqual([]);
+        } else {
+          expect(world.run).toMatchObject({ state: "running", controlRequest: "pause" });
+          expect(world.order).not.toContain("release"); expect(world.order).not.toContain("completeCancellation");
+          if (scenario === "park-takeover") {
+            expect(world.workItem).toMatchObject({ state: "running", leaseOwner: "new-owner" });
+            expect(result.runtime?.disposition).toBe("failed");
+            expect(result.runtime?.reason).toBe("ccc-planning-closure-park-unconfirmed");
+          } else {
+            expect(world.workItem).toMatchObject({ state: "manual-required", blockedReason: "ccc-permanent:CCC_PLANNING_DESCENDANTS_UNSETTLED" });
+            expect(result.runtime?.disposition).toBe("manual-required");
+          }
+        }
+      } finally { finish(); await processing; }
+    });
 
   /*
   FNXC:CccPlanningHost 2026-10-15-00:04 (W3 repair 2, E14 item 6):
@@ -785,6 +886,18 @@ describe("ccc planning host with a registered runtime", () => {
     expect(world.workItem).toMatchObject({ state: "failed", leaseOwner: null });
     expect(result.runtime?.disposition).toBe("failed");
   });
+
+  it.each(["CCC_PLANNING_ITERATION_CAP", "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED", "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID"] as const)(
+    "H1 live diagnostics: preserves fixed stage refusal %s", async (code) => {
+      const world = createWorld({ state: "running" });
+      const { stages } = recordingStages(world, { preflight: async () => {
+        if (code === "CCC_PLANNING_ITERATION_CAP") throw new CccProviderAttemptLimitError("iteration-cap", "private error prose");
+        throw new CccPlanningRefusal(code, "private error prose");
+      } });
+      await processPlanning(world, planningRuntime(world, stages));
+      expect(world.run).toMatchObject({ state: "failed", stateCode: code });
+      expect(JSON.stringify(world.stateEvents)).not.toContain("private error prose");
+    });
 
   it("H1 RED 24b: a rejection with an invalid code fails the run with CCC_PLANNING_INTERNAL_ERROR", async () => {
     const world = createWorld({ state: "running" });

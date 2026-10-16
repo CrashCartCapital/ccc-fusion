@@ -2,7 +2,7 @@
 FNXC:CccPlanningCli 2026-10-14-22:41:
 Card CL1 (CONTRACT-v3.5 section 2.19, D35, D49, errata E2-4/E4-6): the `fn plan` grammar, the 0/1/2 exit codes, the one-JSON-line output, project resolution from the run row, control routing and the actor rule. Every refusal below has a positive control (the twin on the same fixture that must succeed), and every check that says "deps are never called" counts calls on every injected spy, so a command that read or wrote before it validated fails.
 */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CccPlanningRefusal,
   FUSION_NON_RETRYABLE_EXIT_CODE,
@@ -15,6 +15,8 @@ import {
   runPlanCommand,
   type PlanCommandDeps,
 } from "../plan.js";
+
+afterEach(() => vi.useRealTimers());
 
 const RUN = "ccc-plan:0123456789abcdef01234567";
 const OTHER_RUN = "ccc-plan:fedcba9876543210fedcba98";
@@ -85,6 +87,8 @@ function harness(options: HarnessOptions = {}) {
     events.push(`request:${input.request}`);
     return { controlSeq: 7, appliedDirectly: input.request !== "pause" };
   });
+  const controlSettlement = vi.fn(async () => ({ kind: "settled", state: (options.status ?? statusFixture()).state,
+    stateCode: (options.status ?? statusFixture()).stateCode, revision: (options.status ?? statusFixture()).revision }));
   const answerDecision = vi.fn(async (_layer: AsyncDataLayer, _input: Readonly<{ runId: string; decisionId: string; answer: string; actor: string }>) => ({ controlSeq: 4, answerArtifactKey: "cccplan-r001-operator-answer4-v001" }));
   const applyBuildControl = vi.fn<PlanCommandDeps["applyBuildControl"]>(options.applyBuildControl ?? (async () => {
     events.push("apply");
@@ -98,7 +102,7 @@ function harness(options: HarnessOptions = {}) {
   });
   const startRun = vi.fn(async () => { throw new CccPlanningRefusal("CCC_PLANNING_COMMAND_NOT_SUPPORTED", "test has no start fixture"); });
   const deps: PlanCommandDeps = {
-    ledger: { resolveRunProject, inspectRun, requestControl, answerDecision } as unknown as PlanCommandDeps["ledger"],
+    ledger: { resolveRunProject, inspectRun, requestControl, controlSettlement, answerDecision } as unknown as PlanCommandDeps["ledger"],
     openLayer,
     startRun,
     applyBuildControl,
@@ -107,7 +111,7 @@ function harness(options: HarnessOptions = {}) {
     stdout: (line) => { stdout.push(line); },
     stderr: (line) => { stderr.push(line); },
   };
-  const spies = { openLayer, resolveRunProject, inspectRun, requestControl, answerDecision, applyBuildControl, osUserName, readTextFile, startRun };
+  const spies = { openLayer, resolveRunProject, inspectRun, requestControl, controlSettlement, answerDecision, applyBuildControl, osUserName, readTextFile, startRun };
   return { deps, stdout, stderr, closed, events, spies };
 }
 
@@ -389,6 +393,32 @@ describe("fn plan CLI (card CL1)", () => {
     }
   });
 
+  it.each(["pending", "superseded", "delayed", "late"] as const)("J03 waits for released control custody: %s", async (scenario) => {
+    vi.useFakeTimers();
+    const h = harness();
+    let ready = false;
+    const controlSettlement = vi.fn(async () => {
+      if (scenario === "late") { await new Promise((resolve) => setTimeout(resolve, 1000)); return { kind: "settled", state: "paused", stateCode: null, revision: 1 }; }
+      return scenario === "superseded" ? { kind: "superseded" } : !ready ? { kind: "pending" } : { kind: "settled", state: "paused", stateCode: null, revision: 1 };
+    });
+    const deps = { ...h.deps, ledger: { ...h.deps.ledger, controlSettlement } } as unknown as PlanCommandDeps;
+    let done = false;
+    const running = runPlanCommand(["pause", RUN, "--json"], deps).then((exit) => { done = true; return exit; });
+    await vi.advanceTimersByTimeAsync(0);
+    if (scenario === "delayed") {
+      expect(done).toBe(false); expect(h.stdout).toEqual([]);
+      ready = true; await vi.advanceTimersByTimeAsync(25);
+      expect(await running).toBe(0); expect(only(h)).toMatchObject({ kind: "control_accepted", state: "paused" });
+    } else {
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(await running).toBe(1);
+      expect(only(h)).toMatchObject({ kind: "refusal", code: "CCC_PLANNING_CONTROL_PENDING" });
+    }
+    expect(h.spies.requestControl).toHaveBeenCalledTimes(1);
+    expect(h.closed).toEqual(["ambient"]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("a run whose import intent is recorded but not linked yet still goes to L1", async () => {
     const intentOnly = statusFixture(null);
     const status = { ...intentOnly, import: { idempotencyKey: "idem-1", intentDigest: DIGEST, importId: null, importState: null } } as CccPlanningRunStatusV1;
@@ -420,7 +450,7 @@ describe("fn plan CLI (card CL1)", () => {
     expect(totalDepCalls(over, [])).toBe(0);
   });
 
-  it("a bridge result is printed as control_accepted on the campaign-bridge route: applied is direct, pending-in-lease is not", async () => {
+  it("a bridge result reports confirmed controls and refuses pending-in-lease", async () => {
     const applied = harness({ status: statusFixture("imp-1"), applyBuildControl: async () => ({ kind: "applied", controlSeq: 9 }) });
     expect(await run(applied, ["cancel", RUN, "--actor", "alice", "--json"])).toBe(0);
     expect(only(applied)).toEqual({
@@ -428,10 +458,8 @@ describe("fn plan CLI (card CL1)", () => {
     });
 
     const pending = harness({ status: statusFixture("imp-1"), applyBuildControl: async () => ({ kind: "pending-in-lease", controlSeq: 10 }) });
-    expect(await run(pending, ["cancel", RUN, "--actor", "alice", "--json"])).toBe(0);
-    expect(only(pending)).toEqual({
-      schema: CCC_PLANNING_CLI_SCHEMA, kind: "control_accepted", runId: RUN, request: "cancel", controlSeq: 10, appliedDirectly: false, route: "campaign-bridge", state: "running", stateCode: null, revision: 1, noop: false,
-    });
+    expect(await run(pending, ["cancel", RUN, "--actor", "alice", "--json"])).toBe(1);
+    expect(only(pending)).toMatchObject({ kind: "refusal", code: "CCC_PLANNING_CONTROL_PENDING", runId: RUN });
 
     const refused = harness({ status: statusFixture("imp-1"),
       applyBuildControl: async () => ({ kind: "refused", code: "CCC_PLANNING_STATE_TRANSITION_REFUSED", detail: "cancel in delivering has no ->cancelling transition" }) });

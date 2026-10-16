@@ -59,7 +59,7 @@ export function createCccPlanningVerifierStage(deps: CccPlanningBackStageDeps, r
     const onSpawn: NonNullable<Parameters<typeof runCccPlanningOracleGate>[0]["onSpawn"]> = (child) => {
       const unregister = ctx.descendants.register({ id: `${ctx.run.runId}:verifier:${child.pid ?? "spawn"}`,
         cancel: async () => { child.kill("SIGTERM"); await child.waitExit(); } });
-      void child.waitExit().then(unregister, unregister);
+      void child.waitExit().then(() => unregister(), () => unregister(false));
     };
     for (let iteration = 0; iteration <= 4; iteration++) {
       ctx.signal.throwIfAborted();

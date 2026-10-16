@@ -9,6 +9,7 @@ export const OFFLINE = Object.freeze([Object.freeze({ id: "sf-engine-session-fac
   "sealed planning sessions (card SF) > refuses artifact digest or run drift before exposing any packet",
   "native bound session composition (card SF) > refuses an absent CCC profile before resolving or writing a target",
   "native bound session composition (card SF) > offers exactly the issued critic tools over the sealed snapshot and binds the provider, receipt adapter and schema digest",
+  "native bound session composition (card SF) > preserves an iteration-cap refusal even when Pi swallows the typed dispatch error",
   "native bound session composition (card SF) > refuses publication before an acknowledged terminal receipt, then records its actual producer after reconciliation",
   "native bound session composition (card SF) > candidate reviewers read writer-only bytes through confined tools while planning sessions see only the admitted base",
   "native bound session composition (card SF) > uses stable repository and packet prefixes without exposing their parent as a read root",

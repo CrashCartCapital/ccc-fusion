@@ -88,9 +88,9 @@ export interface CccPlanningSession {
 }
 
 export interface CccPlanningDescendantRegistry {
-  register(handle: Readonly<{ id: string; cancel(reason: Error): Promise<void> }>): () => void;
+  register(handle: Readonly<{ id: string; cancel(reason: Error): Promise<void> }>): (confirmed?: boolean) => void;
   /** Resolves only after every registered handle has settled. */
-  cancelAll(reason: Error): Promise<void>;
+  cancelAll(reason: Error, options?: Readonly<{ requireConfirmed: boolean }>): Promise<void>;
 }
 
 export interface CccPlanningStageContext {
@@ -238,4 +238,15 @@ export function cccPlanningCancellationCompleter(store: unknown):
     if (layer) return (runId) => completeCccPlanningCancellation(layer, { runId });
   }
   return null;
+}
+
+/** FNXC:CccPlanningControl 2026-10-16-15:58: The serving store's durable closure guard includes unregistered preflight sessions. Missing wiring fails closed. */
+export function cccPlanningDescendantGuard(store: unknown): ((runId: string) => Promise<void>) | null {
+  if (!store || typeof store !== "object") return null;
+  const candidate = store as Partial<Pick<CccPlanningLedgerPort, "assertCccPlanningDescendantsSettled">>
+    & { getAsyncLayer?: () => AsyncDataLayer | null | undefined };
+  const assert = candidate.assertCccPlanningDescendantsSettled;
+  if (typeof assert === "function") return (runId) => assert.call(store, runId);
+  const layer = candidate.getAsyncLayer?.call(store);
+  return layer ? (runId) => assertCccPlanningDescendantsSettled(layer, runId) : null;
 }

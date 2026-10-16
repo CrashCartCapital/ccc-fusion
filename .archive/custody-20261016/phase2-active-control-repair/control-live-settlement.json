@@ -1,0 +1,70 @@
+[
+  {
+    "at": "2026-10-16T22:33:54.374Z",
+    "command": [
+      "plan",
+      "status",
+      "ccc-plan:db49eca5529c5f0f84a95207",
+      "--project",
+      "proj_d3f542438f73482d",
+      "--json"
+    ],
+    "elapsedMs": 1491,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"status\",\"status\":{\"schema\":\"ccc-planning.run-status.v1\",\"runId\":\"ccc-plan:db49eca5529c5f0f84a95207\",\"projectId\":\"proj_d3f542438f73482d\",\"planningTaskId\":\"KB-002\",\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"roleProfile\":\"full-v2\",\"state\":\"paused\",\"stateCode\":null,\"revision\":1,\"controlSeq\":1,\"deadlineAt\":\"2026-10-17T09:13:32.896Z\",\"pendingControl\":null,\"lastControl\":{\"request\":\"pause\",\"controlSeq\":1,\"actor\":\"ryan-pappal\",\"at\":\"2026-10-16T22:31:58.178Z\",\"route\":\"planning\",\"outcome\":\"pending\"},\"awaitingDecision\":null,\"budgets\":{\"planning\":{\"allocation\":1536,\"spent\":10,\"preflightSpent\":9},\"implementation\":{\"allocation\":0,\"transferred\":null,\"spent\":null},\"reviewProof\":{\"allocation\":0,\"spent\":0},\"researchFetches\":{\"allocation\":24,\"spent\":0},\"researchBytes\":{\"allocation\":16777216,\"spent\":0}},\"counters\":{\"repairEpochState\":\"unopened\",\"repairChunksUsed\":0,\"reviewEpochs\":0,\"stagnantEpochs\":0},\"stages\":[{\"stageId\":\"preflight\",\"status\":\"committed\",\"artifactKeys\":[\"cccplan-r001-preflight-criticverdict-v01\",\"cccplan-r001-preflight-fidelity-v01\",\"cccplan-r001-preflight-qualification-v01\"]},{\"stageId\":\"intent\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"research\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design-review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"spec\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"plan\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"verifier\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"repair\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"specready\",\"status\":\"pending\",\"artifactKeys\":[]}],\"unreconciled\":[],\"writerAttempts\":[],\"import\":null,\"executionAuthority\":null,\"notRun\":[]},\"state\":\"paused\",\"stateCode\":\"CCC_PLANNING_STATE_PAUSED\",\"nativeStateCode\":null,\"revision\":1}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 40ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 12ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 96ms\n"
+  },
+  {
+    "at": "2026-10-16T22:33:55.306Z",
+    "command": [
+      "plan",
+      "resume",
+      "ccc-plan:db49eca5529c5f0f84a95207",
+      "--project",
+      "proj_d3f542438f73482d",
+      "--actor",
+      "ryan-pappal",
+      "--reason",
+      "Settle live read-only control proof",
+      "--json"
+    ],
+    "elapsedMs": 930,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"control_accepted\",\"runId\":\"ccc-plan:db49eca5529c5f0f84a95207\",\"request\":\"resume\",\"controlSeq\":2,\"appliedDirectly\":true,\"route\":\"planning\",\"state\":\"running\",\"stateCode\":null,\"revision\":1,\"noop\":false}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 39ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 13ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 83ms\n"
+  },
+  {
+    "at": "2026-10-16T22:33:56.232Z",
+    "command": [
+      "plan",
+      "cancel",
+      "ccc-plan:db49eca5529c5f0f84a95207",
+      "--project",
+      "proj_d3f542438f73482d",
+      "--actor",
+      "ryan-pappal",
+      "--reason",
+      "Settle live read-only control proof",
+      "--json"
+    ],
+    "elapsedMs": 926,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"control_accepted\",\"runId\":\"ccc-plan:db49eca5529c5f0f84a95207\",\"request\":\"cancel\",\"controlSeq\":3,\"appliedDirectly\":false,\"route\":\"planning\",\"state\":\"running\",\"stateCode\":null,\"revision\":1,\"noop\":false}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 40ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 12ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 88ms\n"
+  },
+  {
+    "at": "2026-10-16T22:33:57.113Z",
+    "command": [
+      "plan",
+      "status",
+      "ccc-plan:db49eca5529c5f0f84a95207",
+      "--project",
+      "proj_d3f542438f73482d",
+      "--json"
+    ],
+    "elapsedMs": 881,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"status\",\"status\":{\"schema\":\"ccc-planning.run-status.v1\",\"runId\":\"ccc-plan:db49eca5529c5f0f84a95207\",\"projectId\":\"proj_d3f542438f73482d\",\"planningTaskId\":\"KB-002\",\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"roleProfile\":\"full-v2\",\"state\":\"cancelled\",\"stateCode\":\"CCC_PLANNING_CANCELLED\",\"revision\":1,\"controlSeq\":3,\"deadlineAt\":\"2026-10-17T09:13:32.896Z\",\"pendingControl\":null,\"lastControl\":{\"request\":\"cancel\",\"controlSeq\":3,\"actor\":\"ryan-pappal\",\"at\":\"2026-10-16T22:33:56.208Z\",\"route\":\"planning\",\"outcome\":\"pending\"},\"awaitingDecision\":null,\"budgets\":{\"planning\":{\"allocation\":1536,\"spent\":10,\"preflightSpent\":9},\"implementation\":{\"allocation\":0,\"transferred\":null,\"spent\":null},\"reviewProof\":{\"allocation\":0,\"spent\":0},\"researchFetches\":{\"allocation\":24,\"spent\":0},\"researchBytes\":{\"allocation\":16777216,\"spent\":0}},\"counters\":{\"repairEpochState\":\"unopened\",\"repairChunksUsed\":0,\"reviewEpochs\":0,\"stagnantEpochs\":0},\"stages\":[{\"stageId\":\"preflight\",\"status\":\"committed\",\"artifactKeys\":[\"cccplan-r001-preflight-criticverdict-v01\",\"cccplan-r001-preflight-fidelity-v01\",\"cccplan-r001-preflight-qualification-v01\"]},{\"stageId\":\"intent\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"research\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design-review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"spec\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"plan\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"verifier\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"repair\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"specready\",\"status\":\"pending\",\"artifactKeys\":[]}],\"unreconciled\":[],\"writerAttempts\":[],\"import\":null,\"executionAuthority\":null,\"notRun\":[]},\"state\":\"cancelled\",\"stateCode\":\"CCC_PLANNING_CANCELLED\",\"nativeStateCode\":\"CCC_PLANNING_CANCELLED\",\"revision\":1}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 39ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 12ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 83ms\n"
+  }
+]

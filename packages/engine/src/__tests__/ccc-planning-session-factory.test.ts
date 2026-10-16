@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { canonicalCccPrdJson, cccPlanningRole, decodeCccPlanningArtifactKey, type CccPlanningRunCustody } from "@fusion/core";
+import { CccProviderAttemptLimitError, canonicalCccPrdJson, cccPlanningRole, decodeCccPlanningArtifactKey, type CccPlanningRunCustody } from "@fusion/core";
 import { createCccPlanningRepositorySnapshot } from "../ccc-planning/repository-snapshot.js";
 import { createCccPlanningPacketDirectory } from "../ccc-planning/packet-dir.js";
 import { cccPlanningSessionPromptDigest, createCccPlanningSessionFactory, type CccPlanningSessionFactoryOptions, type CccPlanningRolePublication, type CccPlanningSessionOpen } from "../ccc-planning/session-factory.js";
@@ -111,6 +111,7 @@ async function factoryFixture(roleId: CccPlanningSessionOpen["roleId"] = "accept
   const role = cccPlanningRole(roleId);
   let agentOptions: AgentOptions | undefined;
   const facts = vi.fn(async () => undefined);
+  const prompt = vi.fn(async () => undefined);
   const dispose = vi.fn(async () => undefined);
   const abort = vi.fn(async () => undefined);
   const publication: CccPlanningRolePublication = { systemPrompt: "sealed test role", promptDigest: hash(canonicalCccPrdJson({ systemPrompt: "sealed test role", prompt: "inspect" })), promptVersion: "test.v1",
@@ -123,11 +124,11 @@ async function factoryFixture(roleId: CccPlanningSessionOpen["roleId"] = "accept
     artifacts: { readCccPlanningArtifact: vi.fn() }, resolveTarget: async () => ({ ...f, policyDigest: hash("policy") }),
     resolveProvider: async () => "omniroute-pinned", resolveRole: async () => publication,
     createStreamGuard: vi.fn(() => ({ observeDelta: () => ({ degenerate: false }), observeMessage: () => ({ degenerate: false }) })), providerPinCheck: vi.fn(), recordAttemptFact: facts,
-    createAgent: vi.fn(async (o) => { agentOptions = o; return { session: { prompt: vi.fn(), dispose, abort, model: { provider: o.defaultProvider, id: o.defaultModelId } } } as never; }),
+    createAgent: vi.fn(async (o) => { agentOptions = o; return { session: { prompt, dispose, abort, model: { provider: o.defaultProvider, id: o.defaultModelId } } } as never; }),
   };
   const open: CccPlanningSessionOpen = { run, stageId: role.stageId as CccPlanningSessionOpen["stageId"], roleId, lineageId: "lineage", nodeAttemptOrdinal: 1,
     phase: role.phase as "planning", fence: { kind: "planning", workItemId: "w", runId: run.runId, attempt: 1, leaseOwner: "owner", originTaskId: run.planningTaskId }, inputs: [], readSnapshot: { kind: "admitted-base" }, signal };
-  return { ...f, options, open, publication, facts, dispose, abort, getAgentOptions: () => agentOptions! };
+  return { ...f, options, open, publication, facts, prompt, dispose, abort, getAgentOptions: () => agentOptions! };
 }
 describe("native bound session composition (card SF)", () => {
   it("refuses an absent CCC profile before resolving or writing a target", async () => {
@@ -158,6 +159,21 @@ describe("native bound session composition (card SF)", () => {
     await session.run("inspect");
     expect(f.dispose).toHaveBeenCalledTimes(1);
     await session.dispose();
+    expect(f.dispose).toHaveBeenCalledTimes(1);
+  });
+  it("preserves an iteration-cap refusal even when Pi swallows the typed dispatch error", async () => {
+    const f = await factoryFixture();
+    const limit = new CccProviderAttemptLimitError("iteration-cap", "fixed fixture limit");
+    vi.mocked(f.options.ledger.createCccPlanningAttemptController).mockImplementation(() => ({
+      preDispatch: async () => { throw limit; }, reconcile: vi.fn(),
+    }) as never);
+    const session = await createCccPlanningSessionFactory(f.options).open(f.open);
+    f.prompt.mockImplementationOnce(async () => {
+      const binding = f.getAgentOptions().cccProviderAttemptBinding!;
+      try { await binding.controller.preDispatch({ providerId: session.binding.providerId, modelId: session.binding.modelId,
+        transport: "pi", turnKey: binding.turnKey, dispatchKey: "pi-stream:12" }); } catch { /* Pi converts this to session state. */ }
+    });
+    await expect(session.run("inspect")).rejects.toBe(limit);
     expect(f.dispose).toHaveBeenCalledTimes(1);
   });
   it("refuses publication before an acknowledged terminal receipt, then records its actual producer after reconciliation", async () => {
@@ -207,6 +223,8 @@ describe("native bound session composition (card SF)", () => {
     const session = await createCccPlanningSessionFactory(f.options).open(f.open);
     await expect(session.dispose()).rejects.toThrow("session closure unconfirmed");
     expect(f.dispose).toHaveBeenCalledTimes(1);
+    expect(f.facts).toHaveBeenCalledWith({ kind: "confinement-closure-unconfirmed", runId: run.runId, turnKey: expect.any(String) });
+    expect((await readdir(f.options.scratchRoot)).length).toBeGreaterThan(0);
   });
   it("refuses changed prompts and refuses candidate access for ordinary planning roles", async () => {
     const f = await factoryFixture();

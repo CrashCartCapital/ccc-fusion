@@ -1,0 +1,68 @@
+{
+  "at": "2026-10-16T23:04:10.744Z",
+  "hashes": {
+    "packages/engine/src/ccc-planning/active-control.ts": "381033ea9f796eda27e4fa6c31db5365939c8fa10fe8e92e8493f221ccae8976",
+    "packages/engine/src/workflow-work-processor.ts": "92878544bde582cdb114528c744441977d6e86d6efdb11b4f6e33ae6184461d1",
+    "packages/engine/src/ccc-planning/controller.ts": "792d6d2bf11c6f74e296a4a9cc379bb59bf63c1c9e378a7ed3a18224260c5150",
+    "packages/engine/src/ccc-planning/ports.ts": "eb14754f70fa1c2686960120aa370819702e4fca4ec13e55b7e3bbc0749201c1",
+    "packages/engine/src/ccc-planning/session-factory.ts": "f6137591ebd3fd23133afcb6d90c073253b6ffc3421989e82182bf41c06e7d85",
+    "packages/engine/src/ccc-planning/stages/shared.ts": "a13a43b3cb85900db0de37131f097ed5847dd2d003b614b3619de3843175ac30",
+    "packages/engine/src/ccc-planning/stages/verifier.ts": "53a9a4237a1640a39b010e128337ed8e71adbed0390f6faf8d2f6490fc654991",
+    "packages/core/src/task-store/ccc-planning-ops.ts": "ab90d1d13a528651277a78983d84091f99617c4a0555b95b2ed9f66b3fb445f4",
+    "packages/cli/src/commands/plan.ts": "2b27c4a45e08d624ac9c7483bf176b064b8a70cf704dcf6097a34cc05e86bb63",
+    "scripts/lib/ccc-planning-proof-inventory/cards/h1.mjs": "44b6064a6fae9afe82fb9d3658504c00b9bce81826c6b18ff4d49b43b7ecc756",
+    "scripts/lib/ccc-planning-proof-inventory/cards/l1.mjs": "deb624b8bf15ff11c90163322fc894dc714ac20a88ce268400f203203924e9ec",
+    "scripts/lib/ccc-planning-proof-inventory/cards/sf.mjs": "eb0c510cc1f581e47b36936f6db387f9df91c41684351d2329907e5ff061a487",
+    "scripts/lib/ccc-planning-proof-inventory/cards/cl1.mjs": "7447eda91787d1a36bb84029ee88c2aa180925e7df462c5b94d313f4313da307"
+  },
+  "inventory": {
+    "sha256": "00c7d789c5f8e14649033e9f7a85f769c0fa8d0898e690a019f0da7d59b3d595",
+    "commands": 51,
+    "counts": [
+      {
+        "id": "cl1-cli-plan-names",
+        "names": 39,
+        "timeoutMs": 120000,
+        "files": [
+          "src/commands/__tests__/plan.test.ts",
+          "src/__tests__/bin-plan-routing.test.ts"
+        ]
+      },
+      {
+        "id": "h1-engine-host-names",
+        "names": 46,
+        "timeoutMs": 180000,
+        "files": [
+          "src/__tests__/ccc-planning-host.test.ts"
+        ]
+      },
+      {
+        "id": "h1-engine-host-pg-names",
+        "names": 23,
+        "timeoutMs": 180000,
+        "files": [
+          "src/__tests__/ccc-planning-host.real-pg.test.ts"
+        ]
+      },
+      {
+        "id": "l1-planning-ledger-control-names",
+        "names": 85,
+        "timeoutMs": 180000,
+        "files": [
+          "src/__tests__/postgres/ccc-planning-ledger.pg.test.ts",
+          "src/__tests__/postgres/ccc-planning-control.pg.test.ts",
+          "src/__tests__/postgres/ccc-planning-retention.pg.test.ts",
+          "src/__tests__/postgres/ccc-planning-transition-parity.pg.test.ts"
+        ]
+      },
+      {
+        "id": "sf-engine-session-factory-names",
+        "names": 19,
+        "timeoutMs": 120000,
+        "files": [
+          "src/__tests__/ccc-planning-session-factory.test.ts"
+        ]
+      }
+    ]
+  }
+}

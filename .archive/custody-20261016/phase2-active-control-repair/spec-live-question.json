@@ -1,0 +1,65 @@
+{
+  "at": "2026-10-16T22:30:07.038377+00:00",
+  "queryCommand": [
+    "/opt/homebrew/opt/postgresql@16/bin/psql",
+    "-X",
+    "-h",
+    "127.0.0.1",
+    "-p",
+    "57554",
+    "-U",
+    "postgres",
+    "-d",
+    "fusion",
+    "-Atc",
+    "select json_agg(json_build_object('key',key,'content',content,'metadata',metadata)) from project.task_documents where project_id='proj_d3f542438f73482d' and task_id='KB-001' and key in ('cccplan-r001-preflight-fidelity-v01','cccplan-r001-preflight-criticverdict-v01','cccplan-r001-intent-50e6ccc8ab21fd032437-v01')"
+  ],
+  "artifact": {
+    "key": "cccplan-r001-intent-50e6ccc8ab21fd032437-v01",
+    "content": "{\"context\":[],\"options\":[\"Lowercase every word by default (so \\\"Hello\\\" and \\\"hello\\\" count as the same word; `options.caseSensitive` overrides this to preserve original case)\",\"Preserve each word's original case by default (so \\\"Hello\\\" and \\\"hello\\\" are different words; `options.caseSensitive` overrides this to lowercase)\"],\"question\":\"What should the tokenizer's default case behavior be when `options.caseSensitive` is not set: lowercase every word, or preserve each word's original case? The request defers this explicitly: \\\"The default case behavior is undecided: ask me whether to lowercase words or preserve case before continuing.\\\" The answer changes what `tokenize(text)` returns for mixed-case text, the keys and counts of `wordFrequency`, the CLI's `top` entries, and what \\\"ties broken alphabetically\\\" compares.\",\"schema\":\"ccc-planning.decision-request.v1\"}",
+    "metadata": {
+      "kind": "decision_request",
+      "slot": "50e6ccc8ab21fd032437",
+      "fence": {
+        "kind": "work_item_lease",
+        "runId": "ccc-plan:170db2694fc5d3602585ec4b",
+        "attempt": 1,
+        "leaseOwner": "in-process-runtime:proj_d3f542438f73482d:be8eb280-8846-4baf-831f-d1f2030ad065",
+        "workItemId": "ccc-plan-170db2694fc5d3602585ec4b--work-item"
+      },
+      "runId": "ccc-plan:170db2694fc5d3602585ec4b",
+      "inputs": [
+        {
+          "digest": "334ec61dd35ced47e44f4644b0b4c80363aa509eb9a8c49e545542e450d35be0",
+          "artifactKey": "cccplan-r001-admission-request-v01"
+        }
+      ],
+      "policy": {
+        "promptDigest": "b496f8a99d8c674f5438d488498f2b22121dbd7ded050f517e88d8c7b648bc94",
+        "promptVersion": "ccc-planning.prompt.intent-assessor.v1",
+        "toolPolicyDigest": "169a5efbc015fe25490c170bf5a66394b77e5ed98402f696f8e17334e5e633ed",
+        "toolPolicyVersion": "ccc-author-tools.v1"
+      },
+      "schema": "ccc-planning.artifact-envelope.v1",
+      "status": "complete",
+      "stageId": "intent",
+      "version": 1,
+      "producer": {
+        "kind": "model",
+        "roleId": "intent-assessor",
+        "attemptRef": "ccc-plan-attempt-85f2168f69b53a75b2c654b2488dfbdccfe1e2695bed0603088e04e1617f3a1b",
+        "instanceId": "ccc-plan-turn-041da271815b733567cbac3c7d751f4834993b5a588b54e7346685bc95bc7d82",
+        "resolvedModel": "glm/glm-5.3",
+        "requestedModel": "glm/glm-5.3",
+        "routeReceiptDigest": "8ef2f033d1822a3df21a94bb44c850eaf81454a228583b706a3c0d0199cf52a6"
+      },
+      "artifactKey": "cccplan-r001-intent-50e6ccc8ab21fd032437-v01",
+      "contentType": "application/json",
+      "publishedAt": "2026-10-16T22:28:49.551Z",
+      "runRevision": 1,
+      "outputDigest": "e0b4503d9572a44768136d6a21880fd7dbcdd4ce2e932d3fec742600e15cc612",
+      "contentSchema": "ccc-planning.decision-request.v1",
+      "identityDigest": "30b61ad290067a1c4fcad95245b1fbd549288e50fb98c28c6e7ad2fdd089bd1b"
+    }
+  }
+}

@@ -34,12 +34,14 @@ import type {
   CccPlanningWorkItemFence,
 } from "../../ccc-planning/types.js";
 import {
+  assertCccPlanningDescendantsSettled,
   admitCccPlanningDispatch,
   answerCccPlanningDecision,
   completeCccPlanningCancellation,
   completeCccPlanningCancellationWithin,
   getCccPlanningRunForTask,
   inspectCccPlanningRun,
+  inspectCccPlanningControlSettlement,
   proveCccPlanningCallNotDispatched,
   recordCccPlanningBuildControl,
   requestCccPlanningControl,
@@ -800,6 +802,88 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
     expect(await completeCccPlanningCancellation(layer, { runId: run.runId })).toEqual({ completed: true });
     expect(await anchor(run)).toMatchObject({ state: "cancelled" });
     expect(await workItem(run)).toMatchObject({ state: "cancelled" });
+  });
+
+  it.each(["negative-fact", "manual-park"] as const)("closure uncertainty blocks public cancellation after all calls settle: %s", async (witness) => {
+    const run = await seedRun();
+    await expireLease(run);
+    if (witness === "negative-fact") {
+      await db.execute(sql`INSERT INTO project.run_audit_events
+        (project_id, id, timestamp, task_id, agent_id, run_id, domain, mutation_type, target, metadata)
+        VALUES (${run.projectId}, ${sha(run.runId + witness)}, ${NOW}, ${run.taskId}, 'ccc-planning-native', ${run.runId},
+        'process', 'ccc-planning:confinement-closure-unconfirmed', 'fixed-turn-key', '{"kind":"confinement-closure-unconfirmed"}'::jsonb)`);
+    } else {
+      await db.execute(sql`UPDATE project.workflow_work_items SET state='manual-required', lease_owner=NULL,
+        lease_expires_at=NULL, blocked_reason='ccc-permanent:CCC_PLANNING_DESCENDANTS_UNSETTLED'
+        WHERE project_id=${run.projectId} AND id=${run.workItemId}`);
+    }
+    await expectRefusal(transitionCccPlanningRunState(layer, { runId: run.runId, from: "running", to: "paused", stateCode: null, fence: null }),
+      "CCC_PLANNING_DESCENDANTS_UNSETTLED");
+    await expectRefusal(layer.transactionImmediate((tx) => transitionCccPlanningRunStateWithin(tx, {
+      projectId: run.projectId, runId: run.runId, from: "running", to: "paused", stateCode: null, fence: null })),
+      "CCC_PLANNING_DESCENDANTS_UNSETTLED");
+    await move(run, "cancelling");
+    expect(await completeCccPlanningCancellation(layer, { runId: run.runId })).toEqual({ completed: false });
+    await expectRefusal(assertCccPlanningDescendantsSettled(layer, run.runId), "CCC_PLANNING_DESCENDANTS_UNSETTLED");
+    expect(await anchor(run)).toMatchObject({ state: "cancelling" });
+    const twin = await seedRun();
+    await expireLease(twin); await move(twin, "cancelling");
+    await expect(assertCccPlanningDescendantsSettled(layer, twin.runId)).resolves.toBeUndefined();
+    expect(await completeCccPlanningCancellation(layer, { runId: twin.runId })).toEqual({ completed: true });
+  });
+
+  it("control settlement binds the sequence and waits for released workflow ownership", async () => {
+    const run = await seedRun();
+    const control = await requestCccPlanningControl(layer, { runId: run.runId, request: "pause", actor: "ryan" });
+    const inspect = () => inspectCccPlanningControlSettlement(layer, { runId: run.runId, request: "pause", controlSeq: control.controlSeq });
+    expect(await inspect()).toEqual({ kind: "pending" });
+    await transitionCccPlanningRunState(layer, { runId: run.runId, from: "running", to: "paused", stateCode: null, fence: run.fence });
+    expect(await inspect()).toEqual({ kind: "pending" });
+    await holdWorkItem(run);
+    await db.execute(sql`UPDATE project.workflow_work_items SET lease_owner='residual-owner', lease_expires_at=${FAR}
+      WHERE project_id=${run.projectId} AND id=${run.workItemId}`);
+    expect(await inspect()).toEqual({ kind: "pending" });
+    await holdWorkItem(run);
+    expect(await inspect()).toMatchObject({ kind: "settled", state: "paused", revision: 1 });
+    expect(await requestCccPlanningControl(layer, { runId: run.runId, request: "pause", actor: "ryan" })).toMatchObject({ controlSeq: control.controlSeq, noop: true });
+    const resumed = await requestCccPlanningControl(layer, { runId: run.runId, request: "resume", actor: "ryan" });
+    expect(await inspect()).toEqual({ kind: "superseded" });
+    expect(await inspectCccPlanningControlSettlement(layer, { runId: run.runId, request: "resume", controlSeq: resumed.controlSeq }))
+      .toMatchObject({ kind: "settled", state: "running" });
+  });
+
+  it("control settlement reads do not wait on a concurrent workflow row writer", async () => {
+    const run = await seedRun();
+    let entered!: () => void; let release!: () => void;
+    const ready = new Promise<void>((resolve) => { entered = resolve; });
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const writer = layer.transactionImmediate(async (tx) => {
+      await tx.execute(sql`SELECT id FROM project.workflow_work_items WHERE project_id=${run.projectId} AND id=${run.workItemId} FOR UPDATE`);
+      entered(); await gate;
+    });
+    await ready;
+    let done = false;
+    const reading = inspectCccPlanningControlSettlement(layer, { runId: run.runId, request: "pause", controlSeq: 1 }).then((v) => { done = true; return v; });
+    try { await new Promise((resolve) => setTimeout(resolve, 150)); expect(done).toBe(true); }
+    finally { release(); await writer; await reading; }
+  });
+
+  it("control settlement cancels a stalled database read without leaving a transaction", async () => {
+    const run = await seedRun();
+    const control = await requestCccPlanningControl(layer, { runId: run.runId, request: "pause", actor: "ryan" });
+    await transitionCccPlanningRunState(layer, { runId: run.runId, from: "running", to: "paused", stateCode: null, fence: run.fence });
+    await holdWorkItem(run);
+    let entered!: () => void; let release!: () => void;
+    const ready = new Promise<void>((resolve) => { entered = resolve; });
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const writer = layer.transactionImmediate(async (tx) => {
+      await tx.execute(sql`LOCK TABLE project.workflow_work_items IN ACCESS EXCLUSIVE MODE`); entered(); await gate;
+    });
+    await ready;
+    try { await expectRefusal(inspectCccPlanningControlSettlement(layer, { runId: run.runId, request: "pause", controlSeq: control.controlSeq, timeoutMs: 80 }), "CCC_PLANNING_CONTROL_PENDING"); }
+    finally { release(); await writer; }
+    expect(await inspectCccPlanningControlSettlement(layer, { runId: run.runId, request: "pause", controlSeq: control.controlSeq }))
+      .toMatchObject({ kind: "settled", state: "paused" });
   });
 
   it("resolves a run of another project through the runtime role with row-level security live (E5-L1 item 14)", async () => {

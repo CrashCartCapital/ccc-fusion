@@ -1,0 +1,61 @@
+{
+  "at": "2026-10-16T22:30:07.039197+00:00",
+  "queryCommand": [
+    "/opt/homebrew/opt/postgresql@16/bin/psql",
+    "-X",
+    "-h",
+    "127.0.0.1",
+    "-p",
+    "57554",
+    "-U",
+    "postgres",
+    "-d",
+    "fusion",
+    "-Atc",
+    "select json_agg(json_build_object('key',key,'content',content,'metadata',metadata)) from project.task_documents where project_id='proj_d3f542438f73482d' and task_id='KB-001' and key in ('cccplan-r001-preflight-fidelity-v01','cccplan-r001-preflight-criticverdict-v01','cccplan-r001-intent-50e6ccc8ab21fd032437-v01')"
+  ],
+  "artifact": {
+    "key": "cccplan-r001-preflight-fidelity-v01",
+    "content": "{\"lineages\":[{\"lineageId\":\"preflight:writer\",\"modelId\":\"glm/glm-5.3-flash\",\"offeredToolsetDigest\":\"bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6\",\"providerId\":\"ccc-glm53-flash\",\"results\":[{\"attemptKey\":\"ccc-plan-attempt-f545fe43241444e8ec83958f564d7398e24340f3844d1e19d7d632a762722101\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-f545fe43241444e8ec83958f564d7398e24340f3844d1e19d7d632a762722101\",\"modelId\":\"glm-5.3-flash\",\"providerId\":\"glm\",\"toolsetDigest\":\"bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6\"},\"passed\":true,\"probeId\":\"identity\",\"toolCalls\":0,\"toolName\":null},{\"attemptKey\":\"ccc-plan-attempt-8613911b0276cdd4d3d6ad6172dab3a13dc6c5a4ab58142140c718bac75165c3\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-8613911b0276cdd4d3d6ad6172dab3a13dc6c5a4ab58142140c718bac75165c3\",\"modelId\":\"glm-5.3-flash\",\"providerId\":\"glm\",\"toolsetDigest\":\"bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6\"},\"passed\":true,\"probeId\":\"strict-echo\",\"toolCalls\":1,\"toolName\":\"ccc_probe_echo\"},{\"attemptKey\":\"ccc-plan-attempt-00d93d4a0e826d08f070cd166ef323a9602b44c20f5ef5826275339a155712ae\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-00d93d4a0e826d08f070cd166ef323a9602b44c20f5ef5826275339a155712ae\",\"modelId\":\"glm-5.3-flash\",\"providerId\":\"glm\",\"toolsetDigest\":\"bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6\"},\"passed\":true,\"probeId\":\"exact-edit\",\"toolCalls\":1,\"toolName\":\"edit\"}],\"settingsEntrySha256\":\"88cd135a2086409f5b09639cf15f9f9af296894e7b6bfcac67f0270c74774421\",\"toolsetDigest\":\"bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6\"},{\"lineageId\":\"preflight:critic\",\"modelId\":\"minimax/MiniMax-M3\",\"offeredToolsetDigest\":\"a07c4efd324bf437d813b91312b3f088591d114e34aa095a9e49c1b7c14e0b30\",\"providerId\":\"ccc-minimax-m3\",\"results\":[{\"attemptKey\":\"ccc-plan-attempt-042fce36ab517a159baef655821b24aa61feac40baa739102767beea32e59210\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-042fce36ab517a159baef655821b24aa61feac40baa739102767beea32e59210\",\"modelId\":\"MiniMax-M3\",\"providerId\":\"minimax\",\"toolsetDigest\":\"a07c4efd324bf437d813b91312b3f088591d114e34aa095a9e49c1b7c14e0b30\"},\"passed\":true,\"probeId\":\"identity\",\"toolCalls\":0,\"toolName\":null},{\"attemptKey\":\"ccc-plan-attempt-ecc5373d423ec7a24c518836ffe662c8ccb5f98c5c618dc444edd1d7028da096\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-ecc5373d423ec7a24c518836ffe662c8ccb5f98c5c618dc444edd1d7028da096\",\"modelId\":\"MiniMax-M3\",\"providerId\":\"minimax\",\"toolsetDigest\":\"a07c4efd324bf437d813b91312b3f088591d114e34aa095a9e49c1b7c14e0b30\"},\"passed\":true,\"probeId\":\"strict-echo\",\"toolCalls\":1,\"toolName\":\"ccc_probe_echo\"},{\"attemptKey\":\"ccc-plan-attempt-5b25535875f7c045c8d170552a2c5c189d253685d208fd62b603a8f1d9ce8d14\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-5b25535875f7c045c8d170552a2c5c189d253685d208fd62b603a8f1d9ce8d14\",\"modelId\":\"MiniMax-M3\",\"providerId\":\"minimax\",\"toolsetDigest\":\"a07c4efd324bf437d813b91312b3f088591d114e34aa095a9e49c1b7c14e0b30\"},\"passed\":true,\"probeId\":\"verdict-shape\",\"toolCalls\":1,\"toolName\":\"ccc_submit_verdict\"}],\"settingsEntrySha256\":\"977b24341011e374b8fa5c0d36a51667baacc34b990f5b496387eaa9181968de\",\"toolsetDigest\":\"a07c4efd324bf437d813b91312b3f088591d114e34aa095a9e49c1b7c14e0b30\"},{\"lineageId\":\"preflight:researcher\",\"modelId\":\"minimax/MiniMax-M3\",\"offeredToolsetDigest\":\"aa720c97f99b73b325638ce7d0aeb47f24c6ef8d21994d5efe0fbff87d54d544\",\"providerId\":\"ccc-minimax-m3\",\"results\":[{\"attemptKey\":\"ccc-plan-attempt-8b5e1c1df48d20e8f52634e1cd15b8957f5d239b9ccc0851d4ffd2ef9ac49d54\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-8b5e1c1df48d20e8f52634e1cd15b8957f5d239b9ccc0851d4ffd2ef9ac49d54\",\"modelId\":\"MiniMax-M3\",\"providerId\":\"minimax\",\"toolsetDigest\":\"aa720c97f99b73b325638ce7d0aeb47f24c6ef8d21994d5efe0fbff87d54d544\"},\"passed\":true,\"probeId\":\"identity\",\"toolCalls\":0,\"toolName\":null},{\"attemptKey\":\"ccc-plan-attempt-39ccca6645364002c73f970a65e19bb3242f13f8b830f0a8662f783dbeb1032b\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-39ccca6645364002c73f970a65e19bb3242f13f8b830f0a8662f783dbeb1032b\",\"modelId\":\"MiniMax-M3\",\"providerId\":\"minimax\",\"toolsetDigest\":\"aa720c97f99b73b325638ce7d0aeb47f24c6ef8d21994d5efe0fbff87d54d544\"},\"passed\":true,\"probeId\":\"strict-echo\",\"toolCalls\":1,\"toolName\":\"ccc_probe_echo\"},{\"attemptKey\":\"ccc-plan-attempt-382a0c517d362e34b211ddb41c68676c74877b1d092b3ab4d024f3ea98449283\",\"observedRoute\":{\"attemptKey\":\"ccc-plan-attempt-382a0c517d362e34b211ddb41c68676c74877b1d092b3ab4d024f3ea98449283\",\"modelId\":\"MiniMax-M3\",\"providerId\":\"minimax\",\"toolsetDigest\":\"aa720c97f99b73b325638ce7d0aeb47f24c6ef8d21994d5efe0fbff87d54d544\"},\"passed\":true,\"probeId\":\"citation-read\",\"toolCalls\":1,\"toolName\":\"ccc_citation_read\"}],\"settingsEntrySha256\":\"977b24341011e374b8fa5c0d36a51667baacc34b990f5b496387eaa9181968de\",\"toolsetDigest\":\"aa720c97f99b73b325638ce7d0aeb47f24c6ef8d21994d5efe0fbff87d54d544\"}],\"nativeTechnicalProof\":{\"admittedBase\":\"0b5e22fa2827c0962cb622bca6138c939b0f5b61\",\"authority\":{\"artifactKey\":\"cccplan-r001-admission-receipt-v01\",\"digest\":\"47aea85348135140d0c4baea8fc212771e5f914c13b0cd48c2615ed06fbb0b28\"},\"grantDigest\":\"9bc124647795e6f90d1149c7a07434033d343c9bd3b658eaa62678e1920f95c3\",\"policyDigest\":\"0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143\",\"runId\":\"ccc-plan:170db2694fc5d3602585ec4b\",\"runtimeDistManifestSha256\":\"6207fd77f6ebe839c2b5d449479ac6038ec4c03c951e9d85faf1bf9eec063601\",\"schema\":\"ccc-planning.native-technical-proof.v1\",\"targetRepository\":\"/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/target\"},\"passed\":true,\"piVersion\":\"0.81.1\",\"preflightSpent\":9,\"providerPins\":[{\"modelId\":\"glm/glm-5.3\",\"providerId\":\"ccc-glm53\",\"settingsEntrySha256\":\"d480ffdd51349ed19ab923f79b3e44d02ac62c7d09ef5ed89813fd9c7b1da530\"},{\"modelId\":\"glm/glm-5.3-flash\",\"providerId\":\"ccc-glm53-flash\",\"settingsEntrySha256\":\"88cd135a2086409f5b09639cf15f9f9af296894e7b6bfcac67f0270c74774421\"},{\"modelId\":\"minimax/MiniMax-M3\",\"providerId\":\"ccc-minimax-m3\",\"settingsEntrySha256\":\"977b24341011e374b8fa5c0d36a51667baacc34b990f5b496387eaa9181968de\"}],\"schema\":\"ccc-tool-fidelity.v1\"}",
+    "metadata": {
+      "kind": "tool_fidelity_receipt",
+      "slot": "fidelity",
+      "fence": {
+        "kind": "work_item_lease",
+        "runId": "ccc-plan:170db2694fc5d3602585ec4b",
+        "attempt": 1,
+        "leaseOwner": "in-process-runtime:proj_d3f542438f73482d:be8eb280-8846-4baf-831f-d1f2030ad065",
+        "workItemId": "ccc-plan-170db2694fc5d3602585ec4b--work-item"
+      },
+      "runId": "ccc-plan:170db2694fc5d3602585ec4b",
+      "inputs": [
+        {
+          "digest": "47aea85348135140d0c4baea8fc212771e5f914c13b0cd48c2615ed06fbb0b28",
+          "artifactKey": "cccplan-r001-admission-receipt-v01"
+        }
+      ],
+      "policy": {
+        "promptDigest": "none",
+        "promptVersion": "none",
+        "toolPolicyDigest": "0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143",
+        "toolPolicyVersion": "ccc-planning.native-preflight.v1"
+      },
+      "schema": "ccc-planning.artifact-envelope.v1",
+      "status": "complete",
+      "stageId": "preflight",
+      "version": 1,
+      "producer": {
+        "kind": "controller",
+        "roleId": "controller",
+        "instanceId": "ccc-plan:170db2694fc5d3602585ec4b:native-preflight"
+      },
+      "artifactKey": "cccplan-r001-preflight-fidelity-v01",
+      "contentType": "application/json",
+      "publishedAt": "2026-10-16T22:27:41.209Z",
+      "runRevision": 1,
+      "outputDigest": "ce79ae49175ec97f14458c6d57bdc1cca53dc7b0fed552d6180b2b0b4cc28588",
+      "contentSchema": "ccc-tool-fidelity.v1",
+      "identityDigest": "d694a87491beb929460f3b8f29a460d680021d34ca357fa819849280ed1105d1"
+    }
+  }
+}

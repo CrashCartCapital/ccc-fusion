@@ -16,6 +16,7 @@ import type {
   CccPlanningRunStatusV1,
   answerCccPlanningDecision,
   inspectCccPlanningRun,
+  inspectCccPlanningControlSettlement,
   requestCccPlanningControl,
   resolveCccPlanningRunProject,
 } from "@fusion/core";
@@ -45,10 +46,12 @@ export type PlanLedgerOps = Readonly<{
   resolveRunProject: typeof resolveCccPlanningRunProject;
   inspectRun: typeof inspectCccPlanningRun;
   requestControl: typeof requestCccPlanningControl;
+  controlSettlement: typeof inspectCccPlanningControlSettlement;
   answerDecision: typeof answerCccPlanningDecision;
 }>;
 
 export type PlanCommandDeps = Readonly<{
+  controlDeadline?: () => number;
   startRun: (input: StartPlanCommand) => Promise<CccPlanningStartResult>;
   completionEvidence?: (layer: AsyncDataLayer, status: CccPlanningRunStatusV1) => Promise<Readonly<{ oracleSuiteHash: string; proofCertificateId?: string }>>;
   ledger: PlanLedgerOps;
@@ -386,7 +389,7 @@ function controlLine(i: Readonly<{ runId: string; request: ControlRequest; contr
     appliedDirectly: i.appliedDirectly, route: i.route, state: i.state, stateCode: publicStateCode(i.state, i.stateCode), revision: i.revision, noop: i.noop };
 }
 
-async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps): Promise<CccPlanningCliLineV1> {
+async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps, controlDeadline: number): Promise<CccPlanningCliLineV1> {
   switch (parsed.kind) {
     case "start": {
       const { kind: _kind, ...input } = parsed;
@@ -442,9 +445,19 @@ async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps): Promise<C
         if (status.import !== null && status.import.importId !== null) return { linked: true as const, projectId };
         const accepted = await deps.ledger.requestControl(layer, { runId: parsed.runId, request: parsed.request, actor: parsed.actor,
           ...(parsed.reason === undefined ? {} : { reason: parsed.reason }) });
-        return { linked: false as const, accepted, status: await deps.ledger.inspectRun(layer, parsed.runId) };
+        // Reserve startup/close/output headroom inside J03's two-second installed command budget.
+        const deadline = Math.min(controlDeadline, performance.now() + 750);
+        for (;;) {
+          const settlement = await deps.ledger.controlSettlement(layer, { runId: parsed.runId, controlSeq: accepted.controlSeq, request: parsed.request, timeoutMs: Math.max(1, Math.floor(deadline - performance.now())) });
+          if (performance.now() > deadline) return { linked: false as const, refusal: refusalLine({ code: "CCC_PLANNING_CONTROL_PENDING", detail: "control recorded; settlement deadline elapsed", runId: parsed.runId }) };
+          if (settlement.kind === "settled") return { linked: false as const, accepted, status: settlement };
+          if (settlement.kind === "superseded") return { linked: false as const, refusal: refusalLine({ code: "CCC_PLANNING_CONTROL_PENDING", detail: "a newer operator control replaced this request", runId: parsed.runId }) };
+          if (performance.now() >= deadline) return { linked: false as const, refusal: refusalLine({ code: "CCC_PLANNING_CONTROL_PENDING", detail: "control recorded; shutdown or ownership release is not yet confirmed", runId: parsed.runId }) };
+          await new Promise<void>((resolve) => setTimeout(resolve, Math.min(25, Math.max(0, deadline - performance.now()))));
+        }
       });
       if (!routed.linked) {
+        if ("refusal" in routed && routed.refusal) return routed.refusal;
         return controlLine({ runId: parsed.runId, request: parsed.request, controlSeq: routed.accepted.controlSeq,
           appliedDirectly: routed.accepted.appliedDirectly, route: "planning", state: routed.status.state, stateCode: routed.status.stateCode,
           revision: routed.status.revision, noop: routed.accepted.noop === true });
@@ -452,6 +465,7 @@ async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps): Promise<C
       const result = await deps.applyBuildControl({ projectId: routed.projectId, runId: parsed.runId, request: parsed.request, actor: parsed.actor,
         ...(parsed.reason === undefined ? {} : { reason: parsed.reason }) });
       if (result.kind === "refused") return refusalLine({ code: result.code, detail: result.detail, runId: parsed.runId });
+      if (result.kind === "pending-in-lease") return refusalLine({ code: "CCC_PLANNING_CONTROL_PENDING", detail: "control recorded; linked shutdown is not yet confirmed", runId: parsed.runId });
       const status = await withRunProject(deps, parsed, (layer) => deps.ledger.inspectRun(layer, parsed.runId));
       return controlLine({ runId: parsed.runId, request: parsed.request, controlSeq: result.controlSeq,
         appliedDirectly: result.kind === "applied", route: "campaign-bridge", state: status.state, stateCode: status.stateCode,
@@ -461,6 +475,7 @@ async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps): Promise<C
 }
 
 export async function runPlanCommand(argv: readonly string[], deps: PlanCommandDeps): Promise<0 | 1 | 2> {
+  const controlDeadline = deps.controlDeadline?.() ?? performance.now() + 750;
   const json = argv.includes("--json");
   let runId: string | undefined;
   let line: CccPlanningCliLineV1;
@@ -475,7 +490,7 @@ export async function runPlanCommand(argv: readonly string[], deps: PlanCommandD
       line = usageLine(parsed.detail, parsed.usage);
     } else {
       if (parsed.kind !== "start") runId = parsed.runId;
-      line = await executePlan(parsed, deps);
+      line = await executePlan(parsed, deps, controlDeadline);
     }
   } catch (error) {
     line = refusalFromError(error, runId);
@@ -487,6 +502,7 @@ export async function runPlanCommand(argv: readonly string[], deps: PlanCommandD
 
 export function createDefaultPlanCommandDeps(): PlanCommandDeps {
   return {
+    controlDeadline: () => performance.now() + Math.max(0, 1800 - process.uptime() * 1000),
     startRun: async (input) => {
       const engine = await import("@fusion/engine");
       const deps = engine.createNativeCccPlanningG0Deps(async (projectId: string) => {
@@ -511,6 +527,7 @@ export function createDefaultPlanCommandDeps(): PlanCommandDeps {
     ledger: {
       resolveRunProject: async (layer, input) => (await import("@fusion/core")).resolveCccPlanningRunProject(layer, input),
       inspectRun: async (layer, runId, ports) => (await import("@fusion/core")).inspectCccPlanningRun(layer, runId, ports),
+      controlSettlement: async (layer, input) => (await import("@fusion/core")).inspectCccPlanningControlSettlement(layer, input),
       requestControl: async (layer, input) => (await import("@fusion/core")).requestCccPlanningControl(layer, input),
       answerDecision: async (layer, input) => (await import("@fusion/core")).answerCccPlanningDecision(layer, input),
     },

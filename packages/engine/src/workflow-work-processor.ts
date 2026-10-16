@@ -27,7 +27,8 @@ import {
   settleCccPlanningRun,
   type CccPlanningFailureConclusion,
 } from "./ccc-planning/controller.js";
-import { cccPlanningCancellationCompleter, cccPlanningHostLedger, cccPlanningRunLookup } from "./ccc-planning/ports.js";
+import { CccPlanningActiveControlAbort, observeCccPlanningActiveControl } from "./ccc-planning/active-control.js";
+import { cccPlanningDescendantGuard, cccPlanningCancellationCompleter, cccPlanningHostLedger, cccPlanningRunLookup } from "./ccc-planning/ports.js";
 import { ensureWorkflowCompletionSummary } from "./workflow-completion-summary.js";
 import { isImportedCccCampaignWorkItem } from "./ccc-campaign-routing.js";
 import { CCC_CAMPAIGN_LIVE_EXECUTION_APPROVAL_REQUIRED_REASON } from "./ccc-campaign-product-control.js";
@@ -579,6 +580,41 @@ async function runPlanningWorkflowWorkItem(
     return result;
   };
 
+  let observer: ReturnType<typeof observeCccPlanningActiveControl> | undefined;
+  let closureBlocked = false;
+  const parkUnconfirmedClosure = async (): Promise<WorkflowTaskRuntimeResult> => {
+    closureBlocked = true;
+    const reason = "ccc-permanent:CCC_PLANNING_DESCENDANTS_UNSETTLED";
+    const parked = await releaseQuietly("manual-required", { blockedReason: reason, lastError: reason });
+    return parked ? { ...failed(reason), disposition: "manual-required" }
+      : failed("ccc-planning-closure-park-unconfirmed");
+  };
+  const settleActiveControl = async (outcome: Promise<{ result: WorkflowTaskRuntimeResult } | { error: unknown }>) => {
+    const reason = signal.reason as CccPlanningActiveControlAbort;
+    try {
+      await descendants.cancelAll(reason, { requireConfirmed: true });
+      const finished = await outcome;
+      // A stage may unregister while the runtime flushes. Its failed dispose must remain sticky.
+      await descendants.cancelAll(reason, { requireConfirmed: true });
+      const assertClosed = cccPlanningDescendantGuard(store);
+      if (!assertClosed) return parkUnconfirmedClosure();
+      await assertClosed(workItem.runId);
+      if ("error" in finished && finished.error !== reason
+        && !(finished.error instanceof Error && finished.error.name === "AbortError")) return parkUnconfirmedClosure();
+    } catch { return parkUnconfirmedClosure(); }
+    const ledger = cccPlanningHostLedger(store);
+    if (!ledger) return parkUnconfirmedClosure();
+    try {
+      const latest = await ledger.inspectCccPlanningRun(workItem.runId);
+      // Resume may clear the pause while descendants close. Keep that healthy run eligible for a new claim.
+      if (reason.kind === "operator-control" && (!latest.pendingControl || latest.pendingControl.request === "resume")
+        && ["admitted", "running", "spec_ready", "importing"].includes(latest.state)) {
+        await releaseQuietly("runnable", { lastError: null, blockedReason: null });
+        return failed("ccc-planning-control-cleared");
+      }
+      return await concludeFailure(failed(reason.message), reason.message);
+    } catch { return parkUnconfirmedClosure(); }
+  };
   let renewal: ReturnType<typeof setInterval> | undefined;
   try {
     const lookup = cccPlanningRunLookup(store);
@@ -642,22 +678,28 @@ async function runPlanningWorkflowWorkItem(
         ...(workItem.irHash ? { irHash: workItem.irHash } : {}),
       },
     });
-    const settled = running.then(() => undefined, () => undefined);
+    const outcome = running.then((result) => ({ result }), (error: unknown) => ({ error }));
+    const settled = outcome.then(() => undefined);
+    const activeLedger = cccPlanningHostLedger(store);
+    if (activeLedger) observer = observeCccPlanningActiveControl({ ledger: activeLedger, runId: workItem.runId, owner: abortController });
     const aborted = new Promise<"aborted">((resolve) => {
       if (signal.aborted) resolve("aborted");
       else signal.addEventListener("abort", () => resolve("aborted"), { once: true });
     });
     const first = await Promise.race([
-      running.then((result) => ({ result }), (error: unknown) => ({ error })),
+      outcome,
       aborted,
     ]);
-    if (first === "aborted") return await settleAbort(() => settled);
+    await observer?.stop();
+    if (first === "aborted") return signal.reason instanceof CccPlanningActiveControlAbort
+      ? await settleActiveControl(outcome) : await settleAbort(() => settled);
     if ("error" in first) {
       const reason = `workflow-work-item-runtime-error:${message(first.error)}`;
       return await concludeFailure(failed(reason), reason);
     }
     const result = first.result;
-    if (signal.aborted) return await settleAbort(async () => undefined);
+    if (signal.aborted) return signal.reason instanceof CccPlanningActiveControlAbort
+      ? await settleActiveControl(outcome) : await settleAbort(async () => undefined);
     const hold = result.context[CCC_PLANNING_HOLD_CONTEXT_KEY] as CccPlanningHoldContext | undefined;
     if (hold?.disposition === "lease-lost") {
       await settleAbort(async () => undefined, new Error("ccc-planning-fence-stale"));
@@ -670,9 +712,11 @@ async function runPlanningWorkflowWorkItem(
     if (result.disposition === "completed") return await concludeCompletion(result);
     return await concludeFailure(result, result.reason ?? "workflow-planning-failed");
   } catch (error) {
-    // Nothing above should throw; if something does, the item goes back for the next stage start, never `failed`.
+    // Uncertain closure can never fall through to runnable or cancellation completion.
+    if (closureBlocked) return { ...failed("ccc-permanent:CCC_PLANNING_DESCENDANTS_UNSETTLED"), disposition: "manual-required" };
     return await releaseUnconcluded(new Error(`workflow planning claim error: ${message(error)}`));
   } finally {
+    await observer?.stop();
     if (renewal) clearInterval(renewal);
   }
 }

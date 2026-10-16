@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { isAbsolute, join, relative } from "node:path";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
-import { canonicalCccPrdJson, CCC_PLANNING_DENIED_NAMES, CCC_PLANNING_STAGE_KINDS, cccPlanningBindingHash, cccPlanningRole, cccPlanningSessionToolNames, cccPlanningTurnKey, type CccPlanningArtifactContent, type CccPlanningArtifactKind, type CccPlanningArtifactProducer, type CccPlanningArtifactRef, type CccPlanningArtifactStatus, type CccPlanningRouteBinding, type CccReviewVerdict } from "@fusion/core";
+import { CccProviderAttemptLimitError, canonicalCccPrdJson, CCC_PLANNING_DENIED_NAMES, CCC_PLANNING_STAGE_KINDS, cccPlanningBindingHash, cccPlanningRole, cccPlanningSessionToolNames, cccPlanningTurnKey, type CccPlanningArtifactContent, type CccPlanningArtifactKind, type CccPlanningArtifactProducer, type CccPlanningArtifactRef, type CccPlanningArtifactStatus, type CccPlanningRouteBinding, type CccReviewVerdict } from "@fusion/core";
 import type { CccProviderPinCheck, CccStreamGuard } from "../agent-runtime.js";
 import { createCccConfinedBashOperations, type CccConfinedBashOperations, type CccConfinedShellInput } from "../ccc-confinement/confined-shell.js";
 import { createFnAgent, promptSessionAndCheck, type AgentOptions, type AgentResult } from "../pi.js";
@@ -153,17 +153,15 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
             catch {
               unconfirmed = true;
             }
-            if (unconfirmed) {
-              try {
-                await options.recordAttemptFact({ kind: "confinement-closure-unconfirmed", runId: input.run.runId, turnKey });
-              }
-              catch {
-                failed = true;
-              }
-            }
+          }
+          // Agent abort/dispose failure is also negative closure evidence, even without a shell.
+          if (unconfirmed || failed) {
+            try {
+              await options.recordAttemptFact({ kind: "confinement-closure-unconfirmed", runId: input.run.runId, turnKey });
+            } catch { failed = true; }
           }
           // Unconfirmed process custody retains scratch evidence. No raw prompt/error/session values are recorded.
-          if (!unconfirmed)
+          if (!unconfirmed && !failed)
             await rm(dir, { recursive: true, force: true });
           if (unconfirmed || failed)
             refuse(unconfirmed ? "confinement closure unconfirmed" : "session closure unconfirmed");
@@ -236,9 +234,14 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
           providerId, modelId: role.modelId, transport: "pi", receiptAdapterId: "terminal-route-sse-comments.v1", toolsetDigest: toolPolicy.toolsetDigest, promptDigest: publication.promptDigest,
           policyDigest: target.policyDigest, grantDigest: input.run.grantDigest };
         const binding: CccPlanningRouteBinding = Object.freeze({ ...fields, bindingHash: cccPlanningBindingHash(fields) });
+        let dispatchLimit: CccProviderAttemptLimitError | undefined;
         const nativeController = options.ledger.createCccPlanningAttemptController({ binding, turnKey, fence: input.fence, preflight: input.preflight === true });
         const attemptBinding = createCccPlanningProviderAttemptBinding({ binding, turnKey, toolPolicy, controller: {
-            preDispatch: async (request) => { producer = null; return nativeController.preDispatch(request); },
+            preDispatch: async (request) => {
+              producer = null;
+              try { return await nativeController.preDispatch(request); }
+              catch (error) { if (error instanceof CccProviderAttemptLimitError) dispatchLimit = error; throw error; }
+            },
             reconcile: async (settlement) => {
               const acknowledged = await nativeController.reconcile(settlement);
               const terminal = acknowledged.terminal;
@@ -279,8 +282,10 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
               if (cccPlanningSessionPromptDigest(publication.systemPrompt, prompt) !== promptDigests[turnCount])
                 refuse("prompt digest mismatch");
               turnCount += 1;
-              await promptSessionAndCheck(agent!.session, prompt);
+              try { await promptSessionAndCheck(agent!.session, prompt); }
+              catch (error) { input.signal.throwIfAborted(); throw dispatchLimit ?? error; }
               input.signal.throwIfAborted();
+              if (dispatchLimit) throw dispatchLimit;
               successful = true;
               return Object.freeze({ submitted: Object.freeze([...submitted]), verdict });
             }

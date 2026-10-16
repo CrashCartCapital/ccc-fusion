@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@fusion/core",
+    "typecheck"
+  ],
+  "result": {
+    "code": 0,
+    "signal": null
+  },
+  "stdout": "\n> @fusion/core@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core\n> tsc --noEmit\n\n",
+  "stderr": ""
+}

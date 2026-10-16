@@ -304,7 +304,7 @@ async function lockFence(tx: DbTransaction, anchor: AnchorRow, fence: CccPlannin
   if (locked.length !== 1) refuse("CCC_PLANNING_FENCE_STALE", `work item ${fence.workItemId} lease is not current`, "fence");
 }
 
-type PlanningItem = { id: string; state: string; attempt: number; lease_expires_at: string | null; live: boolean };
+type PlanningItem = { id: string; state: string; attempt: number; lease_owner: string | null; lease_expires_at: string | null; live: boolean };
 
 /**
  * The run's planning work items (run_id = runId on the planning task), locked before the anchor.
@@ -314,7 +314,7 @@ type PlanningItem = { id: string; state: string; attempt: number; lease_expires_
  */
 async function lockPlanningItems(tx: DbTransaction, anchor: AnchorRow): Promise<PlanningItem[]> {
   return rows<PlanningItem>(tx, sql`
-    SELECT id, state, attempt, lease_expires_at,
+    SELECT id, state, attempt, lease_owner, lease_expires_at,
            (state = 'running' AND lease_expires_at IS NOT NULL AND lease_expires_at::timestamptz > clock_timestamp()) AS live
       FROM project.workflow_work_items
      WHERE project_id = ${anchor.project_id} AND run_id = ${anchor.run_id} AND task_id = ${anchor.planning_task_id}
@@ -366,6 +366,10 @@ async function moveRun(tx: DbTransaction, anchor: AnchorRow, i: Readonly<{ to: C
   }
   if (i.to === "awaiting_intent" && !i.decisionId) {
     refuse("CCC_PLANNING_STATE_TRANSITION_REFUSED", "awaiting_intent requires a published decision_request", "state");
+  }
+  if (i.to === "paused") {
+    if (!pendingControlAllows(anchor.control_request, i.to)) refuse("CCC_PLANNING_CONTROL_PENDING", `run ${anchor.run_id} has a pending ${anchor.control_request}; ${from} -> ${i.to} waits`, "state");
+    if (await hasUnsettledPlanningDescendants(tx, anchor)) refuse("CCC_PLANNING_DESCENDANTS_UNSETTLED", "pause requires confirmed descendant closure");
   }
   // FNXC:CccPlanningAcceptance 2026-10-16-10:46: Every application state writer, including the public generic direct/within APIs, must prove native semantic acceptance before changing the anchor or its audit history.
   if (i.to === "accepted") {
@@ -1565,8 +1569,7 @@ async function completeCancellationWithin(tx: DbTransaction, anchor: AnchorRow, 
   if (anchor.state === "cancelled") return { completed: true, anchor };
   if (anchor.state !== "cancelling") return { completed: false, anchor };
   if (items.some((item) => item.live)) return { completed: false, anchor, blocked: { reason: "live-lease" } };
-  const unsettled = [...(await readCallHistory(tx, anchor)).calls.values()].some((call) => call.terminal === null);
-  if (unsettled) {
+  if (await hasUnsettledPlanningDescendants(tx, anchor)) {
     return { completed: false, anchor, blocked: { reason: "descendants-unsettled", code: "CCC_PLANNING_DESCENDANTS_UNSETTLED" } };
   }
   for (const item of items) {
@@ -1896,6 +1899,44 @@ export async function completeCccPlanningCancellation(layer: AsyncDataLayer, i: 
   });
 }
 
+export type CccPlanningControlSettlement = Readonly<{ kind: "pending" | "superseded" }>
+  | Readonly<{ kind: "settled"; state: CccPlanningRunState; stateCode: string | null; revision: number }>;
+
+/** FNXC:CccPlanningControl 2026-10-16-15:58: CLI success binds one control sequence and confirmed shutdown plus released ownership, not the earlier paused anchor alone. This reads the existing ledger only. */
+export async function inspectCccPlanningControlSettlement(layer: AsyncDataLayer, input: Readonly<{
+  runId: string; controlSeq: number; request: "pause" | "cancel" | "resume"; timeoutMs?: number;
+}>): Promise<CccPlanningControlSettlement> {
+  if (!Number.isSafeInteger(input.controlSeq) || input.controlSeq < 1 || !["pause", "cancel", "resume"].includes(input.request)) {
+    refuse("CCC_PLANNING_INTERNAL_ERROR", "invalid control settlement identity");
+  }
+  const timeoutMs = Math.max(1, Math.min(750, Math.floor(input.timeoutMs ?? 750)));
+  try {
+    return await layer.transaction(async (tx) => {
+      // Six bounded reads, no row locks. PostgreSQL cancels a stalled statement; no abandoned Promise.race transaction.
+      await tx.execute(sql`SELECT set_config('statement_timeout', ${String(Math.max(1, Math.floor(timeoutMs / 8)))}, true)`);
+      const anchor = await locateRun(tx, layer, input.runId);
+      if (anchor.control_seq > input.controlSeq) return { kind: "superseded" };
+      if (anchor.control_seq !== input.controlSeq || anchor.control_request !== null) return { kind: "pending" };
+      if (input.request === "resume") {
+        if (!["admitted", "running", "spec_ready", "importing", "building", "awaiting_execution_authority"].includes(anchor.state)) return { kind: "pending" };
+      } else {
+        if (anchor.state !== (input.request === "pause" ? "paused" : "cancelled")) return { kind: "pending" };
+        const items = await rows<Pick<PlanningItem, "state" | "lease_owner" | "lease_expires_at">>(tx, sql`
+          SELECT state, lease_owner, lease_expires_at FROM project.workflow_work_items
+           WHERE project_id=${anchor.project_id} AND run_id=${anchor.run_id} AND task_id=${anchor.planning_task_id}
+        `);
+        if (items.length === 0 || items.some((item) => item.lease_owner !== null || item.lease_expires_at !== null
+          || (item.state !== "held" && !WORK_ITEM_TERMINAL.has(item.state)))
+          || await hasUnsettledPlanningDescendants(tx, anchor)) return { kind: "pending" };
+      }
+      return { kind: "settled", state: anchor.state, stateCode: anchor.state_code, revision: anchor.revision };
+    }, { isolationLevel: "repeatable read", accessMode: "read only" });
+  } catch (error) {
+    if (error instanceof CccPlanningRefusal) throw error;
+    throw new CccPlanningRefusal("CCC_PLANNING_CONTROL_PENDING", "control settlement read could not confirm released ownership");
+  }
+}
+
 type CccPlanningTransitionInput = Readonly<{
   runId: string; from: CccPlanningRunState; to: CccPlanningRunState; stateCode: string | null;
   fence: CccPlanningWorkItemFence | null }>;
@@ -1985,15 +2026,30 @@ export async function transitionCccPlanningRunState(layer: AsyncDataLayer, i: Cc
   });
 }
 
+/** FNXC:CccPlanningControl 2026-10-16-15:50: A terminal provider call does not prove process shutdown. Both public completion paths retain negative closure witnesses. */
+async function hasUnsettledPlanningDescendants(tx: DbTransaction, anchor: AnchorRow): Promise<boolean> {
+  if ([...(await readCallHistory(tx, anchor)).calls.values()].some((call) => call.terminal === null)) return true;
+  if ([...(await readFetches(tx, anchor)).values()].some((fetch) => fetch.settled === null)) return true;
+  const negative = await rows(tx, sql`
+    SELECT 1 FROM project.run_audit_events
+     WHERE project_id = ${anchor.project_id} AND run_id = ${anchor.run_id} AND task_id = ${anchor.planning_task_id}
+       AND mutation_type = 'ccc-planning:confinement-closure-unconfirmed' LIMIT 1
+  `);
+  if (negative.length > 0) return true;
+  const parked = await rows(tx, sql`
+    SELECT 1 FROM project.workflow_work_items
+     WHERE project_id = ${anchor.project_id} AND run_id = ${anchor.run_id} AND task_id = ${anchor.planning_task_id}
+       AND state = 'manual-required' AND blocked_reason = 'ccc-permanent:CCC_PLANNING_DESCENDANTS_UNSETTLED' LIMIT 1
+  `);
+  return parked.length > 0;
+}
+
 export async function assertCccPlanningDescendantsSettled(layer: AsyncDataLayer, runId: string): Promise<void> {
   await inTransaction(layer, async (tx) => {
     const anchor = await locateRun(tx, layer, runId);
-    const open = [...(await readCallHistory(tx, anchor)).calls.values()].filter((call) => call.terminal === null);
-    if (open.length > 0) {
-      refuse("CCC_PLANNING_DESCENDANTS_UNSETTLED", `${open.length} call(s) unsettled, first ${open[0]!.attemptKey}`);
+    if (await hasUnsettledPlanningDescendants(tx, anchor)) {
+      refuse("CCC_PLANNING_DESCENDANTS_UNSETTLED", "planning descendant closure is unconfirmed");
     }
-    const fetch = [...(await readFetches(tx, anchor)).values()].find((candidate) => candidate.settled === null);
-    if (fetch) refuse("CCC_PLANNING_DESCENDANTS_UNSETTLED", `research fetch ${fetch.grantKey} unsettled`);
   });
 }
 
