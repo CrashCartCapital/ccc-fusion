@@ -1,0 +1,60 @@
+
+> fusion-workspace@0.73.0-beta.4 verify:ccc-planning-offline /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3
+> node scripts/run-ccc-planning-proof.mjs --mode offline
+
+ccc-planning-proof: mode offline, 51 command(s): a1-artifact-ops-names, ac-native-acceptance-names, ad1-admission-names, au2-live-execution-release-names, au4-disposable-target-names, b2-graph-admission-names, b3-engine-import-preflight-names, bf-linked-writer-and-outcomes-names, c2-engine-tool-policy-names, c5-research-fetch-names, c6-model-preflight-pins-names, cb-build-control-names, cb-native-approval-park-name, cl1-cli-plan-names, cl2-engine-admission-names, cl2-cli-admission-names, cl2-postgres-admission-names, egress-receipt-transport-names, g1-core-custody-guards-names, g1-engine-triage-guard-names, g1-dashboard-mutation-guard-names, gg-deterministic-gates-names, h1-engine-host-names, h1-engine-host-pg-names, ib1-proposal-names, ib2-native-compilation-names, ib2-native-import-names, im1-import-link-names, ip-installed-runtime-scripts-names, k1-core-contracts-names, k2-core-authority-names, l1-planning-ledger-control-names, native-planning-composition-names, p0-offline-network-guard, p1-pi-seam-names, packaging-confinement-binding-names, rp-role-prompts-names, rv-campaign-review-certificate-names, rv-certificate-kind-name, s0-planning-migrations-names, sb-engine-bootstrap-names, sf-engine-session-factory-names, st1-front-stages-names, st2-back-stages-names, vp-verifier-preparation-names, vp-oracle-gate-names, vp-build-baseline-names, wr-engine-writer-runtime-names, x1-confined-shell-offline, x1b-toolchain-shell-compat-offline, x1c-denied-names-offline
+ccc-planning-proof: proof directory /tmp/ccc-planning-proof-O0nXXL
+ccc-planning-proof: a1-artifact-ops-names: 17 passed of 17 expected, 0 skipped, 0 failed
+ccc-planning-proof: ac-native-acceptance-names: 16 passed of 16 expected, 0 skipped, 0 failed
+ccc-planning-proof: ad1-admission-names: 14 passed of 14 expected, 0 skipped, 0 failed
+ccc-planning-proof: au2-live-execution-release-names: 10 passed of 10 expected, 0 skipped, 0 failed
+ccc-planning-proof: au4-disposable-target-names: 34 passed of 34 expected, 0 skipped, 0 failed
+ccc-planning-proof: b2-graph-admission-names: 68 passed of 68 expected, 0 skipped, 0 failed
+ccc-planning-proof: b3-engine-import-preflight-names: 5 passed of 5 expected, 0 skipped, 0 failed
+ccc-planning-proof: bf-linked-writer-and-outcomes-names: 48 passed of 48 expected, 0 skipped, 0 failed
+ccc-planning-proof: c2-engine-tool-policy-names: 46 passed of 46 expected, 0 skipped, 0 failed
+ccc-planning-proof: c5-research-fetch-names: 25 passed of 25 expected, 0 skipped, 0 failed
+ccc-planning-proof: c6-model-preflight-pins-names: 29 passed of 29 expected, 0 skipped, 0 failed
+ccc-planning-proof: cb-build-control-names: 0 passed of 11 expected, 0 skipped, 0 failed, TIMED OUT
+ccc-planning-proof: cb-native-approval-park-name: 19 passed of 19 expected, 0 skipped, 0 failed
+ccc-planning-proof: cl1-cli-plan-names: 35 passed of 35 expected, 0 skipped, 0 failed
+ccc-planning-proof: cl2-engine-admission-names: 30 passed of 30 expected, 0 skipped, 0 failed
+ccc-planning-proof: cl2-cli-admission-names: 7 passed of 7 expected, 0 skipped, 0 failed
+ccc-planning-proof: cl2-postgres-admission-names: 3 passed of 3 expected, 0 skipped, 0 failed
+ccc-planning-proof: egress-receipt-transport-names: 18 passed of 18 expected, 0 skipped, 0 failed
+ccc-planning-proof: g1-core-custody-guards-names: 15 passed of 15 expected, 0 skipped, 0 failed
+ccc-planning-proof: g1-engine-triage-guard-names: 5 passed of 5 expected, 0 skipped, 0 failed
+ccc-planning-proof: g1-dashboard-mutation-guard-names: 5 passed of 5 expected, 0 skipped, 0 failed
+ccc-planning-proof: gg-deterministic-gates-names: 61 passed of 61 expected, 0 skipped, 0 failed
+ccc-planning-proof: h1-engine-host-names: 35 passed of 35 expected, 0 skipped, 0 failed
+ccc-planning-proof: h1-engine-host-pg-names: 23 passed of 23 expected, 0 skipped, 0 failed
+ccc-planning-proof: ib1-proposal-names: 30 passed of 30 expected, 0 skipped, 0 failed
+ccc-planning-proof: ib2-native-compilation-names: 6 passed of 6 expected, 0 skipped, 0 failed
+ccc-planning-proof: ib2-native-import-names: 13 passed of 13 expected, 0 skipped, 0 failed
+ccc-planning-proof: im1-import-link-names: 14 passed of 14 expected, 0 skipped, 0 failed
+ccc-planning-proof: ip-installed-runtime-scripts-names: 74 passed of 74 expected, 0 skipped, 0 failed
+ccc-planning-proof: k1-core-contracts-names: 126 passed of 126 expected, 0 skipped, 0 failed
+ccc-planning-proof: k2-core-authority-names: 53 passed of 53 expected, 0 skipped, 0 failed
+ccc-planning-proof: l1-planning-ledger-control-names: 80 passed of 80 expected, 0 skipped, 0 failed
+ccc-planning-proof: native-planning-composition-names: 15 passed of 15 expected, 0 skipped, 0 failed
+ccc-planning-proof: p0-offline-network-guard: 13 passed of 13 expected, 0 skipped, 0 failed
+ccc-planning-proof: p1-pi-seam-names: 94 passed of 94 expected, 0 skipped, 0 failed
+ccc-planning-proof: packaging-confinement-binding-names: 5 passed of 5 expected, 0 skipped, 0 failed
+ccc-planning-proof: rp-role-prompts-names: 26 passed of 26 expected, 0 skipped, 0 failed
+ccc-planning-proof: rv-campaign-review-certificate-names: 11 passed of 11 expected, 0 skipped, 0 failed
+ccc-planning-proof: rv-certificate-kind-name: 16 passed of 16 expected, 0 skipped, 0 failed
+ccc-planning-proof: s0-planning-migrations-names: 40 passed of 40 expected, 0 skipped, 0 failed
+ccc-planning-proof: sb-engine-bootstrap-names: 3 passed of 3 expected, 0 skipped, 0 failed
+ccc-planning-proof: sf-engine-session-factory-names: 18 passed of 18 expected, 0 skipped, 0 failed
+ccc-planning-proof: st1-front-stages-names: 21 passed of 21 expected, 0 skipped, 0 failed
+ccc-planning-proof: st2-back-stages-names: 20 passed of 20 expected, 0 skipped, 0 failed
+ccc-planning-proof: vp-verifier-preparation-names: 5 passed of 5 expected, 0 skipped, 0 failed
+ccc-planning-proof: vp-oracle-gate-names: 13 passed of 13 expected, 0 skipped, 0 failed
+ccc-planning-proof: vp-build-baseline-names: 6 passed of 6 expected, 0 skipped, 0 failed
+ccc-planning-proof: wr-engine-writer-runtime-names: 20 passed of 20 expected, 0 skipped, 0 failed
+ccc-planning-proof: x1-confined-shell-offline: 57 passed of 57 expected, 0 skipped, 0 failed
+ccc-planning-proof: x1b-toolchain-shell-compat-offline: 27 passed of 27 expected, 0 skipped, 0 failed
+ccc-planning-proof: x1c-denied-names-offline: 2 passed of 2 expected, 0 skipped, 0 failed
+ccc-planning-proof: FAILED (CCC_PLANNING_PROOF_SUPERVISOR_FAILED): cb-build-control-names exceeded its 120000 ms timeout; preserved /tmp/ccc-planning-proof-O0nXXL
+{"schema":"ccc-planning.proof-refusal.v1","code":"CCC_PLANNING_PROOF_SUPERVISOR_FAILED","detail":"cb-build-control-names exceeded its 120000 ms timeout"}
+ ELIFECYCLE  Command failed with exit code 1.

@@ -3,11 +3,11 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "24db7a8e8a03f4bf07ce6518aee93fcd4ea67e6c",
-  "status": "PARTIAL: repaired runtime6207 qualified7/7 and negative admission4/4; AU2 focused rescue10/10 accepted; full canonical rerun pending; no new live requests",
+  "status": "PARTIAL: repaired runtime6207 confirmed; offline1366FAIL CB timeout, AU2PASS. Live1368DependencyFailed; zero new model calls. CB isolated11/11PASS65.014s; bounded test-only rescue next.",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal",
-  "operatorAuthorization": "Old three typed digests bind runtime80dd only. New runtime6207 spec/control digests requested; confirmations EMPTY, pending direct operator reply.",
+  "operatorAuthorization": "New spec/control typed strings received directly; immutable0444 confirmed receipts exact scope. Native build retry remains exhausted.",
   "active": [
-    "parent: commit reviewed test-only rescue with paired unquarantine, then full offline proof"
+    "parent: CB immutable fixture setup rescue after isolated11/11 pass; no new workers"
   ],
   "blocked": [
     {
@@ -24,14 +24,14 @@
     }
   ],
   "ownedPostgres": {
-    "pid": 57463,
+    "pid": 1141,
     "port": 57554,
     "dataDir": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/pg"
   },
-  "serve": "all owned serve lanesSTOPPED descendants0",
+  "serve": "1367 STOPPED descendants0 after offline failure",
   "oldManualPostgres": "91996/64471 STOPPED exactpg_ctl exit0",
   "proof": {
-    "offline": "Pueue1365 FAIL:50/51 groups1377pass; AU2 timeout120s; skips0 network0; PGstopnull. Earlier1358PASS belongsoldcandidate4c",
+    "offline": "1366FAIL CB timeout120s; other50groups1376PASS; skips0/network0/PGstopnull. AU2all10PASS in canonical. Full pass still required.",
     "installed": "Pueue1361 PASS; candidate24db7a8e8; manifest6207fd77f6ebe839c2b5d449479ac6038ec4c03c951e9d85faf1bf9eec063601",
     "nativeQualification": "7/7 PASS; cachec663ad8bc65e32f7aa051da35da2046a1568861d3da1e34d9002115976580b7e",
     "actualModelRequests": 3,
@@ -43,6 +43,6 @@
     "au2Rescue": "10/10 zero skips in42491ms; engine typecheck0; final-byte independent ACCEPT; canonical pending"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "test-only immutable fixture reuse, full-file and canonical closed proof; after PASS and new typed confirmations execute spec/control; native build staysSafeExecBLOCKED",
+  "next": "Rescue CB repeated immutable fixture, retain distinct root/key packets and all freshDBcontrols; full canonicalPASS then spec/control under existing confirmations.",
   "details": "docs/plans/request-to-code-v3/implementation-2026-10-16.md; external evidence/implementation-progress.json"
 }
