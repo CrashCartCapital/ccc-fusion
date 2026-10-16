@@ -1,0 +1,8 @@
+{
+  "at": "2026-10-16T22:08:52.449119+00:00",
+  "id": 1369,
+  "head": "fb7ee1e02729d83d92bd7e5dcd05247353df9f61",
+  "command": "env -i PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal PI_OFFLINE=1 pnpm verify:ccc-planning-offline",
+  "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+  "gitStatusBefore": ""
+}

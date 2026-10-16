@@ -1,0 +1,8 @@
+{
+  "verdict": "ACCEPT",
+  "reviewer": "existing cancel_settlement_strong_review",
+  "sha256": "e9dc5ad036c9e74c96f1f5ad6740cb3c6453d304d915f017bbce8d7bc68e6926",
+  "effectiveRoute": "UNVERIFIED",
+  "scope": "canonical and custody gates before sealed serve then exact installed spec admission/idempotency; no build",
+  "findings": []
+}

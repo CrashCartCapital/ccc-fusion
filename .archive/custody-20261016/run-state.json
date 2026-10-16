@@ -3,11 +3,11 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "24db7a8e8a03f4bf07ce6518aee93fcd4ea67e6c",
-  "status": "PARTIAL: CB fixture reuse reviewed;11/11 isolatedPASS69.560s but no net speedup; canonical rerun next. Runtime6207 unchanged, spec/control confirmations valid unused; livezero.",
+  "status": "PARTIAL: full canonical1369PASS51/1387 zero skips/network, PGstopnull; installed live spec170db running, admission/idempotencyPASS; no terminal spec or buildcertificate",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal",
   "operatorAuthorization": "New spec/control typed strings received directly; immutable0444 confirmed receipts exact scope. Native build retry remains exhausted.",
   "active": [
-    "parent: commit bounded CBtest rescue with paired unquarantine; full canonical then installed spec/control"
+    "parent: observe actual live spec, answer intent question; separate control trial after main run rests"
   ],
   "blocked": [
     {
@@ -28,22 +28,27 @@
     "port": 57554,
     "dataDir": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/pg"
   },
-  "serve": "1367 STOPPED descendants0 after offline failure",
+  "serve": {
+    "pueueTaskId": 1371,
+    "port": 51339,
+    "pid": 24508
+  },
   "oldManualPostgres": "91996/64471 STOPPED exactpg_ctl exit0",
   "proof": {
-    "offline": "1366FAIL CB timeout120s; other50groups1376PASS; skips0/network0/PGstopnull. AU2all10PASS in canonical. Full pass still required.",
+    "offline": "1369PASS51/51 1387assertions skips0/network0 PGstopnull on cleanfb7ee1e02729d83d92bd7e5dcd05247353df9f61; reportSHA172edf2673613209d1478c6c6e6dc531a28eb8e7f3d64a812005a633dd0c1164",
     "installed": "Pueue1361 PASS; candidate24db7a8e8; manifest6207fd77f6ebe839c2b5d449479ac6038ec4c03c951e9d85faf1bf9eec063601",
     "nativeQualification": "7/7 PASS; cachec663ad8bc65e32f7aa051da35da2046a1568861d3da1e34d9002115976580b7e",
     "actualModelRequests": 3,
     "runIds": [
-      "ccc-plan:22d2e7f17c794fab1a9ca2ae"
+      "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+      "ccc-plan:170db2694fc5d3602585ec4b"
     ],
     "proofCertificateIds": [],
-    "live": "identity PASS; strict-echo PASS; exact-edit tool-arguments FAIL; intent NOT RUN; resume984ms, cancel865ms, duplicate cancel871ms noop",
+    "live": "Repairedruntime admission3672ms/3761ms sameIDr1; preflight running. Oldrun3calls cancelled; new spent3 withwriterinflight, terminalPASSnotclaimed.",
     "au2Rescue": "10/10 zero skips in42491ms; engine typecheck0; final-byte independent ACCEPT; canonical pending",
     "cbRescue": "11/11 zero skips69560ms; five distinct immutable packets/13fresh imports; engine typecheck0 and independent sourceACCEPT; loadedproofPENDING"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "Rescue CB repeated immutable fixture, retain distinct root/key packets and all freshDBcontrols; full canonicalPASS then spec/control under existing confirmations.",
+  "next": "Observe live fidelity before intent; actual answer revision and controls, terminal spec hash/citations; build SafeExecremainsBLOCKED",
   "details": "docs/plans/request-to-code-v3/implementation-2026-10-16.md; external evidence/implementation-progress.json"
 }

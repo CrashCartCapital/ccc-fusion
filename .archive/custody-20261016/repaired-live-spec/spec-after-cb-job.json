@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-16T22:09:20.748520+00:00",
+  "id": 1370,
+  "afterSuccess": 1369,
+  "offlineReport": "/tmp/ccc-planning-proof-h6xsd2/report.json",
+  "expectedSourceHead": "fb7ee1e02729d83d92bd7e5dcd05247353df9f61",
+  "command": "env -i PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal USER=ryanpappal LOGNAME=ryanpappal PI_OFFLINE=1 node /private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/evidence/run-confirmed-spec-after-cb.mjs",
+  "freshCustodyChecks": true,
+  "usesConfirmedReceipt": "spec212ab360 exactly typed",
+  "build": "BLOCKED; no checkout"
+}
