@@ -3,11 +3,11 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "24db7a8e8a03f4bf07ce6518aee93fcd4ea67e6c",
-  "status": "PARTIAL: repaired runtime6207 confirmed; offline1366FAIL CB timeout, AU2PASS. Live1368DependencyFailed; zero new model calls. CB isolated11/11PASS65.014s; bounded test-only rescue next.",
+  "status": "PARTIAL: CB fixture reuse reviewed;11/11 isolatedPASS69.560s but no net speedup; canonical rerun next. Runtime6207 unchanged, spec/control confirmations valid unused; livezero.",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal",
   "operatorAuthorization": "New spec/control typed strings received directly; immutable0444 confirmed receipts exact scope. Native build retry remains exhausted.",
   "active": [
-    "parent: CB immutable fixture setup rescue after isolated11/11 pass; no new workers"
+    "parent: commit bounded CBtest rescue with paired unquarantine; full canonical then installed spec/control"
   ],
   "blocked": [
     {
@@ -40,7 +40,8 @@
     ],
     "proofCertificateIds": [],
     "live": "identity PASS; strict-echo PASS; exact-edit tool-arguments FAIL; intent NOT RUN; resume984ms, cancel865ms, duplicate cancel871ms noop",
-    "au2Rescue": "10/10 zero skips in42491ms; engine typecheck0; final-byte independent ACCEPT; canonical pending"
+    "au2Rescue": "10/10 zero skips in42491ms; engine typecheck0; final-byte independent ACCEPT; canonical pending",
+    "cbRescue": "11/11 zero skips69560ms; five distinct immutable packets/13fresh imports; engine typecheck0 and independent sourceACCEPT; loadedproofPENDING"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
   "next": "Rescue CB repeated immutable fixture, retain distinct root/key packets and all freshDBcontrols; full canonicalPASS then spec/control under existing confirmations.",

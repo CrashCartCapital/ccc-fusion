@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-16T21:42:14.848003+00:00",
+  "url": "http://127.0.0.1:8092/v1/models",
+  "httpStatus": 200,
+  "catalogCount": 372,
+  "pins": {
+    "glm/glm-5.3": true,
+    "glm/glm-5.3-flash": true,
+    "minimax/MiniMax-M3": true
+  },
+  "modelRequests": 0,
+  "claim": "catalog only; provider execution not proven"
+}

@@ -1,0 +1,22 @@
+{
+  "verdict": "ACCEPT final source bytes",
+  "reviewer": "existing cancel_settlement_strong_review",
+  "effectiveRoute": "UNVERIFIED",
+  "sha256": {
+    "packages/engine/src/__tests__/ccc-planning-build-control.real-pg.test.ts": "fb096ba69894829d96d9793c997641cd028157367a019549f5a808d2af32700f",
+    "packages/engine/vitest.config.ts": "3eecdafda31e09cc75c643cb7d573a05604b7b4582e4ffc4f59a6e20deaed5bf",
+    "scripts/lib/test-quarantine.json": "44fd2462812ab72adaa3de0924d9ca4762c0a255d1f987cb98d4f8c69f2d8770"
+  },
+  "focused": "11/11 zero skips exit0 in69560ms; no isolated net speedup vs65014ms baseline; cached cases faster, new-key admissions still costly",
+  "engineTypecheck": {
+    "command": [
+      "pnpm",
+      "--filter",
+      "@fusion/engine",
+      "typecheck"
+    ],
+    "exitCode": 0
+  },
+  "strictLedgerExitCode": 0,
+  "canonical": "PENDING; source acceptance does not prove performance rescue"
+}

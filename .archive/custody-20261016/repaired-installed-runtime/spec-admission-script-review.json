@@ -1,0 +1,8 @@
+{
+  "verdict": "ACCEPT",
+  "reviewer": "existing cancel_settlement_strong_review",
+  "sha256": "7ac979b0439fae6caf0ae6d5a789c2136e9eae2ffe874b9e7c1cc2ce10d3815f",
+  "scope": "exact installed spec admission and duplicate-start only; not completed-spec acceptance",
+  "findings": [],
+  "effectiveRoute": "UNVERIFIED"
+}

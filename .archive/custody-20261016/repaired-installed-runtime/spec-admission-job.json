@@ -1,0 +1,7 @@
+{
+  "at": "2026-10-16T21:44:36.785109+00:00",
+  "pueueTaskId": 1368,
+  "afterSuccess": 1366,
+  "command": "env -i PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal PI_OFFLINE=1 node /private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/evidence/run-confirmed-spec.mjs",
+  "modelsMayStart": "only after canonical pass and fresh source/runtime/target checks"
+}

@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-16T21:42:27.950680+00:00",
+  "command": [
+    "/opt/homebrew/opt/postgresql@16/bin/pg_ctl",
+    "-D",
+    "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/pg",
+    "-l",
+    "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/evidence/pg.log",
+    "-w",
+    "-o",
+    "-c unix_socket_directories= -c listen_addresses=127.0.0.1 -c max_connections=200 -p 57554",
+    "start"
+  ],
+  "exitCode": 0,
+  "stdout": "waiting for server to start.... done\nserver started\n",
+  "stderr": "",
+  "pid": 1141,
+  "port": 57554,
+  "dataDir": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/pg",
+  "databaseUrl": "postgresql://postgres@127.0.0.1:57554/fusion"
+}

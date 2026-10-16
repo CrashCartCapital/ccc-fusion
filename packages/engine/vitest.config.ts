@@ -238,7 +238,6 @@ export default defineConfig({
           name: "engine-default",
           include: ["src/**/*.test.ts"],
           exclude: [
-            "src/__tests__/ccc-planning-build-control.real-pg.test.ts", // CB timeout quarantine; ledger and exclusion move together.
             "src/__tests__/reliability-interactions/**/*.test.ts",
             // Product-route acceptance owns disposable PostgreSQL, native CLI
             // sessions, and real worktrees. Keep it out of the broad parallel

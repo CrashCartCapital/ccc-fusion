@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-16T21:42:04.639Z",
+  "source": "Direct operator async reply; exact spec/control strings typed",
+  "results": [
+    {
+      "name": "spec",
+      "path": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/authority/spec.confirmed.json",
+      "digest": "212ab360e85d28c2f3840360f87e559d91c14be80607f18f5536912457cedf1f",
+      "mode": 292
+    },
+    {
+      "name": "control",
+      "path": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/authority/control.confirmed.json",
+      "digest": "f3fc5555e8381dfe7aad842cde85e098e311c5b346f0df3016c6d5aa3b067222",
+      "mode": 292
+    }
+  ],
+  "runtimeDistManifestSha256": "6207fd77f6ebe839c2b5d449479ac6038ec4c03c951e9d85faf1bf9eec063601",
+  "models": "approved exact three only",
+  "build": "BLOCKED: no build receipt or retry authorized"
+}

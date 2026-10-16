@@ -1,21 +1,49 @@
 import { createHash } from "node:crypto";
+import { execFile as execFileCallback } from "node:child_process";
+import { readFile, stat, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { drizzleSql as sql, importCccPrdBundle, inspectCccPlanningRun, inspectCccPrdProductStatus,
-  recordCccPlanningBuildControl, CccPlanningRefusal } from "@fusion/core";
+  recordCccPlanningBuildControl, CccPlanningRefusal, canonicalCccPrdJson, deepFreezeCccPlanningConstant } from "@fusion/core";
 import { createAdmittedCccPrdImportTestProductFixture, createCccPrdImportTestProductExecutionPolicy } from "../../../core/src/__test-utils__/ccc-prd-import-fixture.js";
 import { createSharedPgTaskStoreTestHarness, pgDescribe } from "../../../core/src/__test-utils__/pg-test-harness.js";
 import { cccPlanningRuns } from "../../../core/src/postgres/schema/ccc-planning.js";
 import { applyCccPlanningBuildControl, applyPendingCccPlanningBuildControl, applyPendingCccPlanningBuildControls } from "../ccc-planning/build-control.js";
 
-const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+const execFile = promisify(execFileCallback);
+const sha = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
 const PAUSED = "ccc-operator:campaign-paused";
 pgDescribe("J03 linked planning build controls (PostgreSQL)", () => {
   const h = createSharedPgTaskStoreTestHarness({ prefix: "fusion_ccc_planning_j03" });
   beforeAll(h.beforeAll); beforeEach(h.beforeEach); afterEach(h.afterEach); afterAll(h.afterAll);
+  const proofFiles = ["Taskfile.yml", ".ccc-prd-test-proof/verify.mjs", ".ccc-prd-test-proof/task-fixture.mjs", ".ccc-prd-test-proof/proof-host.mjs"];
+  const witness = async () => ({ root: h.rootDir(), head: (await execFile("git", ["-C", h.rootDir(), "rev-parse", "HEAD"])).stdout.trim(),
+    files: await Promise.all(proofFiles.map(async (path) => ({ path, sha256: sha(await readFile(join(h.rootDir(), path))),
+      mode: (await stat(join(h.rootDir(), path))).mode & 0o777 }))) });
+  let frozenWitness: Awaited<ReturnType<typeof witness>> | undefined;
+  const admitted = new Map<string, Awaited<ReturnType<typeof createAdmittedCccPrdImportTestProductFixture>>>();
+  /* FNXC:CccPlanningControlProof 2026-10-16-15:05: Reuse only immutable native proof admission for each distinct campaign key. PostgreSQL, imports, workflow identity and every control/race barrier remain fresh; changed repository inputs must fail before an import can touch the store. */
+  async function admittedFixture(key: string) {
+    const assertUnchanged = async () => {
+      if (frozenWitness && canonicalCccPrdJson(await witness()) !== canonicalCccPrdJson(frozenWitness)) {
+        throw new Error("J03 immutable repository fixture drift");
+      }
+    };
+    await assertUnchanged();
+    let value = admitted.get(key);
+    if (!value) {
+      value = deepFreezeCccPlanningConstant(await createAdmittedCccPrdImportTestProductFixture(h.rootDir(), key));
+      if (!frozenWitness) frozenWitness = deepFreezeCccPlanningConstant(await witness());
+      await assertUnchanged();
+      admitted.set(key, value);
+    }
+    return value;
+  }
   async function fixture(state: "building" | "importing" | "awaiting_execution_authority" = "building", suffix = "one") {
     const runId = `ccc-plan:${sha(`${h.rootDir()}:${suffix}`).slice(0, 24)}`;
     const key = `${runId}:r1`;
-    const { bundle, semanticProofToolchainPaths } = await createAdmittedCccPrdImportTestProductFixture(h.rootDir(), key);
+    const { bundle, semanticProofToolchainPaths } = await admittedFixture(key);
     const imported = await importCccPrdBundle({ bundle, semanticProofToolchainPaths,
       executionPolicy: createCccPrdImportTestProductExecutionPolicy(bundle), idempotencyKey: key,
       store: h.store(), layer: h.layer(), rootDir: h.rootDir() });
@@ -64,6 +92,16 @@ pgDescribe("J03 linked planning build controls (PostgreSQL)", () => {
     release();
     expect(await pending).toMatchObject({ appliedDirectly: true, controlSeq: 1 });
     expect(await inspectCccPlanningRun(h.layer(), f.runId)).toMatchObject({ state: "paused", pendingControl: null });
+    const proofPath = join(h.rootDir(), ".ccc-prd-test-proof/verify.mjs");
+    const bytes = await readFile(proofPath);
+    const before = await inspectCccPlanningRun(h.layer(), f.runId);
+    try {
+      await writeFile(proofPath, Buffer.concat([bytes, Buffer.from("// changed fixture\n")]));
+      await expect(fixture()).rejects.toThrow("J03 immutable repository fixture drift");
+      expect(await inspectCccPlanningRun(h.layer(), f.runId)).toEqual(before);
+    } finally {
+      await writeFile(proofPath, bytes);
+    }
   });
   it("J03 unleased controls preserve the native item attempt and effect identity across duplicate pause and resume", async () => {
     const f = await fixture();
