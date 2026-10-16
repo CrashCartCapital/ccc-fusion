@@ -8,7 +8,7 @@ Read this generated pack only after the compact root catalog identifies a strong
 
 - Prefer local truth over upstream examples: in this vault stack, current SSOT/live probes own base URLs, model IDs, provider nodes, and route counts.
 - Keep oMLX and the Ollama-oMLX shim distinct from OmniRoute. oMLX, the shim, and OmniRoute have different ports, defaults, aliases, and health surfaces; verify live defaults before using model IDs.
-- For OmniRoute MCP control, use registered `omniroute` through `stack-core`. Codex uses brokered exact names; if discovery lags, verify the exact broker version's documented inventory (`/v0/tools` on the current live v0.33 broker, authenticated `/api/v1/tools` on the hardened candidate) or group inventory instead of inventing names.
+- For OmniRoute MCP control, use registered `omniroute` through `stack-core`. Codex uses brokered exact names; if discovery lags, verify the live broker's documented inventory and authentication requirements before relying on an endpoint, or use the current group inventory instead of inventing names.
 - Read first: health, model catalog, provider metrics, combos, quota, cost, cache stats, compression status, route explanation, and session snapshots.
 - Treat `route_request` calls, route requests, combo switches, routing-strategy/resilience/budget changes, compression configuration, cache flush, pricing sync, DB repair, and direct provider execution as write/execute actions requiring explicit task intent.
 - Never paste OmniRoute keys into notes, configs, shell history, or MCP JSON; use the AgentSecrets-backed MCP wrapper or approved secret-injection path.
