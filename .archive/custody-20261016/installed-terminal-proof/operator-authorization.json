@@ -1,0 +1,29 @@
+{
+  "schema": "ccc-planning.operator-authorization-evidence.v1",
+  "receivedAt": "2026-10-16T20:17:31.217Z",
+  "source": "direct human reply to request_user_input_async",
+  "receipts": [
+    {
+      "name": "spec",
+      "path": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/spec.receipt.json",
+      "digest": "827286b9586ee004eff96bc0b28bf7e28dd1b40450163be01a3c872161c26499"
+    },
+    {
+      "name": "build",
+      "path": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/build.receipt.json",
+      "digest": "ff787b53bf1303979f9edc7bb04b9a0d3a0e93c443bab7e2c4ab173ec0c72c3d"
+    },
+    {
+      "name": "cancel",
+      "path": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/cancel.receipt.json",
+      "digest": "d4ac9c86c485fa6e7f55daa5798c6cd849561a27440b4f419c6bbc7cee097108"
+    }
+  ],
+  "checkoutRetry": {
+    "answer": "Allow one normal retry",
+    "scope": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal",
+    "normalGitOnly": true,
+    "preserveScratchAndStderr": true,
+    "stopOnRepeatedRefusal": true
+  }
+}

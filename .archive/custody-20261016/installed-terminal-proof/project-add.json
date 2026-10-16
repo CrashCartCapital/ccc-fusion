@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+    "project",
+    "add",
+    "r2c-terminal-proof",
+    "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/target",
+    "--force"
+  ],
+  "exitCode": 0,
+  "stdout": "\n  ✓ Registered project 'r2c-terminal-proof'\n    Location: target\n    ID: proj_0119e46073ec4323\n    Isolation: in-process\n    Memory: initialized\n\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n"
+}

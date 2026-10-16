@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+    "project",
+    "list",
+    "--json"
+  ],
+  "exitCode": 0,
+  "stdout": "[\n  {\n    \"id\": \"proj_0119e46073ec4323\",\n    \"name\": \"r2c-terminal-proof\",\n    \"path\": \"/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/target\",\n    \"status\": \"active\",\n    \"isolationMode\": \"in-process\",\n    \"createdAt\": \"2026-10-16T20:04:35.763Z\",\n    \"updatedAt\": \"2026-10-16T20:04:35.766Z\",\n    \"lastActivityAt\": \"2026-10-16T20:04:35.763Z\",\n    \"health\": {\n      \"activeTaskCount\": 0,\n      \"inFlightAgentCount\": 0,\n      \"totalTasksCompleted\": 0,\n      \"totalTasksFailed\": 0\n    },\n    \"taskCounts\": {\n      \"triage\": 0,\n      \"todo\": 0,\n      \"in-progress\": 0,\n      \"in-review\": 0,\n      \"done\": 0,\n      \"archived\": 0\n    },\n    \"defaultProject\": false\n  }\n]\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 38ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 14ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 96ms\n"
+}

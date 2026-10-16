@@ -1,0 +1,70 @@
+{
+  "schema": "ccc-planning.prepared-live-authority.v1",
+  "candidate": {
+    "gitHead": "4c94237a0ad1682a18b183bbb1904a762d95e186",
+    "gitTree": "754a56694ad60a6cfba1a93f382e8916da5186b0",
+    "workingTreeDirty": false,
+    "capturedBeforeBuild": true
+  },
+  "installedRuntimeManifest": "80dd387db1d08801228859232bfe7dc438399bc7bf38ee72924b10d8a0fea6c8",
+  "qualificationSha256": "268b5589c5ff44da0847b17f226d2c6cbbc95df68ef5e5eb813f6e37467863aa",
+  "projectId": "proj_0119e46073ec4323",
+  "target": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/target",
+  "databaseUrl": "postgresql://postgres@127.0.0.1:58867/fusion",
+  "postgresPid": 95304,
+  "operatorConfirmation": "REQUIRED; draft fields empty; no model calls or valid grants issued",
+  "drafts": [
+    {
+      "name": "spec",
+      "mode": "spec",
+      "draftPath": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/spec.draft.json",
+      "digest": "827286b9586ee004eff96bc0b28bf7e28dd1b40450163be01a3c872161c26499",
+      "requestFile": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/spec-request.md",
+      "deadlineAt": "2026-10-17T08:06:26.609Z",
+      "phaseCallCaps": {
+        "planning": 1536,
+        "implementation": 0,
+        "reviewProof": 0
+      },
+      "permittedProtectedActions": []
+    },
+    {
+      "name": "build",
+      "mode": "build",
+      "draftPath": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/build.draft.json",
+      "digest": "ff787b53bf1303979f9edc7bb04b9a0d3a0e93c443bab7e2c4ab173ec0c72c3d",
+      "requestFile": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/request.md",
+      "deadlineAt": "2026-10-18T20:06:26.609Z",
+      "phaseCallCaps": {
+        "planning": 1536,
+        "implementation": 3072,
+        "reviewProof": 1536
+      },
+      "permittedProtectedActions": [
+        {
+          "kind": "live_execution",
+          "release": "controller_within_receipt"
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "mode": "build",
+      "draftPath": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/cancel.draft.json",
+      "digest": "d4ac9c86c485fa6e7f55daa5798c6cd849561a27440b4f419c6bbc7cee097108",
+      "requestFile": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/request.md",
+      "deadlineAt": "2026-10-18T20:06:26.609Z",
+      "phaseCallCaps": {
+        "planning": 1536,
+        "implementation": 3072,
+        "reviewProof": 1536
+      },
+      "permittedProtectedActions": [
+        {
+          "kind": "live_execution",
+          "release": "controller_within_receipt"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "git",
+    "checkout",
+    "--detach",
+    "dac8a5d68bc2466ad0ce46d2dda268ef3ea2151f"
+  ],
+  "cwd": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/tmp/checkout-custody-probe",
+  "exitCode": 126,
+  "stdout": "",
+  "stderr": "safeexec: BLOCKED (no usable TTY; cannot prompt): git checkout --detach dac8a5d68bc2466ad0ce46d2dda268ef3ea2151f \n",
+  "verdict": "REFUSED; authorized single retry exhausted; no retry or equivalent HEAD-changing fallback",
+  "scratchPreserved": true
+}

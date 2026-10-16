@@ -1,0 +1,29 @@
+{
+  "input": {
+    "executablePath": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+    "targetDir": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/target",
+    "home": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/home",
+    "tmpDir": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/tmp",
+    "pathEnv": "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "databaseUrl": "postgresql://postgres@127.0.0.1:58867/fusion",
+    "projectId": "proj_0119e46073ec4323",
+    "group": "ccc-r2c-live-20261016",
+    "label": "ccc-r2c-installed-terminal-4c94237a"
+  },
+  "launch": {
+    "argv": [
+      "pueue",
+      "add",
+      "--group",
+      "ccc-r2c-live-20261016",
+      "--label",
+      "ccc-r2c-installed-terminal-4c94237a",
+      "--working-directory",
+      "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/target",
+      "--print-task-id",
+      "--",
+      "echo \"ccc-planning-serve-lane pid=$$\"; cd '/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/target' && exec /usr/bin/env -i PATH='/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME='/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/home' FUSION_HOME='/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/home/.fusion' DATABASE_URL='postgresql://postgres@127.0.0.1:58867/fusion' NO_COLOR=1 LANG=en_US.UTF-8 TMPDIR='/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/tmp' PI_OFFLINE=1 '/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn' serve --port 0 --host 127.0.0.1 --no-auto-register --project proj_0119e46073ec4323"
+    ],
+    "cwd": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/target"
+  }
+}

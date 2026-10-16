@@ -1,0 +1,15 @@
+{
+  "schema": "ccc-planning.installed-terminal-status.v1",
+  "candidate": "4c94237a0ad1682a18b183bbb1904a762d95e186",
+  "root": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal",
+  "installed": "PASS",
+  "nativeQualification": "PASS7/7",
+  "negativeAdmission": "PASS4/4; ownedPG project.ccc_planning_runs before/after0; target clean only main B0",
+  "offline": "PASS51commands1387assertions zero skips failures network attempts; clean committed tree",
+  "operatorDigests": "all three received directly and materialized immutable receipts",
+  "checkoutRetry": "REFUSED126 SafeExec no usable TTY; exact sole retry exhausted; scratch retained",
+  "spec": "NEXT live within existing confirmed receipt",
+  "build": "BLOCKED SafeExec; no equivalent HEAD-changing fallback",
+  "liveRunIds": [],
+  "proofCertificateIds": []
+}

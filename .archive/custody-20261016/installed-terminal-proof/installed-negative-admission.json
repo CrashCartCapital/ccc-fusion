@@ -1,0 +1,162 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "name": "model",
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_0119e46073ec4323",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/request.md",
+        "--mode",
+        "build",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/negative-model.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_REJECTED_MODEL_IDENTITY\",\"detail\":\"glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3\",\"field\":\"models.glm53\"}\n",
+      "stderr": "refused: CCC_PLANNING_REJECTED_MODEL_IDENTITY: glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3 (field models.glm53)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_REJECTED_MODEL_IDENTITY",
+        "detail": "glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3",
+        "field": "models.glm53"
+      },
+      "expectedCode": "CCC_PLANNING_REJECTED_MODEL_IDENTITY",
+      "passed": true
+    },
+    {
+      "name": "permission",
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_0119e46073ec4323",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/request.md",
+        "--mode",
+        "build",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/negative-permission.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_AUTHORITY_RECEIPT_INVALID\",\"detail\":\"must be \\\"live_execution\\\"\",\"field\":\"permittedProtectedActions[0].kind\"}\n",
+      "stderr": "refused: CCC_PLANNING_AUTHORITY_RECEIPT_INVALID: must be \"live_execution\" (field permittedProtectedActions[0].kind)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+        "detail": "must be \"live_execution\"",
+        "field": "permittedProtectedActions[0].kind"
+      },
+      "expectedCode": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "passed": true
+    },
+    {
+      "name": "budget",
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_0119e46073ec4323",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/request.md",
+        "--mode",
+        "build",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/negative-budget.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_AUTHORITY_RECEIPT_INVALID\",\"detail\":\"must be a non-negative integer\",\"field\":\"phaseCallCaps.planning\"}\n",
+      "stderr": "refused: CCC_PLANNING_AUTHORITY_RECEIPT_INVALID: must be a non-negative integer (field phaseCallCaps.planning)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+        "detail": "must be a non-negative integer",
+        "field": "phaseCallCaps.planning"
+      },
+      "expectedCode": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "passed": true
+    },
+    {
+      "name": "tamper",
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_0119e46073ec4323",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/request.md",
+        "--mode",
+        "build",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/negative-tamper.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"G0_AUTHORITY_MISMATCH\",\"detail\":\"operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed\",\"field\":\"operatorConfirmation\"}\n",
+      "stderr": "refused: G0_AUTHORITY_MISMATCH: operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed (field operatorConfirmation)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "G0_AUTHORITY_MISMATCH",
+        "detail": "operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed",
+        "field": "operatorConfirmation"
+      },
+      "expectedCode": "G0_AUTHORITY_MISMATCH",
+      "passed": true
+    }
+  ],
+  "before": {
+    "home": [
+      ".cache",
+      ".config",
+      ".fusion"
+    ],
+    "tmp": [
+      "fn-pkg-b4R6MD",
+      "fn-pkg-yi356L"
+    ],
+    "settingsMtime": 1792181076675.6096
+  },
+  "after": {
+    "home": [
+      ".cache",
+      ".config",
+      ".fusion"
+    ],
+    "tmp": [
+      "fn-pkg-b4R6MD",
+      "fn-pkg-yi356L"
+    ],
+    "settingsMtime": 1792181076675.6096
+  },
+  "firstProbeCorrection": "Expected internal receipt mismatch code; actual public CLI alias G0_AUTHORITY_MISMATCH is correct. No production change."
+}
