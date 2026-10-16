@@ -1,0 +1,148 @@
+{
+  "at": "2026-10-16T21:01:43.608Z",
+  "command": [
+    "psql",
+    "-h",
+    "127.0.0.1",
+    "-p",
+    "58867",
+    "-U",
+    "postgres",
+    "-d",
+    "fusion",
+    "-At",
+    "-c",
+    "select json_build_object('key',key,'content',content::json,'metadata',metadata) from project.task_documents where task_id='KB-001' and key='cccplan-r001-preflight-fidelity-v01'"
+  ],
+  "artifact": {
+    "key": "cccplan-r001-preflight-fidelity-v01",
+    "content": {
+      "lineages": [
+        {
+          "lineageId": "preflight:writer",
+          "modelId": "glm/glm-5.3-flash",
+          "offeredToolsetDigest": "bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6",
+          "providerId": "ccc-glm53-flash",
+          "results": [
+            {
+              "attemptKey": "ccc-plan-attempt-3f4b24a7343e3d9983eb7830fe9ab6922cba29b4fd668dc073022fd056fa9d9f",
+              "observedRoute": {
+                "attemptKey": "ccc-plan-attempt-3f4b24a7343e3d9983eb7830fe9ab6922cba29b4fd668dc073022fd056fa9d9f",
+                "modelId": "glm-5.3-flash",
+                "providerId": "glm",
+                "toolsetDigest": "bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6"
+              },
+              "passed": true,
+              "probeId": "identity",
+              "toolCalls": 0,
+              "toolName": null
+            },
+            {
+              "attemptKey": "ccc-plan-attempt-3dc5075c4119fcc940d3647754eb0b879103277e99bd137caa645255d4a5f2dd",
+              "observedRoute": {
+                "attemptKey": "ccc-plan-attempt-3dc5075c4119fcc940d3647754eb0b879103277e99bd137caa645255d4a5f2dd",
+                "modelId": "glm-5.3-flash",
+                "providerId": "glm",
+                "toolsetDigest": "bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6"
+              },
+              "passed": true,
+              "probeId": "strict-echo",
+              "toolCalls": 1,
+              "toolName": "ccc_probe_echo"
+            },
+            {
+              "attemptKey": "ccc-plan-attempt-c994e9b8df7295f1f42f6dcfcb938353be1aba392c7004a5d90f6d22c0580f66",
+              "failure": "tool-arguments",
+              "observedRoute": {
+                "attemptKey": "ccc-plan-attempt-c994e9b8df7295f1f42f6dcfcb938353be1aba392c7004a5d90f6d22c0580f66",
+                "modelId": "glm-5.3-flash",
+                "providerId": "glm",
+                "toolsetDigest": "bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6"
+              },
+              "passed": false,
+              "probeId": "exact-edit",
+              "toolCalls": 1,
+              "toolName": "edit"
+            }
+          ],
+          "settingsEntrySha256": "88cd135a2086409f5b09639cf15f9f9af296894e7b6bfcac67f0270c74774421",
+          "toolsetDigest": "bf81baf5dbdd1ba7117d48225c0541b8023eb39b7b424eeca3964838d9cd59b6"
+        }
+      ],
+      "nativeTechnicalProof": {
+        "admittedBase": "dac8a5d68bc2466ad0ce46d2dda268ef3ea2151f",
+        "authority": {
+          "artifactKey": "cccplan-r001-admission-receipt-v01",
+          "digest": "d848c3ae0c1e433bacad6b9d24a9796c22666f28187f509ff6f65a84ca14f4d5"
+        },
+        "grantDigest": "6504ee50255e21f397dd927af7216a2bb33b12f4f02c4b322e0975cf27b525a1",
+        "policyDigest": "0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143",
+        "runId": "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+        "runtimeDistManifestSha256": "80dd387db1d08801228859232bfe7dc438399bc7bf38ee72924b10d8a0fea6c8",
+        "schema": "ccc-planning.native-technical-proof.v1",
+        "targetRepository": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/target"
+      },
+      "passed": false,
+      "piVersion": "0.81.1",
+      "preflightSpent": 3,
+      "providerPins": [
+        {
+          "modelId": "glm/glm-5.3",
+          "providerId": "ccc-glm53",
+          "settingsEntrySha256": "d480ffdd51349ed19ab923f79b3e44d02ac62c7d09ef5ed89813fd9c7b1da530"
+        },
+        {
+          "modelId": "glm/glm-5.3-flash",
+          "providerId": "ccc-glm53-flash",
+          "settingsEntrySha256": "88cd135a2086409f5b09639cf15f9f9af296894e7b6bfcac67f0270c74774421"
+        },
+        {
+          "modelId": "minimax/MiniMax-M3",
+          "providerId": "ccc-minimax-m3",
+          "settingsEntrySha256": "977b24341011e374b8fa5c0d36a51667baacc34b990f5b496387eaa9181968de"
+        }
+      ],
+      "schema": "ccc-tool-fidelity.v1"
+    },
+    "metadata": {
+      "kind": "tool_fidelity_receipt",
+      "slot": "fidelity",
+      "fence": {
+        "kind": "work_item_lease",
+        "runId": "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+        "attempt": 1,
+        "leaseOwner": "in-process-runtime:proj_0119e46073ec4323:023a4241-f338-4213-87bb-27809336bc9e",
+        "workItemId": "ccc-plan-22d2e7f17c794fab1a9ca2ae--work-item"
+      },
+      "runId": "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+      "inputs": [
+        {
+          "digest": "d848c3ae0c1e433bacad6b9d24a9796c22666f28187f509ff6f65a84ca14f4d5",
+          "artifactKey": "cccplan-r001-admission-receipt-v01"
+        }
+      ],
+      "policy": {
+        "promptDigest": "none",
+        "promptVersion": "none",
+        "toolPolicyDigest": "0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143",
+        "toolPolicyVersion": "ccc-planning.native-preflight.v1"
+      },
+      "schema": "ccc-planning.artifact-envelope.v1",
+      "status": "complete",
+      "stageId": "preflight",
+      "version": 1,
+      "producer": {
+        "kind": "controller",
+        "roleId": "controller",
+        "instanceId": "ccc-plan:22d2e7f17c794fab1a9ca2ae:native-preflight"
+      },
+      "artifactKey": "cccplan-r001-preflight-fidelity-v01",
+      "contentType": "application/json",
+      "publishedAt": "2026-10-16T20:57:02.497Z",
+      "runRevision": 1,
+      "outputDigest": "5c85ffb3bc2600be21c0fac4c02025638cf22a570dc9eb48af86dcd84553a492",
+      "contentSchema": "ccc-tool-fidelity.v1",
+      "identityDigest": "01ee092d87c9aae21219ba8706da3dcb4350487ba9f9ac7cee4b8ca9b9bb46af"
+    }
+  }
+}

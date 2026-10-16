@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-16T21:00:46.817Z",
+  "lane": {
+    "pueueTaskId": 1360,
+    "port": 54556,
+    "pid": 80403
+  },
+  "stopped": true,
+  "descendantsRemaining": 0
+}

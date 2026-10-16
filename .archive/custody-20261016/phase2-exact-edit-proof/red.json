@@ -1,0 +1,7 @@
+{
+  "command": "pnpm --filter @fusion/engine exec vitest run src/__tests__/ccc-tool-fidelity-preflight.test.ts --silent=passed-only --reporter=dot",
+  "exitCode": 1,
+  "observed": "3 failed | 9 passed (12); expected committed / passed true / preflightSpent 9, received blocked / passed false / preflightSpent 3",
+  "source": "native tool output chunk 764b3f",
+  "cause": "prompt did not specify the canonical edit object required by the real SDK-backed checker"
+}

@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "expected": "80dd387db1d08801228859232bfe7dc438399bc7bf38ee72924b10d8a0fea6c8",
+  "actual": "80dd387db1d08801228859232bfe7dc438399bc7bf38ee72924b10d8a0fea6c8",
+  "sourceChanged": false,
+  "receiptChanged": false,
+  "plugins": "dependency-graph and grok disabled via official CLI; generated2JS files archived, no deletion"
+}

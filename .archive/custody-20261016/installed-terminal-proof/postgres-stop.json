@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-16T21:04:13.857Z",
+  "pid": "95304",
+  "command": [
+    "/opt/homebrew/opt/postgresql@16/bin/pg_ctl",
+    "-D",
+    "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/pg",
+    "-m",
+    "fast",
+    "-w",
+    "stop"
+  ],
+  "exitCode": 0,
+  "stdout": "waiting for server to shut down.... done\nserver stopped\n",
+  "stderr": ""
+}

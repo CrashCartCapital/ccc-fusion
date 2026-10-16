@@ -1,0 +1,19 @@
+{
+  "packedJsFiles": 292,
+  "installedJsFiles": 294,
+  "changed": [
+    {
+      "path": "plugins/fusion-plugin-dependency-graph/.bundled.reload-1.js",
+      "packed": null,
+      "installed": "c996a4a022b8ee011ef54e52a4e9ef5154167afefd1ae2e693cb5ee264d82f68"
+    },
+    {
+      "path": "plugins/fusion-plugin-grok-runtime/.bundled.reload-2.js",
+      "packed": null,
+      "installed": "9a4660230046680d83e06d68d171a5e4a0bd76cb87bd184dd34aaf02cf36adae"
+    }
+  ],
+  "receiptExpected": "80dd387db1d08801228859232bfe7dc438399bc7bf38ee72924b10d8a0fea6c8",
+  "packedDigest": "80dd387db1d08801228859232bfe7dc438399bc7bf38ee72924b10d8a0fea6c8",
+  "currentDigest": "f98a69160cbcbd5645d3e86a4469fa5a453c635f75efec19d6d07f01e4fce144"
+}

@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "attempt": 1,
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_0119e46073ec4323",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/spec.receipt.json",
+        "--confirm-authority",
+        "827286b9586ee004eff96bc0b28bf7e28dd1b40450163be01a3c872161c26499",
+        "--actor",
+        "ryan-pappal",
+        "--json"
+      ],
+      "elapsedMs": 2544,
+      "exitCode": 0,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"run_admitted\",\"runId\":\"ccc-plan:22d2e7f17c794fab1a9ca2ae\",\"projectId\":\"proj_0119e46073ec4323\",\"planningTaskId\":\"KB-001\",\"revision\":1,\"state\":\"admitted\",\"stateCode\":\"CCC_PLANNING_STATE_ADMITTED\",\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"policyDigest\":\"0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143\",\"deadlineAt\":\"2026-10-17T08:06:26.609Z\",\"receiptSha256\":\"d848c3ae0c1e433bacad6b9d24a9796c22666f28187f509ff6f65a84ca14f4d5\",\"allocations\":{\"planning\":1536,\"implementation\":0,\"reviewProof\":0},\"plannedPlanningNodes\":14,\"nativeStateCode\":null}\n",
+      "stderr": "\u0000fnlvl=info\u0000[process-supervisor] spawned pid=48122 pgid=48122 command=ccc-confined-shell-git-exec-path\n\u0000fnlvl=info\u0000[process-supervisor] child pid=48122 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 48ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 13ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 117ms\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=48495 pgid=48495 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=48495 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=48500 pgid=48500 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=48500 exited naturally code=1 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=48504 pgid=48504 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=48504 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=48507 pgid=48507 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=48507 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=48512 pgid=48512 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=48512 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=48515 pgid=48515 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=48515 exited naturally code=128 signal=null\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "run_admitted",
+        "runId": "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+        "projectId": "proj_0119e46073ec4323",
+        "planningTaskId": "KB-001",
+        "revision": 1,
+        "state": "admitted",
+        "stateCode": "CCC_PLANNING_STATE_ADMITTED",
+        "mode": "spec",
+        "budgetProfile": "standard",
+        "policyDigest": "0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143",
+        "deadlineAt": "2026-10-17T08:06:26.609Z",
+        "receiptSha256": "d848c3ae0c1e433bacad6b9d24a9796c22666f28187f509ff6f65a84ca14f4d5",
+        "allocations": {
+          "planning": 1536,
+          "implementation": 0,
+          "reviewProof": 0
+        },
+        "plannedPlanningNodes": 14,
+        "nativeStateCode": null
+      }
+    },
+    {
+      "attempt": 2,
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_0119e46073ec4323",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/spec.receipt.json",
+        "--confirm-authority",
+        "827286b9586ee004eff96bc0b28bf7e28dd1b40450163be01a3c872161c26499",
+        "--actor",
+        "ryan-pappal",
+        "--json"
+      ],
+      "elapsedMs": 2388,
+      "exitCode": 0,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"run_admitted\",\"runId\":\"ccc-plan:22d2e7f17c794fab1a9ca2ae\",\"projectId\":\"proj_0119e46073ec4323\",\"planningTaskId\":\"KB-001\",\"revision\":1,\"state\":\"admitted\",\"stateCode\":\"CCC_PLANNING_STATE_ADMITTED\",\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"policyDigest\":\"0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143\",\"deadlineAt\":\"2026-10-17T08:06:26.609Z\",\"receiptSha256\":\"d848c3ae0c1e433bacad6b9d24a9796c22666f28187f509ff6f65a84ca14f4d5\",\"allocations\":{\"planning\":1536,\"implementation\":0,\"reviewProof\":0},\"plannedPlanningNodes\":14,\"nativeStateCode\":null}\n",
+      "stderr": "\u0000fnlvl=info\u0000[process-supervisor] spawned pid=48695 pgid=48695 command=ccc-confined-shell-git-exec-path\n\u0000fnlvl=info\u0000[process-supervisor] child pid=48695 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 48ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 132ms\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "run_admitted",
+        "runId": "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+        "projectId": "proj_0119e46073ec4323",
+        "planningTaskId": "KB-001",
+        "revision": 1,
+        "state": "admitted",
+        "stateCode": "CCC_PLANNING_STATE_ADMITTED",
+        "mode": "spec",
+        "budgetProfile": "standard",
+        "policyDigest": "0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143",
+        "deadlineAt": "2026-10-17T08:06:26.609Z",
+        "receiptSha256": "d848c3ae0c1e433bacad6b9d24a9796c22666f28187f509ff6f65a84ca14f4d5",
+        "allocations": {
+          "planning": 1536,
+          "implementation": 0,
+          "reviewProof": 0
+        },
+        "plannedPlanningNodes": 14,
+        "nativeStateCode": null
+      }
+    }
+  ]
+}

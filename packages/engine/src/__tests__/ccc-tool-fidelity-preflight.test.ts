@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createCccToolFidelityProbeController, runCccToolFidelityPreflight } from "../ccc-planning/tool-fidelity-preflight.js";
 import type { CccPlanningSessionFactory, CccPlanningStageContext } from "../ccc-planning/ports.js";
 import { cccSessionToolsetDigest } from "../ccc-confinement/session-tool-policy.js";
+import { renderCccPlanningPrompt } from "../ccc-planning/prompts.js";
 
 function fixture(fault?: "extra-key" | "route" | "missing-receipt" | "fetch" | "wrong-edit" | "upstream" | "wrong-tool" | "duplicate-tool", editParams?: unknown) {
   const probes = createCccToolFidelityProbeController();
@@ -28,7 +29,7 @@ function fixture(fault?: "extra-key" | "route" | "missing-receipt" | "fetch" | "
     const binding = { providerId: `pin-${input.roleId}`, modelId, toolsetDigest: cccSessionToolsetDigest(offered) } as CccPlanningRouteBinding;
     let aborted = false;
     const tools = probes.wrapTools(input.lineageId, offered, () => { aborted = true; aborts(); });
-    return { binding, dispose: async () => { disposed(); }, run: async () => {
+    return { binding, dispose: async () => { disposed(); }, run: async (prompt) => {
       aborted = false;
       const probe = probes.currentProbe(input.lineageId);
       const keys = attempts[input.lineageId]!;
@@ -42,7 +43,7 @@ function fixture(fault?: "extra-key" | "route" | "missing-receipt" | "fetch" | "
           : fault === "wrong-tool" ? "read" : probe.expectedTool!;
         const t = tools.find((candidate) => candidate.name === selected)!;
         const params = selected === "ccc_research_fetch" ? { url: "https://example.com" } : selected === "read" ? { path: "/scratch/fixture" }
-          : selected === "edit" ? editParams ?? { path: "/scratch/probe.txt", edits: [{ oldText: "nonce=" + "a".repeat(32), newText: "nonce=" + "b".repeat(32) }] } : { ...probe.expectedParams,
+          : selected === "edit" ? editParams ?? JSON.parse(/```json\n([^\n]+)\n```/u.exec(prompt)?.[1] ?? "null") : { ...probe.expectedParams,
           ...(fault === "extra-key" && probe.probeId === "strict-echo" ? { extra: true } : {}) };
         const prepared = t.prepareArguments?.(params) ?? params;
         await t.execute("call", prepared as never);
@@ -74,6 +75,15 @@ describe("C6 tool fidelity preflight", () => {
     expect(f.aborts).toHaveBeenCalledTimes(6); expect(f.disposed).toHaveBeenCalledTimes(3);
     expect(f.published).toHaveBeenCalledTimes(1); expect(f.grant).not.toHaveBeenCalled();
     expect(f.editWrites).toHaveBeenCalledExactlyOnceWith("/scratch/probe.txt", "nonce=" + "b".repeat(32) + "\n");
+    const prompt = renderCccPlanningPrompt("preflight-writer", { filePath: "/scratch/probe.txt", oldNonce: "a".repeat(32), newNonce: "b".repeat(32) }, "exact-edit").prompt;
+    expect(JSON.parse(/```json\n([^\n]+)\n```/u.exec(prompt)![1]!)).toEqual({ path: "/scratch/probe.txt", edits: [{ oldText: "nonce=" + "a".repeat(32), newText: "nonce=" + "b".repeat(32) }] });
+    expect(prompt).toContain("Do not add a newline, extra fields, a path prefix, or any other tool call.");
+    for (const [oldText, newText] of [["a".repeat(32), "b".repeat(32)], ["nonce=" + "a".repeat(32) + "\n", "nonce=" + "b".repeat(32) + "\n"]]) {
+      const noncanonical = fixture(undefined, { path: "/scratch/probe.txt", edits: [{ oldText, newText }] });
+      const refused = await runCccToolFidelityPreflight(noncanonical.input);
+      expect(refused).toMatchObject({ kind: "blocked", receipt: { passed: false } });
+      expect(noncanonical.editWrites).toHaveBeenCalledExactlyOnceWith("/scratch/probe.txt", "nonce=" + "b".repeat(32) + "\n");
+    }
     for (const edits of [[], [{ oldText: "nonce=" + "a".repeat(32) }], [{ oldText: 1, newText: "x" }], "invalid"]) {
       const malformed = fixture(undefined, { path: "/scratch/probe.txt", edits });
       const refused = await runCccToolFidelityPreflight(malformed.input);

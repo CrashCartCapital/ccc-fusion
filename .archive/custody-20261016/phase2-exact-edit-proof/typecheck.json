@@ -1,0 +1,11 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@fusion/engine",
+    "typecheck"
+  ],
+  "exitCode": 0,
+  "stdout": "\n> @fusion/engine@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine\n> tsc --noEmit\n\n",
+  "stderr": ""
+}

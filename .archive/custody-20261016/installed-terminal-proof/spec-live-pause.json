@@ -1,0 +1,21 @@
+[
+  {
+    "at": "2026-10-16T20:57:04.728Z",
+    "command": [
+      "plan",
+      "pause",
+      "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+      "--project",
+      "proj_0119e46073ec4323",
+      "--actor",
+      "ryan-pappal",
+      "--reason",
+      "Exercise live read-only planning control",
+      "--json"
+    ],
+    "elapsedMs": 979,
+    "exitCode": 1,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_STATE_TRANSITION_REFUSED\",\"detail\":\"pause in blocked_provider: the run is already resting\",\"field\":\"request\",\"runId\":\"ccc-plan:22d2e7f17c794fab1a9ca2ae\"}\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 41ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 92ms\nrefused: CCC_PLANNING_STATE_TRANSITION_REFUSED: pause in blocked_provider: the run is already resting (field request) (run ccc-plan:22d2e7f17c794fab1a9ca2ae)\n"
+  }
+]

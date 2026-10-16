@@ -1,0 +1,13 @@
+{
+  "command": [
+    "pnpm",
+    "exec",
+    "eslint",
+    "packages/engine/src/ccc-planning/roles.ts",
+    "packages/engine/src/__tests__/ccc-tool-fidelity-preflight.test.ts",
+    "packages/engine/src/__tests__/ccc-planning-prompts.test.ts"
+  ],
+  "exitCode": 0,
+  "stdout": "\n/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-prompts.test.ts\n  0:0  warning  File ignored because of a matching ignore pattern. Use \"--no-ignore\" to disable file ignore settings or use \"--no-warn-ignored\" to suppress this warning\n\n/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-tool-fidelity-preflight.test.ts\n  0:0  warning  File ignored because of a matching ignore pattern. Use \"--no-ignore\" to disable file ignore settings or use \"--no-warn-ignored\" to suppress this warning\n\n✖ 2 problems (0 errors, 2 warnings)\n\n",
+  "stderr": ""
+}

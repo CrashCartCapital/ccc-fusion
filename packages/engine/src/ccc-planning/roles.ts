@@ -503,10 +503,16 @@ export const CCC_PLANNING_ROLE_PROMPT_SOURCES: readonly CccPlanningRolePromptSou
   role("preflight-writer", [
     identityProbe(),
     strictEchoProbe(),
-    variant("exact-edit", [text("filePath", "the file to edit"), text("oldNonce", "the nonce that appears in the line to replace"), text("newNonce", "the nonce that must replace it")], [
-      `${PROBE_INTRO} Use the \`edit\` tool exactly once on the file named in the \`filePath\` input: replace the line that contains the \`oldNonce\` text with the same line containing the \`newNonce\` text instead, and change nothing else in the file. Make no other tool call.`,
-    ]),
-  ]),
+    // FNXC:CccToolFidelity 2026-10-16-14:03: The exact-call checker requires these arguments, not merely an equivalent file edit. Render the trusted fixture once so the model sees the same bytes the checker requires.
+    Object.freeze({ name: "exact-edit",
+      inputs: [text("filePath", "the file to edit"), text("oldNonce", "the nonce that appears in the line to replace"), text("newNonce", "the nonce that must replace it")],
+      template: [
+        `${PROBE_INTRO} Call \`edit\` exactly once with the JSON arguments below, copied exactly. Do not add a newline, extra fields, a path prefix, or any other tool call. Change nothing else in the file. Make no other tool call.`,
+        dataRule(),
+        '## Exact edit arguments\n```json\n{"path":"{{filePath}}","edits":[{"oldText":"nonce={{oldNonce}}","newText":"nonce={{newNonce}}"}]}\n```\n',
+      ].join("\n\n"),
+    }),
+  ], "v2"),
 
   role("preflight-critic", [
     identityProbe(),

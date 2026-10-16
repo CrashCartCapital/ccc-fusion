@@ -1,0 +1,31 @@
+{
+  "rows": [
+    {
+      "attempt": 1,
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_0119e46073ec4323",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/authority/spec.receipt.json",
+        "--confirm-authority",
+        "827286b9586ee004eff96bc0b28bf7e28dd1b40450163be01a3c872161c26499",
+        "--actor",
+        "ryan-pappal",
+        "--json"
+      ],
+      "elapsedMs": 2097,
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_RUNTIME_NOT_PERMITTED\",\"detail\":\"installed runtime receipt unavailable: installed dist differs\"}\n",
+      "stderr": "refused: CCC_PLANNING_RUNTIME_NOT_PERMITTED: installed runtime receipt unavailable: installed dist differs\n"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "verdict": "ACCEPT",
+  "reviewer": "/root/cancel_settlement_strong_review",
+  "effectiveRoute": "UNKNOWN",
+  "hashes": {
+    "packages/engine/src/ccc-planning/roles.ts": "d85c65ae905a2c7c58572b0b81919768b21656410e3a2cab8d59956408afe866",
+    "packages/engine/src/__tests__/ccc-tool-fidelity-preflight.test.ts": "0804fc380d3e589b44f71425eaf178da2f99c9693bb2e3cf74cbd863b1f50a4c",
+    "packages/engine/src/__tests__/ccc-planning-prompts.test.ts": "a68f9b4c48df405b84ec886dbeb309d476094b238f129ddfc8dfbb7044efacfe"
+  },
+  "scope": "three-file prompt/checker alignment only; strict arguments/digest/budgets unchanged; new runtime needs fresh typed receipts",
+  "liveCause": "source defect confirmed; exact contribution to observed tool arguments UNVERIFIED"
+}

@@ -1,0 +1,31 @@
+{
+  "rows": [
+    {
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "pause",
+        "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+        "--project",
+        "proj_0119e46073ec4323",
+        "--actor",
+        "ryan-pappal",
+        "--reason",
+        "Verify runtime digest after sealed plugin restart",
+        "--json"
+      ],
+      "elapsedMs": 1396,
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_STATE_TRANSITION_REFUSED\",\"detail\":\"pause in admitted: admitted has no -> paused transition\",\"field\":\"request\",\"runId\":\"ccc-plan:22d2e7f17c794fab1a9ca2ae\"}\n",
+      "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 36ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:58867/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 86ms\nrefused: CCC_PLANNING_STATE_TRANSITION_REFUSED: pause in admitted: admitted has no -> paused transition (field request) (run ccc-plan:22d2e7f17c794fab1a9ca2ae)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_STATE_TRANSITION_REFUSED",
+        "detail": "pause in admitted: admitted has no -> paused transition",
+        "field": "request",
+        "runId": "ccc-plan:22d2e7f17c794fab1a9ca2ae"
+      }
+    }
+  ]
+}
