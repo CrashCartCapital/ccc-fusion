@@ -1,0 +1,74 @@
+[
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-au2",
+    "head": "c0412922311915e7d8eb08d64e358ae529c6e653",
+    "status": "",
+    "ancestorOfCandidate": false,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  },
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-au4",
+    "head": "f2a36b3375814a8e2b4f4129ec996e5fa8759127",
+    "status": "",
+    "ancestorOfCandidate": false,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  },
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-bf",
+    "head": "442f8da6f7d7e8f93fda1c1f80bd1d874bf9d6e4",
+    "status": "",
+    "ancestorOfCandidate": false,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  },
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-c2",
+    "head": "b70ee3eb2cea2706ba11da15bcbb8bda12b84601",
+    "status": "",
+    "ancestorOfCandidate": false,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  },
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-c5",
+    "head": "f18e50a2794bf7a2d7a669fc4b47cbd4039b6abe",
+    "status": "",
+    "ancestorOfCandidate": false,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  },
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-ggz",
+    "head": "8822cba148cb4fa5f7a8573e1a5cfd268d836b2d",
+    "status": "",
+    "ancestorOfCandidate": false,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  },
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-h1z",
+    "head": "549faa92be9578880ae120fe67214e27e89f0a89",
+    "status": "",
+    "ancestorOfCandidate": false,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  },
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-lv",
+    "head": "3ca0a085cd327af1c1b00a6748ce4dd83745f890",
+    "status": "",
+    "ancestorOfCandidate": false,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  },
+  {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-sf",
+    "head": "c6d042e8c06993247b3e6556412845c508ef34d4",
+    "status": "?? .archive/custody-20261016/packages/engine/src/__tests__/ccc-planning-session-factory.test.ts\n?? .archive/custody-20261016/packages/engine/src/ccc-planning/packet-dir.ts\n?? .archive/custody-20261016/packages/engine/src/ccc-planning/repository-snapshot.ts\n",
+    "ancestorOfCandidate": true,
+    "commitsNotOnOrigin": 0,
+    "disposition": "retained pending final closeout; no removal performed"
+  }
+]

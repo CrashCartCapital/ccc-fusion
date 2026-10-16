@@ -105,7 +105,7 @@
     "@fusion/i18n": "workspace:*",
     "@fusion/pi-claude-cli": "workspace:*",
     "@fusion/pi-llama-cpp": "workspace:*",
-    "@types/node": "^22.0.0",
+    "@types/node": "^25.5.2",
     "@types/react": "^19.2.0",
     "@types/ws": "^8.5.0",
     "@vitest/coverage-v8": "^4.1.0",

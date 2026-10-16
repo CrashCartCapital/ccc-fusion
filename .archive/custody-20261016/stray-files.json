@@ -1,0 +1,20 @@
+[
+  {
+    "path": "packages/engine/src/__tests__/ccc-planning-session-factory.test.ts",
+    "sha256": "dd1661c453f24010351d471d662adc7d14422fc4b409d150e5112da61375ae5a",
+    "bytes": 6830,
+    "disposition": "archived unaccepted draft; no product integration"
+  },
+  {
+    "path": "packages/engine/src/ccc-planning/packet-dir.ts",
+    "sha256": "0e9fa74d26aac615df11cf80d7db79be49d26b5069baeb79b2dc3163f2545e7b",
+    "bytes": 2252,
+    "disposition": "archived unaccepted draft; no product integration"
+  },
+  {
+    "path": "packages/engine/src/ccc-planning/repository-snapshot.ts",
+    "sha256": "8bdc6d4d33c7530bb028cac2e17caf4ac2b403e951258b9a7812cfd558c795c3",
+    "bytes": 4522,
+    "disposition": "archived unaccepted draft; no product integration"
+  }
+]
