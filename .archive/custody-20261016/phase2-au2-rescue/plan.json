@@ -1,0 +1,6 @@
+{
+  "status": "quarantined pending rescue",
+  "red": "canonical AU2 timeout120000ms; no product assertion failure",
+  "design": "cache only suite-root immutable Git/admission facts; deep freeze; verify HEAD and proof hashes; all17 PostgreSQL fixture imports/rows and10names/assertions remain fresh; no limits/retries/inventory changes",
+  "review": "/root/cancel_settlement_strong_review ACCEPT; requires full-file plus canonical loaded proof"
+}

@@ -2,12 +2,12 @@
   "mission": "locked October16 PRD J01-J05 and V00-V05",
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
-  "installedCandidate": "4c94237a0ad1682a18b183bbb1904a762d95e186",
-  "status": "PARTIAL: installed spec admitted idempotently, blocked at exact-edit qualification then cancelled; source prompt repair in RED; native build SafeExec BLOCKED",
-  "authorityRoot": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal",
+  "installedCandidate": "24db7a8e8a03f4bf07ce6518aee93fcd4ea67e6c",
+  "status": "PARTIAL: repaired runtime6207 qualified7/7 and negative admission4/4; latest canonical offlineFAIL AU2 timeout; test-only rescue next; new typed confirmations pending",
+  "authorityRoot": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal",
   "operatorAuthorization": "three exact receipt digests received, immutable receipts materialized; no repeat approval needed within scope",
   "active": [
-    "parent: exact-edit prompt regression and minimal repair"
+    "parent only: rescue repeated immutable AU2 test fixture; preserve all10cases and120sbound"
   ],
   "blocked": [
     {
@@ -24,16 +24,14 @@
     }
   ],
   "ownedPostgres": {
-    "pid": 95304,
-    "port": 58867,
-    "dataDir": "/private/tmp/ccc-planning-i2-20261016-4c94237a-terminal/pg",
-    "databaseUrl": "postgresql://postgres@127.0.0.1:58867/fusion",
-    "status": "STOPPED exact pg_ctl; data and evidence retained"
+    "pid": 57463,
+    "port": 57554,
+    "dataDir": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/pg"
   },
-  "serve": "1360 STOPPED descendants0; runtime digest unchanged before/after restart",
+  "serve": "all owned serve lanesSTOPPED descendants0",
   "oldManualPostgres": "91996/64471 STOPPED exactpg_ctl exit0",
   "proof": {
-    "offline": "Pueue1358 PASS51/1387 zeroskips failed0 network0 clean4c94237a",
+    "offline": "Pueue1365 FAIL:50/51 groups1377pass; AU2 timeout120s; skips0 network0; PGstopnull. Earlier1358PASS belongsoldcandidate4c",
     "installed": "Pueue1357PASS; manifest80dd387db1d08801228859232bfe7dc438399bc7bf38ee72924b10d8a0fea6c8",
     "nativeQualification": "7/7PASS cache268b5589c5ff44da0847b17f226d2c6cbbc95df68ef5e5eb813f6e37467863aa",
     "actualModelRequests": 3,
@@ -44,6 +42,6 @@
     "live": "identity PASS; strict-echo PASS; exact-edit tool-arguments FAIL; intent NOT RUN; resume984ms, cancel865ms, duplicate cancel871ms noop"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "repair exact-edit instructions, verify/review, checkpoint new candidate; qualify fresh installed runtime and prepare new typed receipts",
+  "next": "test-only immutable fixture reuse, full-file and canonical closed proof; after PASS and new typed confirmations execute spec/control; native build staysSafeExecBLOCKED",
   "details": "docs/plans/request-to-code-v3/implementation-2026-10-16.md; external evidence/implementation-progress.json"
 }
