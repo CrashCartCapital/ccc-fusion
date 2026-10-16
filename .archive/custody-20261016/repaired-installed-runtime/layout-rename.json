@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-16T21:07:24.939Z",
+  "from": "/private/tmp/ccc-planning-i1-20261016-24db7a8e8-terminal",
+  "to": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal",
+  "reason": "Disposable target builder requires ccc-planning-i2 prefix; correct scratch name before any target or authority exists",
+  "preview": [
+    "evidence",
+    "home",
+    "install"
+  ],
+  "method": "reversible directory rename; original receipt retained; recapture from actual relocated bytes using canonical capture helper",
+  "manifestBefore": "6207fd77f6ebe839c2b5d449479ac6038ec4c03c951e9d85faf1bf9eec063601",
+  "manifestAfter": "6207fd77f6ebe839c2b5d449479ac6038ec4c03c951e9d85faf1bf9eec063601"
+}

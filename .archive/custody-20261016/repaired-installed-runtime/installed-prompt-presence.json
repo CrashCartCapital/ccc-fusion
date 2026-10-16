@@ -1,0 +1,30 @@
+{
+  "needle": "Do not add a newline, extra fields, a path prefix, or any other tool call.",
+  "found": [
+    {
+      "path": "bin.js",
+      "sha256": "e7fe0002180f5e0bafcb4d2ac8bb173151fe5b9e8016ae57dc4ad522541e20a3"
+    },
+    {
+      "path": "ccc-gate2-runtime-host.js",
+      "sha256": "ef5853f0e129414549dcb6b3a0eb07e93ec938df943de93ce127e245d9cdfeb5"
+    },
+    {
+      "path": "ccc-planning-qualification.js",
+      "sha256": "5611a0188d8d3048f9e8888993144f38a3ed3cff1f8ee691c6114dc98a6c2faf"
+    },
+    {
+      "path": "ccc-prd-controller.js",
+      "sha256": "4a2df4598614e2de63962a0d49caf43369afbb877da27d10eb44a7cecfd8746e"
+    },
+    {
+      "path": "child-process-worker.js",
+      "sha256": "19ef7ecf4ef6d48aafe2e27d65b3a98314065dcc619ef8b7fd770a73bd658bcc"
+    },
+    {
+      "path": "extension.js",
+      "sha256": "c326b24fb70e29e17fd69c71e7e09c9bf03e1216fa50bc1708489c4e50be234d"
+    }
+  ],
+  "boundary": "byte inspection of packaged repair; does not prove model compliance"
+}

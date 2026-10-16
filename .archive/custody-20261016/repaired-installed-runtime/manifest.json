@@ -1,0 +1,73 @@
+{
+  "source": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/evidence",
+  "copied": [
+    {
+      "path": "installed-runtime.json",
+      "sha256": "34d9597585f4a0e06afa4bb92b554e5af51c9e276c17c716aa8eeaab44a18614"
+    },
+    {
+      "path": "layout-rename.json",
+      "sha256": "943256f4b4202d4d37640ed28de9ee8999eeeeb0b2e79af3777d01bbe8ed0ab9"
+    },
+    {
+      "path": "owned-postgres.json",
+      "sha256": "3a8dc5e43d105417be4d83f2825728232f0c767d8f5ab82832e35451b3b8395b"
+    },
+    {
+      "path": "custody.json",
+      "sha256": "b9985f7640608567b8f500d05a72f079f8d689f72f318bdff4e3bde7829fefc2"
+    },
+    {
+      "path": "final-typechecks.json",
+      "sha256": "3857b7401dbc5f02b37cd67af68bd7140cc24a041f490ba8b26f41dad5f08206"
+    },
+    {
+      "path": "qualification-command.json",
+      "sha256": "16ea6837509a6535095db65d4457a4bfe4008bb891cf93241ca9377c9a164ffd"
+    },
+    {
+      "path": "confinement-qualification.json",
+      "sha256": "c663ad8bc65e32f7aa051da35da2046a1568861d3da1e34d9002115976580b7e"
+    },
+    {
+      "path": "installed-negative-admission.json",
+      "sha256": "fc58815d0864abff2827667d075de713624b2c0adedbdc51177e84677f4cad28"
+    },
+    {
+      "path": "installed-prompt-presence.json",
+      "sha256": "352dfc56804c59fd283949ecab681e199468d5ef334b7645113e729bc686c8e5"
+    },
+    {
+      "path": "prepared-authority.json",
+      "sha256": "a64920b714a72d986c8125eef67ee0031ea482656efd9ac766f2f5e20234207b"
+    },
+    {
+      "path": "project-registration.json",
+      "sha256": "e3106cc054bec176816cd4069bb0f7b62f71f8a76ed2d0497f289f9a5b24d780"
+    },
+    {
+      "path": "runtime-after-sealed-start.json",
+      "sha256": "daa1645901897959e66a6dcf38016f8c6a562a1a61b7952186ce1fa667ffb099"
+    },
+    {
+      "path": "setup-plugin-disable.json",
+      "sha256": "c7fb3ae02b3bc39c03290dd6701654b205975c4f68e46ebbc0d124b7e3ca5d2d"
+    },
+    {
+      "path": "setup-runtime-restoration.json",
+      "sha256": "d4decfac7d805cebe1d56ec0d666c5fee2f403bbbe1ef708f9afca3f6fc476a3"
+    },
+    {
+      "path": "serve-stop-before-confirmation.json",
+      "sha256": "19eba0527ba6529e3c8ee2fcb84391f9f5be6e008e889d2d1b9a90156e93e2ee"
+    },
+    {
+      "path": "offline-jobs.json",
+      "sha256": "a86dcffaba6fc184b946707187f29875e9783db57fe008cd181150be9a93ed7b"
+    },
+    {
+      "path": "offline-missing-psql-report.json",
+      "sha256": "4c8e73a72cc78b5ffed09672a339c67c9ae014d4f0d1cf660005c2231cc7ee2f"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "command": [
+      "project",
+      "add",
+      "r2c-exact-edit-proof",
+      "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/target",
+      "--force"
+    ],
+    "elapsedMs": 1128,
+    "exitCode": 0,
+    "stdout": "\n  ✓ Registered project 'r2c-exact-edit-proof'\n    Location: target\n    ID: proj_d3f542438f73482d\n    Isolation: in-process\n    Memory: initialized\n\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n"
+  },
+  {
+    "command": [
+      "project",
+      "list",
+      "--json"
+    ],
+    "elapsedMs": 876,
+    "exitCode": 0,
+    "stdout": "[\n  {\n    \"id\": \"proj_d3f542438f73482d\",\n    \"name\": \"r2c-exact-edit-proof\",\n    \"path\": \"/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/target\",\n    \"status\": \"active\",\n    \"isolationMode\": \"in-process\",\n    \"createdAt\": \"2026-10-16T21:09:42.002Z\",\n    \"updatedAt\": \"2026-10-16T21:09:42.004Z\",\n    \"lastActivityAt\": \"2026-10-16T21:09:42.002Z\",\n    \"health\": {\n      \"activeTaskCount\": 0,\n      \"inFlightAgentCount\": 0,\n      \"totalTasksCompleted\": 0,\n      \"totalTasksFailed\": 0\n    },\n    \"taskCounts\": {\n      \"triage\": 0,\n      \"todo\": 0,\n      \"in-progress\": 0,\n      \"in-review\": 0,\n      \"done\": 0,\n      \"archived\": 0\n    },\n    \"defaultProject\": false\n  }\n]\n",
+    "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 36ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:57554/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 16ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 92ms\n"
+  }
+]

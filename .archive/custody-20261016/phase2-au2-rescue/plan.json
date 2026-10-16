@@ -1,6 +1,9 @@
 {
-  "status": "quarantined pending rescue",
+  "status": "reviewed rescue; canonical qualification pending",
   "red": "canonical AU2 timeout120000ms; no product assertion failure",
-  "design": "cache only suite-root immutable Git/admission facts; deep freeze; verify HEAD and proof hashes; all17 PostgreSQL fixture imports/rows and10names/assertions remain fresh; no limits/retries/inventory changes",
-  "review": "/root/cancel_settlement_strong_review ACCEPT; requires full-file plus canonical loaded proof"
+  "design": "reuse suite-root immutable Git/admission facts; deep freeze; verify HEAD and four proof hashes/modes; all17 PostgreSQL imports/authority/release rows and10names/assertions fresh; mutation negative rejects before DB writes",
+  "review": "existing cancel_settlement_strong_review ACCEPT final hashes; no new workers",
+  "focused": "10/10 zero skips 42491ms; unchanged120000ms bound",
+  "limitsAndInventory": "unchanged",
+  "next": "canonical full closed offline proof on clean committed tree"
 }

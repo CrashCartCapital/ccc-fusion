@@ -1,0 +1,31 @@
+{
+  "reviewer": "existing cancel_settlement_strong_review",
+  "verdict": "ACCEPT",
+  "scope": "final test rescue bytes and paired ledger/exclusion removal",
+  "findings": [],
+  "sha256": {
+    "packages/engine/src/__tests__/ccc-planning-live-execution-release.real-pg.test.ts": "bdc6f2fa9c96584a657260cab554c795b7adeefaa32eb931bdce4499ce3f9225",
+    "packages/engine/vitest.config.ts": "3eecdafda31e09cc75c643cb7d573a05604b7b4582e4ffc4f59a6e20deaed5bf",
+    "scripts/lib/test-quarantine.json": "210bb587584c75ab5ea6b89cfee8d4391c678066b25331864861f7f1559142b4"
+  },
+  "effectiveRoute": "UNVERIFIED",
+  "focused": "10/10 PASS, zero skips, 42491ms",
+  "canonical": "PENDING",
+  "engineTypecheck": {
+    "command": [
+      "pnpm",
+      "--filter",
+      "@fusion/engine",
+      "typecheck"
+    ],
+    "exitCode": 0
+  },
+  "quarantineLedgerStrict": {
+    "command": [
+      "node",
+      "scripts/check-quarantine-ledger.mjs",
+      "--strict"
+    ],
+    "exitCode": 0
+  }
+}

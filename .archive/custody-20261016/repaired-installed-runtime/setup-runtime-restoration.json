@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-16T21:12:15.646Z",
+  "before": "7691ecb60a4ec3decd3992c8d5153ae967d9f4023b8d97088f08f90d7a839228",
+  "after": "6207fd77f6ebe839c2b5d449479ac6038ec4c03c951e9d85faf1bf9eec063601",
+  "rows": [
+    {
+      "from": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/install/node_modules/@runfusion/fusion/dist/plugins/fusion-plugin-dependency-graph/.bundled.reload-1.js",
+      "original": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/install/node_modules/@runfusion/fusion/dist/plugins/fusion-plugin-dependency-graph/bundled.js",
+      "sha256": "c996a4a022b8ee011ef54e52a4e9ef5154167afefd1ae2e693cb5ee264d82f68",
+      "to": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/evidence/runtime-generated-archive/fusion-plugin-dependency-graph--.bundled.reload-1.js"
+    },
+    {
+      "from": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/install/node_modules/@runfusion/fusion/dist/plugins/fusion-plugin-grok-runtime/.bundled.reload-2.js",
+      "original": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/install/node_modules/@runfusion/fusion/dist/plugins/fusion-plugin-grok-runtime/bundled.js",
+      "sha256": "9a4660230046680d83e06d68d171a5e4a0bd76cb87bd184dd34aaf02cf36adae",
+      "to": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/evidence/runtime-generated-archive/fusion-plugin-grok-runtime--.bundled.reload-2.js"
+    }
+  ],
+  "sourceBytesChanged": false,
+  "operatorReceiptsIssued": false
+}

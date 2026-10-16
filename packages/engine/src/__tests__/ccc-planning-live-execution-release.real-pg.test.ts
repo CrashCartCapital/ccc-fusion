@@ -6,7 +6,8 @@
  */
 import { execFile as execFileCallback } from "node:child_process";
 import { createHash } from "node:crypto";
-import { realpath } from "node:fs/promises";
+import { readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import {
@@ -15,6 +16,7 @@ import {
   cccPlanningRunId,
   cccPermanentWorkItemHasReason,
   computeCccPlanningAuthorityReceiptDigest,
+  deepFreezeCccPlanningConstant,
   drizzleSql as sql,
   importCccPrdBundle,
   inspectCccPrdProductStatus,
@@ -37,7 +39,7 @@ import { cccPlanningRuns } from "../../../core/src/postgres/schema/ccc-planning.
 import { releaseCccPlanningLiveExecution } from "../ccc-planning/live-execution-release.js";
 
 const execFile = promisify(execFileCallback);
-const sha = (value: string) => createHash("sha256").update(value).digest("hex");
+const sha = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
 const POLICY = { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" } as const;
 const SUITE = "ccc planning live-execution release (card AU2, PostgreSQL)";
 
@@ -47,9 +49,24 @@ pgDescribe(SUITE, () => {
   beforeEach(h.beforeEach);
   afterAll(h.afterAll);
 
-  async function fixture(options: { release?: "controller_within_receipt" | "operator_confirm_after_import" | "absent";
-    modelId?: string } = {}) {
-    const rootDir = await realpath(h.rootDir());
+  const proofFiles = ["Taskfile.yml", ".ccc-prd-test-proof/verify.mjs", ".ccc-prd-test-proof/task-fixture.mjs", ".ccc-prd-test-proof/proof-host.mjs"];
+  const proofWitness = async (root: string) => Promise.all(proofFiles.map(async (path) => ({
+    path, sha256: sha(await readFile(join(root, path))), mode: (await stat(join(root, path))).mode & 0o777,
+  })));
+  let repository: Readonly<{ rootDir: string; base: string; baseline: string; head: string;
+    admitted: Awaited<ReturnType<typeof admitCccPrdImportTestProductBundle>>;
+    witness: Awaited<ReturnType<typeof proofWitness>> }> | undefined;
+
+  /* FNXC:CccPlanningReleaseProof 2026-10-16-14:33: The suite resets PostgreSQL for each case but never changes these Git/proof inputs. Admit them once, then verify unchanged bytes and HEAD before every fresh native import; keep all authorization rows and controls per case. */
+  async function frozenRepository(rootDir: string) {
+    if (repository) {
+      const head = (await execFile("git", ["-C", rootDir, "rev-parse", "HEAD"])).stdout.trim();
+      if (rootDir !== repository.rootDir || head !== repository.head
+        || canonicalCccPrdJson(await proofWitness(rootDir)) !== canonicalCccPrdJson(repository.witness)) {
+        throw new Error("AU2 immutable repository fixture drift");
+      }
+      return repository;
+    }
     await execFile("git", ["init", "--initial-branch=main", rootDir]);
     await execFile("git", ["-C", rootDir, "config", "user.name", "Fusion Test"]);
     await execFile("git", ["-C", rootDir, "config", "user.email", "fusion-test@example.invalid"]);
@@ -57,13 +74,22 @@ pgDescribe(SUITE, () => {
     const base = (await execFile("git", ["-C", rootDir, "rev-parse", "HEAD"])).stdout.trim();
     await execFile("git", ["-C", rootDir, "commit", "--allow-empty", "-m", "verifier baseline"]);
     const baseline = (await execFile("git", ["-C", rootDir, "rev-parse", "HEAD"])).stdout.trim();
-    const now = new Date().toISOString();
-    const deadlineAt = new Date(Date.now() + 3_600_000).toISOString();
     const source = rehashCccPrdImportTestBundle({
       ...createCccPrdImportTestProductBundle(rootDir, "AU2"),
       targetRepository: { path: rootDir, baseCommit: baseline },
     });
     const admitted = await admitCccPrdImportTestProductBundle(source, "AU2");
+    const head = (await execFile("git", ["-C", rootDir, "rev-parse", "HEAD"])).stdout.trim();
+    repository = deepFreezeCccPlanningConstant({ rootDir, base, baseline, head, admitted, witness: await proofWitness(rootDir) });
+    return repository;
+  }
+
+  async function fixture(options: { release?: "controller_within_receipt" | "operator_confirm_after_import" | "absent";
+    modelId?: string } = {}) {
+    const rootDir = await realpath(h.rootDir());
+    const { base, baseline, admitted } = await frozenRepository(rootDir);
+    const now = new Date().toISOString();
+    const deadlineAt = new Date(Date.now() + 3_600_000).toISOString();
     const bundle = admitted.bundle;
     const policy = createCccPrdImportTestProductExecutionPolicy(bundle);
     const executionPolicy = { ...policy, routes: policy.routes.map((route) => ({
@@ -199,6 +225,16 @@ pgDescribe(SUITE, () => {
     expect(claims).toEqual([actor, actor]);
     expect(await releaseCccPlanningLiveExecution(f.input)).toEqual(result);
     expect(await facts(f)).toMatchObject({ parents: 1, claimed: 2, releases: 1, audits: 1, transitions: 1 });
+    const proofPath = join(h.rootDir(), ".ccc-prd-test-proof/verify.mjs");
+    const bytes = await readFile(proofPath);
+    const before = await facts(f);
+    try {
+      await writeFile(proofPath, Buffer.concat([bytes, Buffer.from("// changed fixture\n")]));
+      await expect(fixture()).rejects.toThrow("AU2 immutable repository fixture drift");
+      expect(await facts(f)).toEqual(before);
+    } finally {
+      await writeFile(proofPath, bytes);
+    }
   });
 
   it("releases an already-held native live-approval item but preserves an operator hold without claiming it", async () => {

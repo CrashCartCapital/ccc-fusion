@@ -1,0 +1,6 @@
+{
+  "pid": 57463,
+  "port": 57554,
+  "dataDir": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/pg",
+  "databaseUrl": "postgresql://postgres@127.0.0.1:57554/fusion"
+}

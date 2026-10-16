@@ -1,0 +1,6 @@
+{
+  "first": 1362,
+  "firstRefusal": "PG gate setup missing psql in scrubbed PATH",
+  "retry": 1365,
+  "command": "env -i PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal PI_OFFLINE=1 pnpm verify:ccc-planning-offline"
+}

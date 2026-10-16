@@ -1,0 +1,500 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "name": "model",
+      "command": [
+        "plan",
+        "start",
+        "--project",
+        "proj_d3f542438f73482d",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/authority/negative-model.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "expectedCode": "CCC_PLANNING_REJECTED_MODEL_IDENTITY",
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_REJECTED_MODEL_IDENTITY\",\"detail\":\"glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3\",\"field\":\"models.glm53\"}\n",
+      "stderr": "refused: CCC_PLANNING_REJECTED_MODEL_IDENTITY: glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3 (field models.glm53)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_REJECTED_MODEL_IDENTITY",
+        "detail": "glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3",
+        "field": "models.glm53"
+      },
+      "passed": true
+    },
+    {
+      "name": "permission",
+      "command": [
+        "plan",
+        "start",
+        "--project",
+        "proj_d3f542438f73482d",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/authority/negative-permission.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "expectedCode": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_AUTHORITY_RECEIPT_INVALID\",\"detail\":\"must be \\\"live_execution\\\"\",\"field\":\"permittedProtectedActions[0].kind\"}\n",
+      "stderr": "refused: CCC_PLANNING_AUTHORITY_RECEIPT_INVALID: must be \"live_execution\" (field permittedProtectedActions[0].kind)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+        "detail": "must be \"live_execution\"",
+        "field": "permittedProtectedActions[0].kind"
+      },
+      "passed": true
+    },
+    {
+      "name": "budget",
+      "command": [
+        "plan",
+        "start",
+        "--project",
+        "proj_d3f542438f73482d",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/authority/negative-budget.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "expectedCode": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_AUTHORITY_RECEIPT_INVALID\",\"detail\":\"must be \\\"standard\\\" or \\\"large\\\"\",\"field\":\"budgetProfile\"}\n",
+      "stderr": "refused: CCC_PLANNING_AUTHORITY_RECEIPT_INVALID: must be \"standard\" or \"large\" (field budgetProfile)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+        "detail": "must be \"standard\" or \"large\"",
+        "field": "budgetProfile"
+      },
+      "passed": true
+    },
+    {
+      "name": "tamper",
+      "command": [
+        "plan",
+        "start",
+        "--project",
+        "proj_d3f542438f73482d",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/authority/negative-tamper.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "expectedCode": "G0_AUTHORITY_MISMATCH",
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"G0_AUTHORITY_MISMATCH\",\"detail\":\"operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed\",\"field\":\"operatorConfirmation\"}\n",
+      "stderr": "refused: G0_AUTHORITY_MISMATCH: operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed (field operatorConfirmation)\n",
+      "line": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "G0_AUTHORITY_MISMATCH",
+        "detail": "operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed",
+        "field": "operatorConfirmation"
+      },
+      "passed": true
+    }
+  ],
+  "before": {
+    "runs": "0",
+    "refs": "0b5e22fa2827c0962cb622bca6138c939b0f5b61 refs/heads/main\n",
+    "status": "",
+    "home": [
+      [
+        ".cache",
+        96,
+        1792184982177.0613,
+        16877
+      ],
+      [
+        ".cache/qmd",
+        96,
+        1792184982204.5032,
+        16877
+      ],
+      [
+        ".cache/qmd/index.sqlite",
+        98304,
+        1792184982204.352,
+        33188
+      ],
+      [
+        ".config",
+        96,
+        1792184982176.207,
+        16877
+      ],
+      [
+        ".config/qmd",
+        96,
+        1792184982177.834,
+        16877
+      ],
+      [
+        ".config/qmd/index.yml",
+        416,
+        1792184982194.6519,
+        33188
+      ],
+      [
+        ".fusion",
+        128,
+        1792185067378.3447,
+        16877
+      ],
+      [
+        ".fusion/agent",
+        128,
+        1792185162612.5593,
+        16832
+      ],
+      [
+        ".fusion/agent/auth.json",
+        2,
+        1792185067378.4246,
+        33152
+      ],
+      [
+        ".fusion/agent/models-store.json",
+        2,
+        1792185067682.5527,
+        33152
+      ],
+      [
+        ".fusion/settings.json",
+        4966,
+        1792184982879.304,
+        33152
+      ],
+      [
+        ".local",
+        96,
+        1792185067804.3596,
+        16877
+      ],
+      [
+        ".local/state",
+        96,
+        1792185067804.3875,
+        16877
+      ],
+      [
+        ".local/state/gh",
+        96,
+        1792185067804.6655,
+        16877
+      ],
+      [
+        ".local/state/gh/device-id",
+        36,
+        1792185067804.4695,
+        33152
+      ]
+    ],
+    "tmp": [
+      [
+        "fn-pkg-3CVMsu",
+        96,
+        1792185066897.1997,
+        16832
+      ],
+      [
+        "fn-pkg-3CVMsu/package.json",
+        109,
+        1792185066897.2705,
+        33188
+      ],
+      [
+        "fn-pkg-9MDnsp",
+        96,
+        1792185161253.109,
+        16832
+      ],
+      [
+        "fn-pkg-9MDnsp/package.json",
+        109,
+        1792185161253.2183,
+        33188
+      ],
+      [
+        "fn-pkg-C8ctQA",
+        96,
+        1792184982681.4973,
+        16832
+      ],
+      [
+        "fn-pkg-C8ctQA/package.json",
+        109,
+        1792184982681.5464,
+        33188
+      ],
+      [
+        "fn-pkg-fQsF5b",
+        96,
+        1792185068816.5176,
+        16832
+      ],
+      [
+        "fn-pkg-fQsF5b/package.json",
+        109,
+        1792185068816.559,
+        33188
+      ],
+      [
+        "fn-pkg-O5oZSm",
+        96,
+        1792185089983.767,
+        16832
+      ],
+      [
+        "fn-pkg-O5oZSm/package.json",
+        109,
+        1792185089983.8052,
+        33188
+      ],
+      [
+        "fn-pkg-rG7d30",
+        96,
+        1792184981603.2886,
+        16832
+      ],
+      [
+        "fn-pkg-rG7d30/package.json",
+        109,
+        1792184981603.338,
+        33188
+      ],
+      [
+        "fusion-engine-54d2424be1093b9a.sock",
+        0,
+        1792185161677.5054,
+        49645
+      ],
+      [
+        "jiti",
+        64,
+        1792185067527.4636,
+        16877
+      ]
+    ]
+  },
+  "after": {
+    "runs": "0",
+    "refs": "0b5e22fa2827c0962cb622bca6138c939b0f5b61 refs/heads/main\n",
+    "status": "",
+    "home": [
+      [
+        ".cache",
+        96,
+        1792184982177.0613,
+        16877
+      ],
+      [
+        ".cache/qmd",
+        96,
+        1792184982204.5032,
+        16877
+      ],
+      [
+        ".cache/qmd/index.sqlite",
+        98304,
+        1792184982204.352,
+        33188
+      ],
+      [
+        ".config",
+        96,
+        1792184982176.207,
+        16877
+      ],
+      [
+        ".config/qmd",
+        96,
+        1792184982177.834,
+        16877
+      ],
+      [
+        ".config/qmd/index.yml",
+        416,
+        1792184982194.6519,
+        33188
+      ],
+      [
+        ".fusion",
+        128,
+        1792185067378.3447,
+        16877
+      ],
+      [
+        ".fusion/agent",
+        128,
+        1792185162612.5593,
+        16832
+      ],
+      [
+        ".fusion/agent/auth.json",
+        2,
+        1792185067378.4246,
+        33152
+      ],
+      [
+        ".fusion/agent/models-store.json",
+        2,
+        1792185067682.5527,
+        33152
+      ],
+      [
+        ".fusion/settings.json",
+        4966,
+        1792184982879.304,
+        33152
+      ],
+      [
+        ".local",
+        96,
+        1792185067804.3596,
+        16877
+      ],
+      [
+        ".local/state",
+        96,
+        1792185067804.3875,
+        16877
+      ],
+      [
+        ".local/state/gh",
+        96,
+        1792185067804.6655,
+        16877
+      ],
+      [
+        ".local/state/gh/device-id",
+        36,
+        1792185067804.4695,
+        33152
+      ]
+    ],
+    "tmp": [
+      [
+        "fn-pkg-3CVMsu",
+        96,
+        1792185066897.1997,
+        16832
+      ],
+      [
+        "fn-pkg-3CVMsu/package.json",
+        109,
+        1792185066897.2705,
+        33188
+      ],
+      [
+        "fn-pkg-9MDnsp",
+        96,
+        1792185161253.109,
+        16832
+      ],
+      [
+        "fn-pkg-9MDnsp/package.json",
+        109,
+        1792185161253.2183,
+        33188
+      ],
+      [
+        "fn-pkg-C8ctQA",
+        96,
+        1792184982681.4973,
+        16832
+      ],
+      [
+        "fn-pkg-C8ctQA/package.json",
+        109,
+        1792184982681.5464,
+        33188
+      ],
+      [
+        "fn-pkg-fQsF5b",
+        96,
+        1792185068816.5176,
+        16832
+      ],
+      [
+        "fn-pkg-fQsF5b/package.json",
+        109,
+        1792185068816.559,
+        33188
+      ],
+      [
+        "fn-pkg-O5oZSm",
+        96,
+        1792185089983.767,
+        16832
+      ],
+      [
+        "fn-pkg-O5oZSm/package.json",
+        109,
+        1792185089983.8052,
+        33188
+      ],
+      [
+        "fn-pkg-rG7d30",
+        96,
+        1792184981603.2886,
+        16832
+      ],
+      [
+        "fn-pkg-rG7d30/package.json",
+        109,
+        1792184981603.338,
+        33188
+      ],
+      [
+        "fusion-engine-54d2424be1093b9a.sock",
+        0,
+        1792185161677.5054,
+        49645
+      ],
+      [
+        "jiti",
+        64,
+        1792185067527.4636,
+        16877
+      ]
+    ]
+  },
+  "inventoryKind": "file metadata; no credential values read"
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "ccc-planning.prepared-live-authority.v1",
+  "candidate": {
+    "gitHead": "24db7a8e8a03f4bf07ce6518aee93fcd4ea67e6c",
+    "gitTree": "836cf49742ba71efda2d039184c63a85142ee6f7",
+    "workingTreeDirty": false,
+    "capturedBeforeBuild": true
+  },
+  "root": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal",
+  "projectId": "proj_d3f542438f73482d",
+  "target": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/target",
+  "databaseUrl": "postgresql://postgres@127.0.0.1:57554/fusion",
+  "postgresPid": 57463,
+  "installedRuntimeManifest": "6207fd77f6ebe839c2b5d449479ac6038ec4c03c951e9d85faf1bf9eec063601",
+  "qualificationSha256": "c663ad8bc65e32f7aa051da35da2046a1568861d3da1e34d9002115976580b7e",
+  "operatorConfirmation": "REQUIRED; both fields empty; no live requests under repaired candidate",
+  "drafts": [
+    {
+      "name": "spec",
+      "digest": "212ab360e85d28c2f3840360f87e559d91c14be80607f18f5536912457cedf1f",
+      "draftPath": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/authority/spec.draft.json",
+      "requestFile": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/request/spec-request.md",
+      "mode": "spec",
+      "deadlineAt": "2026-10-17T09:13:32.896Z",
+      "phaseCallCaps": {
+        "implementation": 0,
+        "planning": 1536,
+        "reviewProof": 0
+      }
+    },
+    {
+      "name": "control",
+      "digest": "f3fc5555e8381dfe7aad842cde85e098e311c5b346f0df3016c6d5aa3b067222",
+      "draftPath": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/authority/control.draft.json",
+      "requestFile": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/request/request.md",
+      "mode": "spec",
+      "deadlineAt": "2026-10-17T09:13:32.896Z",
+      "phaseCallCaps": {
+        "implementation": 0,
+        "planning": 1536,
+        "reviewProof": 0
+      }
+    }
+  ],
+  "build": "BLOCKED; no new build receipt prepared; exhausted SafeExec checkout refusal remains"
+}
