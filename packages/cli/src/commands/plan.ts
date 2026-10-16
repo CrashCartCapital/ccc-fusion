@@ -465,6 +465,11 @@ export async function runPlanCommand(argv: readonly string[], deps: PlanCommandD
   let runId: string | undefined;
   let line: CccPlanningCliLineV1;
   try {
+    // FNXC:CccPlanningCli 2026-10-16-13:00: Installed-runtime qualification requires ordinary help to succeed without starting admission or resolving any project.
+    if (argv.length === 1 && (argv[0] === "--help" || argv[0] === "-h")) {
+      deps.stdout(ALL_USAGE);
+      return CCC_PLANNING_CLI_EXIT.success;
+    }
     const parsed = parsePlanArgs(argv, deps.osUserName);
     if (parsed.kind === "fault") {
       line = usageLine(parsed.detail, parsed.usage);

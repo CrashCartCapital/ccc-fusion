@@ -44,6 +44,7 @@ export const OFFLINE = Object.freeze([
     files: CHECK_FILES,
     closure: "names",
     expectedNames: Object.freeze([
+      `${PLAN} > planning help exits zero before dependencies while bare planning remains a usage error`,
       `${PLAN} > J03 accepts the question and answer aliases and reports the committed revision`,
       `${PLAN} > J03 forwards a bounded reason and propagates an idempotent control acknowledgement`,
       `${PLAN} > J02 exposes completed only after valid native closure evidence and keeps the oracle hash`,

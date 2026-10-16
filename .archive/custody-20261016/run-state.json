@@ -3,8 +3,8 @@
   "authority": "/Users/ryanpappal/01_VAULT/KnR-Vault/00_MAIN/02_Inbox/20261015-portfolio9/ccc-fusion/PRJ-HUM-CCCFusion-PRD-2026-10-16.md",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "branch": "agent/request-to-code-v3",
-  "head": "bb8260f13d0e9ec652e521d61dbf65a4d3cc292c",
-  "status": "Offline51/51 zero-skip PASS; final CLI bootstrap repair34+81 tests and10actualwrapper probesPASS; both independent reviewsACCEPT; checkpoint next",
+  "head": "dd7b973b7318814f5bc02c3b85a386bf1f0418ff",
+  "status": "Implementation checkpoint committed; installed package help mismatch repaired38targeted assertions plus3compiledwrapperprobes; qualification still pending",
   "accepted": [
     "custody generated corpus merge",
     "Node24.16.0 pnpm10.33.0 ABI and sandbox baseline",
@@ -21,13 +21,18 @@
     "stopped semantic proof settlement;79 scoped zero-skip assertions and two independent4PG closure reviews"
   ],
   "active": [
-    "parent only: commit exact reviewed candidate, install and qualify disposable runtime"
+    "parent only: commit small help repair; fresh installed runtime; final offline command"
   ],
   "failures": [
     {
       "signature": "targeted initial BF1 and P1 43 stale fixture failures",
       "state": "REPAIRED;142 focused assertions PASS; canonical offline pending",
       "evidence": ".archive/custody-20261016/final-combined-proof/targeted-initial-report.json"
+    },
+    {
+      "signature": "installed fn plan --help exit2 expected0",
+      "state": "REPAIRED38targeted and3compiledPASS; retry fresh installed package pending",
+      "evidence": ".archive/custody-20261016/phase2-cli-help-proof/receipt.json"
     }
   ],
   "blocked": [

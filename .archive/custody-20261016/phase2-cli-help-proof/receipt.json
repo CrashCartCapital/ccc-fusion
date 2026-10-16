@@ -1,0 +1,23 @@
+{
+  "failedInstallRoot": "/private/tmp/ccc-planning-i2-20261016-dd7b973b-spec",
+  "failedInstallTask": 1355,
+  "failure": "CCC_PLANNING_INSTALLED_RUNTIME_INVALID planCommand help exit2 wanted0; no receipt issued",
+  "dependentOffline1356": "NOT RUN dependencyfailed",
+  "red": "sourcehelp expected0 received2",
+  "green": "38targeted CLI tests zero skips; CL1exactnames35; compiledhelp0 shorthand0 bareusage2",
+  "cliTypecheck": "exit0",
+  "cliBuild": "exit0",
+  "scopedLint": "exit0",
+  "review": {
+    "context": "/root/cancel_settlement_strong_review",
+    "verdict": "ACCEPT",
+    "freshHelpTest": 1,
+    "filteredTests": 26,
+    "effectiveModel": "UNKNOWN"
+  },
+  "files": {
+    "packages/cli/src/commands/plan.ts": "2f2524d2319d9c07f277ced7ec273a20e06e22a0f04d7940ee8c64786ef43062",
+    "packages/cli/src/commands/__tests__/plan.test.ts": "bf63939a0ea82bc620a8e5b38e539024fc6d585b806e47a629abde1e49dd662d",
+    "scripts/lib/ccc-planning-proof-inventory/cards/cl1.mjs": "383ef092ddf17e843ad6ec1c27229dffccd6036d6b5c9e592cb01b03d7b15ef4"
+  }
+}

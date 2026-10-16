@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "cl1Names": 35,
+  "rows": [
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fn",
+        "plan",
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdout": "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]\nfn plan status RUN_ID [--project <id>] [--json]\nfn plan answer RUN_ID --question-id <id> (--answer <text> | --answer-file <path>) [--actor <name>] [--project <id>] [--json]\nfn plan pause|cancel|resume RUN_ID [--reason <text>] [--actor <name>] [--project <id>] [--json]\nfn plan build RUN_ID --budget-profile standard|large [--project <id>] [--json]\nfn plan budget RUN_ID --amendment <file> [--project <id>] [--json]\n",
+      "stderr": "",
+      "home": [],
+      "tmp": []
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fn",
+        "plan",
+        "-h"
+      ],
+      "exitCode": 0,
+      "stdout": "fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]\nfn plan status RUN_ID [--project <id>] [--json]\nfn plan answer RUN_ID --question-id <id> (--answer <text> | --answer-file <path>) [--actor <name>] [--project <id>] [--json]\nfn plan pause|cancel|resume RUN_ID [--reason <text>] [--actor <name>] [--project <id>] [--json]\nfn plan build RUN_ID --budget-profile standard|large [--project <id>] [--json]\nfn plan budget RUN_ID --amendment <file> [--project <id>] [--json]\n",
+      "stderr": "",
+      "home": [],
+      "tmp": []
+    },
+    {
+      "command": [
+        "/var/folders/m0/q5ny02wd0wd5lf0tt9w2jwqr0000gn/T/ccc-bin-bootstrap-proof-mD5rtd/bin/fn",
+        "plan"
+      ],
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": "usage error: a subcommand is required\nusage:\n  fn plan start --project <id> --request-file <path> --mode spec|build --budget-profile standard|large --authority-receipt <path> --confirm-authority <sha256> [--actor <name>] [--json]\n  fn plan status RUN_ID [--project <id>] [--json]\n  fn plan answer RUN_ID --question-id <id> (--answer <text> | --answer-file <path>) [--actor <name>] [--project <id>] [--json]\n  fn plan pause|cancel|resume RUN_ID [--reason <text>] [--actor <name>] [--project <id>] [--json]\n  fn plan build RUN_ID --budget-profile standard|large [--project <id>] [--json]\n  fn plan budget RUN_ID --amendment <file> [--project <id>] [--json]\n",
+      "home": [],
+      "tmp": []
+    }
+  ]
+}

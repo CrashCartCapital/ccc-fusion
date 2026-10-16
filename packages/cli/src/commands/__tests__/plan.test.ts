@@ -131,6 +131,19 @@ function only(h: Harness): Record<string, unknown> {
 }
 
 describe("fn plan CLI (card CL1)", () => {
+  it("planning help exits zero before dependencies while bare planning remains a usage error", async () => {
+    for (const flag of ["--help", "-h"]) {
+      const h = harness();
+      expect(await run(h, [flag])).toBe(0);
+      expect(h.stdout.join("\n")).toContain("fn plan start --project");
+      expect(h.stderr).toEqual([]);
+      expect(totalDepCalls(h, [])).toBe(0);
+    }
+    const bare = harness();
+    expect(await run(bare, [])).toBe(2);
+    expect(totalDepCalls(bare, [])).toBe(0);
+  });
+
   it("exports the frozen schema and exit codes", () => {
     expect(CCC_PLANNING_CLI_SCHEMA).toBe("ccc-planning.cli.v1");
     expect(CCC_PLANNING_CLI_EXIT).toEqual({ success: 0, refusal: 1, usage: 2 });
