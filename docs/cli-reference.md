@@ -15,6 +15,23 @@ FNXC:WorkflowCli 2026-07-12-00:00:
 Workflow authors need a published CLI dry-run that validates the same IR contract as create/update while performing zero persistence, so scripts can fail before attempting a save.
 -->
 
+## CCC request-to-code qualification branch
+
+This surface is implemented on `agent/request-to-code-v3`; it is not a claim that the globally installed CLI or complete product is qualified. See [the session closeout](./plans/request-to-code-v3/session-closeout-2026-10-16.md) for exact installed/source identities and live blockers. Dashboard work for this lane remains gated.
+
+```text
+fn plan start --project ID --request-file PATH --mode spec|build --budget-profile standard|large --authority-receipt PATH --confirm-authority SHA256 [--actor NAME] [--json]
+fn plan status RUN_ID [--project ID] [--json]
+fn plan pause|resume|cancel RUN_ID [--project ID] [--actor NAME] [--reason TEXT] [--json]
+fn plan answer RUN_ID --question-id ID (--answer TEXT | --answer-file PATH) [--project ID] [--actor NAME] [--json]
+```
+
+`start` performs native authority, budget, exact-model, runtime and disposable-target admission. Live execution requires an unused, unexpired receipt for the exact installed runtime and an operator-typed digest. Never use CCC-Fusion itself as the live build target. `plan build` and `plan budget` are separate unsupported future verbs; build-mode admission uses `start --mode build`.
+
+`--json` prints one `ccc-planning.cli.v1` line. Exit0 means success, exit1 semantic refusal, exit2 `PLAN_USAGE`. A completed state requires validated native completion evidence; a completed build also requires its proof certificate. `answer` accepts the clarification and advances revision. Duplicate pause/cancel preserve idempotency.
+
+Latest source confirms pause/cancel only after the recorded control sequence has confirmed descendant shutdown and released ownership. Resume reports the durable resumed state and may acquire a new lease. `CCC_PLANNING_CONTROL_PENDING` means the request was recorded but shutdown/release was not confirmed within the bounded wait, or a newer control superseded it; do not read that refusal as a successful pause/cancel. The prior installed package still exhibited an active-pause delay; the latest source behavior remains live-unproven.
+
 ## Published agent extension workflow tools
 
 The published `@runfusion/fusion` CLI bundle also exposes the pi extension tool surface used by external agents. Alongside task and coordination helpers, agents can now author and manage workflow definitions:

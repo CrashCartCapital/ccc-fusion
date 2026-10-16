@@ -1,0 +1,51 @@
+{
+  "schema": "ccc-planning.disposable-target-report.v1",
+  "scratchRoot": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal",
+  "repositoryRealpath": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/target",
+  "branch": "main",
+  "baseCommit": "0e7c4533c78d9add7a03e64756f6163703e274d8",
+  "baseTree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+  "remotes": [],
+  "ownershipMarker": {
+    "path": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/owner.json",
+    "sha256": "80a61d4bdde44e121a3f495beb2cb9492e372cc5ebe4de194dc825cc0e0d8094"
+  },
+  "request": {
+    "path": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/request/request.md",
+    "sha256": "24588a739e3077053e07c5e2250aedfdf114ff11090b3a998b9707e8908a458e",
+    "byteLength": 1344
+  },
+  "settings": {
+    "path": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/home/.fusion/settings.json",
+    "sha256": "201d5d2ce5cc8ac042222cbdb555ef00aeae65323187a571235d979c8e92a3e2",
+    "omniRouteBaseUrl": "http://127.0.0.1:8092/v1",
+    "providerIds": {
+      "glm53": "ccc-glm53",
+      "glm53Flash": "ccc-glm53-flash",
+      "minimaxM3": "ccc-minimax-m3"
+    },
+    "models": {
+      "glm53": "glm/glm-5.3",
+      "glm53Flash": "glm/glm-5.3-flash",
+      "minimaxM3": "minimax/MiniMax-M3"
+    }
+  },
+  "directories": {
+    "home": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/home",
+    "install": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/install",
+    "pg": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/pg",
+    "tmp": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/tmp",
+    "request": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/request",
+    "authority": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/authority",
+    "evidence": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/evidence",
+    "target": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/target"
+  },
+  "postgres": {
+    "dataDir": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/pg",
+    "logPath": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/evidence/pg.log",
+    "port": 62236,
+    "databaseUrl": "postgresql://postgres@127.0.0.1:62236/fusion",
+    "pgBinDir": "/opt/homebrew/opt/postgresql@16/bin",
+    "pid": 89609
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "before": [
+    {
+      "id": "1373",
+      "label": "ccc-r2c-active-control-install",
+      "status": {
+        "Stashed": {
+          "enqueue_at": null
+        }
+      }
+    },
+    {
+      "id": "1375",
+      "label": "ccc-r2c-active-control-qualification",
+      "status": {
+        "Stashed": {
+          "enqueue_at": null
+        }
+      }
+    },
+    {
+      "id": "1376",
+      "label": "ccc-r2c-active-control-prepare-confirmation",
+      "status": {
+        "Stashed": {
+          "enqueue_at": null
+        }
+      }
+    }
+  ],
+  "action": [
+    "pueue",
+    "remove",
+    "1373",
+    "1375",
+    "1376"
+  ],
+  "reason": "operator ending session; preserve definitions in queued-jobs.json; prevent stale candidate scripts after docs commit",
+  "priorReadError": "ENOBUFS from Node status capture; removal was not reached; unrelated raw metadata not copied to project evidence",
+  "exitCode": 0,
+  "stdout": "Tasks removed from list: 1373, 1375, 1376\n",
+  "stderr": ""
+}

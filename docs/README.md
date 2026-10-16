@@ -20,6 +20,7 @@ For a full walkthrough (installation, onboarding, first task, and daily workflow
 
 | Guide | Description |
 |---|---|
+| [2026-10-16 Request-to-code Closeout](./plans/request-to-code-v3/session-closeout-2026-10-16.md) | Current implementation/proof boundary, live failures, cleanup, retained worktrees and exact resume order |
 | [CCC-Fusion Product Contract](./ccc-fusion-product.md) | Current fork-specific goals, worker compute, campaign parallelism, proof states, data boundaries, operator experience, and delivery authority |
 | [CCC PRD Intake Contract](./ccc-prd-intake-contract.md) | Current conservative packet intake plus the boundary between implemented serial extraction and target campaign-DAG execution |
 | [CCC-Fusion Plans Index](./plans/README.md) | Current repo-local direction and visibly historical plan/evidence records |

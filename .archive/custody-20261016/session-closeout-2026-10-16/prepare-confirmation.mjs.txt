@@ -1,0 +1,63 @@
+import { readFile, writeFile, readdir, lstat, mkdir, rename } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { runInstalledFnProcess } from '/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/scripts/lib/ccc-installed-cli.mjs';
+import { verifyCccPlanningInstalledRuntimeReceipt } from '/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/scripts/lib/ccc-planning-installed-runtime.mjs';
+import { canonicalCccPrdJson, computeCccPlanningAuthorityReceiptDigest, cccPlanningSourcePolicySha256 } from '/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core/dist/index.js';
+const root='/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal';
+const source='/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3';
+const expectedHead='4dfaa0b9a31a2f1a338d78549714662155b44173';
+const old='/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal';
+const exec=promisify(execFile);
+const env={PATH:'/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin',HOME:'/Users/ryanpappal'};
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const save=async(name,value)=>writeFile(root+'/evidence/'+name,JSON.stringify(value,null,2)+'\n',{flag:'wx'});
+const report=JSON.parse(await readFile('/tmp/ccc-planning-proof-0sjM78/report.json','utf8'));
+if(!report.passed || report.gitHead!==expectedHead || report.workingTreeDirty || report.perCommand.length!==51 || report.perCommand.some(c=>c.failed||c.skipped||c.timedOut||c.passed!==c.expected) || report.offlineGuard.attempts!==0 || report.postgres.stopError!==null) throw Error('canonical proof not accepted');
+const git=async(cwd,args)=>(await exec('git',args,{cwd,env,timeout:10000})).stdout;
+if((await git(source,['rev-parse','HEAD'])).trim()!==expectedHead || (await git(source,['status','--porcelain'])).trim())throw Error('source custody drift');
+let runtime=await verifyCccPlanningInstalledRuntimeReceipt(root+'/evidence/installed-runtime.json');
+if(runtime.source.gitHead!==expectedHead)throw Error('installed source mismatch');
+const target=JSON.parse(await readFile(root+'/evidence/disposable-target.json','utf8'));
+const pg=target.postgres;
+const pid=(await readFile(root+'/pg/postmaster.pid','utf8')).trim().split('\n');
+if(Number(pid[0])!==pg.pid || pid[1]!==root+'/pg' || Number(pid[3])!==pg.port || [5432,4040].includes(pg.port))throw Error('owned PostgreSQL custody mismatch');
+const qBytes=await readFile(root+'/evidence/confinement-qualification.json');const q=JSON.parse(qBytes);
+if(q.runtimeDistManifestSha256!==runtime.distManifestSha256 || q.nativeQualification.probes.length!==7 || q.nativeQualification.probes.some(p=>!p.passed))throw Error('native qualifier did not pass');
+const calls=[];
+async function fn(args){const start=performance.now();const result=await runInstalledFnProcess({executablePath:runtime.executablePath,args,home:root+'/home',cwd:root+'/target',timeoutMs:30000,parentEnv:{PATH:env.PATH,LANG:'en_US.UTF-8'},extraEnv:{DATABASE_URL:pg.databaseUrl,TMPDIR:root+'/tmp'}});const record={command:args,elapsedMs:Math.ceil(performance.now()-start),...result};calls.push(record);await writeFile(root+'/evidence/preparation-cli.json',JSON.stringify(calls,null,2)+'\n');return record;}
+let r=await fn(['project','add','r2c-active-control-proof',root+'/target','--force']);if(r.exitCode!==0)throw Error('project registration refused');
+r=await fn(['project','list','--json']);if(r.exitCode!==0)throw Error('project list refused');const projects=JSON.parse(r.stdout).filter(p=>p.path===root+'/target');if(projects.length!==1)throw Error('project binding not unique');const projectId=projects[0].id;
+for(const plugin of ['fusion-plugin-dependency-graph','fusion-plugin-grok-runtime']){r=await fn(['plugin','disable',plugin,'--project',projectId]);if(r.exitCode!==0)throw Error('isolated plugin disable refused');}
+// Preserve exact runtime-generated reload copies, never exclude them from the manifest or change compiled inputs.
+const archived=[];
+for(const plugin of ['fusion-plugin-dependency-graph','fusion-plugin-grok-runtime']){
+ const dir=runtime.installedRoot+'/dist/plugins/'+plugin;const original=await readFile(dir+'/bundled.js');
+ for(const name of await readdir(dir)){if(!/^\.bundled\.reload-\d+\.js$/u.test(name))continue;const from=dir+'/'+name;if(hash(await readFile(from))!==hash(original))throw Error('generated reload bytes differ');const destination=root+'/evidence/runtime-generated-archive';await mkdir(destination,{recursive:true});const to=destination+'/'+plugin+'--'+name;await rename(from,to);archived.push({from,to,sha256:hash(original)});}
+}
+runtime=await verifyCccPlanningInstalledRuntimeReceipt(root+'/evidence/installed-runtime.json');await save('setup-runtime-restoration.json',{archived,runtimeDistManifestSha256:runtime.distManifestSha256,compiledBytesChanged:false});
+const template=JSON.parse(await readFile(old+'/authority/spec.draft.json','utf8'));
+const issuedAt=new Date().toISOString();const deadlineAt=new Date(Date.now()+43200000).toISOString();const expiresAt=new Date(Date.now()+172800000).toISOString();
+const drafts=[];
+for(const name of ['spec','control']){
+ const requestFile=root+'/request/'+(name==='spec'?'spec-request.md':'request.md');const request=await readFile(requestFile);
+ const receipt={...template,receiptId:'r2c-'+name+'-20261016-4dfaa0b9a',issuedAt,notBefore:issuedAt,expiresAt,deadlineAt,operatorConfirmation:'',project:{projectId},request:{sha256:hash(request),byteLength:request.length},target:{...template.target,scratchRoot:root,repositoryRealpath:target.repositoryRealpath,baseCommit:target.baseCommit,baseTree:target.baseTree,ownershipMarker:target.ownershipMarker},runtime:{distManifestSha256:runtime.distManifestSha256,installedRuntimeReceiptSha256:hash(await readFile(root+'/evidence/installed-runtime.json')),packageVersion:runtime.packageVersion},sourceToolPolicy:{...template.sourceToolPolicy,sha256:cccPlanningSourcePolicySha256()}};
+ const digest=computeCccPlanningAuthorityReceiptDigest(receipt);const draftPath=root+'/authority/'+name+'.draft.json';await writeFile(draftPath,canonicalCccPrdJson(receipt)+'\n',{flag:'wx'});drafts.push({name,digest,draftPath,requestFile,mode:receipt.mode,deadlineAt,phaseCallCaps:receipt.phaseCallCaps});
+}
+async function inventory(path,depth=0,rows=[],rel=''){if(depth>12||rows.length>10000)throw Error('inventory bound exceeded');for(const name of (await readdir(path)).sort()){if(name==='.git')continue;const p=path+'/'+name;const key=rel?rel+'/'+name:name;const s=await lstat(p);rows.push([key,s.mode,s.size,s.mtimeMs,s.isFile()?hash(await readFile(p)):null]);if(s.isDirectory())await inventory(p,depth+1,rows,key);}return rows;}
+const query=async(sql)=>(await exec('/opt/homebrew/opt/postgresql@16/bin/psql',['-X','-h','127.0.0.1','-p',String(pg.port),'-U','postgres','-d','fusion','-A','-t','-c',sql],{env,timeout:10000})).stdout.trim();
+async function snapshot(){return {runs:await query('select count(*) from project.ccc_planning_runs'),refs:await git(root+'/target',['for-each-ref','--format=%(objectname) %(refname)']),status:await git(root+'/target',['status','--porcelain']),home:await inventory(root+'/home'),tmp:await inventory(root+'/tmp'),target:await inventory(root+'/target')};}
+const before=await snapshot();if(before.runs!=='0'||before.status.trim()||(await git(root+'/target',['rev-parse','HEAD'])).trim()!==target.baseCommit||(await git(root+'/target',['remote'])).trim())throw Error('target not clean/disposable');
+const negative=[];
+for(const [name,expectedCode] of [['model','CCC_PLANNING_REJECTED_MODEL_IDENTITY'],['permission','CCC_PLANNING_AUTHORITY_RECEIPT_INVALID'],['budget','CCC_PLANNING_AUTHORITY_RECEIPT_INVALID'],['tamper','G0_AUTHORITY_MISMATCH']]){
+ const receipt=JSON.parse(await readFile(drafts[0].draftPath,'utf8'));receipt.operatorConfirmation='a'.repeat(64);
+ if(name==='model')receipt.models.glm53='glm/glm-5.3:latest';if(name==='permission')receipt.permittedProtectedActions=[{kind:'publish',release:'controller_within_receipt'}];if(name==='budget')receipt.budgetProfile='huge';
+ const path=root+'/authority/negative-'+name+'.json';await writeFile(path,canonicalCccPrdJson(receipt)+'\n',{flag:'wx'});
+ const result=await fn(['plan','start','--project',projectId,'--request-file',drafts[0].requestFile,'--mode','spec','--budget-profile','standard','--authority-receipt',path,'--confirm-authority','a'.repeat(64),'--json']);const line=JSON.parse(result.stdout);const row={name,expectedCode,...result,line,passed:result.exitCode===1&&line.kind==='refusal'&&line.code===expectedCode};negative.push(row);if(!row.passed){await save('installed-negative-admission.json',{passed:false,rows:negative,before});throw Error('installed negative admission failed');}
+}
+const after=await snapshot();if(JSON.stringify(before)!==JSON.stringify(after))throw Error('negative admission touched owned state');await save('installed-negative-admission.json',{passed:true,rows:negative,before,after,inventoryKind:'bounded hashes/modes/sizes/mtime; Git refs/status; owned planning-run count'});
+await verifyCccPlanningInstalledRuntimeReceipt(root+'/evidence/installed-runtime.json');
+const prepared={schema:'ccc-planning.prepared-live-authority.v1',candidate:runtime.source,root,projectId,target:target.repositoryRealpath,databaseUrl:pg.databaseUrl,postgresPid:pg.pid,installedRuntimeManifest:runtime.distManifestSha256,qualificationSha256:hash(qBytes),operatorConfirmation:'REQUIRED; both real draft fields empty; negative fixtures use deliberately invalid constant a',drafts,build:'BLOCKED; exhausted SafeExec checkout refusal remains; no new build receipt'};await save('prepared-authority.json',prepared);
+await save('serve-input.json',{executablePath:runtime.executablePath,targetDir:root+'/target',home:root+'/home',tmpDir:root+'/tmp',pathEnv:env.PATH,databaseUrl:pg.databaseUrl,projectId,group:'ccc-r2c-live-20261016',label:'ccc-r2c-pre-authority-4dfaa0b9a'});
+await save('offline-committed-report.json',report);console.log(JSON.stringify({prepared:root+'/evidence/prepared-authority.json',projectId,drafts,nativeProbes:q.nativeQualification.probes.length,modelRequests:0}));

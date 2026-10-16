@@ -1,0 +1,13 @@
+{
+  "verdict": "ACCEPT scope only, not execution proof",
+  "script": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/evidence/prepare-confirmation.mjs",
+  "sha256": "5de554cef204734b1bc0107e2389dc6f1e7bebc1dca8041e22357a45ef65c42f",
+  "dependencies": [
+    1372,
+    1373,
+    1375
+  ],
+  "reviewerEffectiveModelEffort": "UNKNOWN",
+  "noReviewerExecution": true,
+  "liveGrantConfirmation": "both empty; no live model calls or grant consumption"
+}

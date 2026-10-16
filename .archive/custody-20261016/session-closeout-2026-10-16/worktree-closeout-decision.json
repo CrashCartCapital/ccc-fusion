@@ -1,0 +1,13 @@
+{
+  "count": 104,
+  "removed": [],
+  "retainedIntegration": {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "branch": "agent/request-to-code-v3",
+    "reason": "unmerged implementation and unique checkpoint commits; required live proofs incomplete"
+  },
+  "retainedPrimary": "main unchanged; unrelated untracked data retained",
+  "retainedOther": 102,
+  "otherReason": "not owned by this implementation turn or cleanup eligibility unverified; protected/revoked worktrees not accessed",
+  "pruned": false
+}

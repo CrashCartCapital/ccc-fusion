@@ -1,0 +1,29 @@
+{
+  "proofJob": 1372,
+  "taskStatus": {
+    "Done": {
+      "enqueued_at": "2026-10-16T16:06:03.198225-07:00",
+      "start": "2026-10-16T16:06:03.475166-07:00",
+      "end": "2026-10-16T16:21:09.955593-07:00",
+      "result": "Success"
+    }
+  },
+  "reportPath": "/tmp/ccc-planning-proof-0sjM78/report.json",
+  "reportSha256": "88958793cbe565fa94ab187b83aec7cf3ac8d648002af3979bf2ff2b2f404c1f",
+  "candidate": "4dfaa0b9a31a2f1a338d78549714662155b44173",
+  "groups": 51,
+  "passedAssertions": 1408,
+  "skipped": 0,
+  "networkAttempts": 0,
+  "postgres": {
+    "owned": true,
+    "database": "ccc_planning_proof_ff8efad2",
+    "stopError": null
+  },
+  "activeOwnedQueueTasks": [],
+  "removedFutureJobs": [
+    1373,
+    1375,
+    1376
+  ]
+}

@@ -1,0 +1,416 @@
+worktree /Users/ryanpappal/03_CODE/ccc-fusion
+HEAD e723a6098d9cf5c7f08f66dfe3a300ea6803399a
+branch refs/heads/main
+
+worktree /Users/ryanpappal/.ccc-fusion-orchestration/kb017/ci-worktree-b376665d2
+HEAD b376665d227e7034d7d7813e7406ac7b2590f8c2
+detached
+
+worktree /Users/ryanpappal/.ccc-fusion-orchestration/kb017/ci-worktree-b3ab06130
+HEAD b3ab061305965e4c0b68a0c2eee63034fadd8c84
+detached
+
+worktree /Users/ryanpappal/.ccc-fusion-orchestration/kb017/ci-worktree-ca8714800
+HEAD ca8714800c0011c7229f9652cb0afe5de1f97dcd
+detached
+
+worktree /Users/ryanpappal/.ccc-fusion-orchestration/kb017/live-proof/kb017-phase-live-20260825-1745/ci-worktree-bc571db
+HEAD bc571db395c1e1df00e4a8dfcb4a4afa59a2edd8
+detached
+
+worktree /Users/ryanpappal/.ccc-fusion-orchestration/kb017/live-proof/kb017-phase-live-20260825-1745/source-ci-worktree
+HEAD 05955137886c88f71cc475251ff1df2da2dfaf44
+detached
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-model-admission-research-20260824-side-observability
+HEAD 67a123b2a50953c42809617890b56d36b8d100f3
+branch refs/heads/codex/fanout/ccc-fusion-model-admission-research-20260824-side/observability
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-model-admission-research-20260824-side2-capability-matrix
+HEAD 67a123b2a50953c42809617890b56d36b8d100f3
+branch refs/heads/codex/fanout/ccc-fusion-model-admission-research-20260824-side2/capability-matrix
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-model-admission-research-20260824-side2-evaluation
+HEAD 67a123b2a50953c42809617890b56d36b8d100f3
+branch refs/heads/codex/fanout/ccc-fusion-model-admission-research-20260824-side2/evaluation
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-model-admission-research-20260824-side2-observability
+HEAD 67a123b2a50953c42809617890b56d36b8d100f3
+branch refs/heads/codex/fanout/ccc-fusion-model-admission-research-20260824-side2/observability
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-pr18-local-delivery-20260809-pr18-repair
+HEAD 72aaba3b5930419e933bf9798d40d5c2f7bd23b8
+branch refs/heads/codex/fanout/ccc-fusion-pr18-local-delivery-20260809/pr18-repair
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-pr18-local-delivery-r2-20260809-pr18-repair
+HEAD 72aaba3b5930419e933bf9798d40d5c2f7bd23b8
+branch refs/heads/codex/fanout/ccc-fusion-pr18-local-delivery-r2-20260809/pr18-repair
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-pr18-local-delivery-r4-20260809-pr18-repair
+HEAD 72aaba3b5930419e933bf9798d40d5c2f7bd23b8
+branch refs/heads/codex/fanout/ccc-fusion-pr18-local-delivery-r4-20260809/pr18-repair
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-r1-minimax-diagnostics-20260824-a-real-replay
+HEAD bc6cd71faaa82fa34028b43be46fb2a1215e5e4b
+branch refs/heads/codex/fanout/ccc-fusion-r1-minimax-diagnostics-20260824-a/real-replay
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-r1-minimax-diagnostics-20260824-b-real-replay
+HEAD bc6cd71faaa82fa34028b43be46fb2a1215e5e4b
+branch refs/heads/codex/fanout/ccc-fusion-r1-minimax-diagnostics-20260824-b/real-replay
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-r1-minimax-diagnostics-20260824-b-sse-audit
+HEAD bc6cd71faaa82fa34028b43be46fb2a1215e5e4b
+branch refs/heads/codex/fanout/ccc-fusion-r1-minimax-diagnostics-20260824-b/sse-audit
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-r1-product-repairs-20260821-a-r1-route-receipt
+HEAD b89dbf371761f7c74a1730f6c99ad4add51f5d05
+branch refs/heads/codex/fanout/ccc-fusion-r1-product-repairs-20260821-a/r1-route-receipt
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-r1-product-repairs-20260821-b-r1-python-proof
+HEAD b89dbf371761f7c74a1730f6c99ad4add51f5d05
+branch refs/heads/codex/fanout/ccc-fusion-r1-product-repairs-20260821-b/r1-python-proof
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-ccc-fusion-r1-product-repairs-20260821-b-r1-route-receipt
+HEAD b89dbf371761f7c74a1730f6c99ad4add51f5d05
+branch refs/heads/codex/fanout/ccc-fusion-r1-product-repairs-20260821-b/r1-route-receipt
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-cf18r10-r
+HEAD 973393c70ad8eb384de0d785e75bc36d04f5f3eb
+branch refs/heads/codex/fanout/cf18r10/r
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-cf18r5-r
+HEAD 72aaba3b5930419e933bf9798d40d5c2f7bd23b8
+branch refs/heads/codex/fanout/cf18r5/r
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-cf18r6-r
+HEAD f123b582ee1d486be58eae6eef97a3ac7c9227a7
+branch refs/heads/codex/fanout/cf18r6/r
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-cf18r7-r
+HEAD f123b582ee1d486be58eae6eef97a3ac7c9227a7
+branch refs/heads/codex/fanout/cf18r7/r
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-cf18r8-r
+HEAD f123b582ee1d486be58eae6eef97a3ac7c9227a7
+branch refs/heads/codex/fanout/cf18r8/r
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-cf18r9-r
+HEAD 973393c70ad8eb384de0d785e75bc36d04f5f3eb
+branch refs/heads/codex/fanout/cf18r9/r
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-kb017-vertical-slice-authoring-v2-20260827-glm
+HEAD 5f3fc3bca737927e6fb5410eb216f4dc9eca2f8f
+branch refs/heads/codex/fanout/kb017-vertical-slice-authoring-v2-20260827/glm
+
+worktree /Users/ryanpappal/.local/share/opencode-fanout/worktrees/ccc-fusion/codex-fanout-kb017-vertical-slice-authoring-v2-20260827-r2-glm
+HEAD 5f3fc3bca737927e6fb5410eb216f4dc9eca2f8f
+branch refs/heads/codex/fanout/kb017-vertical-slice-authoring-v2-20260827-r2/glm
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/approval-turns
+HEAD d5d708b2fd75a803a96f464bab0b165b79b953ab
+branch refs/heads/agent/approval-turn-custody
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/campaign-production-hardening
+HEAD 01ec6ea4ef1d0f909cdc73b40517e8a988d6ef85
+branch refs/heads/agent/campaign-production-hardening
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/campaign-round11-validation
+HEAD c678a0de5a789861b80bed672b0c5d52a1fadb46
+branch refs/heads/agent/campaign-round11-validation
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/campaign-round12-lease-renewal
+HEAD 9c77cb41c0c60c8808d17757493d316d0394297c
+branch refs/heads/agent/campaign-implementation-posture
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-authoring-preflight-20260907
+HEAD c1e5a61f4a7d8d353fcc2a1276cd72dde77cb436
+branch refs/heads/codex/ccc-authoring-preflight-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-authorization-headroom-20260907
+HEAD 3894ec16d32b51ed66d6a593cd1d6b5859af4125
+branch refs/heads/codex/ccc-authorization-headroom-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-bootstrap-locus-20260907
+HEAD 9b24bd69a03cfbdcf7e40834ca7b60b74f5955c3
+branch refs/heads/codex/ccc-bootstrap-locus-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-formatter-pg-guards-20260907
+HEAD 9325400da55d12baa6f86905a869968bfe00dca5
+branch refs/heads/codex/ccc-formatter-pg-guards-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-generated-proof-route-20260907
+HEAD 0a4eaa0d07914e3723e2baeff31594f9ac6f3724
+branch refs/heads/codex/ccc-generated-proof-route-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-intake-preflight-20260907
+HEAD 79339ad352d69d31196050d4def6cab4ddb88c4b
+branch refs/heads/codex/ccc-intake-preflight-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-intake-prose-20260907
+HEAD 6b466217862519b2fdb76c130f3c2b8c88ec8e87
+branch refs/heads/codex/ccc-intake-prose-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-intake-review-20260907
+HEAD 79339ad352d69d31196050d4def6cab4ddb88c4b
+detached
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-ownership-interface-20260907
+HEAD 1cf8c6f32eb087b12eddb16fef1f0bbe6bece54f
+branch refs/heads/codex/ccc-ownership-interface-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-preview-proof-20260907
+HEAD e83aad0948973dc821923df51f32f31e801efeec
+branch refs/heads/codex/ccc-preview-proof-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-product-route-proof-20260907
+HEAD 7e7bed1f1040993bc69d165b86e2df267fe34a99
+branch refs/heads/codex/ccc-product-route-proof-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-recovery-regressions-20260908
+HEAD f6d52ad220b66b74fd9251a3bba8f9c908a9cbc2
+branch refs/heads/codex/ccc-recovery-regressions-20260908
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-request-budget-diagnostics-20260907
+HEAD b177d53726d9bd399740fa3dd8f6649b922d9b34
+branch refs/heads/codex/ccc-request-budget-diagnostics-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-reset-observer-20260907
+HEAD fff4adfb00a3451d139378d73f72b0ee686713ef
+branch refs/heads/codex/ccc-reset-observer-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/ccc-source-detector-20260907
+HEAD eb5d854a6f00fc8e2e628140d8c274ca74726792
+branch refs/heads/codex/ccc-source-detector-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/fix-crash-cut-fixtures
+HEAD e689a5b4f7b25481f3c298a556265d577d52680b
+branch refs/heads/agent/fix-crash-cut-fixtures
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/full-suite-artifact-cold-proof-20260811
+HEAD 7d089ea201bcb11d68d606e73e033da4d1042277
+detached
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/full-suite-artifact-heap-20260811
+HEAD 7d089ea201bcb11d68d606e73e033da4d1042277
+branch refs/heads/agent/full-suite-artifact-heap-1792
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/golden-campaign-readiness-20260829
+HEAD 0f3959048c44f265ef3262ad886bff272479546d
+branch refs/heads/agent/golden-custody-followup-20260831
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/local-integration-20260907
+HEAD fff4adfb00a3451d139378d73f72b0ee686713ef
+branch refs/heads/codex/local-integration-20260907
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/m2-migration-cutover-20260822
+HEAD 3e447a0b3a0eb3782f49e79064f2ad7df179422e
+branch refs/heads/codex/m2-fusion-runner-1-canary-20260822
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/model-admission-platform/ccc-fusion
+HEAD de5f7d5741afb95cc9e725137b6e9b16ca99de67
+branch refs/heads/codex/model-admission-platform
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/orphan-atomic-helper-20260907
+HEAD 054ee2a7288517071ac16de8fe79c1f4962de5d0
+branch refs/heads/codex/ccc-recovery-timing-20260908
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/oss-base-admission/ccc-fusion
+HEAD c903fd4b99d532201d4811ccd60a804b3123f539
+branch refs/heads/codex/oss-base-admission
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/phase1-chunked-understanding
+HEAD 5c3fe2949286e937b3ddc079692b634e4254b34a
+branch refs/heads/agent/phase1-chunked-understanding
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/phase1-gate-verification
+HEAD bf60c0a2ccf32dfc0d4ad5a89f98fc4fce13c65b
+detached
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/postmerge-full-suite-artifacts-20260810
+HEAD 3b849fd841d5634dc7f0168b11328d62142897ab
+branch refs/heads/agent/full-suite-single-worker
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/pr-model-admission-platform/ccc-fusion
+HEAD 10e5e4764144aff90fb43347c23786b38b9ef752
+branch refs/heads/codex/pr-model-admission-platform
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/pr-oss-base-admission/ccc-fusion
+HEAD 4c76f8bc902f9dbf78d1504cf7c657a6ad6d5ccb
+branch refs/heads/codex/pr-oss-base-admission
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/pr18-a612-reproduction
+HEAD a61213c781a552614d2ea48f6a0aefcf6b839877
+branch refs/heads/agent/pr18-a612-reproduction
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/pr18-fanout-source-20260809/ccc-fusion
+HEAD 72aaba3b5930419e933bf9798d40d5c2f7bd23b8
+detached
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/pr18-fanout-source-r7-20260810/ccc-fusion
+HEAD 973393c70ad8eb384de0d785e75bc36d04f5f3eb
+detached
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/pr18-local-delivery-20260809
+HEAD 32d70c22aeef1c74a43304b4b11b820f0cb2b740
+branch refs/heads/agent/pr18-local-delivery-20260809
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/proof-preflight-custody
+HEAD d9f096313b261bd45585730d91d29229b77b43c9
+branch refs/heads/agent/proof-preflight-custody
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/r1-fanout-source/ccc-fusion
+HEAD b89dbf371761f7c74a1730f6c99ad4add51f5d05
+detached
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/r1-minimax-diagnostics-anchor/ccc-fusion
+HEAD bc6cd71faaa82fa34028b43be46fb2a1215e5e4b
+detached
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/r1-model-admission-anchor/ccc-fusion
+HEAD 67a123b2a50953c42809617890b56d36b8d100f3
+detached
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/r1-qe-runner
+HEAD d4590bb322aaf175d3a81d06b437fd46ee5ff9ec
+branch refs/heads/agent/r1-qe-runner
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/scaleup-w0-w3t2-w1
+HEAD a1267d18c705e41a6680fea22a0669ce1cf0dad2
+branch refs/heads/scaleup/w3t2-w1-window0
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/scaleup-w1-accepted-spine
+HEAD 54369b320843330deea69bcbb465653af65ef0dd
+branch refs/heads/agent/w1-accepted-spine
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/scaleup-w1-lead-a-pg
+HEAD 91ced0ccaf8fcb4a6b78e25ae2f5a14da2aa71f2
+branch refs/heads/agent/w1-lead-a-pg
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/scaleup-w1-lead-b-status
+HEAD b400128af4c826d940157bef67cd1d2a91211d11
+branch refs/heads/agent/w1-lead-b-status
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/scaleup-w3t2-python-proof-adapter
+HEAD b89dbf371761f7c74a1730f6c99ad4add51f5d05
+branch refs/heads/agent/w3t2-python-proof-adapter
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/status-expired-authorization
+HEAD 516dbece9706f16ab8b3405e6a0f9597ca91bd1f
+branch refs/heads/agent/status-expired-authorization
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/task2-plan-repair
+HEAD c59a46310af4ed2f3121423fbeeaa6aa575ea8d4
+branch refs/heads/agent/ccc-fusion-task2-plan-repair
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/task4-preprovider-admission
+HEAD cb9127390a9edd39075c25d11f3a99278de9cdb0
+branch refs/heads/agent/ccc-fusion-task4-preprovider
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/verifier-task-bwrap-20260811
+HEAD b626a08904518bf2b6218a217fe4efc035c3889c
+branch refs/heads/agent/verifier-task-bwrap
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/wave-1
+HEAD a5d972e9d1a8aefae1661ba625fea4b4a276d67e
+branch refs/heads/agent/ccc-fusion-wave-1
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/wave-2
+HEAD bf0b8afa971b35786555abb3ebcac901f86ee6cc
+branch refs/heads/agent/ccc-fusion-wave-2
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/wave-3-retry
+HEAD 14fafb082af62c591605111c758605ae043fcc72
+branch refs/heads/agent/ccc-fusion-wave-3-retry
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/wave-4
+HEAD c453eeaf24a8d6fcedfbcfb71acd16ea9f791e39
+branch refs/heads/agent/ccc-fusion-wave-4
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/wave-5-integration
+HEAD 3f04bf4a18dec5d8e1bca5b184e9df95a40c7022
+branch refs/heads/agent/ccc-fusion-wave-5-integration
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/wave-5-speculative
+HEAD 3a9d159fe59ec4531a6ec65e669f3587b1ef36e1
+branch refs/heads/agent/ccc-fusion-wave-5-speculative
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/wave-6-speculative
+HEAD 2a739f13bfbea4e2c10a46570719fbd6441ba0a6
+branch refs/heads/agent/ccc-fusion-wave-6-speculative
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/wave-7-speculative
+HEAD 93309dcaa111614dfd2c2362d96525f9af597dc7
+branch refs/heads/agent/ccc-fusion-wave-7-speculative
+
+worktree /Users/ryanpappal/03_CODE/.archive/cleanup-20260918/worktrees/ccc-fusion-worktrees/workflow-lease-renewal-binding
+HEAD 4e31a0935970cd5d58a4ddcf87f78870f3f523e8
+branch refs/heads/agent/workflow-lease-renewal-binding
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/commit-owned
+HEAD 2e29bdaec9fc8048f96d4fa5fd626ec9b3609506
+branch refs/heads/agent/commit-owned
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/l12-live-campaign
+HEAD b845a722a022f07938650b52f649877b707718a1
+branch refs/heads/agent/l12-live-campaign
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-au2
+HEAD c0412922311915e7d8eb08d64e358ae529c6e653
+branch refs/heads/agent/r2c-au2
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-au4
+HEAD f2a36b3375814a8e2b4f4129ec996e5fa8759127
+branch refs/heads/agent/r2c-au4
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-bf
+HEAD 442f8da6f7d7e8f93fda1c1f80bd1d874bf9d6e4
+branch refs/heads/agent/r2c-bf
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-c2
+HEAD b70ee3eb2cea2706ba11da15bcbb8bda12b84601
+branch refs/heads/agent/r2c-c2
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-c5
+HEAD f18e50a2794bf7a2d7a669fc4b47cbd4039b6abe
+branch refs/heads/agent/r2c-c5
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-ggz
+HEAD 8822cba148cb4fa5f7a8573e1a5cfd268d836b2d
+branch refs/heads/agent/r2c-ggz
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-h1z
+HEAD 549faa92be9578880ae120fe67214e27e89f0a89
+branch refs/heads/agent/r2c-h1z
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-lv
+HEAD 3ca0a085cd327af1c1b00a6748ce4dd83745f890
+branch refs/heads/agent/r2c-lv
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/r2c-sf
+HEAD c6d042e8c06993247b3e6556412845c508ef34d4
+branch refs/heads/agent/r2c-sf
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3
+HEAD 4dfaa0b9a31a2f1a338d78549714662155b44173
+branch refs/heads/agent/request-to-code-v3
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/round11-ci-20260909
+HEAD 3481f21231bbe25ed8234b5710999b44c7d4d4d3
+branch refs/heads/codex/round11-ci-20260909
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/round11-integration-audit-20260927
+HEAD 57e7dcdf34b9001b70a2105de78758bf097c8233
+branch refs/heads/agent/round11-green-baseline-20260927
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/round11-launch-20260908
+HEAD 2368014265e15f79fec9eefb179ddc673a897ca0
+branch refs/heads/codex/round11-launch-20260908
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/round11-ownership-20260908
+HEAD 47578650af2382c285712c645fb5bf29fbeda78e
+branch refs/heads/codex/round11-ownership-20260908
+
+worktree /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/sweep-guard
+HEAD 913fc39f1fa4283c629388cb139a81b02bf17010
+branch refs/heads/agent/sweep-guard
+

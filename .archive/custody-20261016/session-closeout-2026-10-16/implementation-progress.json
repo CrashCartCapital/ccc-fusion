@@ -1,0 +1,105 @@
+{
+  "mission": "locked October16 J01-J05 V00-V05",
+  "branch": "agent/request-to-code-v3",
+  "candidate": "4dfaa0b9a31a2f1a338d78549714662155b44173",
+  "root": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal",
+  "status": "SESSION CLOSED at operator request; PARTIAL mission. Latest source4df canonicalPASS51/1408 zero skips/network; last installed24db I1failed; livebuildBLOCKED; no certificates",
+  "jobs": {
+    "candidate": "4dfaa0b9a31a2f1a338d78549714662155b44173",
+    "root": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal",
+    "proof": {
+      "pueueTaskId": 1372,
+      "argv": [
+        "env",
+        "-i",
+        "PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME=/Users/ryanpappal",
+        "PI_OFFLINE=1",
+        "pnpm",
+        "verify:ccc-planning-offline"
+      ]
+    },
+    "install": {
+      "pueueTaskId": 1373,
+      "argv": [
+        "env",
+        "-i",
+        "PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME=/Users/ryanpappal",
+        "PI_OFFLINE=1",
+        "COREPACK_ENABLE_NETWORK=0",
+        "CCC_PLANNING_INSTALLED_NPM_MODE=offline",
+        "node",
+        "scripts/ccc-planning-install-runtime.mjs",
+        "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/install"
+      ],
+      "dependsOn": 1372
+    },
+    "at": "2026-10-16T23:06:03.213Z",
+    "status": "canonical running; dependent install queued; no authority/live requests",
+    "target": {
+      "pueueTaskId": 1374,
+      "argv": [
+        "env",
+        "-i",
+        "PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME=/Users/ryanpappal",
+        "PI_OFFLINE=1",
+        "node",
+        "scripts/lib/ccc-planning-disposable-target.mjs",
+        "--root",
+        "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal",
+        "--omniroute-base-url",
+        "http://127.0.0.1:8092/v1",
+        "--provision-postgres",
+        "--pg-bin",
+        "/opt/homebrew/opt/postgresql@16/bin"
+      ],
+      "scope": "fresh external fixture/owned Postgres only; no checkout, build writer or model call"
+    },
+    "qualify": {
+      "pueueTaskId": 1375,
+      "argv": [
+        "env",
+        "-i",
+        "PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME=/Users/ryanpappal",
+        "PI_OFFLINE=1",
+        "node",
+        "scripts/ccc-planning-qualify-runtime.mjs",
+        "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal"
+      ],
+      "dependsOn": 1373
+    }
+  },
+  "ownedPostgres": {
+    "status": "all task-owned manual/live clusters stopped; canonical1372 owned cluster stopped cleanly",
+    "latestPid": 89609,
+    "latestPort": 62236,
+    "dataRetained": true
+  },
+  "previousRoot": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal",
+  "previousServe": "1371 STOPPED zero descendants",
+  "previousPg": "1141/57554 STOPPED data retained",
+  "oldLive": {
+    "spec": "ccc-plan:170db2694fc5d3602585ec4b FAILED INTERNAL_ERROR r2; no certificate",
+    "control": "ccc-plan:db49eca5529c5f0f84a95207 CANCELLED; activepause>36s FAIL"
+  },
+  "proofCertificateIds": [],
+  "blocked": [
+    "nativebuild: exhaustedSafeExec checkout126; no retry/bypass",
+    "dashboard/main: live terminal proofs notpassed"
+  ],
+  "next": "Read session-closeout-2026-10-16.md; reverify custody; install/qualify resumed clean candidate; derive new unconfirmed receipts; operator typed digests before live retry; build gate remains exhausted",
+  "activeJobs": [],
+  "queuedFollowOnJobs": {
+    "removed": [
+      1373,
+      1375,
+      1376
+    ],
+    "definitions": "session-closeout-2026-10-16/queued-jobs.json",
+    "noneExecuted": true
+  },
+  "report": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/docs/plans/request-to-code-v3/session-closeout-2026-10-16.md"
+}

@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-16T23:13:51.255Z",
+  "kind": "evidence correction, not a new live model call",
+  "source": "/private/tmp/ccc-planning-i2-20261016-24db7a8e8-terminal/evidence/spec-live-question.json",
+  "artifactKey": "cccplan-r001-intent-50e6ccc8ab21fd032437-v01",
+  "outputDigest": "e0b4503d9572a44768136d6a21880fd7dbcdd4ce2e932d3fec742600e15cc612",
+  "producer": {
+    "kind": "model",
+    "roleId": "intent-assessor",
+    "attemptRef": "ccc-plan-attempt-85f2168f69b53a75b2c654b2488dfbdccfe1e2695bed0603088e04e1617f3a1b",
+    "instanceId": "ccc-plan-turn-041da271815b733567cbac3c7d751f4834993b5a588b54e7346685bc95bc7d82",
+    "resolvedModel": "glm/glm-5.3",
+    "requestedModel": "glm/glm-5.3",
+    "routeReceiptDigest": "8ef2f033d1822a3df21a94bb44c850eaf81454a228583b706a3c0d0199cf52a6"
+  },
+  "verdict": "All three approved pins observed across prior live spec: Flash and M3 in preflight, fullGLM in intent. Earlier NOT OBSERVED label was only valid before intent. No terminal spec/build certificate."
+}

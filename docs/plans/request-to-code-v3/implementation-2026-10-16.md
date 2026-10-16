@@ -2,6 +2,14 @@
 
 Authority: `/Users/ryanpappal/01_VAULT/KnR-Vault/00_MAIN/02_Inbox/20261015-portfolio9/ccc-fusion/PRJ-HUM-CCCFusion-PRD-2026-10-16.md`, Decisions 1–2 and the operator's implementation request. The newer journeys and V00–V05 override older I2 deferrals. Work is confined to `agent/request-to-code-v3` in `.worktrees/request-to-code-v3`; primary `main` is not a writer or live build target.
 
+## Current closeout — supersedes historical checkpoints below
+
+The operator ended the session. Start with [the detailed closeout](./session-closeout-2026-10-16.md). Latest product-source commit `4dfaa0b9a31a2f1a338d78549714662155b44173` passed canonical Pueue1372 (16:06:03–16:21:09 PDT): **51/51 groups, 1,408 assertions, zero failed/skipped names, zero non-loopback attempts, owned PostgreSQL stopError null**. Report SHA-256 `88958793cbe565fa94ab187b83aec7cf3ac8d648002af3979bf2ff2b2f404c1f`; copy in `session-closeout-2026-10-16/offline-session-final-report.json`. This source is not installed/live-proven. Documentation/evidence closeout changes preserve tested production bytes.
+
+Latest actual installed source is24db7a8e8, manifest6207. Live spec170db failed INTERNAL_ERROR after research at revision2; control db49 eventually cancelled but active pause exceeded36s. The saved, hash-checked intent artifact proves `glm/glm-5.3`; therefore all three approved pins were observed across that run, despite earlier preflight-only NOT OBSERVED notes. Historical failure cause remains UNVERIFIED. Campaign certificate IDs remain empty. V00 NOT PASSED; V01 PASS only on the older installed runtime; V02 FAIL; V03 PARTIAL/active-pause FAIL; V04 and V05 BLOCKED. New control/closure and fixed-diagnostic source repairs are independently reviewed and offline-proven only.
+
+All owned serve lanes stopped with zero descendants. Manual/live PostgreSQL64471/58867/57554/62236 stopped; canonical1372 stopped its own cluster. Follow-on install1373, qualify1375 and prepare1376 were stashed then removed, with definitions retained; none ran. No4df authority drafts/grants were issued. All104 worktrees retained, no prune; primary main remains e723a6098d9cf5c7f08f66dfe3a300ea6803399a with tracked files unchanged. Native checkout retry remains exhausted at SafeExec126. No build retry, dashboard work, push, release or main merge is authorized by this closeout. The remaining sections are chronological evidence and may name processes or proof states that have since been superseded.
+
 ## Execution order
 
 1. Verify custody, archive the three unaccepted SF drafts, inventory worktrees, and reconcile the generated instructions from local main without hand editing them. Preserve unknown, dirty, open-PR and uniquely unpushed worktrees.

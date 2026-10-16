@@ -1,3 +1,5 @@
+> **CCC-Fusion qualification — 2026-10-16:** request-to-code remains incomplete and unmerged. Latest source passes 51 offline groups / 1,408 assertions; live spec failed after research, live build is blocked, and dashboard work remains gated. See the [session closeout](./docs/plans/request-to-code-v3/session-closeout-2026-10-16.md).
+
 <div align="center">
 
 # <img src="./demo/assets/fusion-logo-orange.svg" alt="" width="34" align="center" /> Fusion

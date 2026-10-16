@@ -1,0 +1,82 @@
+{
+  "candidate": "4dfaa0b9a31a2f1a338d78549714662155b44173",
+  "root": "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal",
+  "proof": {
+    "pueueTaskId": 1372,
+    "argv": [
+      "env",
+      "-i",
+      "PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      "HOME=/Users/ryanpappal",
+      "PI_OFFLINE=1",
+      "pnpm",
+      "verify:ccc-planning-offline"
+    ]
+  },
+  "install": {
+    "pueueTaskId": 1373,
+    "argv": [
+      "env",
+      "-i",
+      "PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      "HOME=/Users/ryanpappal",
+      "PI_OFFLINE=1",
+      "COREPACK_ENABLE_NETWORK=0",
+      "CCC_PLANNING_INSTALLED_NPM_MODE=offline",
+      "node",
+      "scripts/ccc-planning-install-runtime.mjs",
+      "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/install"
+    ],
+    "dependsOn": 1372
+  },
+  "at": "2026-10-16T23:06:03.213Z",
+  "status": "canonical running; dependent install queued; no authority/live requests",
+  "target": {
+    "pueueTaskId": 1374,
+    "argv": [
+      "env",
+      "-i",
+      "PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      "HOME=/Users/ryanpappal",
+      "PI_OFFLINE=1",
+      "node",
+      "scripts/lib/ccc-planning-disposable-target.mjs",
+      "--root",
+      "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal",
+      "--omniroute-base-url",
+      "http://127.0.0.1:8092/v1",
+      "--provision-postgres",
+      "--pg-bin",
+      "/opt/homebrew/opt/postgresql@16/bin"
+    ],
+    "scope": "fresh external fixture/owned Postgres only; no checkout, build writer or model call"
+  },
+  "qualify": {
+    "pueueTaskId": 1375,
+    "argv": [
+      "env",
+      "-i",
+      "PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      "HOME=/Users/ryanpappal",
+      "PI_OFFLINE=1",
+      "node",
+      "scripts/ccc-planning-qualify-runtime.mjs",
+      "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal"
+    ],
+    "dependsOn": 1373
+  },
+  "prepare": {
+    "pueueTaskId": 1376,
+    "argv": [
+      "env",
+      "-i",
+      "PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      "HOME=/Users/ryanpappal",
+      "PI_OFFLINE=1",
+      "node",
+      "/private/tmp/ccc-planning-i2-20261016-4dfaa0b9a-terminal/evidence/prepare-confirmation.mjs"
+    ],
+    "dependsOn": 1375,
+    "scriptSha256": "5de554cef204734b1bc0107e2389dc6f1e7bebc1dca8041e22357a45ef65c42f"
+  }
+}
