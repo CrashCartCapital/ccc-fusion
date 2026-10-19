@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { canonicalCccPrdJson, cccPlanningRunId, CCC_PLANNING_BUDGET_POLICY_V1, CCC_PLANNING_SOURCE_POLICY_I2, computeCccPlanningAuthorityReceiptDigest,
   cccPlanningSourcePolicySha256, listCccPlanningArtifacts, readCccPlanningArtifact, type CccPlanningLiveAuthorityReceiptV1, type CustomProvider } from "@fusion/core";
 import { createNativeCccPlanningPinCheck, nativeCccPlanningPins, readNativeCccPlanningAuthority, resolveNativeCccPlanningWriterPolicy } from "../ccc-planning/native-context.js";
@@ -35,6 +35,9 @@ function authorityFixture() {
 }
 
 describe("native planning provider custody", () => {
+  // FNXC:NativeCustodyFixtureClock 2026-10-19-11:09: Validate the dated fixture during its admitted window; separately advance past expiry to prove real expiry enforcement stays intact.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-10-16T12:00:00.000Z")); });
+  afterEach(() => vi.useRealTimers());
   it("binds all three approved settings entries and refuses later byte drift", () => {
     const entries = providers();
     const pins = nativeCccPlanningPins(entries, receipt);
@@ -61,6 +64,9 @@ describe("native planning provider custody", () => {
     await expect(readNativeCccPlanningAuthority({ layer: f.layer, run: { ...f.run, runId: `ccc-plan:${"e".repeat(24)}` } })).rejects.toThrow();
     vi.mocked(readCccPlanningArtifact).mockResolvedValue({ record: f.records[0], text: `${f.text} ` } as never);
     await expect(readNativeCccPlanningAuthority({ layer: f.layer, run: f.run })).rejects.toThrow();
+    vi.mocked(readCccPlanningArtifact).mockResolvedValue({ record: f.records[0], text: f.text } as never);
+    vi.setSystemTime(new Date(Date.parse(f.authority.expiresAt) + 1));
+    await expect(readNativeCccPlanningAuthority({ layer: f.layer, run: f.run })).rejects.toThrow("CCC_PLANNING_AUTHORITY_RECEIPT_EXPIRED");
   });
   it("uses the persisted writer preflight pin and refuses changed settings instead of trusting a new digest", async () => {
     const f = authorityFixture();

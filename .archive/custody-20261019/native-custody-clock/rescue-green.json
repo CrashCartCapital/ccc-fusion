@@ -1,0 +1,8 @@
+{
+  "command": "env -i PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal PI_OFFLINE=1 NO_COLOR=1 pnpm --filter @fusion/engine exec vitest run src/__tests__/ccc-planning-native-context.test.ts src/__tests__/ccc-planning-writer-runtime.test.ts src/__tests__/ccc-planning-writer-session-tools.test.ts src/__tests__/ccc-planning-writer-session.test.ts --project=engine-default --silent=passed-only --reporter=dot",
+  "chunk_id": "0e1bdd",
+  "wall_time_seconds": 0.000004709,
+  "exit_code": 0,
+  "original_token_count": 54,
+  "output": "····················\n\n Test Files  4 passed (4)\n      Tests  20 passed (20)\n   Start at  11:20:27\n   Duration  4.29s (transform 7.26s, setup 197ms, import 13.09s, tests 400ms, environment 0ms)\n\n"
+}
