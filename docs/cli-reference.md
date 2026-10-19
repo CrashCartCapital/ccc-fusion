@@ -30,6 +30,8 @@ fn plan answer RUN_ID --question-id ID (--answer TEXT | --answer-file PATH) [--p
 
 `--json` prints one `ccc-planning.cli.v1` line. Exit0 means success, exit1 semantic refusal, exit2 `PLAN_USAGE`. A completed state requires validated native completion evidence; a completed build also requires its proof certificate. `answer` accepts the clarification and advances revision. Duplicate pause/cancel preserve idempotency.
 
+When a decision is awaited, `status` includes its question and choices after checking the immutable artifact's digest and schema. Human output escapes control characters and shows the `answer` command; use the decision ID shown by the current revision. The `stages` labels describe artifact publication: `committed` means that stage has published artifacts, not that its full gate passed. Completed-run evidence is checked separately.
+
 Latest source confirms pause/cancel only after the recorded control sequence has confirmed descendant shutdown and released ownership. Resume reports the durable resumed state and may acquire a new lease. `CCC_PLANNING_CONTROL_PENDING` means the request was recorded but shutdown/release was not confirmed within the bounded wait, or a newer control superseded it; do not read that refusal as a successful pause/cancel. The prior installed package still exhibited an active-pause delay; the latest source behavior remains live-unproven.
 
 ## Published agent extension workflow tools

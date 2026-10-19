@@ -40,6 +40,7 @@ import {
 import { assessCccRepairChunkFit, cccPlanningMaxNodes, countCccPlanningNodes } from "../ccc-planning/budget-fit.js";
 import { publishCccPlanningArtifactWithinTransaction } from "./ccc-planning-artifact-ops.js";
 import { readCccPlanningNativeAcceptanceWithinTransaction } from "./ccc-planning-native-acceptance.js";
+import { validateCccPlanningDecisionRequestV1, type CccPlanningDecisionRequestV1 } from "../ccc-planning/schemas.js";
 import {
   CCC_PLANNING_IR_STAGES,
   CCC_PLANNING_RUN_STATES,
@@ -644,7 +645,7 @@ async function readQuestions(tx: DbTransaction, anchor: AnchorRow): Promise<Arra
 }
 
 export async function inspectCccPlanningRun(layer: AsyncDataLayer, runId: string,
-  ports?: CccPlanningLinkedOutcomePorts): Promise<CccPlanningRunStatusV1> {
+  ports?: CccPlanningLinkedOutcomePorts, options?: Readonly<{ includeQuestionContent?: boolean }>): Promise<CccPlanningRunStatusV1> {
   /*
   FNXC:CccPlanningLedger 2026-10-14-14:05:
   D43 and verify-v2 item 35: for a linked run the campaign outcome is reconciled before the status is read, through the
@@ -671,6 +672,24 @@ export async function inspectCccPlanningRun(layer: AsyncDataLayer, runId: string
     const calls = [...history.calls.values()];
     const question = anchor.awaiting_decision_id === null ? undefined
       : (await readQuestions(tx, anchor)).find((candidate) => candidate.decisionId === anchor.awaiting_decision_id);
+    // FNXC:CccPlanningStatus 2026-10-19-10:43: J03 explicitly requests checked question display; ordinary custody/control reads never depend on displayable model content.
+    let questionDisplay: Pick<CccPlanningDecisionRequestV1, "question" | "options"> | undefined;
+    if (anchor.awaiting_decision_id !== null && options?.includeQuestionContent === true) {
+      if (!question) refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question artifact is missing");
+      const document = (await rows<{ content: string; status: string }>(tx, sql`
+        SELECT content, metadata->>'status' AS status FROM project.task_documents
+         WHERE project_id = ${anchor.project_id} AND task_id = ${anchor.planning_task_id} AND key = ${question.key}
+           AND metadata->>'runId' = ${anchor.run_id} AND metadata->>'runRevision' = ${String(anchor.revision)}
+      `))[0];
+      if (!document || document.status !== "complete") refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question artifact is incomplete");
+      if (sha256Hex(document.content) !== question.digest) refuse("CCC_PLANNING_ARTIFACT_DIGEST_MISMATCH", "the awaited question content differs from its digest");
+      let value: unknown;
+      try { value = JSON.parse(document.content); }
+      catch { refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question is not valid JSON"); }
+      if (validateCccPlanningDecisionRequestV1(value).length > 0) refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question schema is invalid");
+      const decision = value as CccPlanningDecisionRequestV1;
+      questionDisplay = { question: decision.question, options: decision.options };
+    }
     const stages = CCC_PLANNING_IR_STAGES
       .filter((stageId) => anchor.mode === "build" || stageId !== "import")
       .map((stageId) => {
@@ -694,6 +713,7 @@ export async function inspectCccPlanningRun(layer: AsyncDataLayer, runId: string
       },
       awaitingDecision: anchor.awaiting_decision_id === null ? null : {
         decisionId: anchor.awaiting_decision_id, questionArtifactKey: question?.key ?? "", questionDigest: question?.digest ?? "",
+        ...questionDisplay,
       },
       budgets: {
         planning: {

@@ -214,7 +214,8 @@ export type CccPlanningRunStatusV1 = Readonly<{
   pendingControl: null | Readonly<{ request: "pause" | "cancel" | "resume"; revision: number; requestedAt: string }>;
   lastControl: null | Readonly<{ request: "pause" | "cancel" | "resume"; controlSeq: number; actor: string; at: string;
     route: "planning" | "campaign-bridge"; outcome: "applied" | "pending" }>;
-  awaitingDecision: null | Readonly<{ decisionId: string; questionArtifactKey: string; questionDigest: string }>;
+  awaitingDecision: null | Readonly<{ decisionId: string; questionArtifactKey: string; questionDigest: string;
+    question?: string; options?: readonly string[] }>;
   budgets: Readonly<{
     planning: Readonly<{ allocation: number; spent: number; preflightSpent: number }>;
     implementation: Readonly<{ allocation: number; transferred: number | null; spent: number | null }>; // spent = ccc_prd_imports.request_count

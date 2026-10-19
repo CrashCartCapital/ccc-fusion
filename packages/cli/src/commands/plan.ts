@@ -290,12 +290,19 @@ function renderStatus(status: CccPlanningRunStatusV1, displayState: string = sta
     `deadline ${status.deadlineAt}`,
   ];
   if (status.pendingControl !== null) out.push(`pending control: ${status.pendingControl.request} since ${status.pendingControl.requestedAt}`);
-  if (status.awaitingDecision !== null) out.push(`awaiting decision ${status.awaitingDecision.decisionId} (question ${status.awaitingDecision.questionArtifactKey})`);
+  if (status.awaitingDecision !== null) {
+    const decision = status.awaitingDecision;
+    out.push(`awaiting decision ${decision.decisionId} (question ${decision.questionArtifactKey})`);
+    // FNXC:CccPlanningCli 2026-10-19-10:43: Display checked question text without interpreting model-provided terminal controls or suggesting its choices as commands.
+    if (decision.question !== undefined) out.push(`question: ${JSON.stringify(decision.question)}`);
+    if (decision.options?.length) out.push(`choices: ${decision.options.map((option) => JSON.stringify(option)).join(", ")}`);
+    out.push(`answer with: fn plan answer ${status.runId} --question-id ${decision.decisionId} --answer <text> [--json]`);
+  }
   const budgets = status.budgets;
   out.push(
     `planning ${budgets.planning.spent}/${budgets.planning.allocation}  implementation ${budgets.implementation.spent ?? "-"}/${budgets.implementation.allocation}  review and proof ${budgets.reviewProof.spent}/${budgets.reviewProof.allocation}`,
   );
-  out.push(`stages: ${status.stages.map((stage) => `${stage.stageId}=${stage.status}`).join(" ") || "none"}`);
+  out.push(`stages (artifact publication; gate completion is checked separately): ${status.stages.map((stage) => `${stage.stageId}=${stage.status}`).join(" ") || "none"}`);
   if (status.unreconciled.length > 0) out.push(`unreconciled dispatches: ${status.unreconciled.length}`);
   if (status.import !== null) out.push(`import: ${status.import.importId ?? "intent recorded"}${status.import.importState === null ? "" : ` (${status.import.importState})`}`);
   if (status.notRun.length > 0) out.push(`not run: ${status.notRun.join(", ")}`);
@@ -403,7 +410,7 @@ async function executePlan(parsed: ParsedPlan, deps: PlanCommandDeps, controlDea
       return refusalLine({ code: "CCC_PLANNING_COMMAND_NOT_SUPPORTED", detail: "fn plan budget is not supported until a later increment (I4)", runId: parsed.runId });
     case "status":
       return withRunProject(deps, parsed, async (layer) => {
-        const status = await deps.ledger.inspectRun(layer, parsed.runId, deps.linkedOutcomePorts);
+        const status = await deps.ledger.inspectRun(layer, parsed.runId, deps.linkedOutcomePorts, { includeQuestionContent: true });
         const terminal = (status.mode === "spec" && status.state === "spec_ready") || (status.mode === "build" && status.state === "accepted");
         if (terminal && !deps.completionEvidence) return refusalLine({ code: "CCC_PLANNING_FINAL_JUDGMENT_MISSING", detail: "completed requires validated native completion evidence", runId: status.runId });
         const evidence = terminal ? await deps.completionEvidence!(layer, status) : {};
@@ -526,7 +533,7 @@ export function createDefaultPlanCommandDeps(): PlanCommandDeps {
     completionEvidence: async (layer, status) => (await import("@fusion/engine")).readNativeCccPlanningCompletionEvidence(layer, status),
     ledger: {
       resolveRunProject: async (layer, input) => (await import("@fusion/core")).resolveCccPlanningRunProject(layer, input),
-      inspectRun: async (layer, runId, ports) => (await import("@fusion/core")).inspectCccPlanningRun(layer, runId, ports),
+      inspectRun: async (layer, runId, ports, options) => (await import("@fusion/core")).inspectCccPlanningRun(layer, runId, ports, options),
       controlSettlement: async (layer, input) => (await import("@fusion/core")).inspectCccPlanningControlSettlement(layer, input),
       requestControl: async (layer, input) => (await import("@fusion/core")).requestCccPlanningControl(layer, input),
       answerDecision: async (layer, input) => (await import("@fusion/core")).answerCccPlanningDecision(layer, input),

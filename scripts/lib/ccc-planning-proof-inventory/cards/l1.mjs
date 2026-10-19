@@ -113,6 +113,7 @@ export const OFFLINE = Object.freeze([
       `${LEDGER} > bounds split lineage ids and research-fetch node ids at CCC_PLANNING_AUDIT_STRING_MAX: one character more refuses INTERNAL_ERROR before any write, the bound itself is accepted (E8-L item 5)`,
       `${CONTROL} > pause while running sets control_request and the next dispatch is refused control-pending; an unpaused run admits`,
       `${CONTROL} > answering the awaited decision moves the run to running and the held work item to runnable in one transaction`,
+      `${CONTROL} > status exposes the awaited question and choices only after checking artifact bytes and schema`,
       `${CONTROL} > resume from paused moves the run to running and the held work item to runnable; resume of a running run is refused`,
       `${CONTROL} > cancel from awaiting_intent with no live holder ends cancelled with the work item cancelled`,
       `${CONTROL} > cancel with a live lease holder stops at cancelling; completion runs once the lease has expired`,

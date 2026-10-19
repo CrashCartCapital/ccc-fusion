@@ -1,0 +1,75 @@
+{
+  "checks": [
+    {
+      "id": 1384,
+      "label": "ccc-r2c:resume-final-core-build-20261019",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-19T10:46:04.527014-07:00",
+          "start": "2026-10-19T10:46:04.689590-07:00",
+          "end": "2026-10-19T10:46:15.898300-07:00",
+          "result": "Success"
+        }
+      },
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal PI_OFFLINE=1 pnpm --filter '@fusion/core' build"
+    },
+    {
+      "id": 1385,
+      "label": "ccc-r2c:resume-final-core-typecheck-20261019",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-19T10:46:04.536665-07:00",
+          "start": "2026-10-19T10:46:15.904114-07:00",
+          "end": "2026-10-19T10:46:18.326315-07:00",
+          "result": "Success"
+        }
+      },
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal PI_OFFLINE=1 pnpm --filter '@fusion/core' typecheck"
+    },
+    {
+      "id": 1386,
+      "label": "ccc-r2c:resume-final-engine-typecheck-20261019",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-19T10:46:04.544287-07:00",
+          "start": "2026-10-19T10:46:18.331550-07:00",
+          "end": "2026-10-19T10:46:30.435258-07:00",
+          "result": "Success"
+        }
+      },
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal PI_OFFLINE=1 pnpm --filter '@fusion/engine' typecheck"
+    },
+    {
+      "id": 1387,
+      "label": "ccc-r2c:resume-final-cli-typecheck-20261019",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-19T10:46:04.551723-07:00",
+          "start": "2026-10-19T10:46:30.443173-07:00",
+          "end": "2026-10-19T10:46:41.342430-07:00",
+          "result": "Success"
+        }
+      },
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal PI_OFFLINE=1 pnpm --filter '@runfusion/fusion' typecheck"
+    },
+    {
+      "id": 1388,
+      "label": "ccc-r2c:resume-final-polish-lint-20261019",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-19T10:46:04.559159-07:00",
+          "start": "2026-10-19T10:46:41.347653-07:00",
+          "end": "2026-10-19T10:46:43.466457-07:00",
+          "result": "Success"
+        }
+      },
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal PI_OFFLINE=1 pnpm exec eslint packages/core/src/task-store/ccc-planning-ops.ts packages/core/src/ccc-planning/types.ts packages/cli/src/commands/plan.ts"
+    }
+  ],
+  "tests": {
+    "realPostgresControl": 49,
+    "cli": 32,
+    "skips": 0
+  },
+  "review": "pending; initial review target superseded by explicit question-display opt-in repair; final review required before live"
+}

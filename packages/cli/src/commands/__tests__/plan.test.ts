@@ -82,7 +82,7 @@ function harness(options: HarnessOptions = {}) {
     }
     return { projectId: holders[0]! };
   });
-  const inspectRun = vi.fn(async (_layer: AsyncDataLayer, _runId: string, _ports?: unknown) => options.status ?? statusFixture());
+  const inspectRun = vi.fn(async (_layer: AsyncDataLayer, _runId: string, _ports?: unknown, _options?: unknown) => options.status ?? statusFixture());
   const requestControl = vi.fn(async (_layer: AsyncDataLayer, input: Readonly<{ runId: string; request: "pause" | "cancel" | "resume"; actor: string }>) => {
     events.push(`request:${input.request}`);
     return { controlSeq: 7, appliedDirectly: input.request !== "pause" };
@@ -165,12 +165,30 @@ describe("fn plan CLI (card CL1)", () => {
     expect(h.spies.resolveRunProject.mock.calls[0]![1]).toEqual({ runId: RUN });
     expect(h.spies.inspectRun).toHaveBeenCalledTimes(1);
     expect(h.spies.inspectRun.mock.calls[0]![1]).toBe(RUN);
+    expect(h.spies.inspectRun.mock.calls[0]![3]).toEqual({ includeQuestionContent: true });
     expect(h.stderr).toEqual([]);
 
     const twin = harness();
     expect(await run(twin, ["status", RUN, "--project", PROJECT_A, "--json"])).toBe(0);
     expect(only(twin).kind).toBe("status");
     expect(twin.spies.resolveRunProject.mock.calls[0]![1]).toEqual({ runId: RUN, projectId: PROJECT_A });
+  });
+
+  it("status exposes the checked awaited question in JSON and safely renders its choices with answer help", async () => {
+    const status = { ...statusFixture(), state: "awaiting_intent", stateCode: "CCC_PLANNING_AWAITING_INTENT",
+      awaitingDecision: { decisionId: "decision-1", questionArtifactKey: "cccplan-r001-intent-q-v01", questionDigest: DIGEST,
+        question: "Choose a case policy?\u001b[2J", options: ["lowercase", "preserve\ncase"] } } as unknown as CccPlanningRunStatusV1;
+    const json = harness({ status });
+    expect(await run(json, ["status", RUN, "--json"])).toBe(0);
+    expect((only(json).status as CccPlanningRunStatusV1).awaitingDecision).toEqual(status.awaitingDecision);
+    const human = harness({ status });
+    expect(await run(human, ["status", RUN])).toBe(0);
+    const output = human.stdout.join("\n");
+    expect(output).toContain('question: "Choose a case policy?\\u001b[2J"');
+    expect(output).toContain('choices: "lowercase", "preserve\\ncase"');
+    expect(output).toContain(`fn plan answer ${RUN} --question-id decision-1`);
+    expect(output).toContain("artifact publication; gate completion is checked separately");
+    expect(output).not.toContain("\u001b");
   });
 
   it("a run id held by two projects exits 1 with CCC_PLANNING_RUN_AMBIGUOUS; the twin held by one project exits 0", async () => {

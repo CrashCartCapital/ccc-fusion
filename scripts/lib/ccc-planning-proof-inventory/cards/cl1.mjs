@@ -50,6 +50,7 @@ export const OFFLINE = Object.freeze([
       `${PLAN} > J02 exposes completed only after valid native closure evidence and keeps the oracle hash`,
       `${PLAN} > exports the frozen schema and exit codes`,
       `${PLAN} > status with no --project resolves the project from the run row and prints one status line; the twin with --project forwards it`,
+      `${PLAN} > status exposes the checked awaited question in JSON and safely renders its choices with answer help`,
       `${PLAN} > a run id held by two projects exits 1 with CCC_PLANNING_RUN_AMBIGUOUS; the twin held by one project exits 0`,
       `${PLAN} > --project naming another project exits 1 with CCC_PLANNING_RUN_PROJECT_MISMATCH; the twin naming the run's project exits 0`,
       `${PLAN} > opens the resolution layer on the --project given, reuses it when it already is the run's project, and opens the run's project otherwise`,

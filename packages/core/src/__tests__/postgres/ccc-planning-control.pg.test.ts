@@ -271,9 +271,9 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
   const TASK_REVIEWER = { stageId: "g7", roleId: "task-reviewer", lineageId: "review:T-1" } as const;
 
   /** A controller-published decision_request in stage intent, under the planning work item's lease. */
-  async function publishQuestion(run: Run, revision = 1): Promise<{ key: string; digest: string; decisionId: string }> {
+  async function publishQuestion(run: Run, revision = 1, override: { content?: string } = {}): Promise<{ key: string; digest: string; decisionId: string }> {
     const key = `cccplan-r${String(revision).padStart(3, "0")}-intent-question1-v01`;
-    const content = JSON.stringify({ schema: "ccc-planning.decision-request.v1", question: "Which flag name?",
+    const content = override.content ?? JSON.stringify({ schema: "ccc-planning.decision-request.v1", question: "Which flag name?",
       options: ["--version", "-v"], context: [] });
     const digest = sha(content);
     const metadata = {
@@ -299,9 +299,9 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
   }
 
   /** running -> awaiting_intent exactly as H1 leaves it: decision id set, work item held. */
-  async function seedAwaitingIntent(): Promise<Run & { decisionId: string; questionKey: string }> {
+  async function seedAwaitingIntent(override: { content?: string } = {}): Promise<Run & { decisionId: string; questionKey: string }> {
     const run = await seedRun();
-    const question = await publishQuestion(run);
+    const question = await publishQuestion(run, 1, override);
     await db.execute(sql`
       UPDATE project.ccc_planning_runs
          SET state = 'awaiting_intent', state_code = 'CCC_PLANNING_AWAITING_INTENT',
@@ -311,6 +311,31 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
     await holdWorkItem(run);
     return { ...run, decisionId: question.decisionId, questionKey: question.key };
   }
+
+  it("status exposes the awaited question and choices only after checking artifact bytes and schema", async () => {
+    const run = await seedAwaitingIntent();
+    expect((await inspectCccPlanningRun(layer, run.runId, undefined, { includeQuestionContent: true })).awaitingDecision).toMatchObject({
+      decisionId: run.decisionId, questionArtifactKey: run.questionKey, question: "Which flag name?", options: ["--version", "-v"],
+    });
+    const corrupt = await seedAwaitingIntent();
+    // The normal publication trigger rejects a wrong hash. Simulate storage corruption only in this disposable test database, as in the artifact reader's existing regression.
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL session_replication_role = replica`);
+      await tx.execute(sql`UPDATE project.task_documents SET content = 'different content'
+        WHERE project_id = ${PROJECT} AND task_id = ${corrupt.taskId} AND key = ${corrupt.questionKey}`);
+    });
+    await expectRefusal(inspectCccPlanningRun(layer, corrupt.runId, undefined, { includeQuestionContent: true }), "CCC_PLANNING_ARTIFACT_DIGEST_MISMATCH");
+    expect((await inspectCccPlanningRun(layer, corrupt.runId)).awaitingDecision).toEqual({
+      decisionId: corrupt.decisionId, questionArtifactKey: corrupt.questionKey, questionDigest: expect.any(String),
+    }); // Control routing reads custody without requiring displayable question bytes.
+    await expect(requestCccPlanningControl(layer, { runId: corrupt.runId, request: "cancel", actor: "ryan" }))
+      .resolves.toMatchObject({ controlSeq: 1 });
+    for (const content of ['not json', JSON.stringify({ schema: "ccc-planning.decision-request.v1", question: "Name?", options: "wrong", context: [] })]) {
+      const invalid = await seedAwaitingIntent({ content });
+      await expectRefusal(inspectCccPlanningRun(layer, invalid.runId, undefined, { includeQuestionContent: true }), "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID");
+    }
+    expect((await inspectCccPlanningRun(layer, (await seedRun()).runId)).awaitingDecision).toBeNull();
+  });
 
   async function anchor(run: Pick<Run, "runId" | "projectId">): Promise<Row> {
     const rows = (await db.execute(sql`

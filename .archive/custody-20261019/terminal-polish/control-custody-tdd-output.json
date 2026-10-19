@@ -1,0 +1,23 @@
+{
+  "coreCustodyRed": {
+    "chunk_id": "dd25b0",
+    "wall_time_seconds": 0.000004875,
+    "exit_code": 1,
+    "original_token_count": 610,
+    "output": "x------------------------------------------------stderr | src/__tests__/postgres/ccc-planning-control.pg.test.ts > ccc planning control (card L1, PostgreSQL)\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:56926/fusion_schema_template_33736_goldenestworkersdjklxg\n\nstderr | src/__tests__/postgres/ccc-planning-control.pg.test.ts > ccc planning control (card L1, PostgreSQL)\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:56926/fusion_ccc_planning_l1_control_33793_1_5v7172\n\nstderr | src/__tests__/postgres/ccc-planning-control.pg.test.ts > ccc planning control (card L1, PostgreSQL)\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:56926/fusion_ccc_planning_l1_control_33793_1_5v7172\n\n\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/__tests__/postgres/ccc-planning-control.pg.test.ts > ccc planning control (card L1, PostgreSQL) > status exposes the awaited question and choices only after checking artifact bytes and schema\nCccPlanningRefusal: CCC_PLANNING_ARTIFACT_DIGEST_MISMATCH: the awaited question content differs from its digest\n ❯ refuse src/task-store/ccc-planning-ops.ts:139:9\n    137|\n    138| function refuse(code: CccPlanningRefusalCode, detail: string, field?: …\n    139|   throw new CccPlanningRefusal(code, detail, field);\n       |         ^\n    140| }\n    141|\n ❯ src/task-store/ccc-planning-ops.ts:685:60\n ❯ scope ../../node_modules/.pnpm/postgres@3.4.9/node_modules/postgres/src/index.js:260:18\n ❯ sql.begin ../../node_modules/.pnpm/postgres@3.4.9/node_modules/postgres/src/index.js:243:14\n ❯ inTransaction src/task-store/ccc-planning-ops.ts:182:12\n ❯ src/__tests__/postgres/ccc-planning-control.pg.test.ts:328:13\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 48 skipped (49)\n   Start at  10:45:03\n   Duration  2.61s (transform 1.17s, setup 59ms, import 1.59s, tests 822ms, environment 0ms)\n\nundefined\n/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core:\n ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/postgres/ccc-planning-control.pg.test.ts -t status exposes the awaited question --silent=passed-only --reporter=dot\n"
+  },
+  "coreFinalGreen": {
+    "chunk_id": "da29e4",
+    "wall_time_seconds": 0.000004458,
+    "exit_code": 0,
+    "original_token_count": 68,
+    "output": "·················································\n\n Test Files  1 passed (1)\n      Tests  49 passed (49)\n   Start at  10:45:24\n   Duration  3.16s (transform 1.07s, setup 62ms, import 1.48s, tests 1.47s, environment 0ms)\n\n"
+  },
+  "cliFinalGreen": {
+    "chunk_id": "c041cf",
+    "wall_time_seconds": 0.0000035,
+    "exit_code": 0,
+    "original_token_count": 59,
+    "output": "································\n\n Test Files  1 passed (1)\n      Tests  32 passed (32)\n   Start at  10:45:24\n   Duration  2.21s (transform 1.49s, setup 65ms, import 1.98s, tests 33ms, environment 0ms)\n\n"
+  }
+}
