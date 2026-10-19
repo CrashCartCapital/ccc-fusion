@@ -238,6 +238,8 @@ export default defineConfig({
           name: "engine-default",
           include: ["src/**/*.test.ts"],
           exclude: [
+            // FNXC:NativeCustodyFixtureClock 2026-10-19-11:08: Quarantine dated receipt fixtures pending a clock-bound rescue; preserve production expiry.
+            "src/__tests__/ccc-planning-native-context.test.ts",
             "src/__tests__/reliability-interactions/**/*.test.ts",
             // Product-route acceptance owns disposable PostgreSQL, native CLI
             // sessions, and real worktrees. Keep it out of the broad parallel

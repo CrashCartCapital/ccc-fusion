@@ -1,0 +1,44 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.8 [39m[90m/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine[39m
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[31mx[39m[33m[39m[31mx[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[45m engine-default [49m[39m src/__tests__/ccc-planning-native-context.test.ts[2m > [22mnative planning provider custody[2m > [22mloads immutable A1 after an answer revision and refuses a mismatched run identity or changed receipt bytes
+[31m[1mCccPlanningRefusal[22m: CCC_PLANNING_AUTHORITY_RECEIPT_EXPIRED: the receipt has expired[39m
+[36m [2m❯[22m Module.readNativeCccPlanningAuthority src/ccc-planning/native-context.ts:[2m52:25[22m[39m
+    [90m 50|[39m     confirmDigest: confirmed, now: new Date().toISOString(), budgetPol…
+    [90m 51|[39m   })[33m;[39m
+    [90m 52|[39m   if (!parsed.ok) throw new CccPlanningRefusal(parsed.code, parsed.det…
+    [90m   |[39m                         [31m^[39m
+    [90m 53|[39m   [35mconst[39m receipt [33m=[39m parsed[33m.[39mreceipt[33m;[39m
+    [90m 54|[39m   if (receipt.project.projectId !== input.run.projectId || receipt.mod…
+[90m [2m❯[22m src/__tests__/ccc-planning-native-context.test.ts:[2m60:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m engine-default [49m[39m src/__tests__/ccc-planning-native-context.test.ts[2m > [22mnative planning provider custody[2m > [22muses the persisted writer preflight pin and refuses changed settings instead of trusting a new digest
+[31m[1mCccPlanningRefusal[22m: CCC_PLANNING_AUTHORITY_RECEIPT_EXPIRED: the receipt has expired[39m
+[36m [2m❯[22m readNativeCccPlanningAuthority src/ccc-planning/native-context.ts:[2m52:25[22m[39m
+    [90m 50|[39m     confirmDigest: confirmed, now: new Date().toISOString(), budgetPol…
+    [90m 51|[39m   })[33m;[39m
+    [90m 52|[39m   if (!parsed.ok) throw new CccPlanningRefusal(parsed.code, parsed.det…
+    [90m   |[39m                         [31m^[39m
+    [90m 53|[39m   [35mconst[39m receipt [33m=[39m parsed[33m.[39mreceipt[33m;[39m
+    [90m 54|[39m   if (receipt.project.projectId !== input.run.projectId || receipt.mod…
+[90m [2m❯[22m Module.resolveNativeCccPlanningWriterPolicy src/ccc-planning/native-context.ts:[2m64:19[22m[39m
+[90m [2m❯[22m src/__tests__/ccc-planning-native-context.test.ts:[2m75:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m18 passed[39m[22m[90m (20)[39m
+[2m   Start at [22m 11:02:55
+[2m   Duration [22m 9.29s[2m (transform 15.80s, setup 529ms, import 28.68s, tests 735ms, environment 0ms)[22m
+
+JSON report written to /tmp/ccc-planning-proof-WqusN6/results/wr-engine-writer-runtime-names.json
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --project=engine-default --silent=passed-only --reporter=dot --reporter=json --outputFile /tmp/ccc-planning-proof-WqusN6/results/wr-engine-writer-runtime-names.json src/__tests__/ccc-planning-native-context.test.ts src/__tests__/ccc-planning-writer-runtime.test.ts src/__tests__/ccc-planning-writer-session-tools.test.ts src/__tests__/ccc-planning-writer-session.test.ts
