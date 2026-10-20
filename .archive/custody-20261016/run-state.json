@@ -3,7 +3,7 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
-  "status": "SOURCE REPAIR IMPLEMENTED: focused engine88 and real-PG74 pass; package verification exit0; checkpoint pending canonical offline and independent final review. Installed/live outcomes unchanged.",
+  "status": "SOURCE REPAIR and complete host question fixtures: engine88, realPG97 pass. First canonical3c61a5da3 failed only2 incomplete fixture assertions (1418pass/0skip); fixture corrected without production/assertion changes. Final canonical and review closure pending.",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
   "operatorAuthorization": "Direct human confirmed renewed4e7f...spec/6db2...control. Both admitted under installed96b. Failed/manual runs preserved; no replay/reset or amended grant fabricated.",
   "active": [
@@ -81,10 +81,10 @@
     "zeroDigestExampleRemoved": true,
     "intentPromptVersion": "v2",
     "engineAssertions": 88,
-    "postgresAssertions": 74,
+    "postgresAssertions": 97,
     "packageVerification": "core/engine/CLI typecheck and build; scoped eslint exit0",
-    "offline": "PENDING",
-    "independentReview": "PENDING",
+    "offline": "first run1448 FAIL2 incomplete host fixtures; corrected; final run pending",
+    "independentReview": "ACCEPT a86d3a42; fixture-only closure b3be39fe pending",
     "installed": false,
     "live": false
   }

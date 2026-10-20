@@ -1,0 +1,27 @@
+{
+  "phase": "host-fixture",
+  "scratch": "/private/tmp/ccc-decision-context-host-fixture-0ao2Ef",
+  "startedAt": "2026-10-20T19:33:02.299Z",
+  "commands": [
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@fusion/engine",
+        "exec",
+        "vitest",
+        "run",
+        "src/__tests__/ccc-planning-host.real-pg.test.ts",
+        "--project=engine-default",
+        "--silent=passed-only",
+        "--reporter=dot"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 11562,
+      "log": "/private/tmp/ccc-decision-context-host-fixture-0ao2Ef/0.log"
+    }
+  ],
+  "port": 63755,
+  "postgresStopped": true,
+  "completedAt": "2026-10-20T19:33:14.964Z"
+}

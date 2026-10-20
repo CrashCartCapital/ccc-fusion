@@ -19,7 +19,7 @@ There is a patch changeset for the published CLI. No dependency, runtime pin, wo
 
 The behavioral REDs were observed before the relevant production repair: native publication resolved bad-reference submissions; checked status displayed the zero digest; transactional answer admission advanced torevision2; a custom session parked the bad question; host diagnostics became INTERNAL_ERROR; and the rendered prompt contained the zero example and omitted the initial reference.
 
-The owning GREEN checks passed88 engine assertions across five files and74 real-PostgreSQL assertions (52 control,22 front-stage), with0 skipped. Each PostgreSQL invocation created its own fresh cluster and stopped it in `finally`; these tests did not use the retained live-proof database. Node24.16.0 and pnpm10.33.0 were verified.
+The owning GREEN checks passed 88 engine assertions across five files and 97 real-PostgreSQL assertions (52 control, 22 front-stage, 23 host/race), with zero skipped. Each PostgreSQL invocation created its own fresh cluster and stopped it in `finally`; these tests did not use the retained live-proof database. Node24.16.0 and pnpm10.33.0 were verified.
 
 | Command | Observed result |
 | --- | --- |
@@ -30,19 +30,24 @@ The owning GREEN checks passed88 engine assertions across five files and74 real-
 | `pnpm --filter @runfusion/fusion typecheck` | Exit0 |
 | `pnpm --filter @runfusion/fusion build` | Exit0 |
 | `pnpm exec eslint` over the18 changed source/test/inventory files | Exit0 |
-| Independent frozen-diff review | PENDING |
-| `pnpm verify:ccc-planning-offline` on the committed repaired candidate | PENDING |
+| Independent frozen-diff review | ACCEPT for a86d3a42; final fixture-only closure review pending for b3be39fe |
+| First `pnpm verify:ccc-planning-offline`, clean3c61a5da3 | FAIL: all51 groups executed,1418 pass /2 fail /0 skip; H1z Y2/Y3 used incomplete question fixtures |
+| Final `pnpm verify:ccc-planning-offline` after fixture correction | PENDING |
 
 Only the four owning proof cards gained the10 actual regression names. Inventory:43 cards,57 targeted commands,51 offline commands,1420 exact names; SHA-256 `cdafa9e5adbadf96cf50ad3f231e76dcf94248de6d10b93960784cb3dcbcf695`. No group, hang bound, retry or timeout was expanded.
 
 Evidence is in `.archive/custody-20261020/decision-context-repair/`: exact PostgreSQL command reports and raw logs, condensed engine RED/GREEN observations, verification argv/output and the frozen review diff. Setup mistakes are retained separately: missing psql/config, an unpublished input fixture, then a project-unbound fixture were setup failures, not behavioral RED. An initial engine typecheck saw stale core declaration output; core build resolved it. All final owning checks passed without weakening assertions.
+
+The first closed gate exposed two deterministic positive-fixture errors: the host/race helper omitted the already required `options` and `context` fields. The new answer guard correctly refused those malformed questions. Two fixtures now contain the complete schema; all23 owning PostgreSQL tests pass with the existing answer-race/cancel assertions unchanged. No test was skipped, quarantined, renamed or given extra time. Production bytes are unchanged from the accepted first review. This is fixture maintenance for the stricter validated contract, not a flaky-test workaround. The failed full report remains evidence; it is not counted as a pass. Raw logs and unified diffs retain exact output whitespace; authored source/docs/JSON pass scoped whitespace checks.
+
+Independent review used the advisory `agy-bridge` route with effective `gemini-3.8-flash-high`, separately from product worker execution. It accepted frozen diff SHA-256 `a86d3a42a7b0ab8e94db4277a4d9c36e2299e4fc2172b678205e77574678a686`, with no blockers. The final fixture-only candidate is `b3be39fe265b7db06bcc00213152b041d91a0b21bce2ac6f4314ffe71bf105b7`. A separate cancellation-design review confirmed the current unknown-outcome deadlock. Its suggested cooperative waiting does not by itself meet locked J03's successful control within 2,000ms; operator attestation alone is not provider proof, and relaxing D45 is rejected in this repair. Sanitized review text and explicit adjudication omit session tokens. The initial automatic model-discovery attempt failed; a normal read-only `agy models` call established the exact explicit review route.
 
 ## Exactly what still blocks the live proofs
 
 | Proof | Remaining blocker and next prerequisite |
 | --- | --- |
 | Live spec I1 / V02 | The repaired source has not been installed or exercised end to end. The old installed image96b still contains the defect. Finish source validation/review, build a separate exact installed candidate, verify its full manifest and actual native confinement qualification, then obtain its exact runtime-bound typed receipt with the required6h20m admission headroom. Run a new disposable spec through answer, all planning/review stages, oracle and certificate. The old failed spec is terminal and cannot serve as the repaired proof. |
-| Live control / V03 | The actual active-stream pause aborted a provider call without a terminal receipt, leaving `dispatched_unknown`. The existing D45/lost-connection contract correctly forbids completed pause/cancel settlement while that outcome is unknown. Local process closure alone cannot establish upstream completion. A compliant settlement design and its evidence are still required; the guard must not be weakened or the ledger fabricated. New code would also need validation and a newly bound installed trial. |
+| Live control / V03 | The actual active-stream pause aborted a provider call without a terminal receipt, leaving `dispatched_unknown`. D45/lost-connection guards correctly forbid completed settlement while that outcome is unknown. Local closure does not establish upstream completion. Locked October16 J03 also requires exit0 within 2,000ms, stopped local children, idempotent duplicates and stale-output fencing; waiting indefinitely for a stream is insufficient. A bounded, evidence-backed upstream cancellation/terminal-acknowledgement mechanism compatible with those requirements is unbuilt/unproven. If a different settlement contract is desired, it needs an explicit decision; this patch neither changes it nor fabricates ledger outcomes. New implementation would require validation and a newly bound installed trial. |
 | Live build I2 / V04 | The authorized normal checkout retry already exited126: `safeexec: BLOCKED (no usable TTY; cannot prompt)`. That exact retry is exhausted. No further checkout or equivalent HEAD-changing workaround is authorized. Build also depends on the terminal planning prerequisites. |
 | V00 / V05, dashboard and main | Both mandatory terminal proofs have not passed. No merge, release, dashboard promotion or global install is permitted. |
 

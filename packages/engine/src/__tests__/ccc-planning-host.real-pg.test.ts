@@ -423,7 +423,7 @@ pgDescribe("ccc planning host (card H1, PostgreSQL)", () => {
       planningTaskId: run.taskId, runId: run.runId,
       slot: { runRevision: 1, stageId: "intent", slot: "racequestion", version: 1 },
       kind: "decision_request", contentSchema: "ccc-planning.decision-request.v1",
-      content: { type: "json", value: { schema: "ccc-planning.decision-request.v1", question: "Which target?" } },
+      content: { type: "json", value: { schema: "ccc-planning.decision-request.v1", question: "Which target?", options: ["Use the admitted target"], context: [] } },
       inputs: [], producer: { kind: "controller", roleId: "controller", instanceId: "controller:race" },
       policy: { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" },
       status: "complete", now: NOW,
@@ -801,7 +801,7 @@ pgDescribe("ccc planning host (card H1, PostgreSQL)", () => {
   it("H1 RED 18c: an admitted awaiting-intent park rests the run with CCC_PLANNING_AWAITING_INTENT and holds the item", async () => {
     const run = await seedRun({ lease: "live" });
     const key = "cccplan-r001-intent-question1-v01";
-    const content = JSON.stringify({ schema: "ccc-planning.decision-request.v1", question: "which target branch?" });
+    const content = JSON.stringify({ schema: "ccc-planning.decision-request.v1", question: "which target branch?", options: ["main"], context: [] });
     const metadata = {
       schema: "ccc-planning.artifact-envelope.v1", artifactKey: key, runId: run.runId, runRevision: 1, stageId: "intent",
       slot: "question1", version: 1, kind: "decision_request", contentType: "application/json",

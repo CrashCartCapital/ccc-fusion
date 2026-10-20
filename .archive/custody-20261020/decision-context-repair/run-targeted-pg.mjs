@@ -5,10 +5,12 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { startOwnedPostgres } from "../../../scripts/lib/ccc-planning-serve-lane.mjs";
 const root = "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3";
 const phase = process.argv[2];
-if (!["red", "green"].includes(phase)) throw new Error("phase must be red or green");
+if (!["red", "green", "host-fixture"].includes(phase)) throw new Error("phase must be red, green or host-fixture");
 const scratch = await mkdtemp(`/private/tmp/ccc-decision-context-${phase}-`);
 const run = promisify(execFile);
-const commands = [
+const commands = phase === "host-fixture" ? [
+  ["--filter", "@fusion/engine", "exec", "vitest", "run", "src/__tests__/ccc-planning-host.real-pg.test.ts", "--project=engine-default", "--silent=passed-only", "--reporter=dot"],
+] : [
   ["--filter", "@fusion/core", "exec", "vitest", "run", "--config", "vitest.pg.config.ts", "src/__tests__/postgres/ccc-planning-control.pg.test.ts", "--silent=passed-only", "--reporter=dot"],
   ["--filter", "@fusion/engine", "exec", "vitest", "run", "src/__tests__/ccc-planning-stages-front.real-pg.test.ts", "--project=engine-default", "--silent=passed-only", "--reporter=dot"],
 ];

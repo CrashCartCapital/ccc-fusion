@@ -1,0 +1,200 @@
+{
+  "schema": "ccc-decision-context-repair-evidence.v1",
+  "files": [
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/answer-red-0.log",
+      "bytes": 9511,
+      "sha256": "e672575bb0d04ff1fde9dcc275204087d85885e645bf4db7b86825a9d0f9faf7"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/answer-red-1.log",
+      "bytes": 907,
+      "sha256": "39d2da4823b33df98508eca9107a1ebcf8a85a0c0a51380743b925dfbf7a08f4"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/answer-red-report.json",
+      "bytes": 1088,
+      "sha256": "d97dad10c89676bd8ec5e6a206d7a0462e3092082a8d2202942e4233fbd930ae"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/cleanup-custody.json",
+      "bytes": 880,
+      "sha256": "d2671488a070c763eaaa83f1d4e4ad3822507b7a025ff49298ca381df8792197"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/control-design-review.json",
+      "bytes": 6876,
+      "sha256": "f34377b66cae0d5b64c044d96c4f56fc3b2a391377217937232a1f1055309226"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/display-red-0.log",
+      "bytes": 8211,
+      "sha256": "d55886d248d739a3903851b37d530c4b1308cfdc3e382f0298b4cb534d47c79f"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/display-red-1.log",
+      "bytes": 907,
+      "sha256": "0638a2c25ca7b4c0e43f45de400957489f4078c83f226132b35d14134b0cf9e1"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/display-red-report.json",
+      "bytes": 1088,
+      "sha256": "ab4dc850b60500e85529d4282e12f292654735b7eb4f8bd5167240778774831b"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/green-0.log",
+      "bytes": 1565,
+      "sha256": "e9fdede58ccf788980cf63aad8ae0d857ad2d400bd3c4d93cf67c7bf90fa171d"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/green-1.log",
+      "bytes": 907,
+      "sha256": "4e8979ab8b96010709127603c78bbf7e6d511b895a24728f6086ccfee5247338"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/green-report.json",
+      "bytes": 1096,
+      "sha256": "edfdeb42605c3a8a1243bece3e09c9dceffbffe3e3d1eabed2c48b80a7a872c3"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/host-fixture-0.log",
+      "bytes": 931,
+      "sha256": "e39b0e993c23a14a3392c8471820d64f455f9402e924eba42731f78264b957da"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/host-fixture-report.json",
+      "bytes": 675,
+      "sha256": "292b267f3afde976b2325c5699511332c0b08710a0456f011f2a14c43383beb3"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/input-fixture-0.log",
+      "bytes": 10635,
+      "sha256": "a74ace9e822ddd1cd9c597cd0ea79cdf7dd049187843d508478a552e4a3a083f"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/input-fixture-1.log",
+      "bytes": 3414,
+      "sha256": "c405b61329f31502cda65f4b39a0da3a7afff3f811b867974d8851328fe88018"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/input-fixture-report.json",
+      "bytes": 1089,
+      "sha256": "01c6403f349a3f0cca7db0aaf9baec13d7781ac1486a0182aebc875ecb1b713d"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/offline-first-failed-report.json",
+      "bytes": 14978,
+      "sha256": "a6a8263a0b40b295b91dd66dde0310c986e99208b022bb9e9573b3c33e98ec81"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/offline-first-host-failures.json",
+      "bytes": 12661,
+      "sha256": "f4b91f282e848b2b601f5bc21aa3095ee38299dc259aed8c123840a266d2c655"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/project-fixture-0.log",
+      "bytes": 5849,
+      "sha256": "2b83e3735b08c8abe2e7b410adb94211d1d7aa3776a652807af56e0ae62ca8e6"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/project-fixture-1.log",
+      "bytes": 3411,
+      "sha256": "f5e220ec543b4b8e693cf32a02c6b877a0be295ad9c6afe30be121fa9d1dd91a"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/project-fixture-report.json",
+      "bytes": 1088,
+      "sha256": "6455292faedcb8a879b198f1287e3804a092956a70e234a8ec78202c2dbc7156"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/review-adjudication.json",
+      "bytes": 2095,
+      "sha256": "b92c8ec2891ff528b33d3f32d9fc9b83b34973d70906044f47848380b86a5f24"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/review-candidate-final.diff",
+      "bytes": 41859,
+      "sha256": "b3be39fe265b7db06bcc00213152b041d91a0b21bce2ac6f4314ffe71bf105b7"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/review-candidate.diff",
+      "bytes": 39858,
+      "sha256": "a86d3a42a7b0ab8e94db4277a4d9c36e2299e4fc2172b678205e77574678a686"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/run-targeted-pg.mjs",
+      "bytes": 2845,
+      "sha256": "9494f0f5a48d6e1a79af3ed3808c2a3bad230935856f46ad2fda06eb5282c390"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/run-verification.mjs",
+      "bytes": 1858,
+      "sha256": "ef7a540569fdeb0cc54960393e4c954d39f0ae4fe9ce46044bfd3f40b41cab40"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/setup-0.log",
+      "bytes": 3453,
+      "sha256": "e5821f309c3f3acf6c71cff27661430ede292033710807df1b46591df87702ac"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/setup-1.log",
+      "bytes": 3490,
+      "sha256": "42c5e35c4f876a6f681b3931756116edee6861b4cf7d6595014456b23ea0ce97"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/setup-report.json",
+      "bytes": 1035,
+      "sha256": "a5a44d446c6431cf83d545f485aa95029dda36a34d66f7f72088540a26481a27"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/source-review-1.json",
+      "bytes": 5137,
+      "sha256": "6d5337af68db7ab712c6c9a57815e26b39c2e84e91cd5a4b56c10a078048ec28"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/source-test-observations.json",
+      "bytes": 1712,
+      "sha256": "6ca976cf9dbef68ebaacf0da5d35b9a31bbf60ebe3a55869596107e837cd8a34"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/verification.json",
+      "bytes": 2426,
+      "sha256": "48ffb5c6c63792379ceae8579853dbf6b80a518dad5ba31f1faf3d98d0a9bec7"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/verify-0.log",
+      "bytes": 138,
+      "sha256": "23e6bc0788c0086824417f30633c615baaaad12d21770d87b79835c22b6e163b"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/verify-1.log",
+      "bytes": 125,
+      "sha256": "e80aac50cadef7fb8c0c93247ddab141d3db5b88b258f177152a6b59cfa63684"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/verify-2.log",
+      "bytes": 142,
+      "sha256": "b1bd59918863a57f7789d0684a2e719307f0e325e98932a243de00cad090353a"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/verify-3.log",
+      "bytes": 129,
+      "sha256": "101f7f8ec789336d6624416bdb97c8f7ca0806d2f0fcc57a80a461e8e5551e3a"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/verify-4.log",
+      "bytes": 142,
+      "sha256": "50cd1768c81bb21efc44b0f127db1d29b54d10b4695b5704cf9b335bc17bac78"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/verify-5.log",
+      "bytes": 2827,
+      "sha256": "ce65cd13019948c7560d16b8da7360836cee26d2edfa9bf7c9c0b6c9b5553963"
+    },
+    {
+      "path": ".archive/custody-20261020/decision-context-repair/verify-6.log",
+      "bytes": 1855,
+      "sha256": "8ab5abbe085d8bc4c18c0ff2ec67df66a7ce04a01da0690e3e5c31b16f42b035"
+    }
+  ]
+}
