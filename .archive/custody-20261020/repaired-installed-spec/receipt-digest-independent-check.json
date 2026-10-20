@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-20T20:18:51.452Z",
+  "digest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
+  "algorithm": "sha256 of recursively lexically sorted receipt body without operatorConfirmation",
+  "confirmationEmpty": true,
+  "controlReceiptCreated": false,
+  "buildReceiptCreated": false,
+  "passed": true
+}

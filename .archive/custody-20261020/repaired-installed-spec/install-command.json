@@ -1,0 +1,14 @@
+{
+  "taskId": 1454,
+  "label": "ccc-repaired-install-20261020",
+  "command": "env -i PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 CCC_PLANNING_INSTALLED_NPM_MODE=offline node scripts/ccc-planning-install-runtime.mjs /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install",
+  "status": {
+    "Done": {
+      "enqueued_at": "2026-10-20T13:07:10.283770-07:00",
+      "start": "2026-10-20T13:07:10.495112-07:00",
+      "end": "2026-10-20T13:07:52.262181-07:00",
+      "result": "Success"
+    }
+  },
+  "stdout": "{\"receiptPath\":\"/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/installed-runtime.json\",\"schema\":\"ccc-planning.installed-runtime.v1\",\"distManifestSha256\":\"40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c\",\"piAi\":{\"version\":\"0.81.1\",\"shipping\":\"external\",\"workspacePatch\":\"not_carried\",\"keepaliveModelSource\":\"fusion-receipt-adapter\",\"openaiCompletionsSha256\":\"5d44f9e2cb1538c4b37f4d0c27f3547559b1f484f2a587e11d664ca59fad0eba\"}}\n"
+}

@@ -1,0 +1,82 @@
+{
+  "at": "2026-10-20T20:18:51.439Z",
+  "tasks": [
+    {
+      "id": 1454,
+      "label": "ccc-repaired-install-20261020",
+      "group": "ccc-r2c-20261016-final",
+      "command": "env -i PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 CCC_PLANNING_INSTALLED_NPM_MODE=offline node scripts/ccc-planning-install-runtime.mjs /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install",
+      "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-20T13:07:10.283770-07:00",
+          "start": "2026-10-20T13:07:10.495112-07:00",
+          "end": "2026-10-20T13:07:52.262181-07:00",
+          "result": "Success"
+        }
+      }
+    },
+    {
+      "id": 1455,
+      "label": "ccc-repaired-target-20261020",
+      "group": "ccc-r2c-live-20261016",
+      "command": "env -i PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node scripts/lib/ccc-planning-disposable-target.mjs --root /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE --omniroute-base-url http://127.0.0.1:8092/v1 --provision-postgres --pg-bin /opt/homebrew/opt/postgresql@16/bin",
+      "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-20T13:08:19.406337-07:00",
+          "start": "2026-10-20T13:08:19.433598-07:00",
+          "end": "2026-10-20T13:08:20.644724-07:00",
+          "result": "Success"
+        }
+      }
+    },
+    {
+      "id": 1456,
+      "label": "ccc-repaired-qualification-20261020",
+      "group": "ccc-r2c-live-20261016",
+      "command": "env -i PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node scripts/ccc-planning-qualify-runtime.mjs /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE",
+      "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-20T13:09:09.258806-07:00",
+          "start": "2026-10-20T13:09:09.549828-07:00",
+          "end": "2026-10-20T13:09:26.464464-07:00",
+          "result": "Success"
+        }
+      }
+    },
+    {
+      "id": 1457,
+      "label": "ccc-repaired-plugin-profile-20261020",
+      "group": "ccc-r2c-live-20261016",
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/configure-plugin-profile.mjs",
+      "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-20T13:13:32.501020-07:00",
+          "start": "2026-10-20T13:13:32.592185-07:00",
+          "end": "2026-10-20T13:13:32.897209-07:00",
+          "result": {
+            "Failed": 1
+          }
+        }
+      }
+    },
+    {
+      "id": 1458,
+      "label": "ccc-repaired-plugin-profile-v2-20261020",
+      "group": "ccc-r2c-live-20261016",
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/configure-plugin-profile-v2.mjs",
+      "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-20T13:14:13.673892-07:00",
+          "start": "2026-10-20T13:14:13.952384-07:00",
+          "end": "2026-10-20T13:16:01.409616-07:00",
+          "result": "Success"
+        }
+      }
+    }
+  ]
+}

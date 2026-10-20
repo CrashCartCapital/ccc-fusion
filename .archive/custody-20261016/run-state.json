@@ -2,15 +2,15 @@
   "mission": "locked October16 PRD J01-J05 and V00-V05",
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
-  "installedCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
-  "status": "SOURCE VALIDATED / MISSION PARTIAL: decision-context repair including zero-digest prompt example passes final independent review and clean587356b06 canonical51/51,1420assertions,0fail/skip/network; no repaired installed/live proof.",
-  "authorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
-  "operatorAuthorization": "Direct human confirmed renewed4e7f...spec/6db2...control. Both admitted under installed96b. Failed/manual runs preserved; no replay/reset or amended grant fabricated.",
+  "installedCandidate": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
+  "status": "REPAIRED INSTALLED PREPARATION PASS / MISSION PARTIAL: source canonical51/51,1420assertions and independent ACCEPT; fresh installed40dc passes7sandbox and4actualrefusal probes; one spec-only receipt PREPARED_UNCONFIRMED, no new live execution.",
+  "authorityRoot": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE",
+  "operatorAuthorization": "Current direct human request authorizes preparation/qualification and returning a spec digest only. New digest 0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54 has NOT been typed by the human; operatorConfirmation remains empty. Old confirmed spec/control authority remains historical and does not authorize this repaired runtime.",
   "active": [],
   "blocked": [
     {
       "lane": "repaired live spec",
-      "gate": "new exact installed runtime, native qualification and runtime-bound typed receipt required before new run; old failed run remains terminal"
+      "gate": "Fresh install/native qualification and negative refusal proof pass; awaiting human-typed exact spec digest 0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54 before 2026-10-21T01:58:29.000Z admission cutoff. Recheck runtime/target/headroom; new live run required."
     },
     {
       "lane": "active live control",
@@ -30,20 +30,22 @@
     }
   ],
   "ownedPostgres": {
-    "status": "STOPPED58513/50656 pg_ctl0 and postmaster.pid absent; data retained",
-    "latestPid": 58513,
-    "latestPort": 50656,
+    "status": "STOPPED PID75745/port54860; exact dataDir+command verified, pg_ctl stop0, pidfile absent, status3, no listener; data retained",
+    "latestPid": 75745,
+    "latestPort": 54860,
+    "dataDir": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg",
     "dataRetained": true
   },
   "serve": {
-    "status": "STOPPED task1434 PID59036 loopback51898; descendants0. Premature1433 failed and descendants0."
+    "status": "NO NEW SERVE STARTED; previous owned serve stopped; no new product model calls or planning runs during preparation",
+    "previousStatus": "STOPPED task1434 PID59036 loopback51898; descendants0. Premature1433 failed and descendants0."
   },
   "oldManualPostgres": "91996/64471 STOPPED exactpg_ctl exit0",
   "proof": {
     "offline": "1451 PASS51/51 1420 assertions clean587356b06; reportSHAb73218ee6f5a31aca189f9e00cfbbd08c89b76c61f2de9c03e8734feadbcc453; network0; PGstopnull",
-    "installed": "Pueue1402 PASS a520; manifest96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
-    "nativeQualification": "1405FAIL/no cache;1407dependencyfailed;1409PASS7 cache86b0d3a77336b181e10334433a278b472e1b90fbb1b6e6341eb1f6969c20dfb8; freshly generated, not copied",
-    "actualModelRequests": "25 dispatched reservations across new spec/control;24 terminal events,1 unknown provider outcome; all3 approved pins; no billable-request count inferred",
+    "installed": "Pueue1454 PASS clean08eda; manifest40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c; offline npm/scripts disabled; full runtime verifier PASS after limited plugin profile",
+    "nativeQualification": "Pueue1456 PASS7/7 actual installed probes; qualification53d47337eb530d8bdaf31d51cdc3a4971c43f1a885a079bd79168dc0843ad4fe, bound exact40dc runtime",
+    "actualModelRequests": "Historical spec/control25 dispatched reservations,24 terminal and1unknown; repaired installed preparation0 model calls,0runs,0tasks,0effectTurns. No fresh gateway/provider probe.",
     "runIds": [
       "ccc-plan:22d2e7f17c794fab1a9ca2ae",
       "ccc-plan:170db2694fc5d3602585ec4b",
@@ -52,25 +54,40 @@
       "ccc-plan:86d224dde723e99f67e25d2c"
     ],
     "proofCertificateIds": [],
-    "live": "Historical170db failedafterresearch; db49 cancelled but activepause>36s FAIL. New repairs now installed in96b; no new live execution or certificate.",
+    "live": "Historical170db failed after research; db49 cancelled but activepause>36s FAIL; latestdfa52 failed after answer,86d2 manually parked with1unknown. Repaired40dc has not begun live execution; certificates[]",
     "au2Rescue": "canonical1369 PASS10/10",
     "cbRescue": "canonical1369 PASS11/11",
-    "activeControlRepair": "engine102/corePG48/CLI42 zero skips; typechecks/build/lint0; independent finalbyteACCEPT, installed/live pending",
+    "activeControlRepair": "Prior engine102/corePG48/CLI42 source checks passed; logic now included in40dc install, but active-stream settlement remains unbuilt/unproven and no new control trial is authorized.",
     "currentOfflineAttempts": {
       "1395": "FAIL 1408pass/2expiredfixturefail; clock-only rescue a520",
       "1403": "FAIL 1409pass/1nativeescaperfail; lsof timedout; unknown root cause; source did not wrongly certify closure",
       "1410": "57/57 full native file PASS after serialized7probe pass; no assertion/timeout changes",
       "1418": "PASS51/51 1410 assertions 0failed/skipped/nonloopback; clean3c407d7; no bounds/mapping weakened"
     },
-    "currentInstalledNegativeAdmission": "4/4 PASS with unchanged bounded file/HEAD/ref snapshots and zero planning runs",
-    "latestInstalledStart": "2026-10-20 spec733ms/control734ms exit1 CCC_PLANNING_PLANNING_FIT_INSUFFICIENT; remaining~49m vs380m required; bounded state snapshots unchanged; DB stayed stopped",
+    "currentInstalledNegativeAdmission": "Repaired40dc 4/4 installed refusals PASS in746/733/752/768ms; model/permission/budget/tamper; all target/home/tmp/HEAD/ref snapshots unchanged, PGcounts0. First expected-code mismatch corrected from existing explicit G0 mapping; all8 invalid starts state unchanged.",
+    "latestInstalledStart": "NONE on repaired40dc with valid authority; draft unconfirmed. Only deliberately invalid installed starts executed, all refused without state changes.",
     "latestLive": "Specdfa52 start2104/1979ms idempotentR1; question display896ms; answer1479ms R2 then INTERNAL_ERROR before more calls; control86d2 pause1843/cancel1838/dupcancel1836 pending; manual park262ms;25 dispatches24 terminal1unknown;0research/implementation;cert[]",
-    "previousOffline": "1418 PASS51/51 1410 assertions clean3c407d7; reportSHAf0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d; network0; PGstopnull"
+    "previousOffline": "1418 PASS51/51 1410 assertions clean3c407d7; reportSHAf0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d; network0; PGstopnull",
+    "previousInstalled": "Pueue1402 PASS a520; manifest96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
+    "previousNativeQualification": "1405FAIL/no cache;1407dependencyfailed;1409PASS7 cache86b0d3a77336b181e10334433a278b472e1b90fbb1b6e6341eb1f6969c20dfb8; freshly generated, not copied",
+    "latestPreparation": {
+      "installTask": 1454,
+      "targetTask": 1455,
+      "qualificationTask": 1456,
+      "pluginProfileTask": 1458,
+      "firstPluginHelperSyntaxFailedTask": 1457,
+      "productCodeChanged": false,
+      "controlReceiptCreated": false,
+      "buildReceiptCreated": false,
+      "proofCertificateIds": [],
+      "liveRunIds": []
+    },
+    "previousInstalledAdmissionRefusal": "2026-10-20 spec733ms/control734ms exit1 CCC_PLANNING_PLANNING_FIT_INSUFFICIENT; remaining~49m vs380m required; bounded state snapshots unchanged; DB stayed stopped"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "Prepare concrete repaired install/qualification before any new receipt prompt; design and prove bounded control settlement; preserve exhausted build gate and blocked dashboard/main.",
-  "details": "docs/plans/request-to-code-v3/live-proof-2026-10-20.md",
-  "latestProductSourceHead": "97f7c076b9d2a0577255587ef67f9a6d244f2066",
+  "next": "Await human-typed spec-only digest before October20,2026 6:58:29pm PDT; deadline October21,2026 1:18:29am PDT. Recheck unchanged authority/runtime/target, restart only owned PG/serve, capture post-serve pre-admission inventory, execute actual installed CLI. Control/build/dashboard/main remain blocked.",
+  "details": "docs/plans/request-to-code-v3/repaired-installed-spec-ready-2026-10-20.md",
+  "latestProductSourceHead": "3c61a5da34121b2c521bc3885356b10f4097eec8",
   "documentationCheckpoint": "commit containing this run-state and session-closeout report; production bytes unchanged",
   "queuedFollowOnJobs": {
     "removed": [
@@ -81,7 +98,7 @@
     "definitions": "session-closeout-2026-10-16/queued-jobs.json",
     "noneExecuted": true
   },
-  "preparationReview": "Bulk helper closure AGY_TIMEOUT900s; UNVERIFIED, never executed. Use supported isolated CLI commands only; human must review exact new receipt scope.",
+  "preparationReview": "Supported isolated CLI commands, actual native/refusal proof, full manifest and independent canonical digest check complete. Draft confirmation empty; valid live start awaits typed human digest. No bulk live helper executed.",
   "sourceRepair": {
     "date": "2026-10-20",
     "zeroDigestExampleRemoved": true,
@@ -106,9 +123,61 @@
       "verdict": "ACCEPT",
       "finalCandidateSha256": "b3be39fe265b7db06bcc00213152b041d91a0b21bce2ac6f4314ffe71bf105b7"
     },
-    "installed": false,
+    "installed": true,
     "live": false,
     "sourceCommit": "3c61a5da34121b2c521bc3885356b10f4097eec8",
-    "validatedCandidate": "587356b06279ecca5bafe6252bedbe07cfafae20"
+    "validatedCandidate": "587356b06279ecca5bafe6252bedbe07cfafae20",
+    "installedSource": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
+    "installedRuntimeManifestSha256": "40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c"
+  },
+  "previousInstalledCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
+  "previousAuthorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
+  "previousOperatorAuthorization": "Direct human confirmed renewed4e7f...spec/6db2...control. Both admitted under installed96b. Failed/manual runs preserved; no replay/reset or amended grant fabricated.",
+  "preparedSpecAuthority": {
+    "receiptPath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority/spec.draft.json",
+    "receiptId": "r2c-spec-20261020-repaired-cmrhne",
+    "digest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
+    "receiptFileSha256": "9f5577af0983afb6632a1194bff573a54d1ea5e233b69b3a780e49c1d405d8fa",
+    "operatorConfirmation": "",
+    "issuedAt": "2026-10-20T20:18:29.000Z",
+    "notBefore": "2026-10-20T20:18:29.000Z",
+    "expiresAt": "2026-10-22T20:18:29.000Z",
+    "deadlineAt": "2026-10-21T08:18:29.000Z",
+    "minimumAdmissionHeadroomMs": 22800000,
+    "latestAdmissionStart": "2026-10-21T01:58:29.000Z",
+    "latestAdmissionStartLocal": "Tuesday, October 20, 2026 at 6:58:29 PM PDT",
+    "deadlineLocal": "Wednesday, October 21, 2026 at 1:18:29 AM PDT",
+    "expiryLocal": "Thursday, October 22, 2026 at 1:18:29 PM PDT",
+    "phaseCallCaps": {
+      "implementation": 0,
+      "planning": 1536,
+      "reviewProof": 0
+    },
+    "models": {
+      "glm53": "glm/glm-5.3",
+      "glm53Flash": "glm/glm-5.3-flash",
+      "minimaxM3": "minimax/MiniMax-M3"
+    },
+    "sourceToolPolicy": {
+      "policyId": "ccc-planning.source-policy.i2.v1",
+      "sha256": "74ee1f1a68d750cf5c244d2125a29c901a868f8819b65e94b7ce96c34fb5bde3"
+    },
+    "draftRefusal": {
+      "ok": false,
+      "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "field": "operatorConfirmation",
+      "detail": "must be a lowercase sha256"
+    },
+    "negativeShapeCheck": {
+      "ok": false,
+      "code": "CCC_PLANNING_AUTHORITY_RECEIPT_UNCONFIRMED",
+      "field": "operatorConfirmation",
+      "detail": "operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed"
+    },
+    "initialFit": {
+      "ok": true,
+      "nodes": 14,
+      "floor": 1440
+    }
   }
 }

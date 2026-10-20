@@ -1,0 +1,50 @@
+{
+  "schema": "ccc-planning.disposable-target-report.v1",
+  "scratchRoot": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE",
+  "repositoryRealpath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/target",
+  "branch": "main",
+  "baseCommit": "d924a77bfafb7641af9019d80fa120833f9c2e72",
+  "baseTree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+  "remotes": [],
+  "ownershipMarker": {
+    "path": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/owner.json",
+    "sha256": "7ec9dbf7649442d091962f7d220f50d0e7b34a9101365dfebb1bebc2e3a9f77a"
+  },
+  "request": {
+    "path": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/request/request.md",
+    "sha256": "24588a739e3077053e07c5e2250aedfdf114ff11090b3a998b9707e8908a458e",
+    "byteLength": 1344
+  },
+  "settings": {
+    "path": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/home/.fusion/settings.json",
+    "sha256": "201d5d2ce5cc8ac042222cbdb555ef00aeae65323187a571235d979c8e92a3e2",
+    "omniRouteBaseUrl": "http://127.0.0.1:8092/v1",
+    "providerIds": {
+      "glm53": "ccc-glm53",
+      "glm53Flash": "ccc-glm53-flash",
+      "minimaxM3": "ccc-minimax-m3"
+    },
+    "models": {
+      "glm53": "glm/glm-5.3",
+      "glm53Flash": "glm/glm-5.3-flash",
+      "minimaxM3": "minimax/MiniMax-M3"
+    }
+  },
+  "directories": {
+    "home": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/home",
+    "install": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install",
+    "pg": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg",
+    "tmp": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/tmp",
+    "request": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/request",
+    "authority": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority",
+    "evidence": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence",
+    "target": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/target"
+  },
+  "postgres": {
+    "dataDir": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg",
+    "logPath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/pg.log",
+    "port": 54860,
+    "databaseUrl": "postgresql://postgres@127.0.0.1:54860/fusion",
+    "pgBinDir": "/opt/homebrew/opt/postgresql@16/bin"
+  }
+}

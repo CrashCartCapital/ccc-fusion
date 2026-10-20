@@ -1,0 +1,132 @@
+{
+  "schema": "ccc-planning.prepared-spec-authority.v1",
+  "at": "2026-10-20T20:18:29.551Z",
+  "status": "PREPARED_UNCONFIRMED",
+  "source": {
+    "gitHead": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
+    "gitTree": "e3bc5c89f64540a2623f49cb1a4613fe55229904",
+    "workingTreeDirty": false,
+    "capturedBeforeBuild": true
+  },
+  "projectId": "proj_dab7461ea0e642b4",
+  "target": {
+    "class": "owned_disposable",
+    "scratchRoot": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE",
+    "repositoryRealpath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/target",
+    "baseCommit": "d924a77bfafb7641af9019d80fa120833f9c2e72",
+    "baseTree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+    "ownershipMarker": {
+      "path": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/owner.json",
+      "sha256": "7ec9dbf7649442d091962f7d220f50d0e7b34a9101365dfebb1bebc2e3a9f77a"
+    },
+    "remotes": [],
+    "admittedFusionPaths": [
+      "test/**",
+      "Taskfile.yml"
+    ]
+  },
+  "spec": {
+    "receiptPath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority/spec.draft.json",
+    "receiptId": "r2c-spec-20261020-repaired-cmrhne",
+    "digest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
+    "receiptFileSha256": "9f5577af0983afb6632a1194bff573a54d1ea5e233b69b3a780e49c1d405d8fa",
+    "operatorConfirmation": "",
+    "issuedAt": "2026-10-20T20:18:29.000Z",
+    "notBefore": "2026-10-20T20:18:29.000Z",
+    "expiresAt": "2026-10-22T20:18:29.000Z",
+    "deadlineAt": "2026-10-21T08:18:29.000Z",
+    "minimumAdmissionHeadroomMs": 22800000,
+    "latestAdmissionStart": "2026-10-21T01:58:29.000Z",
+    "latestAdmissionStartLocal": "Tuesday, October 20, 2026 at 6:58:29 PM PDT",
+    "deadlineLocal": "Wednesday, October 21, 2026 at 1:18:29 AM PDT",
+    "expiryLocal": "Thursday, October 22, 2026 at 1:18:29 PM PDT",
+    "phaseCallCaps": {
+      "implementation": 0,
+      "planning": 1536,
+      "reviewProof": 0
+    },
+    "models": {
+      "glm53": "glm/glm-5.3",
+      "glm53Flash": "glm/glm-5.3-flash",
+      "minimaxM3": "minimax/MiniMax-M3"
+    },
+    "sourceToolPolicy": {
+      "policyId": "ccc-planning.source-policy.i2.v1",
+      "sha256": "74ee1f1a68d750cf5c244d2125a29c901a868f8819b65e94b7ce96c34fb5bde3"
+    },
+    "draftRefusal": {
+      "ok": false,
+      "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "field": "operatorConfirmation",
+      "detail": "must be a lowercase sha256"
+    },
+    "negativeShapeCheck": {
+      "ok": false,
+      "code": "CCC_PLANNING_AUTHORITY_RECEIPT_UNCONFIRMED",
+      "field": "operatorConfirmation",
+      "detail": "operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed"
+    },
+    "initialFit": {
+      "ok": true,
+      "nodes": 14,
+      "floor": 1440
+    }
+  },
+  "installedRuntime": {
+    "receiptPath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/installed-runtime.json",
+    "installedRuntimeReceiptSha256": "2784eafdedd4969f8f54e5758ed6467183f27eead1cd61e7bb22c5413782a7e7",
+    "packageVersion": "0.73.0-beta.4",
+    "distManifestSha256": "40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c"
+  },
+  "nativeQualification": {
+    "path": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/confinement-qualification.json",
+    "sha256": "53d47337eb530d8bdaf31d51cdc3a4971c43f1a885a079bd79168dc0843ad4fe",
+    "probes": [
+      {
+        "passed": true,
+        "probe": "network-denied"
+      },
+      {
+        "passed": true,
+        "probe": "loopback-port-allowed"
+      },
+      {
+        "passed": true,
+        "probe": "outside-read-denied"
+      },
+      {
+        "passed": true,
+        "probe": "sibling-signal-denied"
+      },
+      {
+        "passed": true,
+        "probe": "denied-name-in-root"
+      },
+      {
+        "passed": true,
+        "probe": "env-scrubbed"
+      },
+      {
+        "passed": true,
+        "probe": "escaper-reaped"
+      }
+    ]
+  },
+  "request": {
+    "path": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/request/spec-request.md",
+    "sha256": "334ec61dd35ced47e44f4644b0b4c80363aa509eb9a8c49e545542e450d35be0",
+    "byteLength": 1443
+  },
+  "ownedPostgres": "STOPPED; existing data and project registration retained on own54860; restart only exact dataDir before later admitted execution",
+  "liveRunIds": [],
+  "proofCertificateIds": [],
+  "productModelCalls": 0,
+  "gatewaysFreshlyProbed": false,
+  "gates": {
+    "control": "BLOCKED; no new receipt",
+    "build": "BLOCKED; retry exhausted, no receipt",
+    "dashboard": "BLOCKED",
+    "main": "BLOCKED"
+  },
+  "next": "Human types this digest. Recheck unchanged receipt/runtime/target and admission headroom. Persist that human confirmation only then; restart owned PostgreSQL, launch owned serve, capture post-serve/pre-admission inventory and use actual installed fn plan start. No live execution during preparation."
+}

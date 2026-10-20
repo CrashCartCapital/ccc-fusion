@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-20T20:22:04.283Z",
+  "node": "v24.16.0",
+  "sourceProofCandidate": "587356b06279ecca5bafe6252bedbe07cfafae20",
+  "installedSource": {
+    "gitHead": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
+    "gitTree": "e3bc5c89f64540a2623f49cb1a4613fe55229904",
+    "workingTreeDirty": false,
+    "capturedBeforeBuild": true
+  },
+  "productChangesAfterInstall": false,
+  "evidenceFilesVerified": 28,
+  "changedDocumentationLinksVerified": 9,
+  "runtimeManifestVerified": "40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c",
+  "receiptDigest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
+  "operatorConfirmationEmpty": true,
+  "qualifyingSandboxProbes": 7,
+  "qualifyingInstalledRefusals": 4,
+  "refusalStateUnchanged": true,
+  "newLiveRuns": 0,
+  "newCampaignCertificates": 0,
+  "newProductModelCalls": 0,
+  "ownedPostgresStopped": true,
+  "preparationJobsTerminal": true,
+  "gatesPreserved": [
+    "control",
+    "build",
+    "dashboard",
+    "main"
+  ],
+  "verdict": "PREPARATION_PASS_LIVE_NOT_RUN"
+}

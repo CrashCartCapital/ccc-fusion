@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install/node_modules/.bin/fn",
+    "project",
+    "add",
+    "r2c-repaired-spec-20261020",
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/target",
+    "--force"
+  ],
+  "at": "2026-10-20T20:10:15.223Z",
+  "elapsedMs": 1930,
+  "exitCode": 0,
+  "stdout": "\n  ✓ Registered project 'r2c-repaired-spec-20261020'\n    Location: target\n    ID: proj_dab7461ea0e642b4\n    Isolation: in-process\n    Memory: initialized\n\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:54860/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:54860/fusion\n"
+}

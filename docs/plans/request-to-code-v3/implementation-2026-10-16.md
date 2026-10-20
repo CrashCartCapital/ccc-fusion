@@ -1,8 +1,8 @@
 # Locked PRD implementation checkpoint — 2026-10-16
 
-## Current October20 source-repair checkpoint
+## Current October 20 repaired installed checkpoint
 
-See [the repaired candidate validation](./decision-context-validation-2026-10-20.md): the zero-digest prompt example is removed and exact context binding is enforced before publication, display and answer mutation. Clean 587356b06 passes 51/51 canonical offline groups and 1,420 assertions with zero failures/skips/non-loopback attempts and clean owned PG teardown; independent final review accepts the source. The [preceding actual installed proof](./live-proof-2026-10-20.md) remains failed/manual evidence: V01 passes, spec dfa52 failed after answer, control86d2 retains one dispatched_unknown. All owned services are stopped. No new receipt prompt until a repaired candidate is proved, installed and qualified. All older sections below are chronological evidence.
+See [the repaired installed candidate and spec-only receipt](./repaired-installed-spec-ready-2026-10-20.md): actual offline install `08eda0b`, runtime `40dc06ac` passes seven native sandbox and four installed refusal probes with unchanged target/home/tmp/refs and zero planning runs. One draft remains unconfirmed; admission cutoff October 20, 2026 6:58:29pm PDT and execution deadline October 21, 2026 1:18:29am PDT. No new live run/certificate/model call exists. Owned PostgreSQL PID75745/port54860 is stopped. [Source validation](./decision-context-validation-2026-10-20.md) remains canonical 51/51 with 1,420 assertions and independent ACCEPT; production bytes are unchanged. The preceding failed/manual spec/control runs are preserved. Control, exhausted build retry, dashboard and main gates remain. All older sections below are chronological evidence.
 
 Authority: `/Users/ryanpappal/01_VAULT/KnR-Vault/00_MAIN/02_Inbox/20261015-portfolio9/ccc-fusion/PRJ-HUM-CCCFusion-PRD-2026-10-16.md`, Decisions 1–2 and the operator's implementation request. The newer journeys and V00–V05 override older I2 deferrals. Work is confined to `agent/request-to-code-v3` in `.worktrees/request-to-code-v3`; primary `main` is not a writer or live build target.
 

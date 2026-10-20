@@ -1,0 +1,27 @@
+{
+  "at": "2026-10-20T20:20:45.685Z",
+  "writer": {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "branch": "agent/request-to-code-v3",
+    "head": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8"
+  },
+  "primary": {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion",
+    "head": "e723a6098d9cf5c7f08f66dfe3a300ea6803399a",
+    "status": "## main...origin/main [ahead 5, behind 23]\n?? .agents/\n?? .analysis-artifacts/\n?? .archive/\n?? .ensemble-out/\n?? .opencode/\n?? fusion-modification-report.txt\n"
+  },
+  "worktreesRetained": 104,
+  "removed": 0,
+  "pruned": 0,
+  "sourceParity": {
+    "against": "587356b06279ecca5bafe6252bedbe07cfafae20",
+    "paths": [
+      "packages",
+      "scripts",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "package.json"
+    ],
+    "diff": ""
+  }
+}

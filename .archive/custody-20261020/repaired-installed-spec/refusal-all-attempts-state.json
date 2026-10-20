@@ -1,0 +1,8 @@
+{
+  "at": "2026-10-20T20:17:22.401Z",
+  "allEightInvalidStartsStateUnchanged": true,
+  "initialHarnessMismatch": "core UNCONFIRMED maps to installed G0_AUTHORITY_MISMATCH in g0.ts:41; expectation corrected, refusal was effective in both attempts",
+  "productCodeChanged": false,
+  "firstPg": "planningRuns|0\ntasks|0\neffectTurns|0\n",
+  "lastPg": "planningRuns|0\ntasks|0\neffectTurns|0\n"
+}

@@ -1,0 +1,181 @@
+{
+  "schema": "ccc-planning.evidence-copy-manifest.v1",
+  "at": "2026-10-20T20:18:51.464Z",
+  "sourceRoot": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE",
+  "files": [
+    {
+      "name": "installed-runtime.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/installed-runtime.json",
+      "bytes": 1605,
+      "sha256": "2784eafdedd4969f8f54e5758ed6467183f27eead1cd61e7bb22c5413782a7e7"
+    },
+    {
+      "name": "disposable-target.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/disposable-target.json",
+      "bytes": 2260,
+      "sha256": "3c480c03f4dc6f1b6f41b29fd80c25df5ff13e8671f2804d8a1570bc35f5a823"
+    },
+    {
+      "name": "confinement-qualification.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/confinement-qualification.json",
+      "bytes": 722,
+      "sha256": "53d47337eb530d8bdaf31d51cdc3a4971c43f1a885a079bd79168dc0843ad4fe"
+    },
+    {
+      "name": "install-command.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/install-command.json",
+      "bytes": 1135,
+      "sha256": "1f6ed24bd16edf069ffbc99f189ebccf929974c057d32615fbdbf61f1cc0c033"
+    },
+    {
+      "name": "target-command.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/target-command.json",
+      "bytes": 2862,
+      "sha256": "5532ba317f87971750ef2c76c0401a5ab77315df2aa26763593e80821c73534f"
+    },
+    {
+      "name": "qualification-command.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/qualification-command.json",
+      "bytes": 8517,
+      "sha256": "73490bd48723739d8aabd1818e9e3eab25beee73d8a8b08f561f6f896e2a4c58"
+    },
+    {
+      "name": "project-registration.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/project-registration.json",
+      "bytes": 793,
+      "sha256": "c326a6190b5baa472a3f9da3e38a298801118d551bccc7e1e3434f46e64894c2"
+    },
+    {
+      "name": "plugin-profile.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/plugin-profile.json",
+      "bytes": 8839,
+      "sha256": "feef1e4243e822b197f930f72bba877300a7fe89e2d75367b22f82a4bce233f5"
+    },
+    {
+      "name": "plugin-profile-runtime-verified.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/plugin-profile-runtime-verified.json",
+      "bytes": 1120,
+      "sha256": "406bb180f65d45b4f3a0d39514116c304759a55242f7cb8dc888d17e9b995ca8"
+    },
+    {
+      "name": "plugin-reload-preview.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/plugin-reload-preview.json",
+      "bytes": 1009,
+      "sha256": "94a06a6fa5353e073947479077b9cdaf09193191dfe2e386748680b04a214daf"
+    },
+    {
+      "name": "installed-refusals-v2.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/installed-refusals-v2.json",
+      "bytes": 5373,
+      "sha256": "133adda4c8b11af77616bf902f8dfe70765a938702fac45cc30860fca4636a8b"
+    },
+    {
+      "name": "refusal-v2-before.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/refusal-v2-before.json",
+      "bytes": 16746,
+      "sha256": "727c979a967f1559f857b92e7998ecb93703577a41faba45ffe0dacac688f33e"
+    },
+    {
+      "name": "refusal-v2-after.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/refusal-v2-after.json",
+      "bytes": 16746,
+      "sha256": "727c979a967f1559f857b92e7998ecb93703577a41faba45ffe0dacac688f33e"
+    },
+    {
+      "name": "refusal-all-attempts-state.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/refusal-all-attempts-state.json",
+      "bytes": 393,
+      "sha256": "8486cec0ed65ea65aa763603477c54c4e2cd61e23b511346b28e47119f18e443"
+    },
+    {
+      "name": "refusal-tamper.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/refusal-tamper.json",
+      "bytes": 1196,
+      "sha256": "6fea909c33c8bc82df784ce1f5d8db1e1325487476d0ced7d1f0a19d6e865c72"
+    },
+    {
+      "name": "owned-postgres-stop.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/owned-postgres-stop.json",
+      "bytes": 899,
+      "sha256": "1e60e314bd6425a7ca0f90cf891ffcaa16ac2c6aa90d63ddd40d11c2f013f090"
+    },
+    {
+      "name": "prepared-authority.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/prepared-authority.json",
+      "bytes": 4944,
+      "sha256": "8fe75445bc1ee3f0930662dad07e5042b2a92e746b5ab854ae759ae82e654b0d"
+    },
+    {
+      "name": "preparation-jobs.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/preparation-jobs.json",
+      "bytes": 3959,
+      "sha256": "d552a8c2c00e8239bc6ad6221fe17885ad14c6e5485c6a6dfcbdef2dc5348398"
+    },
+    {
+      "name": "plugin-profile-first-syntax-failure.txt",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/plugin-profile-first-syntax-failure.txt",
+      "bytes": 1073,
+      "sha256": "79d9d02ed9d6b982e97d9833b7412c7eb27fa1d7507e57e25258f58686110e2f"
+    },
+    {
+      "name": "receipt-digest-independent-check.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/receipt-digest-independent-check.json",
+      "bytes": 331,
+      "sha256": "14639a48c0226b5d991c4b4207418ce27e6fbaf073526a504229d1256f8f68b4"
+    },
+    {
+      "name": "worktrees-preview.txt",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/worktrees-preview.txt",
+      "bytes": 21617,
+      "sha256": "d5d228e7331ae9a359d4d4988c7ecb8841ff312f78e2da72351651a4cdf38725"
+    },
+    {
+      "name": "configure-plugin-profile.mjs",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/configure-plugin-profile.mjs",
+      "bytes": 2122,
+      "sha256": "4ba78a0f417e5d7461daf2c12536c5b26a02fd4913d7294b2e1ea9bc50b5ba58"
+    },
+    {
+      "name": "configure-plugin-profile-v2.mjs",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/configure-plugin-profile-v2.mjs",
+      "bytes": 2162,
+      "sha256": "ddb5dbc6c4658f08c564a68460a2a83774e680bc147b9fbe064c86ed5b7711f6"
+    },
+    {
+      "name": "qualify-refusals.mjs",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/qualify-refusals.mjs",
+      "bytes": 6424,
+      "sha256": "ea478999dee5f617571ca75953d80ec3c74df962673c2c7ef6334d1eaabed75b"
+    },
+    {
+      "name": "qualify-refusals-v2.mjs",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/qualify-refusals-v2.mjs",
+      "bytes": 6418,
+      "sha256": "b3045da7d3906eb5aa2f4a9e5510542e1b6372774241d14b9475321ea3c40133"
+    },
+    {
+      "name": "prepare-spec-receipt.mjs",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/prepare-spec-receipt.mjs",
+      "bytes": 7686,
+      "sha256": "1af3c5858fc50032c167dd0eac9895b27a80f2544e439f17d2ce1a3866763874"
+    },
+    {
+      "name": "spec.draft.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority/spec.draft.json",
+      "bytes": 2046,
+      "sha256": "9f5577af0983afb6632a1194bff573a54d1ea5e233b69b3a780e49c1d405d8fa"
+    },
+    {
+      "name": "custody-final.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/custody-final.json",
+      "bytes": 836,
+      "sha256": "e1037136bc4bf5bb2f70e28caeb3f6cb9fdffcad11c6496e9a4d3b4a7cc91f8f"
+    },
+    {
+      "name": "final-preparation-validation.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/final-preparation-validation.json",
+      "bytes": 1051,
+      "sha256": "548ba189017cf8841dfe5014006f75afd706014401f8102b089cfcd343f46071"
+    }
+  ]
+}

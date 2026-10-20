@@ -1,0 +1,28 @@
+{
+  "name": "tamper",
+  "expected": "CCC_PLANNING_AUTHORITY_RECEIPT_UNCONFIRMED",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install/node_modules/.bin/fn",
+    "plan",
+    "start",
+    "--project",
+    "proj_dab7461ea0e642b4",
+    "--request-file",
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/request/spec-request.md",
+    "--mode",
+    "spec",
+    "--budget-profile",
+    "standard",
+    "--authority-receipt",
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority/negative-tamper.json",
+    "--confirm-authority",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "--json"
+  ],
+  "at": "2026-10-20T20:16:38.253Z",
+  "elapsedMs": 719,
+  "exitCode": 1,
+  "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"G0_AUTHORITY_MISMATCH\",\"detail\":\"operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed\",\"field\":\"operatorConfirmation\"}\n",
+  "stderr": "refused: G0_AUTHORITY_MISMATCH: operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed (field operatorConfirmation)\n",
+  "passed": false
+}
