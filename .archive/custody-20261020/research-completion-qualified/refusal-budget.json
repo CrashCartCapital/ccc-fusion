@@ -1,0 +1,28 @@
+{
+  "name": "budget",
+  "expected": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/install/node_modules/.bin/fn",
+    "plan",
+    "start",
+    "--project",
+    "proj_64aeb4ef176d4a80",
+    "--request-file",
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/request/spec-request.md",
+    "--mode",
+    "spec",
+    "--budget-profile",
+    "standard",
+    "--authority-receipt",
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/authority/negative-v2-budget.json",
+    "--confirm-authority",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "--json"
+  ],
+  "at": "2026-10-20T21:56:33.895Z",
+  "elapsedMs": 702,
+  "exitCode": 1,
+  "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_AUTHORITY_RECEIPT_INVALID\",\"detail\":\"must be \\\"standard\\\" or \\\"large\\\"\",\"field\":\"budgetProfile\"}\n",
+  "stderr": "refused: CCC_PLANNING_AUTHORITY_RECEIPT_INVALID: must be \"standard\" or \"large\" (field budgetProfile)\n",
+  "passed": true
+}

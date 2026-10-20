@@ -1,0 +1,28 @@
+{
+  "name": "model",
+  "expected": "CCC_PLANNING_REJECTED_MODEL_IDENTITY",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/install/node_modules/.bin/fn",
+    "plan",
+    "start",
+    "--project",
+    "proj_64aeb4ef176d4a80",
+    "--request-file",
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/request/spec-request.md",
+    "--mode",
+    "spec",
+    "--budget-profile",
+    "standard",
+    "--authority-receipt",
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/authority/negative-v2-model.json",
+    "--confirm-authority",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "--json"
+  ],
+  "at": "2026-10-20T21:56:32.475Z",
+  "elapsedMs": 721,
+  "exitCode": 1,
+  "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_REJECTED_MODEL_IDENTITY\",\"detail\":\"glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3\",\"field\":\"models.glm53\"}\n",
+  "stderr": "refused: CCC_PLANNING_REJECTED_MODEL_IDENTITY: glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3 (field models.glm53)\n",
+  "passed": true
+}

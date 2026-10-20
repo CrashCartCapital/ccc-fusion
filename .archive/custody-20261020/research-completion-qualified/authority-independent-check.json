@@ -1,0 +1,43 @@
+{
+  "method": "Independent Python canonical JSON SHA256 with duplicate-key rejection",
+  "digest": "52309c0b87c5edd70f8e1f35304069af9b009afb0e6b02dc597d574aaae5e4d0",
+  "receiptFileSha256": "71b10d150bfa75ce2b91e066e77f645f1a7f733c83941f2aecf42f377de3507f",
+  "operatorConfirmation": "",
+  "scopeVerified": true,
+  "runtimeReceiptSha256": "c65ff32729aa45c7faba74ce16b3145a6d8b51b58958f15e1a79cefc70b0933f",
+  "qualificationSha256": "baa4e9625a08510da791cf99a96f3df53d91df09fb3364d0957572d698abb0ce",
+  "probeKeys": [
+    "passed",
+    "probe"
+  ],
+  "probes": [
+    {
+      "passed": true,
+      "probe": "network-denied"
+    },
+    {
+      "passed": true,
+      "probe": "loopback-port-allowed"
+    },
+    {
+      "passed": true,
+      "probe": "outside-read-denied"
+    },
+    {
+      "passed": true,
+      "probe": "sibling-signal-denied"
+    },
+    {
+      "passed": true,
+      "probe": "denied-name-in-root"
+    },
+    {
+      "passed": true,
+      "probe": "env-scrubbed"
+    },
+    {
+      "passed": true,
+      "probe": "escaper-reaped"
+    }
+  ]
+}

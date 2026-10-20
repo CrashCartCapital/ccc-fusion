@@ -1,0 +1,20 @@
+[
+  {
+    "path": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/install/node_modules/@runfusion/fusion/dist/plugins/fusion-plugin-dependency-graph/.bundled.reload-1.js",
+    "plugin": "fusion-plugin-dependency-graph",
+    "name": ".bundled.reload-1.js",
+    "bytes": 350001,
+    "sha256": "c996a4a022b8ee011ef54e52a4e9ef5154167afefd1ae2e693cb5ee264d82f68",
+    "originalSha256": "c996a4a022b8ee011ef54e52a4e9ef5154167afefd1ae2e693cb5ee264d82f68",
+    "archivedTo": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/archived-reload-copies/fusion-plugin-dependency-graph/.bundled.reload-1.js"
+  },
+  {
+    "path": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/install/node_modules/@runfusion/fusion/dist/plugins/fusion-plugin-grok-runtime/.bundled.reload-1.js",
+    "plugin": "fusion-plugin-grok-runtime",
+    "name": ".bundled.reload-1.js",
+    "bytes": 1069927,
+    "sha256": "9a4660230046680d83e06d68d171a5e4a0bd76cb87bd184dd34aaf02cf36adae",
+    "originalSha256": "9a4660230046680d83e06d68d171a5e4a0bd76cb87bd184dd34aaf02cf36adae",
+    "archivedTo": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/archived-reload-copies/fusion-plugin-grok-runtime/.bundled.reload-1.js"
+  }
+]

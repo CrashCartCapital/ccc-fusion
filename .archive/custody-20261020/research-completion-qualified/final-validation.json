@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-20T22:06:02.773Z",
+  "productCommit": "a976edbfab5479f45b4f3b27126a7307f8d16746",
+  "sourceHashesMatched": 14,
+  "copiedEvidenceMatched": 35,
+  "canonicalPassed": true,
+  "groups": 51,
+  "namedChecks": 1425,
+  "failed": 0,
+  "skipped": 0,
+  "nonLoopbackAttempts": 0,
+  "ownedPostgresStopError": null,
+  "changedTrackedPaths": [
+    ".archive/custody-20261016/run-state.json",
+    "README.md",
+    "docs/ccc-fusion-product.md",
+    "docs/plans/request-to-code-v3/CONTRACT-v3.5.md",
+    "docs/plans/request-to-code-v3/implementation-2026-10-16.md",
+    "docs/plans/request-to-code-v3/research-completion-repair-2026-10-20.md"
+  ],
+  "newLiveRuns": [],
+  "newProofCertificateIds": [],
+  "scope": "Documentation and evidence delta only; product bytes match independently reviewed and canonical-proven commit"
+}

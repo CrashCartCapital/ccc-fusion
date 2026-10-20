@@ -1,0 +1,132 @@
+{
+  "schema": "ccc-planning.prepared-spec-authority.v1",
+  "at": "2026-10-20T21:57:38.811Z",
+  "status": "PREPARED_UNCONFIRMED",
+  "source": {
+    "gitHead": "a976edbfab5479f45b4f3b27126a7307f8d16746",
+    "gitTree": "0c189444d45ff420ec21119e9a95f0b921d8719e",
+    "workingTreeDirty": false,
+    "capturedBeforeBuild": true
+  },
+  "projectId": "proj_64aeb4ef176d4a80",
+  "target": {
+    "class": "owned_disposable",
+    "scratchRoot": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd",
+    "repositoryRealpath": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/target",
+    "baseCommit": "bf985cd9cfbbbc89d64c3f5a2769fc6acd955b0a",
+    "baseTree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+    "ownershipMarker": {
+      "path": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/owner.json",
+      "sha256": "c589fc7c67fd587f6005e77c1374a7e03b8fa1a07ef1faac2d9aa33e3a38f79c"
+    },
+    "remotes": [],
+    "admittedFusionPaths": [
+      "test/**",
+      "Taskfile.yml"
+    ]
+  },
+  "spec": {
+    "receiptPath": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/authority/spec.draft.json",
+    "receiptId": "r2c-spec-20261020-research-0grutd",
+    "digest": "52309c0b87c5edd70f8e1f35304069af9b009afb0e6b02dc597d574aaae5e4d0",
+    "receiptFileSha256": "71b10d150bfa75ce2b91e066e77f645f1a7f733c83941f2aecf42f377de3507f",
+    "operatorConfirmation": "",
+    "issuedAt": "2026-10-20T21:57:38.000Z",
+    "notBefore": "2026-10-20T21:57:38.000Z",
+    "expiresAt": "2026-10-22T21:57:38.000Z",
+    "deadlineAt": "2026-10-21T09:57:38.000Z",
+    "minimumAdmissionHeadroomMs": 22800000,
+    "latestAdmissionStart": "2026-10-21T03:37:38.000Z",
+    "latestAdmissionStartLocal": "Tuesday, October 20, 2026 at 8:37:38 PM PDT",
+    "deadlineLocal": "Wednesday, October 21, 2026 at 2:57:38 AM PDT",
+    "expiryLocal": "Thursday, October 22, 2026 at 2:57:38 PM PDT",
+    "phaseCallCaps": {
+      "implementation": 0,
+      "planning": 1536,
+      "reviewProof": 0
+    },
+    "models": {
+      "glm53": "glm/glm-5.3",
+      "glm53Flash": "glm/glm-5.3-flash",
+      "minimaxM3": "minimax/MiniMax-M3"
+    },
+    "sourceToolPolicy": {
+      "policyId": "ccc-planning.source-policy.i2.v1",
+      "sha256": "74ee1f1a68d750cf5c244d2125a29c901a868f8819b65e94b7ce96c34fb5bde3"
+    },
+    "draftRefusal": {
+      "ok": false,
+      "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "field": "operatorConfirmation",
+      "detail": "must be a lowercase sha256"
+    },
+    "negativeShapeCheck": {
+      "ok": false,
+      "code": "CCC_PLANNING_AUTHORITY_RECEIPT_UNCONFIRMED",
+      "field": "operatorConfirmation",
+      "detail": "operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed"
+    },
+    "initialFit": {
+      "ok": true,
+      "nodes": 14,
+      "floor": 1440
+    }
+  },
+  "installedRuntime": {
+    "receiptPath": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/installed-runtime.json",
+    "installedRuntimeReceiptSha256": "c65ff32729aa45c7faba74ce16b3145a6d8b51b58958f15e1a79cefc70b0933f",
+    "packageVersion": "0.73.0-beta.4",
+    "distManifestSha256": "725b8b608b1d0007403044c242260d163927cfc7f076d7f240feda78239d7839"
+  },
+  "nativeQualification": {
+    "path": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/confinement-qualification.json",
+    "sha256": "baa4e9625a08510da791cf99a96f3df53d91df09fb3364d0957572d698abb0ce",
+    "probes": [
+      {
+        "passed": true,
+        "probe": "network-denied"
+      },
+      {
+        "passed": true,
+        "probe": "loopback-port-allowed"
+      },
+      {
+        "passed": true,
+        "probe": "outside-read-denied"
+      },
+      {
+        "passed": true,
+        "probe": "sibling-signal-denied"
+      },
+      {
+        "passed": true,
+        "probe": "denied-name-in-root"
+      },
+      {
+        "passed": true,
+        "probe": "env-scrubbed"
+      },
+      {
+        "passed": true,
+        "probe": "escaper-reaped"
+      }
+    ]
+  },
+  "request": {
+    "path": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/request/spec-request.md",
+    "sha256": "334ec61dd35ced47e44f4644b0b4c80363aa509eb9a8c49e545542e450d35be0",
+    "byteLength": 1443
+  },
+  "ownedPostgres": "STOPPED; existing data and project registration retained on own60041; restart only exact dataDir before later admitted execution",
+  "liveRunIds": [],
+  "proofCertificateIds": [],
+  "productModelCalls": 0,
+  "gatewaysFreshlyProbed": false,
+  "gates": {
+    "control": "BLOCKED; no new receipt",
+    "build": "BLOCKED; retry exhausted, no receipt",
+    "dashboard": "BLOCKED",
+    "main": "BLOCKED"
+  },
+  "next": "Human types this digest. Recheck unchanged receipt/runtime/target and admission headroom. Persist that human confirmation only then; restart owned PostgreSQL, launch owned serve, capture post-serve/pre-admission inventory and use actual installed fn plan start. No live execution during preparation."
+}

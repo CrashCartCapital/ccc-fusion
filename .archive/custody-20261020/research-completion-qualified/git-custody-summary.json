@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-20T21:37:57.684Z",
+  "primary": {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion",
+    "branch": "main",
+    "head": "e723a6098d9cf5c7f08f66dfe3a300ea6803399a",
+    "originComparison": "23\t5",
+    "freshFetch": false,
+    "trackedChanges": 0,
+    "untrackedPaths": 9150
+  },
+  "remotes": {
+    "origin": {
+      "fetch": "https://github.com/CrashCartCapital/ccc-fusion.git",
+      "push": "https://github.com/CrashCartCapital/ccc-fusion.git"
+    },
+    "upstream": {
+      "fetch": "https://github.com/Runfusion/Fusion.git",
+      "push": "DISABLED"
+    }
+  },
+  "worktreeCount": 104,
+  "removed": [],
+  "retained": "All registered worktrees; merged/clean/owner/PR eligibility is not proven. No pruning.",
+  "inventory": {
+    "path": "/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/git-custody.json",
+    "sha256": "c462a7661077bf659418cad7f9e890c8693cc52d675986151d727f25a1a8ea5b"
+  },
+  "cleanup": "No removal: primary untracked files and 104 worktrees retained; no eligibility inferred."
+}

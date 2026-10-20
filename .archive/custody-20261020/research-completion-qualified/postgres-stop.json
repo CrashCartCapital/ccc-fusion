@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-20T21:57:14.842Z",
+  "pid": 55666,
+  "port": 60041,
+  "dataDir": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/pg",
+  "ownershipVerified": true,
+  "before": "pg_ctl: server is running (PID: 55666)\n/opt/homebrew/Cellar/postgresql@16/16.9/bin/postgres \"-D\" \"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/pg\" \"-p\" \"60041\" \"-c\" \"listen_addresses=127.0.0.1\" \"-c\" \"unix_socket_directories=\"\n",
+  "command": [
+    "/opt/homebrew/opt/postgresql@16/bin/pg_ctl",
+    "-D",
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/pg",
+    "-m",
+    "fast",
+    "-w",
+    "stop"
+  ],
+  "exitCode": 0,
+  "stdout": "waiting for server to shut down.... done\nserver stopped\n",
+  "stderr": "",
+  "pidfileAbsent": true,
+  "statusExitCode": 3,
+  "statusOutput": "pg_ctl: no server running\n",
+  "listenerExitCode": 1,
+  "listenerAbsent": true,
+  "dataRetained": true
+}

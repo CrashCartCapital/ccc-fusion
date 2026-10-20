@@ -1,6 +1,6 @@
 # Research completion repair — 2026-10-20
 
-Status: focused source proofs PASS; canonical and installed qualification pending. This is an amendment authorized by Ryan's request to fix the loop and reassess aggressive caps. It does not amend a consumed receipt or authorize a new live run.
+Status: source and installed qualification PASS; fresh live spec NOT RUN, awaiting human confirmation. See [the qualified research-completion candidate](./research-completion-qualified-2026-10-20.md). This is an amendment authorized by Ryan's request to fix the loop and reassess aggressive caps. It does not amend a consumed receipt or authorize a new live run.
 
 ## Evidence and diagnosis
 
@@ -59,3 +59,9 @@ Early test-harness failures remain preserved:1473 lacked the researcher's issued
 The historical researcher's reason for never submitting remains UNVERIFIED. The source repair proves concrete completion/accounting defects and improves the next run's diagnostics; only a new installed live spec can establish that research and the rest of the product finish with the real approved models. Source-only progress does not change V02 FAIL or V03 PARTIAL from the last live run. No new run or proof certificate has been created.
 
 Next: final-byte independent review, clean commit, canonical offline proof, repaired offline install and seven native sandbox probes. A fresh spec authority receipt must bind the changed runtime, policy and prompt/tool digests before any live execution. Do not reuse consumed receipt `0e338b2d...`; do not reset the failed run. Control is separately gated; build checkout retry authority remains exhausted; dashboard and main remain blocked.
+
+## Final qualification checkpoint
+
+Product commit `a976edbfab5479f45b4f3b27126a7307f8d16746` passed canonical Pueue1494: all 51 groups and 1,425 checks, zero failures, skips or non-loopback attempts, clean committed tree and owned PostgreSQL `stopError:null`. Independent Gemini3.8 Flash High accepted the final diff and verified all 14 hashes. Fresh offline installation1497 and seven-probe qualification1498 passed at `/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd`; runtime manifest `725b8b60`. Four actual installed invalid starts refused in 721/698/702/701ms with unchanged inventories/refs and zero run/task/effect-turn rows. PostgreSQL55666/60041 is stopped and data retained. The first preparation-order refusal and existing plugin-loader defect are disclosed in the qualified report.
+
+The fresh spec draft digest is `52309c0b87c5edd70f8e1f35304069af9b009afb0e6b02dc597d574aaae5e4d0`, with empty confirmation, standard 1,536 planning calls and zero implementation/build-review calls. Admission cutoff: October20 at 8:37:38pm PDT; deadline: October21 at 2:57:38am PDT. No new live run or certificate exists. Control, build, dashboard and main gates remain blocked. Earlier in-progress statements above are chronological records, superseded by this checkpoint.

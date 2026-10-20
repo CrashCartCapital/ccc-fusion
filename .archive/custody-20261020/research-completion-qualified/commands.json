@@ -1,0 +1,79 @@
+[
+  {
+    "id": 1494,
+    "command": "env -i 'PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm 'verify:ccc-planning-offline'",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-canonical",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:34:09.308979-07:00",
+        "start": "2026-10-20T14:34:09.426907-07:00",
+        "end": "2026-10-20T14:47:48.346113-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1494.log"
+  },
+  {
+    "id": 1495,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 CCC_PLANNING_INSTALLED_NPM_MODE=offline node scripts/ccc-planning-install-runtime.mjs /private/tmp/ccc-planning-i2-20261020-research-dAVCLm/install",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-offline-install",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:35:13.743558-07:00",
+        "start": "2026-10-20T14:47:48.356344-07:00",
+        "end": "2026-10-20T14:47:49.269044-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1495.log"
+  },
+  {
+    "id": 1496,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/home LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node scripts/ccc-planning-qualify-runtime.mjs /private/tmp/ccc-planning-i2-20261020-research-dAVCLm",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-native-qualification",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:35:13.752793-07:00",
+        "start": "2026-10-20T14:47:49.271775-07:00",
+        "end": "2026-10-20T14:47:49.271776-07:00",
+        "result": "DependencyFailed"
+      }
+    },
+    "output": "pueue-1496.log"
+  },
+  {
+    "id": 1497,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 CCC_PLANNING_INSTALLED_NPM_MODE=offline node scripts/ccc-planning-install-runtime.mjs /private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/install",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-clean-offline-install",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:49:34.992497-07:00",
+        "start": "2026-10-20T14:49:35.126754-07:00",
+        "end": "2026-10-20T14:50:13.862592-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1497.log"
+  },
+  {
+    "id": 1498,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node scripts/ccc-planning-qualify-runtime.mjs /private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-clean-native-qualification",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:49:35.006729-07:00",
+        "start": "2026-10-20T14:50:13.874089-07:00",
+        "end": "2026-10-20T14:50:30.525146-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1498.log"
+  }
+]

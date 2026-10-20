@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "scripts/lib/ccc-planning-disposable-target.mjs",
+    "--root",
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd",
+    "--omniroute-base-url",
+    "http://127.0.0.1:8092/v1",
+    "--provision-postgres",
+    "--pg-bin",
+    "/opt/homebrew/opt/postgresql@16/bin"
+  ],
+  "stdout": "{\"schema\":\"ccc-planning.disposable-target-report.v1\",\"scratchRoot\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd\",\"repositoryRealpath\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/target\",\"branch\":\"main\",\"baseCommit\":\"bf985cd9cfbbbc89d64c3f5a2769fc6acd955b0a\",\"baseTree\":\"577199f03fd1c02fe38187b85e73708f4ba073a0\",\"remotes\":[],\"ownershipMarker\":{\"path\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/owner.json\",\"sha256\":\"c589fc7c67fd587f6005e77c1374a7e03b8fa1a07ef1faac2d9aa33e3a38f79c\"},\"request\":{\"path\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/request/request.md\",\"sha256\":\"24588a739e3077053e07c5e2250aedfdf114ff11090b3a998b9707e8908a458e\",\"byteLength\":1344},\"settings\":{\"path\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/home/.fusion/settings.json\",\"sha256\":\"201d5d2ce5cc8ac042222cbdb555ef00aeae65323187a571235d979c8e92a3e2\",\"omniRouteBaseUrl\":\"http://127.0.0.1:8092/v1\",\"providerIds\":{\"glm53\":\"ccc-glm53\",\"glm53Flash\":\"ccc-glm53-flash\",\"minimaxM3\":\"ccc-minimax-m3\"},\"models\":{\"glm53\":\"glm/glm-5.3\",\"glm53Flash\":\"glm/glm-5.3-flash\",\"minimaxM3\":\"minimax/MiniMax-M3\"}},\"directories\":{\"home\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/home\",\"install\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/install\",\"pg\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/pg\",\"tmp\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/tmp\",\"request\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/request\",\"authority\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/authority\",\"evidence\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence\",\"target\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/target\"},\"postgres\":{\"dataDir\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/pg\",\"logPath\":\"/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/pg.log\",\"port\":60041,\"databaseUrl\":\"postgresql://postgres@127.0.0.1:60041/fusion\",\"pgBinDir\":\"/opt/homebrew/opt/postgresql@16/bin\"}}\n",
+  "stderr": "",
+  "exitCode": 0
+}

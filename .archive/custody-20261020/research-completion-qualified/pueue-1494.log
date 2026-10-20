@@ -1,0 +1,15 @@
+ccc-planning-proof: rv-campaign-review-certificate-names: 11 passed of 11 expected, 0 skipped, 0 failed
+ccc-planning-proof: rv-certificate-kind-name: 16 passed of 16 expected, 0 skipped, 0 failed
+ccc-planning-proof: s0-planning-migrations-names: 40 passed of 40 expected, 0 skipped, 0 failed
+ccc-planning-proof: sb-engine-bootstrap-names: 3 passed of 3 expected, 0 skipped, 0 failed
+ccc-planning-proof: sf-engine-session-factory-names: 24 passed of 24 expected, 0 skipped, 0 failed
+ccc-planning-proof: st1-front-stages-names: 22 passed of 22 expected, 0 skipped, 0 failed
+ccc-planning-proof: st2-back-stages-names: 20 passed of 20 expected, 0 skipped, 0 failed
+ccc-planning-proof: vp-verifier-preparation-names: 5 passed of 5 expected, 0 skipped, 0 failed
+ccc-planning-proof: vp-oracle-gate-names: 13 passed of 13 expected, 0 skipped, 0 failed
+ccc-planning-proof: vp-build-baseline-names: 6 passed of 6 expected, 0 skipped, 0 failed
+ccc-planning-proof: wr-engine-writer-runtime-names: 20 passed of 20 expected, 0 skipped, 0 failed
+ccc-planning-proof: x1-confined-shell-offline: 57 passed of 57 expected, 0 skipped, 0 failed
+ccc-planning-proof: x1b-toolchain-shell-compat-offline: 27 passed of 27 expected, 0 skipped, 0 failed
+ccc-planning-proof: x1c-denied-names-offline: 2 passed of 2 expected, 0 skipped, 0 failed
+ccc-planning-proof: passed; report /tmp/ccc-planning-proof-kZH1Ti/report.json

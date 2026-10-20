@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "scripts/lib/ccc-planning-disposable-target.mjs",
+    "--root",
+    "/private/tmp/ccc-planning-i2-20261020-research-dAVCLm",
+    "--omniroute-base-url",
+    "http://127.0.0.1:8092/v1"
+  ],
+  "elapsedMs": 331,
+  "stdout": "{\"schema\":\"ccc-planning.disposable-target-report.v1\",\"scratchRoot\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm\",\"repositoryRealpath\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/target\",\"branch\":\"main\",\"baseCommit\":\"ccb439f332aeeba0cbd6342b3319104a1216dff7\",\"baseTree\":\"577199f03fd1c02fe38187b85e73708f4ba073a0\",\"remotes\":[],\"ownershipMarker\":{\"path\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/owner.json\",\"sha256\":\"8fa50f3edd271e603e662f7b87f2eefd494e4ac6d9c8ba24b1abe51452a3e4dc\"},\"request\":{\"path\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/request/request.md\",\"sha256\":\"24588a739e3077053e07c5e2250aedfdf114ff11090b3a998b9707e8908a458e\",\"byteLength\":1344},\"settings\":{\"path\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/home/.fusion/settings.json\",\"sha256\":\"201d5d2ce5cc8ac042222cbdb555ef00aeae65323187a571235d979c8e92a3e2\",\"omniRouteBaseUrl\":\"http://127.0.0.1:8092/v1\",\"providerIds\":{\"glm53\":\"ccc-glm53\",\"glm53Flash\":\"ccc-glm53-flash\",\"minimaxM3\":\"ccc-minimax-m3\"},\"models\":{\"glm53\":\"glm/glm-5.3\",\"glm53Flash\":\"glm/glm-5.3-flash\",\"minimaxM3\":\"minimax/MiniMax-M3\"}},\"directories\":{\"home\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/home\",\"install\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/install\",\"pg\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/pg\",\"tmp\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/tmp\",\"request\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/request\",\"authority\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/authority\",\"evidence\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/evidence\",\"target\":\"/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/target\"},\"postgres\":null}\n",
+  "stderr": "",
+  "exitCode": 0
+}

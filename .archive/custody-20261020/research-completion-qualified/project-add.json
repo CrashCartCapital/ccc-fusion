@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/install/node_modules/.bin/fn",
+    "project",
+    "add",
+    "r2c-research-repair",
+    "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/target",
+    "--force"
+  ],
+  "at": "2026-10-20T21:52:38.343Z",
+  "elapsedMs": 1179,
+  "exitCode": 0,
+  "stdout": "\n  ✓ Registered project 'r2c-research-repair'\n    Location: target\n    ID: proj_64aeb4ef176d4a80\n    Isolation: in-process\n    Memory: initialized\n\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:60041/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:60041/fusion\n"
+}

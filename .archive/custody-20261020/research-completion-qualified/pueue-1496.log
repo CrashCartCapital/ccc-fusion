@@ -1,0 +1,2 @@
+(Pueue error) Failed to get log file handle: I/O error at path "/Users/ryanpappal/Library/Application Support/pueue/task_logs/1496.log" while getting log file handle:
+No such file or directory (os error 2)

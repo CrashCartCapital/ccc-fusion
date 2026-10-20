@@ -1,0 +1,217 @@
+{
+  "schema": "ccc-planning.evidence-copy-manifest.v1",
+  "sourceCommit": "a976edbfab5479f45b4f3b27126a7307f8d16746",
+  "offlineGuardEventFile": "Not produced: no attempts; report records attempts=0 and entries=[]",
+  "files": [
+    {
+      "source": "/tmp/ccc-planning-proof-kZH1Ti/report.json",
+      "path": "offline-report.json",
+      "bytes": 13687,
+      "sha256": "b1e66127c8e4964c33e33c4ccf665bf2168180e310746e338de07a88f722a440"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/review-round1.md",
+      "path": "review-round1.md",
+      "bytes": 6795,
+      "sha256": "c5c0a9586417afdf5e5b140b9559e586e36ea442a6647c725dc0913a621d3830"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/review-final.md",
+      "path": "review-final.md",
+      "bytes": 3421,
+      "sha256": "928ffff5143d5ce795697a0b9d7e514600567636bdbf56e1c67a9dea2161ca97"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/git-custody-summary.json",
+      "path": "git-custody-summary.json",
+      "bytes": 1024,
+      "sha256": "d9c2a2cf758e43e3c3568b5d2d4cfc02977bdc2e03f36bb778daaa928ac2ea6c"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/target-command.json",
+      "path": "premature-target-command.json",
+      "bytes": 2148,
+      "sha256": "f3cd95b4c57b33bf721a76b023becfc96672abc38da3d7341f86a5e9f51d9166"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-dAVCLm/replacement-root.json",
+      "path": "replacement-root.json",
+      "bytes": 167,
+      "sha256": "5f8f17c14c36fecbc7c251f670097769f4dd17e61c8f18bde6f7b6456fa753ab"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/installed-runtime.json",
+      "path": "installed-runtime.json",
+      "bytes": 1623,
+      "sha256": "c65ff32729aa45c7faba74ce16b3145a6d8b51b58958f15e1a79cefc70b0933f"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/confinement-qualification.json",
+      "path": "confinement-qualification.json",
+      "bytes": 722,
+      "sha256": "baa4e9625a08510da791cf99a96f3df53d91df09fb3364d0957572d698abb0ce"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/disposable-target.json",
+      "path": "disposable-target.json",
+      "bytes": 2350,
+      "sha256": "3ae7013fec9f132d6d34a52b15ac3e9e4ade40fc3c409132425cf7531931fca0"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/target-command.json",
+      "path": "target-command.json",
+      "bytes": 2600,
+      "sha256": "2f2eefbb4d6eb5cde303c2f60402dd39f1c1936356643c82e7e9ee99ccabc1ab"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/project-add.json",
+      "path": "project-add.json",
+      "bytes": 791,
+      "sha256": "66f2102ea5a610c4dbf6e0aac2af279d3198f36692445b77c899f5ded7d18a62"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/project-list.json",
+      "path": "project-list.json",
+      "bytes": 1956,
+      "sha256": "7d03e770f8bf892d53f03e5823b8438c32fc1c909ddbcb815bc1635d8b3c498b"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/plugin-profile.json",
+      "path": "plugin-profile.json",
+      "bytes": 8871,
+      "sha256": "b03f553853e8dab498c5470202beeff1e2e3e20628c04845220c0c2f69f2aa37"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/reload-preview.json",
+      "path": "reload-preview.json",
+      "bytes": 924,
+      "sha256": "dfea28cee504b8349faa60bd61db81c9a0688884c26659e203f85cc246a7fe89"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/reload-archive.json",
+      "path": "reload-archive.json",
+      "bytes": 1250,
+      "sha256": "9210a1804ec2d69027f0f1c3c2787c1ac71122da73a13ad0cda6582aaa5b7c07"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/runtime-after-plugin-admin.json",
+      "path": "runtime-after-plugin-admin.json",
+      "bytes": 132,
+      "sha256": "4d3a8ba639e1b1b7268e043d4100bd5a05099ee08951a43cb011342f3f2ff89f"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/installed-refusals-v2.json",
+      "path": "installed-refusals-v2.json",
+      "bytes": 5445,
+      "sha256": "4ac4b65eb8e0c79e52d54cb2e412a9bb9811ebfd32769ec904018eecec7dedd9"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/refusal-v2-before.json",
+      "path": "refusal-v2-before.json",
+      "bytes": 16380,
+      "sha256": "8c7d51485d74ccf3826e45c02d5db81118b86703ae3eabb220ec66f71170d35a"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/refusal-v2-after.json",
+      "path": "refusal-v2-after.json",
+      "bytes": 16380,
+      "sha256": "8c7d51485d74ccf3826e45c02d5db81118b86703ae3eabb220ec66f71170d35a"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/postgres-stop.json",
+      "path": "postgres-stop.json",
+      "bytes": 927,
+      "sha256": "3a2b95155ccf8074dada34fdd2560416d7dfe46470a5aafb83544db81795ede4"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/prepared-authority.json",
+      "path": "prepared-authority.json",
+      "bytes": 4986,
+      "sha256": "53d2abc151431a8b12e9c13954e0e822fe654c4b5925aa5abed38d0a10732873"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/authority-independent-check.json",
+      "path": "authority-independent-check.json",
+      "bytes": 1058,
+      "sha256": "16d55096758ef8eb2e9ff18bf6f99ca70aca812e48d8e0d4d1f21048c75570e9"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/configure-plugin-profile.mjs",
+      "path": "configure-plugin-profile.mjs",
+      "bytes": 2168,
+      "sha256": "a022662254b7de80c9276497612749d366b73b5f628ece6e254e4a5ea848a00e"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/qualify-refusals.mjs",
+      "path": "qualify-refusals.mjs",
+      "bytes": 6508,
+      "sha256": "f7b6c5b711b06335ced58fe0180a9637b1f84c71dddcd9e4978f186f51180d76"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/prepare-spec-receipt.mjs",
+      "path": "prepare-spec-receipt.mjs",
+      "bytes": 7692,
+      "sha256": "9cdcc25deda757fc2b7aa5753d744bc4234711889e71ff6ca47381389be39925"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/refusal-v2-model.json",
+      "path": "refusal-model.json",
+      "bytes": 1188,
+      "sha256": "f535e41ff9f53214393825141c9c8283a0b1add9ed1da301351c46f3bf45ad98"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/refusal-v2-permission.json",
+      "path": "refusal-permission.json",
+      "bytes": 1140,
+      "sha256": "0699e841303924a593ad9d3f7e0afbd0b2abc2355274f9259768bb1cd4898d41"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/refusal-v2-budget.json",
+      "path": "refusal-budget.json",
+      "bytes": 1110,
+      "sha256": "2e77d87c5fe14ad3745ffbc583b8bb6a1474a6f70a996470fd6feffa852394dd"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/refusal-v2-tamper.json",
+      "path": "refusal-tamper.json",
+      "bytes": 1195,
+      "sha256": "bf5e7ce0200e68cc76ce92a833ba9af596088a027fbdcfe8f0952bfbde57efb6"
+    },
+    {
+      "source": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/authority/spec.draft.json",
+      "path": "spec.draft.json",
+      "bytes": 2064,
+      "sha256": "71b10d150bfa75ce2b91e066e77f645f1a7f733c83941f2aecf42f377de3507f"
+    },
+    {
+      "source": "pueue:1494",
+      "path": "pueue-1494.log",
+      "bytes": 1393,
+      "sha256": "eb52eb4633aa8d75609d840fc47efbdcab0c4ff5e4b97342628f857b9634c06b"
+    },
+    {
+      "source": "pueue:1495",
+      "path": "pueue-1495.log",
+      "bytes": 105,
+      "sha256": "e2ba09901178232dc20f97c0491cdad118812484c8947abd4a58eba0189a1750"
+    },
+    {
+      "source": "pueue:1496",
+      "path": "pueue-1496.log",
+      "bytes": 205,
+      "sha256": "9dea478b4116c1b137c62f65e905c87f41f3b03d4168374855a2759c207c46a1"
+    },
+    {
+      "source": "pueue:1497",
+      "path": "pueue-1497.log",
+      "bytes": 464,
+      "sha256": "43dc78da3f08b32874ae8004aedac35f3a8336603a9afdf43df8a76688fb5e70"
+    },
+    {
+      "source": "pueue:1498",
+      "path": "pueue-1498.log",
+      "bytes": 1478,
+      "sha256": "5b43523fd05891c4ba3f5d9c532de2e133b7ae842cec6fc861ec9011829ddada"
+    }
+  ]
+}

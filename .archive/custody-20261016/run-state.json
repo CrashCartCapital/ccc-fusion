@@ -2,228 +2,96 @@
   "mission": "locked October16 PRD J01-J05 and V00-V05",
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
-  "installedCandidate": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
-  "status": "LIVE SPEC FAIL / NARROW CONTEXT REPAIR PASS: ecc21d admitted idempotently, checked question/869ms answer advanced R1->R2 and continued. Researcher exhausted11-call attempt cap; total41/1536,41terminal,0freshunknown. No research evidence/source verification/oracle. Owned services stopped; all other gates preserved.",
-  "authorityRoot": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE",
-  "operatorAuthorization": "Direct human typed spec0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54 and authorized this fresh spec only. Canonical confirmed copy e65e8549 consumed by terminal failed run ecc21d. Original draft remains empty. No retry/reset or control/build grant.",
+  "installedCandidate": {
+    "source": {
+      "gitHead": "a976edbfab5479f45b4f3b27126a7307f8d16746",
+      "gitTree": "0c189444d45ff420ec21119e9a95f0b921d8719e",
+      "workingTreeDirty": false,
+      "capturedBeforeBuild": true
+    },
+    "runtimeDistManifestSha256": "725b8b608b1d0007403044c242260d163927cfc7f076d7f240feda78239d7839",
+    "receiptPath": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/installed-runtime.json",
+    "qualificationPath": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/confinement-qualification.json",
+    "qualifiedSandboxProbes": 7,
+    "installedRefusals": 4,
+    "positiveLiveAdmission": "NOT_RUN"
+  },
+  "status": "RESEARCH_REPAIR_SOURCE_AND_INSTALLED_QUALIFIED_SPEC_UNCONFIRMED",
+  "authorityRoot": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd",
+  "operatorAuthorization": "NONE for changed runtime; spec draft52309c0b is unconfirmed. Earlier human receipts remain historical/consumed and are not reused.",
   "active": [],
   "blocked": [
-    {
-      "lane": "active live control",
-      "gate": "active abort leaves dispatched_unknown; no implemented proven settlement that preserves truthful outcome and locked J03 successful controls <=2000ms"
-    },
-    {
-      "lane": "native build",
-      "gate": "SafeExec checkout126 no usable TTY; authorized one retry exhausted; no equivalent HEAD-changing fallback"
-    },
-    {
-      "lane": "dashboard and main",
-      "gate": "live spec/build terminal proofs not passed"
-    },
-    {
-      "lane": "shared5432cleanup",
-      "gate": "prior accidental fixture cleanup UNVERIFIED; no query/cleanup authorized"
-    },
-    {
-      "lane": "repaired live spec",
-      "gate": "Fresh human-confirmed ecc21d failed CCC_PLANNING_ITERATION_CAP in researcher after11 calls (41/1536 total). Research-evidence/source-verification/oracle absent. Exact tool/completion-loop cause UNVERIFIED; diagnose/reproduce within unchanged bounds, repair/validate/reinstall/requalify before a new receipt. Failed consumed run remains terminal."
-    }
+    "Fresh live spec requires the new typed digest52309c0b; operatorConfirmation remains empty.",
+    "Control trial has no new authority; historical unknown dispatch is not fabricated or reset.",
+    "Build remains blocked at the exhausted normal checkout retry; no bypass or further retry authorized.",
+    "Dashboard and main await both required successful live terminal proofs."
   ],
   "ownedPostgres": {
-    "status": "STOPPED PID12191/54860 after exact path/process proof, pg_ctl0, pidfile absent, status3/no listener; data retained",
-    "latestPid": 12191,
-    "latestPort": 54860,
-    "dataDir": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg",
+    "status": "STOPPED after exact PID/dataDir/port proof; pg_ctl0, pidfile absent, status3, no listener",
+    "latestPid": 55666,
+    "latestPort": 60041,
+    "dataDir": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/pg",
     "dataRetained": true
   },
   "serve": {
     "status": "STOPPED owned Pueue1464 PID15310 loopback58911, official helper descendants0;42 registered child starts/42 exits; listener absent",
-    "previousStatus": "STOPPED task1434 PID59036 loopback51898; descendants0. Premature1433 failed and descendants0."
+    "previousStatus": "STOPPED task1434 PID59036 loopback51898; descendants0. Premature1433 failed and descendants0.",
+    "currentCandidate": "NOT_STARTED; no new daemon or live planning worker"
   },
   "oldManualPostgres": "91996/64471 STOPPED exactpg_ctl exit0",
   "proof": {
-    "offline": "1451 PASS51/51 1420 assertions clean587356b06; reportSHAb73218ee6f5a31aca189f9e00cfbbd08c89b76c61f2de9c03e8734feadbcc453; network0; PGstopnull",
-    "installed": "Pueue1454 PASS clean08eda; manifest40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c; offline npm/scripts disabled; full runtime verifier PASS after limited plugin profile",
-    "nativeQualification": "Pueue1456 PASS7/7 actual installed probes; qualification53d47337eb530d8bdaf31d51cdc3a4971c43f1a885a079bd79168dc0843ad4fe, bound exact40dc runtime",
-    "actualModelRequests": "Current fresh spec41 dispatches/41committed terminal receipts, exact3pins,0freshunknown; no billable-request count inferred. Historical control86d2 still retains1unknown and is not settled by this result.",
-    "runIds": [
-      "ccc-plan:22d2e7f17c794fab1a9ca2ae",
-      "ccc-plan:170db2694fc5d3602585ec4b",
-      "ccc-plan:db49eca5529c5f0f84a95207",
-      "ccc-plan:dfa52bddf27d762b5055d48d",
-      "ccc-plan:86d224dde723e99f67e25d2c",
-      "ccc-plan:ecc21d321d8e8e143de0813d"
-    ],
-    "proofCertificateIds": [],
-    "live": "Fresh repaired40dc ecc21d FAIL researcher iteration cap11; narrow context repair livePASS, R2continued. No oracle/spec-ready/certificate. Historical dfa52/86d2 outcomes untouched.",
-    "au2Rescue": "canonical1369 PASS10/10",
-    "cbRescue": "canonical1369 PASS11/11",
-    "activeControlRepair": "Prior engine102/corePG48/CLI42 source checks passed; logic now included in40dc install, but active-stream settlement remains unbuilt/unproven and no new control trial is authorized.",
-    "currentOfflineAttempts": {
-      "1395": "FAIL 1408pass/2expiredfixturefail; clock-only rescue a520",
-      "1403": "FAIL 1409pass/1nativeescaperfail; lsof timedout; unknown root cause; source did not wrongly certify closure",
-      "1410": "57/57 full native file PASS after serialized7probe pass; no assertion/timeout changes",
-      "1418": "PASS51/51 1410 assertions 0failed/skipped/nonloopback; clean3c407d7; no bounds/mapping weakened"
-    },
-    "currentInstalledNegativeAdmission": "Repaired40dc 4/4 installed refusals PASS in746/733/752/768ms; model/permission/budget/tamper; all target/home/tmp/HEAD/ref snapshots unchanged, PGcounts0. First expected-code mismatch corrected from existing explicit G0 mapping; all8 invalid starts state unchanged.",
-    "latestInstalledStart": "Spec ecc21d start twice2171/1932ms same taskKB-001/R1. Checked question873ms; answer869ms R2. Failed research at41spent with CCC_PLANNING_ITERATION_CAP.",
-    "latestLive": "Fresh repaired40dc ecc21d FAIL researcher iteration cap11; narrow context repair livePASS, R2continued. No oracle/spec-ready/certificate. Historical dfa52/86d2 outcomes untouched.",
-    "previousOffline": "1418 PASS51/51 1410 assertions clean3c407d7; reportSHAf0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d; network0; PGstopnull",
-    "previousInstalled": "Pueue1402 PASS a520; manifest96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
-    "previousNativeQualification": "1405FAIL/no cache;1407dependencyfailed;1409PASS7 cache86b0d3a77336b181e10334433a278b472e1b90fbb1b6e6341eb1f6969c20dfb8; freshly generated, not copied",
-    "latestPreparation": {
-      "installTask": 1454,
-      "targetTask": 1455,
-      "qualificationTask": 1456,
-      "pluginProfileTask": 1458,
-      "firstPluginHelperSyntaxFailedTask": 1457,
-      "productCodeChanged": false,
-      "controlReceiptCreated": false,
-      "buildReceiptCreated": false,
-      "proofCertificateIds": [],
-      "liveRunIds": []
-    },
-    "previousInstalledAdmissionRefusal": "2026-10-20 spec733ms/control734ms exit1 CCC_PLANNING_PLANNING_FIT_INSUFFICIENT; remaining~49m vs380m required; bounded state snapshots unchanged; DB stayed stopped",
-    "currentLiveSpec": {
-      "runId": "ccc-plan:ecc21d321d8e8e143de0813d",
-      "state": "failed",
-      "stateCode": "CCC_PLANNING_ITERATION_CAP",
-      "revision": 2,
-      "planningSpent": 41,
-      "planningAllocation": 1536,
-      "preflightSpent": 9,
-      "researcherCalls": 11,
-      "researchFetches": 3,
-      "researchBytes": 428526,
-      "dispatched": 41,
-      "terminalCommitted": 41,
-      "unknownProviderOutcomes": 0,
-      "decisionContextBindingPass": true,
-      "answerElapsedMs": 869,
-      "postAnswerProviderDispatch": true,
-      "researchEvidenceProduced": false,
-      "sourceVerificationProduced": false,
-      "oracleSuiteHash": null,
-      "proofCertificateIds": []
-    },
-    "currentSnapshotGap": "Full post-serve/pre-admission capture failed on owned IPC socket; a separate newline start still ran because shell lacked dependency gating. No full pre-admission snapshot claimed. Post-admission target HEAD/refs/status unchanged; ignored bookkeeping attribution remains limited.",
-    "currentAcceptance": {
-      "V00": "NOT PASSED",
-      "V01": "PASS repaired image admission/idempotency and previous4refusals",
-      "V02": "FAIL research iteration cap",
-      "V03": "PARTIAL checked question/answer; active controls remain unbuilt/unproven, no new trial",
-      "V04": "BLOCKED checkout retry exhausted",
-      "V05": "BLOCKED",
-      "main": "BLOCKED"
-    }
+    "sourceCommit": "a976edbfab5479f45b4f3b27126a7307f8d16746",
+    "canonicalTask": 1494,
+    "commandsPassed": 51,
+    "namedChecks": 1425,
+    "failed": 0,
+    "skipped": 0,
+    "nonLoopbackAttempts": 0,
+    "postgresStopError": null,
+    "report": ".archive/custody-20261020/research-completion-qualified/offline-report.json",
+    "reportSha256": "b1e66127c8e4964c33e33c4ccf665bf2168180e310746e338de07a88f722a440",
+    "independentFinalReview": "ACCEPT gemini-3.8-flash-high;14 hashes verified",
+    "installedRuntime": "725b8b608b1d0007403044c242260d163927cfc7f076d7f240feda78239d7839",
+    "newLiveRuns": [],
+    "proofCertificateIds": []
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "Diagnose/reproduce bounded research role completion/tool feedback, whose exact loop cause is not proven; repair within current caps, validate and qualify a new installed candidate before another spec receipt. Preserve old failed/manual evidence, exhausted build gate and blocked control/dashboard/main. Do not issue an unprepared receipt question.",
-  "details": "docs/plans/request-to-code-v3/repaired-live-spec-2026-10-20.md",
-  "latestProductSourceHead": "3c61a5da34121b2c521bc3885356b10f4097eec8",
-  "documentationCheckpoint": "commit containing this run-state and session-closeout report; production bytes unchanged",
-  "queuedFollowOnJobs": {
-    "removed": [
-      1373,
-      1375,
-      1376
-    ],
-    "definitions": "session-closeout-2026-10-16/queued-jobs.json",
-    "noneExecuted": true
-  },
+  "next": "Human types spec52309c0b digest; then reverify receipt/runtime/target/window, restart only owned PG60041, launch owned serve, capture complete pre-admission inventory, run installed spec. No control/build/dashboard/main authority.",
+  "details": "Research repair source and installed qualification passed; see research-completion-qualified-2026-10-20.md. Latest prior live spec remains failed at research, and new image has no positive live admission or certificate.",
+  "latestProductSourceHead": "a976edbfab5479f45b4f3b27126a7307f8d16746",
+  "documentationCheckpoint": "Research completion qualified report; later documentation commit changes no product bytes.",
+  "queuedFollowOnJobs": [],
   "preparationReview": "Fresh install/native/refusal qualification and exact human spec confirmation complete; actual live trial failed later at research iteration cap. No product bytes changed during execution.",
   "sourceRepair": {
-    "date": "2026-10-20",
-    "zeroDigestExampleRemoved": true,
-    "intentPromptVersion": "v2",
-    "engineAssertions": 88,
-    "postgresAssertions": 97,
-    "packageVerification": "core/engine/CLI typecheck and build; scoped eslint exit0",
-    "offline": {
-      "taskId": 1451,
-      "passed": true,
-      "groups": 51,
-      "assertions": 1420,
-      "failed": 0,
-      "skipped": 0,
-      "nonLoopbackAttempts": 0,
-      "postgresStopError": null,
-      "report": "/tmp/ccc-planning-proof-gwCDvN/report.json",
-      "reportSha256": "b73218ee6f5a31aca189f9e00cfbbd08c89b76c61f2de9c03e8734feadbcc453"
-    },
-    "independentReview": {
-      "effectiveModel": "gemini-3.8-flash-high",
-      "verdict": "ACCEPT",
-      "finalCandidateSha256": "b3be39fe265b7db06bcc00213152b041d91a0b21bce2ac6f4314ffe71bf105b7"
-    },
-    "installed": true,
-    "live": false,
-    "sourceCommit": "3c61a5da34121b2c521bc3885356b10f4097eec8",
-    "validatedCandidate": "587356b06279ecca5bafe6252bedbe07cfafae20",
-    "installedSource": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
-    "installedRuntimeManifestSha256": "40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c",
-    "narrowDecisionContextLivePass": true,
-    "completeSpecLivePass": false
+    "kind": "research-completion",
+    "productCommit": "a976edbfab5479f45b4f3b27126a7307f8d16746",
+    "report": "docs/plans/request-to-code-v3/research-completion-qualified-2026-10-20.md",
+    "liveProof": "NOT_RUN",
+    "control": "BLOCKED",
+    "build": "BLOCKED_CHECKOUT_RETRY_EXHAUSTED",
+    "dashboard": "BLOCKED",
+    "main": "BLOCKED"
   },
   "previousInstalledCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
   "previousAuthorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
   "previousOperatorAuthorization": "Direct human confirmed renewed4e7f...spec/6db2...control. Both admitted under installed96b. Failed/manual runs preserved; no replay/reset or amended grant fabricated.",
   "preparedSpecAuthority": {
-    "receiptPath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority/spec.draft.json",
-    "receiptId": "r2c-spec-20261020-repaired-cmrhne",
-    "digest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
-    "receiptFileSha256": "9f5577af0983afb6632a1194bff573a54d1ea5e233b69b3a780e49c1d405d8fa",
-    "operatorConfirmation": "",
-    "issuedAt": "2026-10-20T20:18:29.000Z",
-    "notBefore": "2026-10-20T20:18:29.000Z",
-    "expiresAt": "2026-10-22T20:18:29.000Z",
-    "deadlineAt": "2026-10-21T08:18:29.000Z",
-    "minimumAdmissionHeadroomMs": 22800000,
-    "latestAdmissionStart": "2026-10-21T01:58:29.000Z",
-    "latestAdmissionStartLocal": "Tuesday, October 20, 2026 at 6:58:29 PM PDT",
-    "deadlineLocal": "Wednesday, October 21, 2026 at 1:18:29 AM PDT",
-    "expiryLocal": "Thursday, October 22, 2026 at 1:18:29 PM PDT",
-    "phaseCallCaps": {
-      "implementation": 0,
-      "planning": 1536,
-      "reviewProof": 0
-    },
-    "models": {
-      "glm53": "glm/glm-5.3",
-      "glm53Flash": "glm/glm-5.3-flash",
-      "minimaxM3": "minimax/MiniMax-M3"
-    },
-    "sourceToolPolicy": {
-      "policyId": "ccc-planning.source-policy.i2.v1",
-      "sha256": "74ee1f1a68d750cf5c244d2125a29c901a868f8819b65e94b7ce96c34fb5bde3"
-    },
-    "draftRefusal": {
-      "ok": false,
-      "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
-      "field": "operatorConfirmation",
-      "detail": "must be a lowercase sha256"
-    },
-    "negativeShapeCheck": {
-      "ok": false,
-      "code": "CCC_PLANNING_AUTHORITY_RECEIPT_UNCONFIRMED",
-      "field": "operatorConfirmation",
-      "detail": "operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed"
-    },
-    "initialFit": {
-      "ok": true,
-      "nodes": 14,
-      "floor": 1440
-    }
+    "path": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/prepared-authority.json",
+    "digest": "52309c0b87c5edd70f8e1f35304069af9b009afb0e6b02dc597d574aaae5e4d0",
+    "confirmation": "",
+    "latestAdmissionStart": "2026-10-21T03:37:38.000Z",
+    "deadlineAt": "2026-10-21T09:57:38.000Z"
   },
   "latestSpecAuthority": {
-    "digest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
-    "confirmedReceiptSha256": "e65e8549761428e0081e30eee13ddac2981c9f7cfcb9c853333c9e8d2f76ac0e",
-    "status": "CONSUMED_TERMINAL_FAILED",
-    "runId": "ccc-plan:ecc21d321d8e8e143de0813d"
+    "path": "/private/tmp/ccc-planning-i2-20261020-research-clean-0GRUTd/evidence/prepared-authority.json",
+    "digest": "52309c0b87c5edd70f8e1f35304069af9b009afb0e6b02dc597d574aaae5e4d0",
+    "confirmation": "",
+    "latestAdmissionStart": "2026-10-21T03:37:38.000Z",
+    "deadlineAt": "2026-10-21T09:57:38.000Z"
   },
   "researchCompletionRepair": {
-    "status": "SOURCE_IMPLEMENTED_FOCUSED_PASS_CANONICAL_PENDING",
-    "report": "docs/plans/request-to-code-v3/research-completion-repair-2026-10-20.md",
+    "status": "SOURCE_AND_INSTALLED_QUALIFIED_LIVE_SPEC_UNCONFIRMED",
+    "report": "docs/plans/request-to-code-v3/research-completion-qualified-2026-10-20.md",
     "evidence": ".archive/custody-20261020/research-completion-repair",
     "readOnlyCallsPerAttempt": 30,
     "linkedWriterCallsPerAttempt": 11,
@@ -235,6 +103,170 @@
     "control": "BLOCKED",
     "build": "BLOCKED_CHECKOUT_RETRY_EXHAUSTED",
     "dashboard": "BLOCKED",
-    "main": "BLOCKED"
+    "main": "BLOCKED",
+    "canonicalTask": 1494,
+    "namedChecks": 1425,
+    "installedSandboxProbes": 7,
+    "installedNegativeStarts": 4,
+    "specDigest": "52309c0b87c5edd70f8e1f35304069af9b009afb0e6b02dc597d574aaae5e4d0"
+  },
+  "previousCheckpointBeforeResearchRepair": {
+    "installedCandidate": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
+    "authorityRoot": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE",
+    "operatorAuthorization": "Direct human typed spec0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54 and authorized this fresh spec only. Canonical confirmed copy e65e8549 consumed by terminal failed run ecc21d. Original draft remains empty. No retry/reset or control/build grant.",
+    "proof": {
+      "offline": "1451 PASS51/51 1420 assertions clean587356b06; reportSHAb73218ee6f5a31aca189f9e00cfbbd08c89b76c61f2de9c03e8734feadbcc453; network0; PGstopnull",
+      "installed": "Pueue1454 PASS clean08eda; manifest40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c; offline npm/scripts disabled; full runtime verifier PASS after limited plugin profile",
+      "nativeQualification": "Pueue1456 PASS7/7 actual installed probes; qualification53d47337eb530d8bdaf31d51cdc3a4971c43f1a885a079bd79168dc0843ad4fe, bound exact40dc runtime",
+      "actualModelRequests": "Current fresh spec41 dispatches/41committed terminal receipts, exact3pins,0freshunknown; no billable-request count inferred. Historical control86d2 still retains1unknown and is not settled by this result.",
+      "runIds": [
+        "ccc-plan:22d2e7f17c794fab1a9ca2ae",
+        "ccc-plan:170db2694fc5d3602585ec4b",
+        "ccc-plan:db49eca5529c5f0f84a95207",
+        "ccc-plan:dfa52bddf27d762b5055d48d",
+        "ccc-plan:86d224dde723e99f67e25d2c",
+        "ccc-plan:ecc21d321d8e8e143de0813d"
+      ],
+      "proofCertificateIds": [],
+      "live": "Fresh repaired40dc ecc21d FAIL researcher iteration cap11; narrow context repair livePASS, R2continued. No oracle/spec-ready/certificate. Historical dfa52/86d2 outcomes untouched.",
+      "au2Rescue": "canonical1369 PASS10/10",
+      "cbRescue": "canonical1369 PASS11/11",
+      "activeControlRepair": "Prior engine102/corePG48/CLI42 source checks passed; logic now included in40dc install, but active-stream settlement remains unbuilt/unproven and no new control trial is authorized.",
+      "currentOfflineAttempts": {
+        "1395": "FAIL 1408pass/2expiredfixturefail; clock-only rescue a520",
+        "1403": "FAIL 1409pass/1nativeescaperfail; lsof timedout; unknown root cause; source did not wrongly certify closure",
+        "1410": "57/57 full native file PASS after serialized7probe pass; no assertion/timeout changes",
+        "1418": "PASS51/51 1410 assertions 0failed/skipped/nonloopback; clean3c407d7; no bounds/mapping weakened"
+      },
+      "currentInstalledNegativeAdmission": "Repaired40dc 4/4 installed refusals PASS in746/733/752/768ms; model/permission/budget/tamper; all target/home/tmp/HEAD/ref snapshots unchanged, PGcounts0. First expected-code mismatch corrected from existing explicit G0 mapping; all8 invalid starts state unchanged.",
+      "latestInstalledStart": "Spec ecc21d start twice2171/1932ms same taskKB-001/R1. Checked question873ms; answer869ms R2. Failed research at41spent with CCC_PLANNING_ITERATION_CAP.",
+      "latestLive": "Fresh repaired40dc ecc21d FAIL researcher iteration cap11; narrow context repair livePASS, R2continued. No oracle/spec-ready/certificate. Historical dfa52/86d2 outcomes untouched.",
+      "previousOffline": "1418 PASS51/51 1410 assertions clean3c407d7; reportSHAf0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d; network0; PGstopnull",
+      "previousInstalled": "Pueue1402 PASS a520; manifest96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
+      "previousNativeQualification": "1405FAIL/no cache;1407dependencyfailed;1409PASS7 cache86b0d3a77336b181e10334433a278b472e1b90fbb1b6e6341eb1f6969c20dfb8; freshly generated, not copied",
+      "latestPreparation": {
+        "installTask": 1454,
+        "targetTask": 1455,
+        "qualificationTask": 1456,
+        "pluginProfileTask": 1458,
+        "firstPluginHelperSyntaxFailedTask": 1457,
+        "productCodeChanged": false,
+        "controlReceiptCreated": false,
+        "buildReceiptCreated": false,
+        "proofCertificateIds": [],
+        "liveRunIds": []
+      },
+      "previousInstalledAdmissionRefusal": "2026-10-20 spec733ms/control734ms exit1 CCC_PLANNING_PLANNING_FIT_INSUFFICIENT; remaining~49m vs380m required; bounded state snapshots unchanged; DB stayed stopped",
+      "currentLiveSpec": {
+        "runId": "ccc-plan:ecc21d321d8e8e143de0813d",
+        "state": "failed",
+        "stateCode": "CCC_PLANNING_ITERATION_CAP",
+        "revision": 2,
+        "planningSpent": 41,
+        "planningAllocation": 1536,
+        "preflightSpent": 9,
+        "researcherCalls": 11,
+        "researchFetches": 3,
+        "researchBytes": 428526,
+        "dispatched": 41,
+        "terminalCommitted": 41,
+        "unknownProviderOutcomes": 0,
+        "decisionContextBindingPass": true,
+        "answerElapsedMs": 869,
+        "postAnswerProviderDispatch": true,
+        "researchEvidenceProduced": false,
+        "sourceVerificationProduced": false,
+        "oracleSuiteHash": null,
+        "proofCertificateIds": []
+      },
+      "currentSnapshotGap": "Full post-serve/pre-admission capture failed on owned IPC socket; a separate newline start still ran because shell lacked dependency gating. No full pre-admission snapshot claimed. Post-admission target HEAD/refs/status unchanged; ignored bookkeeping attribution remains limited.",
+      "currentAcceptance": {
+        "V00": "NOT PASSED",
+        "V01": "PASS repaired image admission/idempotency and previous4refusals",
+        "V02": "FAIL research iteration cap",
+        "V03": "PARTIAL checked question/answer; active controls remain unbuilt/unproven, no new trial",
+        "V04": "BLOCKED checkout retry exhausted",
+        "V05": "BLOCKED",
+        "main": "BLOCKED"
+      }
+    },
+    "sourceRepair": {
+      "date": "2026-10-20",
+      "zeroDigestExampleRemoved": true,
+      "intentPromptVersion": "v2",
+      "engineAssertions": 88,
+      "postgresAssertions": 97,
+      "packageVerification": "core/engine/CLI typecheck and build; scoped eslint exit0",
+      "offline": {
+        "taskId": 1451,
+        "passed": true,
+        "groups": 51,
+        "assertions": 1420,
+        "failed": 0,
+        "skipped": 0,
+        "nonLoopbackAttempts": 0,
+        "postgresStopError": null,
+        "report": "/tmp/ccc-planning-proof-gwCDvN/report.json",
+        "reportSha256": "b73218ee6f5a31aca189f9e00cfbbd08c89b76c61f2de9c03e8734feadbcc453"
+      },
+      "independentReview": {
+        "effectiveModel": "gemini-3.8-flash-high",
+        "verdict": "ACCEPT",
+        "finalCandidateSha256": "b3be39fe265b7db06bcc00213152b041d91a0b21bce2ac6f4314ffe71bf105b7"
+      },
+      "installed": true,
+      "live": false,
+      "sourceCommit": "3c61a5da34121b2c521bc3885356b10f4097eec8",
+      "validatedCandidate": "587356b06279ecca5bafe6252bedbe07cfafae20",
+      "installedSource": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
+      "installedRuntimeManifestSha256": "40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c",
+      "narrowDecisionContextLivePass": true,
+      "completeSpecLivePass": false
+    },
+    "ownedPostgres": {
+      "status": "STOPPED PID12191/54860 after exact path/process proof, pg_ctl0, pidfile absent, status3/no listener; data retained",
+      "latestPid": 12191,
+      "latestPort": 54860,
+      "dataDir": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg",
+      "dataRetained": true
+    },
+    "queuedFollowOnJobs": {
+      "removed": [
+        1373,
+        1375,
+        1376
+      ],
+      "definitions": "session-closeout-2026-10-16/queued-jobs.json",
+      "noneExecuted": true
+    },
+    "latestSpecAuthority": {
+      "digest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
+      "confirmedReceiptSha256": "e65e8549761428e0081e30eee13ddac2981c9f7cfcb9c853333c9e8d2f76ac0e",
+      "status": "CONSUMED_TERMINAL_FAILED",
+      "runId": "ccc-plan:ecc21d321d8e8e143de0813d"
+    },
+    "blocked": [
+      {
+        "lane": "active live control",
+        "gate": "active abort leaves dispatched_unknown; no implemented proven settlement that preserves truthful outcome and locked J03 successful controls <=2000ms"
+      },
+      {
+        "lane": "native build",
+        "gate": "SafeExec checkout126 no usable TTY; authorized one retry exhausted; no equivalent HEAD-changing fallback"
+      },
+      {
+        "lane": "dashboard and main",
+        "gate": "live spec/build terminal proofs not passed"
+      },
+      {
+        "lane": "shared5432cleanup",
+        "gate": "prior accidental fixture cleanup UNVERIFIED; no query/cleanup authorized"
+      },
+      {
+        "lane": "repaired live spec",
+        "gate": "Fresh human-confirmed ecc21d failed CCC_PLANNING_ITERATION_CAP in researcher after11 calls (41/1536 total). Research-evidence/source-verification/oracle absent. Exact tool/completion-loop cause UNVERIFIED; diagnose/reproduce within unchanged bounds, repair/validate/reinstall/requalify before a new receipt. Failed consumed run remains terminal."
+      }
+    ],
+    "details": "docs/plans/request-to-code-v3/repaired-live-spec-2026-10-20.md"
   }
 }
