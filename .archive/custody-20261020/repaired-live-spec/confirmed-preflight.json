@@ -1,0 +1,65 @@
+{
+  "at": "2026-10-20T20:25:30.529Z",
+  "humanInstruction": "spec: 0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54 Proceed with the fresh live spec proof. Preserve the control, build, dashboard, and main gates.",
+  "confirmationSource": "direct human message in this chat",
+  "digest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
+  "confirmedReceiptPath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority/spec.confirmed.json",
+  "confirmedReceiptFileSha256": "d27c5df5e1848bc4dbbecd101bdcde9fa73d646579fd9ab7bf3a62140ba715d6",
+  "parsedReceiptSha256": "e65e8549761428e0081e30eee13ddac2981c9f7cfcb9c853333c9e8d2f76ac0e",
+  "fit": {
+    "ok": true,
+    "nodes": 14,
+    "floor": 1440
+  },
+  "target": {
+    "admittedFusionPaths": [
+      "test/**",
+      "Taskfile.yml"
+    ],
+    "baseCommit": "d924a77bfafb7641af9019d80fa120833f9c2e72",
+    "baseTree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+    "class": "owned_disposable",
+    "ownershipMarker": {
+      "path": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/owner.json",
+      "sha256": "7ec9dbf7649442d091962f7d220f50d0e7b34a9101365dfebb1bebc2e3a9f77a"
+    },
+    "remotes": [],
+    "repositoryRealpath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/target",
+    "scratchRoot": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE"
+  },
+  "sourceHead": "7fd80a4871f2b5aebdd55ff3f9114e14f19a6651",
+  "sourceBranch": "agent/request-to-code-v3",
+  "runtimeManifest": "40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c",
+  "qualificationSha256": "53d47337eb530d8bdaf31d51cdc3a4971c43f1a885a079bd79168dc0843ad4fe",
+  "gatewayInventory": {
+    "endpoint": "http://127.0.0.1:8092/v1/models",
+    "httpStatus": 200,
+    "approved": [
+      {
+        "id": "glm/glm-5.3",
+        "present": true
+      },
+      {
+        "id": "glm/glm-5.3-flash",
+        "present": true
+      },
+      {
+        "id": "minimax/MiniMax-M3",
+        "present": true
+      }
+    ],
+    "inferenceRequests": 0
+  },
+  "scope": {
+    "mode": "spec",
+    "phaseCallCaps": {
+      "implementation": 0,
+      "planning": 1536,
+      "reviewProof": 0
+    },
+    "controlTrial": false,
+    "build": false,
+    "dashboard": false,
+    "main": false
+  }
+}

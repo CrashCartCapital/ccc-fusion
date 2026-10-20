@@ -1,6 +1,6 @@
 # Installed spec and control proof — 2026-10-20
 
-Current successor: [the decision-context repair and validation checkpoint](./decision-context-validation-2026-10-20.md). This report preserves the actual pre-repair installed outcomes; the source repair does not change those verdicts.
+Current successor: [the repaired installed live spec proof](./repaired-live-spec-2026-10-20.md), after [source validation](./decision-context-validation-2026-10-20.md). This report preserves the actual pre-repair installed outcomes; the source repair does not change those verdicts.
 
 **PARTIAL. Actual trials ran; neither live proof passed.** The operator typed both renewed authority digests. Source at dispatch was clean `5e5627ffdb7ee55dae0252b3a9a653ae9a56f3ee` on `agent/request-to-code-v3`. Installed sourcea520 has the same production bytes as97f, manifest `96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65`. The prior canonical proof remains51/51 groups,1410 assertions,0 failures/skips/non-loopback attempts, clean owned PostgreSQL teardown. Source and installed bytes were rechecked before dispatch; no product bytes changed during these trials.
 

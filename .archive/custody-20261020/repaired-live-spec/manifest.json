@@ -1,0 +1,287 @@
+{
+  "schema": "ccc-planning.evidence-copy-manifest.v1",
+  "at": "2026-10-20T20:44:20.336Z",
+  "sourceRoot": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE",
+  "runId": "ccc-plan:ecc21d321d8e8e143de0813d",
+  "sourceHeadAtExecution": "7fd80a4871f2b5aebdd55ff3f9114e14f19a6651",
+  "installedSourceHead": "08eda0bd4eb11eefcd5a68d65c1285c36fcb6df8",
+  "runtimeManifestSha256": "40dc06ac80bcb1b94f5aef66cc16a4ec334713a78d4662de72518ac1ed69d05c",
+  "files": [
+    {
+      "name": "capture-gap.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/capture-gap.json",
+      "bytes": 662,
+      "sha256": "9d440b9e3b0dd7168d4cb11a0604fbf1f49bace7e17dc88acda92a92ec650ab3"
+    },
+    {
+      "name": "confirmed-preflight.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/confirmed-preflight.json",
+      "bytes": 2270,
+      "sha256": "19e72b01862df0450ade3f107315e9f8b2d05371e642ef81235e41e5c92bb578"
+    },
+    {
+      "name": "decision-context-live-check.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/decision-context-live-check.json",
+      "bytes": 847,
+      "sha256": "6341a2c6e0f10ed0fe085263683b047df62d050d96e2bcd5b9b11e2768e44a74"
+    },
+    {
+      "name": "jobs-final.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/jobs-final.json",
+      "bytes": 2661,
+      "sha256": "f1f334588e0846815e7cf5c97e5bac7fe58515ae3a8a30c8e6178372c63ccecf"
+    },
+    {
+      "name": "owned-postgres-restart.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/owned-postgres-restart.json",
+      "bytes": 994,
+      "sha256": "841a05cb09be51f62deb8c8aaa828000b9b6910cdf6a379d369e39847fbe3d8c"
+    },
+    {
+      "name": "owned-postgres-stop.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/owned-postgres-stop.json",
+      "bytes": 800,
+      "sha256": "7b851bff69fbeef688968624d58b9236122213de7cf38f214bca19ecaf8b3c8f"
+    },
+    {
+      "name": "post-admission-custody.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/post-admission-custody.json",
+      "bytes": 21566,
+      "sha256": "28f102472500c44f23dde1990d9327bde308088ed13eed52f81b9bdee60b7a10"
+    },
+    {
+      "name": "post-cleanup-custody.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/post-cleanup-custody.json",
+      "bytes": 22183,
+      "sha256": "ff09d6031e40954eb6ec9af376f20a43e259c17855a5ef4daf18bfba226c0fad"
+    },
+    {
+      "name": "record-cli.mjs",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/record-cli.mjs",
+      "bytes": 1589,
+      "sha256": "e7a2c6871fcb8765b81d71964f285a1286613ceb89c3b4d28e8c8c4427348ba3"
+    },
+    {
+      "name": "serve-fixed-codes-001.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/serve-fixed-codes-001.json",
+      "bytes": 302,
+      "sha256": "acc7a11926ad980c7f99fd57a5a823471acbc8309a64b061df8eb3993d2ef16c"
+    },
+    {
+      "name": "serve-lane.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/serve-lane.json",
+      "bytes": 716,
+      "sha256": "45b1ce32a5e391a610b8a4969cb43f5b7770cc9d3cd4535f53e25bc232bd0b94"
+    },
+    {
+      "name": "serve-stop.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/serve-stop.json",
+      "bytes": 605,
+      "sha256": "9c9e32a04373e5d6f03866c97d9faff08e84191481e84cfb9c63a6a5c75f41e3"
+    },
+    {
+      "name": "spec-answer-001.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-answer-001.json",
+      "bytes": 1706,
+      "sha256": "1345298aa501e2759bc939602ec86d812f25bfc8a13d18bc6f5b50a21a6606a8"
+    },
+    {
+      "name": "spec-run.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-run.json",
+      "bytes": 624,
+      "sha256": "9346df889c07e2c5cfbc9cfd1871359a114540e9b9d68389c5ab9c9479adcce9"
+    },
+    {
+      "name": "spec-start-001.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-start-001.json",
+      "bytes": 3692,
+      "sha256": "536d22cf30a8a60d535e3bb2764d543c0f9610bda4a904d1f22190e0990957a6"
+    },
+    {
+      "name": "spec-start-002.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-start-002.json",
+      "bytes": 2462,
+      "sha256": "4a5ae039e99a29202b7e672501de0afedd9766a4ef80f8db154aca5327a343ed"
+    },
+    {
+      "name": "spec-status-human-001.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-status-human-001.json",
+      "bytes": 1779,
+      "sha256": "daf0e26b69ec552ef24076f531ff5d465cb550518a602b7a4c18a2a6a2b1b8ff"
+    },
+    {
+      "name": "spec-status-human-002.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-status-human-002.json",
+      "bytes": 1780,
+      "sha256": "08b6bdb1a08bba72f55160819596f17cbf0b8b65fd97cebd2953d41f8fb16709"
+    },
+    {
+      "name": "spec-status-human-003.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-status-human-003.json",
+      "bytes": 2680,
+      "sha256": "0c17f2a38eb875d1926be5bf9c12d1755df57a470b7940581a7a5b26f7f91a6b"
+    },
+    {
+      "name": "spec-status-human-004.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-status-human-004.json",
+      "bytes": 1779,
+      "sha256": "7ffb96b0dd1e75e885454fc2605ce186d75763eb11d7b419415a279628caad93"
+    },
+    {
+      "name": "spec-status-json-001.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-status-json-001.json",
+      "bytes": 3466,
+      "sha256": "305863af26b8b322ffdafb1f6701d097c6619415f3278eab969015384591081d"
+    },
+    {
+      "name": "spec-status-json-002.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-status-json-002.json",
+      "bytes": 3335,
+      "sha256": "38a88ac1b713cd94d238ce21cd9b58e96a4825e17cdb14c0415def9c7cef241d"
+    },
+    {
+      "name": "spec-terminal-human.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-terminal-human.json",
+      "bytes": 1783,
+      "sha256": "d0c6fd93c75d46c81b8d6f1e4893784282b9aabf58482e35c522351834d7efb2"
+    },
+    {
+      "name": "spec-terminal-json.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/spec-terminal-json.json",
+      "bytes": 3674,
+      "sha256": "73be1633d02d3b0c5151e70e1f4b083664b9a996a80d8c61be0248f89d34064e"
+    },
+    {
+      "name": "start-serve.mjs",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/start-serve.mjs",
+      "bytes": 1053,
+      "sha256": "85916ce376e2b1ad7a13f0634b648dd255374fb1c74b08a8e9feb3e09a1fc7aa"
+    },
+    {
+      "name": "terminal-evidence.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/terminal-evidence.json",
+      "bytes": 65226,
+      "sha256": "478a9161a11b5cea15ab05e2cf88db566d9612ea34026b6f91f19d193f0bb1aa"
+    },
+    {
+      "name": "test-definition.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/test-definition.json",
+      "bytes": 1778,
+      "sha256": "a463e861155418a853fcaaf620d2b79f815a7268a2f5c57029be6b13f569a3a3"
+    },
+    {
+      "name": "watch-001-result.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-result.json",
+      "bytes": 277,
+      "sha256": "0ee819a6526079fd3be0f6db1ee8c1519f991ccc4a9de58b70e9435960383da2"
+    },
+    {
+      "name": "watch-001-status-001.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-001.json",
+      "bytes": 3336,
+      "sha256": "d87fd76e2420ca857300887ad53cb7c932e7fb1641e3c54794e3585b6be8a695"
+    },
+    {
+      "name": "watch-001-status-002.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-002.json",
+      "bytes": 3336,
+      "sha256": "ec3a3544e818848b1da468d1fc04fe3683af6d14633e535b144e599084959340"
+    },
+    {
+      "name": "watch-001-status-003.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-003.json",
+      "bytes": 3337,
+      "sha256": "5e2a3c0d790a4b02f0e6347260f75757714093cfc2332647031eb8566b83c320"
+    },
+    {
+      "name": "watch-001-status-004.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-004.json",
+      "bytes": 3337,
+      "sha256": "c43dafcbf4efae76a4e44fc488945e95a7ff7706d69979a9b2d5ea0a4490909e"
+    },
+    {
+      "name": "watch-001-status-005.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-005.json",
+      "bytes": 3337,
+      "sha256": "885aa33c4ef40b9db81c0f9ac0ee14bed97d6526361035ab0ad48b6edec11cb0"
+    },
+    {
+      "name": "watch-001-status-006.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-006.json",
+      "bytes": 3336,
+      "sha256": "887749fd5e7ce53f62f24e6eb75f11240fdb3e3fbbd7b45acb4e0815e46ead00"
+    },
+    {
+      "name": "watch-001-status-007.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-007.json",
+      "bytes": 3337,
+      "sha256": "6855de06a19f01f43a6caabdbd4196df4e3db1fe3a3b612bf2ef62e400fdb121"
+    },
+    {
+      "name": "watch-001-status-008.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-008.json",
+      "bytes": 3337,
+      "sha256": "90612b94298d6d3106725b3a08d109ca607bf3864f59f305c10d8432ee29f792"
+    },
+    {
+      "name": "watch-001-status-009.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-009.json",
+      "bytes": 3336,
+      "sha256": "84343483ff17d803d95a8d26a1b181ff05141cfab768fd3274704b4ffcedf440"
+    },
+    {
+      "name": "watch-001-status-010.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-010.json",
+      "bytes": 3387,
+      "sha256": "1047363fb099c6809a5e6551c2f5754651dec450a258e6e5f5dfc655046427d6"
+    },
+    {
+      "name": "watch-001-status-011.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-011.json",
+      "bytes": 3391,
+      "sha256": "426c81669b6b2b350c49f9744acbb97ae8a76e7b356fc30c0a7ac43e168c8555"
+    },
+    {
+      "name": "watch-001-status-012.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-012.json",
+      "bytes": 3735,
+      "sha256": "dec09cac480dc9998d46b1f477edb92bbd7811b4162da9603ae76d3fdffca3cf"
+    },
+    {
+      "name": "watch-001-status-013.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-001-status-013.json",
+      "bytes": 3676,
+      "sha256": "ca850952ea58b6ad79ec2b90bfca9583b4f822a6b26d8574b2c94db515202d59"
+    },
+    {
+      "name": "watch-status.mjs",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-status.mjs",
+      "bytes": 2110,
+      "sha256": "b7eba262b3d1f937474b66a5bb2672cd015fb828c3379dd727fde42843f65591"
+    },
+    {
+      "name": "spec.confirmed.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority/spec.confirmed.json",
+      "bytes": 2110,
+      "sha256": "d27c5df5e1848bc4dbbecd101bdcde9fa73d646579fd9ab7bf3a62140ba715d6"
+    },
+    {
+      "name": "worktrees-final.txt",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/worktrees-final.txt",
+      "bytes": 21617,
+      "sha256": "11e031a51911d57c86393c6f3372ce17f9fef7cda279c94c02a2f71ceceebe70"
+    },
+    {
+      "name": "git-custody-final.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/git-custody-final.json",
+      "bytes": 554,
+      "sha256": "650e6359bb4decb4316c6f953d109673fd268b11c521c65fa0af19c653b7d3de"
+    },
+    {
+      "name": "final-validation.json",
+      "source": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/final-validation.json",
+      "bytes": 727,
+      "sha256": "0d72901ee2efa9d39e8dc4f1adb3236cd288981aa3695974fb1d6f9487279cf1"
+    }
+  ]
+}

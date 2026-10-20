@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-20T20:26:40.701Z",
+  "input": {
+    "executablePath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install/node_modules/.bin/fn",
+    "targetDir": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/target",
+    "home": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/home",
+    "tmpDir": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/tmp",
+    "pathEnv": "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "databaseUrl": "postgresql://postgres@127.0.0.1:54860/fusion",
+    "projectId": "proj_dab7461ea0e642b4",
+    "group": "ccc-r2c-live-20261016",
+    "label": "ccc-repaired-spec-20261020-confirmed"
+  },
+  "pueueTaskId": 1464,
+  "port": 58911,
+  "pid": 15310
+}

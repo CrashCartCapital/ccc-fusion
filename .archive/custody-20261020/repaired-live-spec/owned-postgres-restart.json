@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-20T20:26:36.054Z",
+  "pid": 12191,
+  "port": 54860,
+  "identity": "12191     1 Tue Oct 20 13:25:49 2026     /opt/homebrew/Cellar/postgresql@16/16.9/bin/postgres -D /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg -p 54860 -c listen_addresses=127.0.0.1 -c unix_socket_directories=\n",
+  "command": [
+    "pg_ctl",
+    "-D",
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg",
+    "-l",
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/pg.log",
+    "-w",
+    "-o",
+    "-p 54860 -c listen_addresses=127.0.0.1 -c unix_socket_directories=",
+    "start"
+  ],
+  "exitCode": 0,
+  "observed": "pg_ctl exited0; original post-start assertion expected boolean f, actual schema stores disabled as integer0; read-only query confirms exact initial state. No restart retry.",
+  "counts": "planningRuns|0\ntasks|0\neffectTurns|0\nfusion-plugin-dependency-graph|0|error\nfusion-plugin-grok-runtime|0|error\n",
+  "locale": "C",
+  "dataPreserved": true
+}

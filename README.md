@@ -1,4 +1,4 @@
-> **CCC-Fusion qualification — 2026-10-20:** the decision-context repair passes independent review and the canonical offline gate (51/51 groups, 1,420 assertions, zero failures/skips). The [fresh installed candidate](./docs/plans/request-to-code-v3/repaired-installed-spec-ready-2026-10-20.md) passes seven native sandbox probes and four actual CLI refusal probes. Its spec-only receipt is prepared and unconfirmed; the live spec, control, build, dashboard and main gates remain. Owned services are stopped.
+> **CCC-Fusion qualification — 2026-10-20:** the [fresh repaired live spec](./docs/plans/request-to-code-v3/repaired-live-spec-2026-10-20.md) passed admission/idempotency and the checked question/answer path at revision 2, then failed in research with `CCC_PLANNING_ITERATION_CAP` (11 researcher calls; 41/1,536 overall). All 41 calls have terminal receipts; owned services are stopped and target Git custody is unchanged. Complete spec/build acceptance, control, dashboard and main remain blocked.
 
 <div align="center">
 

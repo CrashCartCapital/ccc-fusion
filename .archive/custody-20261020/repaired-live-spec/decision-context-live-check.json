@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-20T20:30:55.044Z",
+  "runId": "ccc-plan:ecc21d321d8e8e143de0813d",
+  "readOnlyOwnedDatabase": true,
+  "questions": [
+    {
+      "artifactKey": "cccplan-r001-intent-c797fbebb1d0b208be25-v01",
+      "revision": 1,
+      "status": "complete",
+      "outputDigest": "b167e6ecc649036116b671ea14ff38a51c2f33679b20133e372767a9dea68448",
+      "contentDigestMatches": true,
+      "context": [],
+      "envelopeInputs": [
+        {
+          "digest": "334ec61dd35ced47e44f4644b0b4c80363aa509eb9a8c49e545542e450d35be0",
+          "artifactKey": "cccplan-r001-admission-request-v01"
+        }
+      ],
+      "validationErrors": []
+    }
+  ],
+  "displayAccepted": true,
+  "answerAcceptedAtRevision2": true,
+  "newProviderCallAfterAnswerObserved": true,
+  "verdict": "DECISION_CONTEXT_REPAIR_LIVE_SEAM_PASS; complete spec still pending"
+}

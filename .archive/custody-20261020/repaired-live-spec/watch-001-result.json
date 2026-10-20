@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-20T20:35:02.133Z",
+  "exitCode": 0,
+  "state": "failed",
+  "revision": 2,
+  "planningSpent": 41,
+  "researchFetches": 3,
+  "stages": [
+    "intent",
+    "research"
+  ],
+  "unreconciled": 0,
+  "stoppedReason": "operator_or_terminal_boundary",
+  "polls": 13
+}

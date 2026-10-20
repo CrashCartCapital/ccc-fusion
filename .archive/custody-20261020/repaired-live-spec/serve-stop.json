@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-20T20:38:08.721Z",
+  "ownedTask": 1464,
+  "pid": 15310,
+  "port": 58911,
+  "identity": "15310  1447 15310 Tue Oct 20 13:26:36 2026     node /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install/node_modules/.bin/fn serve --port 0 --host 127.0.0.1 --no-auto-register --project proj_dab7461ea0e642b4\n",
+  "taskLabel": "ccc-repaired-spec-20261020-confirmed",
+  "stopped": true,
+  "descendantsRemaining": 0,
+  "listener": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "scope": "Supported owned serve teardown after failed spec; not a pause/cancel/control proof"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-20T20:44:20.313Z",
+  "intended": "post-serve/pre-admission full inventory",
+  "observedError": "Error: unsupported fixture type",
+  "observedOwnedSpecialType": "IPC socket",
+  "observedSocketPath": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/tmp/fusion-engine-5baa3355882406bd.sock",
+  "sequenceError": "Newline-delimited shell calls lacked a dependency gate; authorized start still ran after snapshot helper failed.",
+  "fullPreAdmissionSnapshotCaptured": false,
+  "postAdmissionSnapshotExplicitlyLabeled": true,
+  "trackedGitCustodyChecked": true,
+  "ignoredBookkeepingAttribution": "UNPROVEN",
+  "productRuntimeChanged": false
+}

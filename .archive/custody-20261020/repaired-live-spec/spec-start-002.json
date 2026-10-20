@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-20T20:27:43.471Z",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install/node_modules/.bin/fn",
+    "plan",
+    "start",
+    "--project",
+    "proj_dab7461ea0e642b4",
+    "--request-file",
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/request/spec-request.md",
+    "--mode",
+    "spec",
+    "--budget-profile",
+    "standard",
+    "--authority-receipt",
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/authority/spec.confirmed.json",
+    "--confirm-authority",
+    "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
+    "--json"
+  ],
+  "elapsedMs": 1932,
+  "exitCode": 0,
+  "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"run_admitted\",\"runId\":\"ccc-plan:ecc21d321d8e8e143de0813d\",\"projectId\":\"proj_dab7461ea0e642b4\",\"planningTaskId\":\"KB-001\",\"revision\":1,\"state\":\"running\",\"stateCode\":null,\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"policyDigest\":\"0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143\",\"deadlineAt\":\"2026-10-21T08:18:29.000Z\",\"receiptSha256\":\"e65e8549761428e0081e30eee13ddac2981c9f7cfcb9c853333c9e8d2f76ac0e\",\"allocations\":{\"planning\":1536,\"implementation\":0,\"reviewProof\":0},\"plannedPlanningNodes\":14,\"nativeStateCode\":null}\n",
+  "stderr": "\u0000fnlvl=info\u0000[process-supervisor] spawned pid=19845 pgid=19845 command=ccc-confined-shell-git-exec-path\n\u0000fnlvl=info\u0000[process-supervisor] child pid=19845 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:54860/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:54860/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:54860/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:54860/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 38ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:54860/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 10ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 79ms\n"
+}

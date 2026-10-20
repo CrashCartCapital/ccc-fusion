@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-20T20:38:09.032Z",
+  "command": [
+    "pg_ctl",
+    "-D",
+    "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg",
+    "-m",
+    "fast",
+    "-w",
+    "stop"
+  ],
+  "exitCode": 0,
+  "stdout": "waiting for server to shut down.... done\nserver stopped\n",
+  "stderr": "",
+  "pid": 12191,
+  "port": 54860,
+  "identity": "12191     1 Tue Oct 20 13:25:49 2026     /opt/homebrew/Cellar/postgresql@16/16.9/bin/postgres -D /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/pg -p 54860 -c listen_addresses=127.0.0.1 -c unix_socket_directories=\n",
+  "postmasterPidAbsent": true,
+  "status": {
+    "exitCode": 3,
+    "stdout": "pg_ctl: no server running\n",
+    "stderr": ""
+  },
+  "listener": {
+    "exitCode": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "dataRetained": true
+}

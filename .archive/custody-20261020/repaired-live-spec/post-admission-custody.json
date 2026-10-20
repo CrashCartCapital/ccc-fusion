@@ -1,0 +1,783 @@
+{
+  "at": "2026-10-20T20:28:13.467Z",
+  "phase": "post-admission; not a pre-admission baseline",
+  "runId": "ccc-plan:ecc21d321d8e8e143de0813d",
+  "captureGap": "Initial full post-serve/pre-admission capture failed on an unsupported file type; the separate newline-delimited start still executed because the shell lacked a dependency gate. No pre-admission full snapshot is claimed. Runtime and target identity checks completed before the failed capture. This observation records IPC sockets without reading them.",
+  "target": [
+    {
+      "path": ".",
+      "mode": 16877,
+      "mtimeMs": 1792527017126.9395,
+      "kind": "directory"
+    },
+    {
+      "path": "./.fusion",
+      "mode": 16877,
+      "mtimeMs": 1792527999407.291,
+      "kind": "directory"
+    },
+    {
+      "path": "./.fusion/agents",
+      "mode": 16877,
+      "mtimeMs": 1792527999407.2783,
+      "kind": "directory"
+    },
+    {
+      "path": "./.fusion/engine.lock",
+      "mode": 33188,
+      "mtimeMs": 1792527999138.9048,
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "./.fusion/engine.lock.lock",
+      "mode": 16877,
+      "mtimeMs": 1792528092565,
+      "kind": "directory"
+    },
+    {
+      "path": "./.fusion/memory",
+      "mode": 16877,
+      "mtimeMs": 1792527017128.308,
+      "kind": "directory"
+    },
+    {
+      "path": "./.fusion/memory/2026-10-20.md",
+      "mode": 33188,
+      "mtimeMs": 1792527017127.8357,
+      "kind": "file",
+      "bytes": 142,
+      "sha256": "18822218568e959a8a37c37a876d5fba617ae79df9b8d4b7cfface531e7ff8cd"
+    },
+    {
+      "path": "./.fusion/memory/DREAMS.md",
+      "mode": 33188,
+      "mtimeMs": 1792527017127.9988,
+      "kind": "file",
+      "bytes": 112,
+      "sha256": "4cfe8fa253732e4921c844153f279f621407f2ccc71dacb8c3177337faf7cecb"
+    },
+    {
+      "path": "./.fusion/memory/MEMORY.md",
+      "mode": 33188,
+      "mtimeMs": 1792527017128.1636,
+      "kind": "file",
+      "bytes": 491,
+      "sha256": "13e5bbe1a444a9e4d1f5c2355638e4ac693b6236d1f775fd1503af31c7f55e39"
+    },
+    {
+      "path": "./.fusion/project.json",
+      "mode": 33152,
+      "mtimeMs": 1792527999131.3728,
+      "kind": "file",
+      "bytes": 79,
+      "sha256": "b16ae04315dfc1fa2b3a2b84a1f8765585a1d4121d014421cf94b185a6400222"
+    },
+    {
+      "path": "./.fusion/tasks",
+      "mode": 16877,
+      "mtimeMs": 1792527255683.62,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git",
+      "mode": 16877,
+      "mtimeMs": 1792526899751.331,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/COMMIT_EDITMSG",
+      "mode": 33188,
+      "mtimeMs": 1792526899653.981,
+      "kind": "file",
+      "bytes": 24,
+      "sha256": "972cb240c795c5cf332ec5030c0af4fa0105715b98c5885f4e349f2f7b81fe37"
+    },
+    {
+      "path": "./.git/HEAD",
+      "mode": 33188,
+      "mtimeMs": 1792526899566.2314,
+      "kind": "file",
+      "bytes": 21,
+      "sha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80"
+    },
+    {
+      "path": "./.git/config",
+      "mode": 33188,
+      "mtimeMs": 1792526899606.004,
+      "kind": "file",
+      "bytes": 231,
+      "sha256": "937e367d31972c973800e87762c020c9a1aea0d80c9dcc358662b0178676a9c8"
+    },
+    {
+      "path": "./.git/description",
+      "mode": 33188,
+      "mtimeMs": 1792526899562.6118,
+      "kind": "file",
+      "bytes": 73,
+      "sha256": "85ab6c163d43a17ea9cf7788308bca1466f1b0a8d1cc92e26e9bf63da4062aee"
+    },
+    {
+      "path": "./.git/hooks",
+      "mode": 16877,
+      "mtimeMs": 1792526899564.6062,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/hooks/applypatch-msg.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899563.4082,
+      "kind": "file",
+      "bytes": 478,
+      "sha256": "0223497a0b8b033aa58a3a521b8629869386cf7ab0e2f101963d328aa62193f7"
+    },
+    {
+      "path": "./.git/hooks/commit-msg.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899562.8154,
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "1f74d5e9292979b573ebd59741d46cb93ff391acdd083d340b94370753d92437"
+    },
+    {
+      "path": "./.git/hooks/fsmonitor-watchman.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899563.5935,
+      "kind": "file",
+      "bytes": 4726,
+      "sha256": "e0549964e93897b519bd8e333c037e51fff0f88ba13e086a331592bf801fa1d0"
+    },
+    {
+      "path": "./.git/hooks/post-update.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899564.0195,
+      "kind": "file",
+      "bytes": 189,
+      "sha256": "81765af2daef323061dcbc5e61fc16481cb74b3bac9ad8a174b186523586f6c5"
+    },
+    {
+      "path": "./.git/hooks/pre-applypatch.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899564.271,
+      "kind": "file",
+      "bytes": 424,
+      "sha256": "e15c5b469ea3e0a695bea6f2c82bcf8e62821074939ddd85b77e0007ff165475"
+    },
+    {
+      "path": "./.git/hooks/pre-commit.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899563.2566,
+      "kind": "file",
+      "bytes": 1649,
+      "sha256": "57185b7b9f05239d7ab52db045f5b89eb31348d7b2177eab214f5eb872e1971b"
+    },
+    {
+      "path": "./.git/hooks/pre-merge-commit.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899564.1355,
+      "kind": "file",
+      "bytes": 416,
+      "sha256": "d3825a70337940ebbd0a5c072984e13245920cdf8898bd225c8d27a6dfc9cb53"
+    },
+    {
+      "path": "./.git/hooks/pre-push.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899564.39,
+      "kind": "file",
+      "bytes": 1374,
+      "sha256": "ecce9c7e04d3f5dd9d8ada81753dd1d549a9634b26770042b58dda00217d086a"
+    },
+    {
+      "path": "./.git/hooks/pre-rebase.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899563.0034,
+      "kind": "file",
+      "bytes": 4898,
+      "sha256": "4febce867790052338076f4e66cc47efb14879d18097d1d61c8261859eaaa7b3"
+    },
+    {
+      "path": "./.git/hooks/pre-receive.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899563.7478,
+      "kind": "file",
+      "bytes": 544,
+      "sha256": "a4c3d2b9c7bb3fd8d1441c31bd4ee71a595d66b44fcf49ddb310252320169989"
+    },
+    {
+      "path": "./.git/hooks/prepare-commit-msg.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899563.8667,
+      "kind": "file",
+      "bytes": 1492,
+      "sha256": "e9ddcaa4189fddd25ed97fc8c789eca7b6ca16390b2392ae3276f0c8e1aa4619"
+    },
+    {
+      "path": "./.git/hooks/push-to-checkout.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899564.6924,
+      "kind": "file",
+      "bytes": 2783,
+      "sha256": "a53d0741798b287c6dd7afa64aee473f305e65d3f49463bb9d7408ec3b12bf5f"
+    },
+    {
+      "path": "./.git/hooks/sendemail-validate.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899563.1343,
+      "kind": "file",
+      "bytes": 2308,
+      "sha256": "44ebfc923dc5466bc009602f0ecf067b9c65459abfe8868ddc49b78e6ced7a92"
+    },
+    {
+      "path": "./.git/hooks/update.sample",
+      "mode": 33261,
+      "mtimeMs": 1792526899564.5435,
+      "kind": "file",
+      "bytes": 3650,
+      "sha256": "8d5f2fa83e103cf08b57eaa67521df9194f45cbdbcb37da52ad586097a14d106"
+    },
+    {
+      "path": "./.git/index",
+      "mode": 33188,
+      "mtimeMs": 1792526899751.2358,
+      "kind": "file",
+      "bytes": 377,
+      "sha256": "32339144427f8bb32eeba7add357eaab9414313b5bfb409605174a150106cb41"
+    },
+    {
+      "path": "./.git/info",
+      "mode": 16877,
+      "mtimeMs": 1792526899562.2878,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/info/exclude",
+      "mode": 33188,
+      "mtimeMs": 1792526899567.2986,
+      "kind": "file",
+      "bytes": 251,
+      "sha256": "c1ea5d3acc923db28959ba07b2b0d7c523f9311395df71eab0642b77cf55be2b"
+    },
+    {
+      "path": "./.git/logs",
+      "mode": 16877,
+      "mtimeMs": 1792526899654.9268,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/logs/HEAD",
+      "mode": 33188,
+      "mtimeMs": 1792526899654.8884,
+      "kind": "file",
+      "bytes": 213,
+      "sha256": "4bdac441f5fece8537f884fc664851e89116bff4398ccea5468b02aacc3223c1"
+    },
+    {
+      "path": "./.git/logs/refs",
+      "mode": 16877,
+      "mtimeMs": 1792526899654.9697,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/logs/refs/heads",
+      "mode": 16877,
+      "mtimeMs": 1792526899655.0042,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/logs/refs/heads/main",
+      "mode": 33188,
+      "mtimeMs": 1792526899655.0293,
+      "kind": "file",
+      "bytes": 213,
+      "sha256": "4bdac441f5fece8537f884fc664851e89116bff4398ccea5468b02aacc3223c1"
+    },
+    {
+      "path": "./.git/objects",
+      "mode": 16877,
+      "mtimeMs": 1792526899661.129,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/objects/15",
+      "mode": 16877,
+      "mtimeMs": 1792526899629.7114,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/objects/15/afa6db32225a04ed92797b515d2431d9876f2d",
+      "mode": 33060,
+      "mtimeMs": 1792526899629.4736,
+      "kind": "file",
+      "bytes": 89,
+      "sha256": "36e06c0d21d4026bb8a4cb25eab82ea81b426d57391ef318081e95a0f6c449b9"
+    },
+    {
+      "path": "./.git/objects/57",
+      "mode": 16877,
+      "mtimeMs": 1792526899653.3323,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/objects/57/7199f03fd1c02fe38187b85e73708f4ba073a0",
+      "mode": 33060,
+      "mtimeMs": 1792526899653.0654,
+      "kind": "file",
+      "bytes": 161,
+      "sha256": "ea59c6aa4d121f99f6245edabf5a612ed00e24621f4390398de1c0547cc67571"
+    },
+    {
+      "path": "./.git/objects/5b",
+      "mode": 16877,
+      "mtimeMs": 1792526899629.3179,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/objects/5b/86c4bad974e94b9b16ffe5e6ef81ba0ee74f8b",
+      "mode": 33060,
+      "mtimeMs": 1792526899629.0679,
+      "kind": "file",
+      "bytes": 149,
+      "sha256": "30f20795fcc56870820908b946c9c25013a0eca44f9884e315544487a5704139"
+    },
+    {
+      "path": "./.git/objects/c2",
+      "mode": 16877,
+      "mtimeMs": 1792526899628.8523,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/objects/c2/658d7d1b31848c3b71960543cb0368e56cd4c7",
+      "mode": 33060,
+      "mtimeMs": 1792526899628.4595,
+      "kind": "file",
+      "bytes": 30,
+      "sha256": "57bdb8d40e6ef280dacf4a95d9ae1c9768f4609bfe083093603f9f5a41a8bf59"
+    },
+    {
+      "path": "./.git/objects/d9",
+      "mode": 16877,
+      "mtimeMs": 1792526899654.5115,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/objects/d9/24a77bfafb7641af9019d80fa120833f9c2e72",
+      "mode": 33060,
+      "mtimeMs": 1792526899654.2515,
+      "kind": "file",
+      "bytes": 152,
+      "sha256": "15f76e3dd3e2680d4111ed94b894dbdcabdb84d2b0b86b6f697b3461d3e87848"
+    },
+    {
+      "path": "./.git/objects/f1",
+      "mode": 16877,
+      "mtimeMs": 1792526899630.121,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/objects/f1/0e836e0beb9dc23f8fa7e5f055224dd5d0c4cc",
+      "mode": 33060,
+      "mtimeMs": 1792526899629.8613,
+      "kind": "file",
+      "bytes": 132,
+      "sha256": "2d4226ddc6d0fef0f9dca0fef1b0183ab6dd3950c4db3fe25994283305d824ba"
+    },
+    {
+      "path": "./.git/objects/info",
+      "mode": 16877,
+      "mtimeMs": 1792526899566.381,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/objects/pack",
+      "mode": 16877,
+      "mtimeMs": 1792526899566.344,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/refs",
+      "mode": 16877,
+      "mtimeMs": 1792526899566.156,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/refs/heads",
+      "mode": 16877,
+      "mtimeMs": 1792526899655.0852,
+      "kind": "directory"
+    },
+    {
+      "path": "./.git/refs/heads/main",
+      "mode": 33188,
+      "mtimeMs": 1792526899654.7751,
+      "kind": "file",
+      "bytes": 41,
+      "sha256": "cbd99eb40bd7d90de0303593a47c2916e5f42798274169ded1a5e64e7700ad31"
+    },
+    {
+      "path": "./.git/refs/tags",
+      "mode": 16877,
+      "mtimeMs": 1792526899566.1536,
+      "kind": "directory"
+    },
+    {
+      "path": "./.gitignore",
+      "mode": 33188,
+      "mtimeMs": 1792526899607.2146,
+      "kind": "file",
+      "bytes": 14,
+      "sha256": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
+    },
+    {
+      "path": "./README.md",
+      "mode": 33188,
+      "mtimeMs": 1792526899607.0698,
+      "kind": "file",
+      "bytes": 184,
+      "sha256": "5d8f372b329d487801ccfbaac1d5dd89834c68fe66e16825beeeb95eff6e941d"
+    },
+    {
+      "path": "./Taskfile.yml",
+      "mode": 33188,
+      "mtimeMs": 1792526899607.3594,
+      "kind": "file",
+      "bytes": 94,
+      "sha256": "f324178af850587f6870119c1c66e92f5a627ba4643ec3ffb311cd6b1d4dc4dd"
+    },
+    {
+      "path": "./package.json",
+      "mode": 33188,
+      "mtimeMs": 1792526899606.8816,
+      "kind": "file",
+      "bytes": 173,
+      "sha256": "20c4f30f9cf7878870abc0104a2679de1f0e052259b6586bad8b89bc014b7efc"
+    }
+  ],
+  "home": [
+    {
+      "path": ".",
+      "mode": 16877,
+      "mtimeMs": 1792528000038.9988,
+      "kind": "directory"
+    },
+    {
+      "path": "./.cache",
+      "mode": 16877,
+      "mtimeMs": 1792527017314.7913,
+      "kind": "directory"
+    },
+    {
+      "path": "./.cache/qmd",
+      "mode": 16877,
+      "mtimeMs": 1792527017346.4292,
+      "kind": "directory"
+    },
+    {
+      "path": "./.cache/qmd/index.sqlite",
+      "mode": 33188,
+      "mtimeMs": 1792527017346.1812,
+      "kind": "file",
+      "bytes": 98304,
+      "sha256": "18aee00b717762b8192dfa6aabb92eb11cc9f6a31fd02195ada439210192f602"
+    },
+    {
+      "path": "./.config",
+      "mode": 16877,
+      "mtimeMs": 1792527017313.9968,
+      "kind": "directory"
+    },
+    {
+      "path": "./.config/qmd",
+      "mode": 16877,
+      "mtimeMs": 1792527017315.6047,
+      "kind": "directory"
+    },
+    {
+      "path": "./.config/qmd/index.yml",
+      "mode": 33188,
+      "mtimeMs": 1792527017335.812,
+      "kind": "file",
+      "bytes": 413,
+      "sha256": "15399a393a263483e576fc34e37b5bfb0fcc81f4df41b484a84c959810aace33"
+    },
+    {
+      "path": "./.fusion",
+      "mode": 16877,
+      "mtimeMs": 1792527999450.9045,
+      "kind": "directory"
+    },
+    {
+      "path": "./.fusion/agent",
+      "mode": 16832,
+      "mtimeMs": 1792527999956.7256,
+      "kind": "directory"
+    },
+    {
+      "path": "./.fusion/agent/auth.json",
+      "mode": 33152,
+      "mtimeMs": 1792527999451.0483,
+      "kind": "file",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "path": "./.fusion/agent/models-store.json",
+      "mode": 33152,
+      "mtimeMs": 1792527999949.419,
+      "kind": "file",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "path": "./.fusion/settings.json",
+      "mode": 33152,
+      "mtimeMs": 1792527255702.74,
+      "kind": "file",
+      "bytes": 4966,
+      "sha256": "ab468c2d662deabaf74832e2c19c34e3f30a6a58e3d4f944090ed329cea4098f"
+    },
+    {
+      "path": "./.local",
+      "mode": 16877,
+      "mtimeMs": 1792528000039.0635,
+      "kind": "directory"
+    },
+    {
+      "path": "./.local/state",
+      "mode": 16877,
+      "mtimeMs": 1792528000039.0999,
+      "kind": "directory"
+    },
+    {
+      "path": "./.local/state/gh",
+      "mode": 16877,
+      "mtimeMs": 1792528000039.4548,
+      "kind": "directory"
+    },
+    {
+      "path": "./.local/state/gh/device-id",
+      "mode": 33152,
+      "mtimeMs": 1792528000039.1929,
+      "kind": "file",
+      "bytes": 36,
+      "sha256": "a551a114fd06f7049c0bf9cdd29f9e37eb6c17088fbab301c32343284a444fd5"
+    }
+  ],
+  "tmp": [
+    {
+      "path": ".",
+      "mode": 16877,
+      "mtimeMs": 1792528086388.1953,
+      "kind": "directory"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb",
+      "mode": 16832,
+      "mtimeMs": 1792528086388.374,
+      "kind": "directory"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb/view",
+      "mode": 16832,
+      "mtimeMs": 1792528086538.6316,
+      "kind": "directory"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb/view/packet",
+      "mode": 16832,
+      "mtimeMs": 1792528086538.709,
+      "kind": "directory"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb/view/packet/cccplan-r001-admission-request-v01.md",
+      "mode": 33024,
+      "mtimeMs": 1792528086538.766,
+      "kind": "file",
+      "bytes": 1443,
+      "sha256": "334ec61dd35ced47e44f4644b0b4c80363aa509eb9a8c49e545542e450d35be0"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb/view/repository",
+      "mode": 16832,
+      "mtimeMs": 1792528086537.668,
+      "kind": "directory"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb/view/repository/.gitignore",
+      "mode": 33024,
+      "mtimeMs": 1792528086536.833,
+      "kind": "file",
+      "bytes": 14,
+      "sha256": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb/view/repository/README.md",
+      "mode": 33024,
+      "mtimeMs": 1792528086537.1025,
+      "kind": "file",
+      "bytes": 184,
+      "sha256": "5d8f372b329d487801ccfbaac1d5dd89834c68fe66e16825beeeb95eff6e941d"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb/view/repository/Taskfile.yml",
+      "mode": 33024,
+      "mtimeMs": 1792528086537.3215,
+      "kind": "file",
+      "bytes": 94,
+      "sha256": "f324178af850587f6870119c1c66e92f5a627ba4643ec3ffb311cd6b1d4dc4dd"
+    },
+    {
+      "path": "./ccc-planning-session-mWA7hb/view/repository/package.json",
+      "mode": 33024,
+      "mtimeMs": 1792528086537.7466,
+      "kind": "file",
+      "bytes": 173,
+      "sha256": "20c4f30f9cf7878870abc0104a2679de1f0e052259b6586bad8b89bc014b7efc"
+    },
+    {
+      "path": "./fn-pkg-BGBbqN",
+      "mode": 16832,
+      "mtimeMs": 1792527298736.6458,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-BGBbqN/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527298736.6904,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fn-pkg-UWcA9D",
+      "mode": 16832,
+      "mtimeMs": 1792527016583.7424,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-UWcA9D/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527016583.7876,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fn-pkg-b00085",
+      "mode": 16832,
+      "mtimeMs": 1792527183126.009,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-b00085/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527183126.0564,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fn-pkg-bWOhqz",
+      "mode": 16832,
+      "mtimeMs": 1792527277271.82,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-bWOhqz/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527277271.8984,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fn-pkg-mcKxbz",
+      "mode": 16832,
+      "mtimeMs": 1792527255445.9038,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-mcKxbz/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527255445.9631,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fn-pkg-nfJ4o0",
+      "mode": 16832,
+      "mtimeMs": 1792527340853.0974,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-nfJ4o0/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527340853.1575,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fn-pkg-sX9M0V",
+      "mode": 16832,
+      "mtimeMs": 1792527998625.6436,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-sX9M0V/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527998625.701,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fn-pkg-x09W1H",
+      "mode": 16832,
+      "mtimeMs": 1792527319788.944,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-x09W1H/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527319788.999,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fn-pkg-xu32bV",
+      "mode": 16832,
+      "mtimeMs": 1792527183813.3667,
+      "kind": "directory"
+    },
+    {
+      "path": "./fn-pkg-xu32bV/package.json",
+      "mode": 33188,
+      "mtimeMs": 1792527183813.417,
+      "kind": "file",
+      "bytes": 109,
+      "sha256": "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+    },
+    {
+      "path": "./fusion-engine-5baa3355882406bd.sock",
+      "mode": 49645,
+      "mtimeMs": 1792527999138.535,
+      "kind": "ipc_socket"
+    },
+    {
+      "path": "./jiti",
+      "mode": 16877,
+      "mtimeMs": 1792527999638.1099,
+      "kind": "directory"
+    }
+  ],
+  "git": {
+    "head": "d924a77bfafb7641af9019d80fa120833f9c2e72\n",
+    "tree": "577199f03fd1c02fe38187b85e73708f4ba073a0\n",
+    "refs": "d924a77bfafb7641af9019d80fa120833f9c2e72 refs/heads/main\n",
+    "status": "",
+    "remotes": ""
+  }
+}

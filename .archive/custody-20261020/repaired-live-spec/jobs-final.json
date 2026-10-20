@@ -1,0 +1,50 @@
+{
+  "at": "2026-10-20T20:39:46.040Z",
+  "tasks": [
+    {
+      "id": 1463,
+      "label": "ccc-repaired-spec-launch-helper-20261020",
+      "group": "ccc-r2c-20261016-final",
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/start-serve.mjs",
+      "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-20T13:26:36.195501-07:00",
+          "start": "2026-10-20T13:26:36.492021-07:00",
+          "end": "2026-10-20T13:26:40.725304-07:00",
+          "result": "Success"
+        }
+      }
+    },
+    {
+      "id": 1464,
+      "label": "ccc-repaired-spec-20261020-confirmed",
+      "group": "ccc-r2c-live-20261016",
+      "command": "echo \"ccc-planning-serve-lane pid=$$\"; cd '/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/target' && exec /usr/bin/env -i PATH='/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME='/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/home' FUSION_HOME='/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/home/.fusion' DATABASE_URL='postgresql://postgres@127.0.0.1:54860/fusion' NO_COLOR=1 LANG=en_US.UTF-8 TMPDIR='/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/tmp' PI_OFFLINE=1 '/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/install/node_modules/.bin/fn' serve --port 0 --host 127.0.0.1 --no-auto-register --project proj_dab7461ea0e642b4",
+      "path": "/private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/target",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-20T13:26:36.599990-07:00",
+          "start": "2026-10-20T13:26:36.798153-07:00",
+          "end": "2026-10-20T13:38:08.862673-07:00",
+          "result": "Killed"
+        }
+      }
+    },
+    {
+      "id": 1465,
+      "label": "ccc-repaired-spec-watch-001",
+      "group": "ccc-r2c-20261016-final",
+      "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node /private/tmp/ccc-planning-i2-20261020-repaired-cmRHNE/evidence/live-spec-20261020/watch-status.mjs watch-001",
+      "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+      "status": {
+        "Done": {
+          "enqueued_at": "2026-10-20T13:30:34.137016-07:00",
+          "start": "2026-10-20T13:30:34.188981-07:00",
+          "end": "2026-10-20T13:35:04.192460-07:00",
+          "result": "Success"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-20T20:46:02.312Z",
+  "branch": "agent/request-to-code-v3",
+  "executionSourceHead": "7fd80a4871f2b5aebdd55ff3f9114e14f19a6651",
+  "currentHead": "7fd80a4871f2b5aebdd55ff3f9114e14f19a6651",
+  "primaryHead": "e723a6098d9cf5c7f08f66dfe3a300ea6803399a",
+  "primaryStatus": "## main...origin/main [ahead 5, behind 23]\n?? .agents/\n?? .analysis-artifacts/\n?? .archive/\n?? .ensemble-out/\n?? .opencode/\n?? fusion-modification-report.txt\n",
+  "worktreeCount": 104,
+  "removed": 0,
+  "pruned": 0,
+  "productDiffSinceInstalledSource": ""
+}

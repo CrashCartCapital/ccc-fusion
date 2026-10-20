@@ -1,5 +1,7 @@
 # Repaired installed candidate and spec receipt — 2026-10-20
 
+Subsequent execution: [the fresh live spec report](./repaired-live-spec-2026-10-20.md) records the human confirmation, successful context repair and later terminal research failure. This file preserves the completed preparation checkpoint.
+
 This checkpoint prepares a fresh live spec proof of the repaired decision-context flow. It does not execute that proof or authorize a control or build trial. The locked October 16 PRD, J01–J05 and V00–V05 remain the complete-product contract; the operator's current request is to install and qualify the repair and return one exact spec receipt digest.
 
 ## Candidate and evidence boundaries

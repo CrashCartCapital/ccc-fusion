@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-20T20:28:13.565Z",
+  "runId": "ccc-plan:ecc21d321d8e8e143de0813d",
+  "projectId": "proj_dab7461ea0e642b4",
+  "planningTaskId": "KB-001",
+  "revision": 1,
+  "serveTask": 1464,
+  "servePid": 15310,
+  "port": 58911,
+  "postgresPid": 12191,
+  "postgresPort": 54860,
+  "authorityDigest": "0e338b2d5f7fbd438800e2d74acebf5eea300d4c0e66bf70d101d963dcab6f54",
+  "deadlineAt": "2026-10-21T08:18:29.000Z",
+  "gates": {
+    "control": "BLOCKED",
+    "build": "BLOCKED",
+    "dashboard": "BLOCKED",
+    "main": "BLOCKED"
+  },
+  "preAdmissionFullSnapshot": "NOT_CAPTURED: helper failure; no later snapshot relabeled"
+}
