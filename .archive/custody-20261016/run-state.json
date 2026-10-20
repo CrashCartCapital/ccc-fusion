@@ -3,11 +3,11 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
-  "status": "ACTIVE; canonical1418 PASS51/51 1410 zero skip/network ownedPGstopnull; installed image96b qualified7; negative admissions4 PASS; real drafts unconfirmed; live trials need typed digests",
+  "status": "2026-10-20 BLOCKED at actual installed admission: both operator-confirmed receipts passed parsing but lacked6h20m remaining; CLI refused before DB/provider/worker effects. Replacement time-window drafts unconfirmed.",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
-  "operatorAuthorization": "Generic continuation authorizes source/install/preparation. Old typed receipts consumed and expired. New concrete runtime-bound digests REQUIRED before live execution. Native build retry remains exhausted.",
+  "operatorAuthorization": "Direct human confirmed5817...spec/d7b4...control and instructed live trials. Exact old grants preserved; actual starts refused time fit. Replacement4e7f...spec/6db2...control requires exact new human digests.",
   "active": [
-    "pending exact typed spec/control receipt digests; no active queue/serve/model lanes"
+    "Pending new exact typed digests for replacement time windows; no active services/queues"
   ],
   "blocked": [
     {
@@ -54,11 +54,12 @@
       "1410": "57/57 full native file PASS after serialized7probe pass; no assertion/timeout changes",
       "1418": "PASS51/51 1410 assertions 0failed/skipped/nonloopback; clean3c407d7; no bounds/mapping weakened"
     },
-    "currentInstalledNegativeAdmission": "4/4 PASS with unchanged bounded file/HEAD/ref snapshots and zero planning runs"
+    "currentInstalledNegativeAdmission": "4/4 PASS with unchanged bounded file/HEAD/ref snapshots and zero planning runs",
+    "latestInstalledStart": "2026-10-20 spec733ms/control734ms exit1 CCC_PLANNING_PLANNING_FIT_INSUFFICIENT; remaining~49m vs380m required; bounded state snapshots unchanged; DB stayed stopped"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "After exact typed digest receipt, recheck target/runtime/deadline and verify50656 free before starting only retained owned PG data. Record newPID. No build checkout retry, dashboard/main promotion, or old worker restart.",
-  "details": "docs/plans/request-to-code-v3/continuation-2026-10-19.md",
+  "next": "Obtain exact replacement4e7f.../6db2... typed digests. Admission before2026-10-20T23:17:48Z with margin; execution deadline2026-10-21T05:37:48Z. Recheck identity/fit before owned PG restart. No source repair, checkout retry, dashboard or main promotion.",
+  "details": "docs/plans/request-to-code-v3/live-admission-2026-10-20.md",
   "latestProductSourceHead": "97f7c076b9d2a0577255587ef67f9a6d244f2066",
   "documentationCheckpoint": "commit containing this run-state and session-closeout report; production bytes unchanged",
   "queuedFollowOnJobs": {

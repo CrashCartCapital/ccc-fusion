@@ -20,7 +20,8 @@ For a full walkthrough (installation, onboarding, first task, and daily workflow
 
 | Guide | Description |
 |---|---|
-| [2026-10-19 Request-to-code Continuation](./plans/request-to-code-v3/continuation-2026-10-19.md) | Current source/installed/offline evidence, live gates, retained resources and next steps |
+| [2026-10-20 Live Admission](./plans/request-to-code-v3/live-admission-2026-10-20.md) | Actual confirmed-start time-budget refusals, replacement authority windows and next live-proof steps |
+| [2026-10-19 Request-to-code Continuation](./plans/request-to-code-v3/continuation-2026-10-19.md) | October19 source/installed/offline evidence, live gates and retained resources |
 | [2026-10-16 Request-to-code Closeout](./plans/request-to-code-v3/session-closeout-2026-10-16.md) | Historical implementation, live failures and cleanup |
 | [CCC-Fusion Product Contract](./ccc-fusion-product.md) | Current fork-specific goals, worker compute, campaign parallelism, proof states, data boundaries, operator experience, and delivery authority |
 | [CCC PRD Intake Contract](./ccc-prd-intake-contract.md) | Current conservative packet intake plus the boundary between implemented serial extraction and target campaign-DAG execution |

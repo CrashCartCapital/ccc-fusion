@@ -1,5 +1,7 @@
 # Request-to-code continuation report — 2026-10-19
 
+Current update: [October20 live admission](./live-admission-2026-10-20.md) records the operator-confirmed receipts and actual time-fit refusals, plus replacement windows. The remainder is the October19 checkpoint.
+
 Status: **PARTIAL — live delivery remains unproven.** This report continues the [October16 closeout](./session-closeout-2026-10-16.md); that document remains the historical record. The operator resumed the original mission on October19. The sole implementation writer is `/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3`, branch `agent/request-to-code-v3`.
 
 ## Original charge and acceptance boundary

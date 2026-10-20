@@ -2,7 +2,13 @@
 
 Authority: `/Users/ryanpappal/01_VAULT/KnR-Vault/00_MAIN/02_Inbox/20261015-portfolio9/ccc-fusion/PRJ-HUM-CCCFusion-PRD-2026-10-16.md`, Decisions 1–2 and the operator's implementation request. The newer journeys and V00–V05 override older I2 deferrals. Work is confined to `agent/request-to-code-v3` in `.worktrees/request-to-code-v3`; primary `main` is not a writer or live build target.
 
-## Current continuation — supersedes historical checkpoints below
+## Current October20 admission checkpoint
+
+The operator supplied exact spec/control digests and authorized both live trials. Actual installed starts refused `CCC_PLANNING_PLANNING_FIT_INSUFFICIENT` in733/734ms: about49 minutes remained against the fixed380-minute minimum. Confirmations parsed correctly; the refusal occurred before runtime/provider/project/admission effects. Target/HEAD/refs/home/tmp snapshots match and owned PostgreSQL stayed stopped. No new product model calls, run IDs or campaign certificates exist. See [the detailed October20 checkpoint](./live-admission-2026-10-20.md) and `.archive/custody-20261020/live-admission/` for exact commands/output.
+
+Replacement receipts change only IDs/time fields and remain unconfirmed. Admission cutoff October20,4:17pm PDT; execution deadline10:37pm PDT. Source/runtime/target/model/call-budget/protected-action scope is unchanged. No source repair, new offline run, checkout retry, dashboard work or main promotion was performed. The earlier continuation and all subsequent sections below are historical evidence.
+
+## October19 continuation — prior checkpoint
 
 The operator resumed the locked mission on October19. Start with [the detailed continuation report](./continuation-2026-10-19.md); the [October16 closeout](./session-closeout-2026-10-16.md) remains historical. Clean checkpoint `3c407d722c2551a040ea28fa9b25daa59db2c422` passed canonical Pueue1418,23:22:42–23:38:05 PDT: **51/51 groups,1410 assertions,zero failed/skipped names,zero non-loopback attempts,owned PostgreSQL stopError null**. Report SHA `f0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d`; exact report and installed refusals are in `.archive/custody-20261019/proof-ready/`.
 

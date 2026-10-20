@@ -17,7 +17,7 @@ Workflow authors need a published CLI dry-run that validates the same IR contrac
 
 ## CCC request-to-code qualification branch
 
-This surface is implemented on `agent/request-to-code-v3`; it is not a claim that the globally installed CLI or complete product is qualified. See [the continuation report](./plans/request-to-code-v3/continuation-2026-10-19.md) for exact installed/source identities and live blockers. Dashboard work for this lane remains gated.
+This surface is implemented on `agent/request-to-code-v3`; it is not a claim that the globally installed CLI or complete product is qualified. See [the live-admission checkpoint](./plans/request-to-code-v3/live-admission-2026-10-20.md) and its preceding continuation report for exact installed/source identities and live blockers. A receipt can still be inside its validity window while admission refuses insufficient remaining execution time; the current fixed planning headroom is6h20m. The receipt handoff must show the earlier admission cutoff as well as the execution deadline. Dashboard work for this lane remains gated.
 
 ```text
 fn plan start --project ID --request-file PATH --mode spec|build --budget-profile standard|large --authority-receipt PATH --confirm-authority SHA256 [--actor NAME] [--json]

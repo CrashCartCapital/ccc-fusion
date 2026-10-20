@@ -1,0 +1,70 @@
+{
+  "schema": "ccc-planning.prepared-live-authority.v1",
+  "root": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
+  "projectId": "proj_f299c2f25a974c94",
+  "target": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/target",
+  "baseCommit": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b",
+  "baseTree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+  "installedBuildSource": {
+    "gitHead": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
+    "gitTree": "2d0fb7c37bb9e1e4dd830fd0ecfb751a70278d9a",
+    "workingTreeDirty": false,
+    "capturedBeforeBuild": true
+  },
+  "productionSource": "97f7c076b9d2a0577255587ef67f9a6d244f2066",
+  "installedRuntimeManifest": "96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
+  "qualificationSha256": "86b0d3a77336b181e10334433a278b472e1b90fbb1b6e6341eb1f6969c20dfb8",
+  "offlineGate": "PASS1418; clean3c407d722c2551a040ea28fa9b25daa59db2c422;51/51;1410;0failed/skipped/nonloopback;ownedPGstopnull",
+  "issuedAt": "2026-10-20T17:37:48.193Z",
+  "deadlineAt": "2026-10-21T05:37:48.193Z",
+  "expiresAt": "2026-10-22T17:37:48.193Z",
+  "admissionCutoff": "2026-10-20T23:17:48.193Z",
+  "requiredHeadroomMs": 22800000,
+  "drafts": [
+    {
+      "name": "spec",
+      "digest": "4e7fd025db0054b1cad57b50cdf59159784e78a76d0c06fca4c6e7b42ef9215a",
+      "draftPath": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/authority/spec-20261020.draft.json",
+      "requestFile": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/spec-request.md",
+      "mode": "spec",
+      "phaseCallCaps": {
+        "implementation": 0,
+        "planning": 1536,
+        "reviewProof": 0
+      },
+      "deadlineAt": "2026-10-21T05:37:48.193Z",
+      "expiresAt": "2026-10-22T17:37:48.193Z",
+      "admissionCutoff": "2026-10-20T23:17:48.193Z",
+      "fit": {
+        "ok": true,
+        "nodes": 14,
+        "floor": 1440
+      }
+    },
+    {
+      "name": "control",
+      "digest": "6db2b697074bc654b3b7f09a232690d3fe45c9ecb9459f74b3703b053b246b23",
+      "draftPath": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/authority/control-20261020.draft.json",
+      "requestFile": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/request.md",
+      "mode": "spec",
+      "phaseCallCaps": {
+        "implementation": 0,
+        "planning": 1536,
+        "reviewProof": 0
+      },
+      "deadlineAt": "2026-10-21T05:37:48.193Z",
+      "expiresAt": "2026-10-22T17:37:48.193Z",
+      "admissionCutoff": "2026-10-20T23:17:48.193Z",
+      "fit": {
+        "ok": true,
+        "nodes": 14,
+        "floor": 1440
+      }
+    }
+  ],
+  "operatorConfirmation": "REQUIRED; replacement draft fields EMPTY",
+  "changesFromApprovedReceipt": "Only receipt ID and time fields; target/runtime/request/model/budget/policy/permissions identical",
+  "previousResult": "Both human-confirmed previous receipts parse valid but installed G0 refuses insufficient remaining time; zero new product model calls",
+  "build": "BLOCKED; no checkout retry or build authority",
+  "noExecutionStarted": true
+}
