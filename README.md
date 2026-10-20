@@ -1,3 +1,5 @@
+> **Research repair — source qualification in progress:** [completion repair and cap review](./docs/plans/request-to-code-v3/research-completion-repair-2026-10-20.md) gives read-only planning 30 calls per attempt, stops roles after durable output, and adds fixed diagnostics. Focused checks pass; canonical/installed/live proof is pending. Control/build/dashboard/main remain blocked.
+
 > **CCC-Fusion qualification — 2026-10-20:** the [fresh repaired live spec](./docs/plans/request-to-code-v3/repaired-live-spec-2026-10-20.md) passed admission/idempotency and the checked question/answer path at revision 2, then failed in research with `CCC_PLANNING_ITERATION_CAP` (11 researcher calls; 41/1,536 overall). All 41 calls have terminal receipts; owned services are stopped and target Git custody is unchanged. Complete spec/build acceptance, control, dashboard and main remain blocked.
 
 <div align="center">

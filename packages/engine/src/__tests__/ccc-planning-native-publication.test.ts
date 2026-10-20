@@ -34,6 +34,7 @@ describe("native planning publication", () => {
   });
   it("accepts decision context only as an exact subset of sealed inputs", async () => {
     const f = await questionFixture();
+    expect(f.publication.completionAlternatives).toEqual([{ acceptance_cases: 1 }, { decision_request: 1 }]);
     await expect(f.submit([f.ref])).resolves.toMatchObject({ artifactKey: "published" });
     await expect(f.submit([])).resolves.toMatchObject({ artifactKey: "published" });
     expect(f.publication.contentSchemas["ccc-planning.decision-request.v1"]!({ schema: "ccc-planning.decision-request.v1",

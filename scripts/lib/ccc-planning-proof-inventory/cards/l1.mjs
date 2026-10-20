@@ -77,7 +77,7 @@ export const OFFLINE = Object.freeze([
     files: CHECK_FILES,
     closure: "names",
     expectedNames: Object.freeze([
-      `${LEDGER} > admits pi-stream:11 in one turn key and refuses pi-stream:12 with iteration-cap`,
+      `${LEDGER} > admits thirty read-only calls and refuses call thirty-one before spend`,
       `${LEDGER} > admits three turn keys in a fresh lineage and refuses the 4th distinct turn key with dispatch-cap`,
       `${LEDGER} > a split child inheriting 2 attempts has its 2nd attempt refused; a sibling split before any attempt admits it`,
       `${LEDGER} > a repair lineage claimed after the author used 2 attempts inherits 2 and its 2nd attempt is refused`,

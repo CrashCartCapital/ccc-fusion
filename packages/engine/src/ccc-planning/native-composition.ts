@@ -83,7 +83,9 @@ export async function createNativeCccPlanningComposition(input: Input) {
       prepareSession: preflight.prepareSession, onAcknowledgedAttempt: preflight.onAcknowledgedAttempt,
       recordAttemptFact: async (fact) => { await recordRunAuditEvent(input.layer, { taskId: run.planningTaskId, agentId: "ccc-planning-native",
         runId: run.runId, domain: "process", mutationType: `ccc-planning:${fact.kind}`, target: fact.turnKey,
-        metadata: { kind: fact.kind, ...(fact.elapsedMs === undefined ? {} : { elapsedMs: fact.elapsedMs }) } }); },
+        metadata: fact.kind === "session-summary" ? { kind: fact.kind, providerCalls: fact.providerCalls, artifactCount: fact.artifactCount,
+          verdictCount: fact.verdictCount, completed: fact.completed, tools: fact.tools }
+          : { kind: fact.kind, ...(fact.elapsedMs === undefined ? {} : { elapsedMs: fact.elapsedMs }) } }); },
     });
     return { receipt, preflight, sessions };
   }

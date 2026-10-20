@@ -341,17 +341,17 @@ pgDescribe("ccc planning ledger (card L1, PostgreSQL)", () => {
     `)) as unknown as Row[];
   }
 
-  it("admits pi-stream:11 in one turn key and refuses pi-stream:12 with iteration-cap", async () => {
+  it("admits thirty read-only calls and refuses call thirty-one before spend", async () => {
     const run = await seedRun();
-    for (let call = 1; call <= 11; call += 1) {
+    for (let call = 1; call <= 30; call += 1) {
       const scope = await admit(request(run, SPEC_AUTHOR, 1, call));
       expect(scope.attemptOrdinal).toBe(call);
       await commit(scope);
     }
-    await expectLimit(admitCccPlanningDispatch(layer, request(run, SPEC_AUTHOR, 1, 12)), "iteration-cap");
-    expect(await anchor(run.runId)).toMatchObject({ planning_spent: 11 });
+    await expectLimit(admitCccPlanningDispatch(layer, request(run, SPEC_AUTHOR, 1, 31)), "iteration-cap");
+    expect(await anchor(run.runId)).toMatchObject({ planning_spent: 30 });
     const reserved = await events(run.runId, "ccc-planning:call:reserved");
-    expect(reserved).toHaveLength(11);
+    expect(reserved).toHaveLength(30);
     expect(Object.keys(reserved[0]!.metadata as Row).sort()).toEqual([
       "attemptKey", "bindingHash", "dispatchKey", "fence", "lineageId", "modelId", "nodeAttemptOrdinal", "outcome", "phase",
       "preflight", "promptDigest", "providerId", "revision", "roleId", "runId", "schema", "stageId", "toolsetDigest",

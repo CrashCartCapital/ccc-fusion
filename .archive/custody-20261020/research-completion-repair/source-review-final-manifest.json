@@ -1,0 +1,62 @@
+{
+  "base": "0ba9b9fc3890f0cba8f4dfea32e860031a47af1e",
+  "diffSha256": "d9d5e3bc7179a9f884c30c8ea522a98b8a7b0158faee18b768c510c6746a300a",
+  "files": [
+    {
+      "path": "packages/core/src/__tests__/ccc-planning-policy.test.ts",
+      "sha256": "1f1c53c58689d1640ee55aa161923ab3488c95ede2ba40a6a0b9da7aeb311213"
+    },
+    {
+      "path": "packages/core/src/__tests__/postgres/ccc-planning-ledger.pg.test.ts",
+      "sha256": "6cf09106e1e081b7e66d6493f9edf1ced1b29423f6a307ecc1fe827976b5017c"
+    },
+    {
+      "path": "packages/core/src/ccc-planning/policy.ts",
+      "sha256": "702edd35d1ba47b21acec6b5979f670abea597ea99b4517ef758040e885564c3"
+    },
+    {
+      "path": "packages/core/src/task-store/ccc-planning-ops.ts",
+      "sha256": "da343f9aa46743f2ea7a7cf240e3228600b23ff4b69aa0c6d412ba1623da23d1"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-native-publication.test.ts",
+      "sha256": "7e8d323f3a1846033f0f240651258394e66f80303fc41cbf5b4dddfc9bd183c6"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-prompts.test.ts",
+      "sha256": "b758a64f253cdccb011155a52a3f66923d9ea5d7c9200338f725915998581e6f"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-planning-session-factory.test.ts",
+      "sha256": "f306270ec620a165f58754864e52340a27a087c42f6fb1e96ceabd65a1bfce7d"
+    },
+    {
+      "path": "packages/engine/src/__tests__/ccc-verdict-tool.test.ts",
+      "sha256": "27b3625de3efd0eab60b7b1699efd418f2366bedf990d5548441959d08030c46"
+    },
+    {
+      "path": "packages/engine/src/ccc-confinement/submit-artifact-tool.ts",
+      "sha256": "909c6838bcc26d989d7869aed4d2c98a770f5565f12e28253e1147645be8400c"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/native-composition.ts",
+      "sha256": "3a10a56e41f04cc6cb78ee2c17679c6098ab3e8a14fa0dbe58cc6cb436989809"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/native-publication.ts",
+      "sha256": "e4e9ee264378903b3ff28190a3f1ac0331599d422892b2e0a78ea097bc77f4b4"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/roles.ts",
+      "sha256": "98cf003dea498f85ce0aa473d13f34d97e5d7de5e1091bfe859cfc745978d074"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/session-factory.ts",
+      "sha256": "857b9d520edd999c2c81e11136af0fc05547277c73e1ac5106d517447b033035"
+    },
+    {
+      "path": "packages/engine/src/ccc-planning/session-progress.ts",
+      "sha256": "766b7c25b8f4316d2535c72787ee3567a698b3768f301084b107e732ddab35f1"
+    }
+  ]
+}

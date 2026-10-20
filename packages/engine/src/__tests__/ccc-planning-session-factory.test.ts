@@ -3,6 +3,9 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CccProviderAttemptLimitError, canonicalCccPrdJson, cccPlanningRole, decodeCccPlanningArtifactKey, type CccPlanningRunCustody } from "@fusion/core";
 import { createCccPlanningRepositorySnapshot } from "../ccc-planning/repository-snapshot.js";
@@ -11,6 +14,8 @@ import { cccPlanningSessionPromptDigest, createCccPlanningSessionFactory, type C
 import type { AgentOptions } from "../pi.js";
 import { createAgentSession } from "@earendil-works/pi-coding-agent";
 import { CCC_WRITER_SHELL_PROFILE_TEMPLATE_SHA256, readCccConfinementOsBuild } from "../ccc-confinement/confined-shell.js";
+import { createCccPlanningResearchTools } from "../ccc-planning/stages/research.js";
+import { createCccPlanningSessionProgress } from "../ccc-planning/session-progress.js";
 import { createCccProbeEchoTool } from "../ccc-confinement/probe-echo-tool.js";
 // Real createFnAgent composition, with only provider/bootstrap I/O replaced. No host credentials or provider requests.
 vi.mock("../custom-providers.js", () => ({ readCustomProviders: () => [{ id: "omniroute-pinned", name: "OmniRoute Pinned", apiType: "openai-compatible", baseUrl: "http://127.0.0.1:1/v1", modelSync: "disabled", models: [{ id: "minimax/MiniMax-M3", name: "M3" }] }] }));
@@ -114,6 +119,8 @@ async function factoryFixture(roleId: CccPlanningSessionOpen["roleId"] = "accept
   const prompt = vi.fn(async () => undefined);
   const dispose = vi.fn(async () => undefined);
   const abort = vi.fn(async () => undefined);
+  const state = { errorMessage: "" };
+  const listeners = new Set<(event: { type: string; toolName?: string; isError?: boolean }) => void>();
   const publication: CccPlanningRolePublication = { systemPrompt: "sealed test role", promptDigest: hash(canonicalCccPrdJson({ systemPrompt: "sealed test role", prompt: "inspect" })), promptVersion: "test.v1",
     allowedKinds: role.roleClass === "critic" ? [] : ["design_alternative"], contentSchemas: { "test.v1": () => [] }, requirementIds: null, reviewedPaths: ["base.txt"],
     publishSubmission: vi.fn(async () => ({ artifactKey: "cccplan-r001-design-a-v01", digest: hash("published") })),
@@ -124,12 +131,131 @@ async function factoryFixture(roleId: CccPlanningSessionOpen["roleId"] = "accept
     artifacts: { readCccPlanningArtifact: vi.fn() }, resolveTarget: async () => ({ ...f, policyDigest: hash("policy") }),
     resolveProvider: async () => "omniroute-pinned", resolveRole: async () => publication,
     createStreamGuard: vi.fn(() => ({ observeDelta: () => ({ degenerate: false }), observeMessage: () => ({ degenerate: false }) })), providerPinCheck: vi.fn(), recordAttemptFact: facts,
-    createAgent: vi.fn(async (o) => { agentOptions = o; return { session: { prompt, dispose, abort, model: { provider: o.defaultProvider, id: o.defaultModelId } } } as never; }),
+    createAgent: vi.fn(async (o) => { agentOptions = o; return { session: { prompt, dispose, abort, state, subscribe: (listener: (event: { type: string; toolName?: string; isError?: boolean }) => void) => { listeners.add(listener); return () => listeners.delete(listener); }, model: { provider: o.defaultProvider, id: o.defaultModelId } } } as never; }),
   };
   const open: CccPlanningSessionOpen = { run, stageId: role.stageId as CccPlanningSessionOpen["stageId"], roleId, lineageId: "lineage", nodeAttemptOrdinal: 1,
     phase: role.phase as "planning", fence: { kind: "planning", workItemId: "w", runId: run.runId, attempt: 1, leaseOwner: "owner", originTaskId: run.planningTaskId }, inputs: [], readSnapshot: { kind: "admitted-base" }, signal };
-  return { ...f, options, open, publication, facts, prompt, dispose, abort, getAgentOptions: () => agentOptions! };
+  return { ...f, options, open, publication, facts, prompt, dispose, abort, state, listeners, getAgentOptions: () => agentOptions! };
 }
+
+const piDir = realpathSync(fileURLToPath(new URL("../../node_modules/@earendil-works/pi-coding-agent", import.meta.url)));
+const { agentLoop } = await import(pathToFileURL(join(piDir, "..", "pi-agent-core", "dist", "agent-loop.js")).href);
+const loopUsage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } };
+type ScriptedCall = { name: string; arguments: Record<string, unknown> };
+async function runScriptedPlanningLoop(f: Awaited<ReturnType<typeof factoryFixture>>, session: Awaited<ReturnType<ReturnType<typeof createCccPlanningSessionFactory>["open"]>>,
+  turns: readonly (readonly ScriptedCall[])[]) {
+  let providerCalls = 0;
+  const stop = new AbortController();
+  f.abort.mockImplementation(async () => { stop.abort(); });
+  f.prompt.mockImplementationOnce(async () => {
+    const options = f.getAgentOptions();
+    const binding = options.cccProviderAttemptBinding!;
+    const stream = async () => {
+      try {
+        await binding.controller.preDispatch({ providerId: session.binding.providerId, modelId: session.binding.modelId,
+          transport: "pi", turnKey: binding.turnKey, dispatchKey: `pi-stream:${providerCalls + 1}` });
+      } catch (error) {
+        // Match the native stream adapter: refused dispatch is an error event, never a rejected stream factory promise.
+        f.state.errorMessage = (error as Error).message;
+        const refused = createAssistantMessageEventStream();
+        queueMicrotask(() => { refused.push({ type: "error", reason: "error", error: { role: "assistant", content: [], api: "openai-completions",
+          provider: session.binding.providerId, model: session.binding.modelId, usage: loopUsage, stopReason: "error", errorMessage: f.state.errorMessage, timestamp: Date.now() } } as never); refused.end(); });
+        return refused;
+      }
+      providerCalls += 1;
+      const [family, ...model] = session.binding.modelId.split("/");
+      const route = { effectiveProvider: session.binding.providerId, effectiveModel: session.binding.modelId, usage: null, cost: { kind: "unknown", reason: "fixture" }, receiptSource: "none", omniRoute: { final: { provider: family, model: model.join("/") } } };
+      await binding.controller.reconcile({ binding: session.binding, attemptKey: `attempt-${providerCalls}`, controllerToken: "controller", taskId: run.planningTaskId,
+        turnKey: binding.turnKey, dispatchKey: `pi-stream:${providerCalls}`, outcome: "committed", observerId: "pi", evidenceDigest: hash("evidence"), effectiveRoute: route } as never);
+      const calls = turns[providerCalls - 1] ?? [];
+      const stopReason = calls.length ? "toolUse" : "stop";
+      const message = { role: "assistant", content: calls.length ? calls.map((call, i) => ({ type: "toolCall", id: `call-${providerCalls}-${i}`, ...call })) : [{ type: "text", text: "done" }],
+        api: "openai-completions", provider: "omniroute-pinned", model: "minimax/MiniMax-M3", usage: loopUsage, stopReason, timestamp: Date.now() };
+      const result = createAssistantMessageEventStream();
+      queueMicrotask(() => { result.push({ type: "done", reason: stopReason, message } as never); result.end(); });
+      return result;
+    };
+    for await (const event of agentLoop([{ role: "user", content: "inspect", timestamp: Date.now() }], { systemPrompt: "sealed test", messages: [], tools: options.customTools },
+      { model: { id: "minimax/MiniMax-M3", provider: "omniroute-pinned", api: "openai-completions" }, convertToLlm: (messages: unknown[]) => messages }, stop.signal, stream)) {
+      for (const listener of f.listeners) listener(event);
+    }
+  });
+  const result = await session.run("inspect");
+  return { providerCalls, result };
+}
+
+describe("planning completion through the real Pi loop", () => {
+  it("counts distinct required artifacts, supports intent alternatives and records only fixed diagnostic fields", () => {
+    const stop = vi.fn();
+    const progress = createCccPlanningSessionProgress({ toolNames: ["read"], allowedKinds: ["decision_record", "final_prd"],
+      completionAlternatives: [{ decision_record: 2, final_prd: 1 }], stop });
+    progress.artifact("decision_record", "one", "complete");
+    progress.artifact("decision_record", "one", "complete");
+    progress.artifact("final_prd", "prd", "complete");
+    expect(stop).not.toHaveBeenCalled();
+    progress.artifact("decision_record", "two", "complete");
+    expect(stop).toHaveBeenCalledTimes(1);
+    progress.observe({ type: "tool_execution_end", toolName: "outside/private/path", isError: true });
+    expect(progress.summary()).toEqual({ providerCalls: 0, artifactCount: 3, verdictCount: 0, completed: true,
+      tools: [{ name: "unissued", succeeded: 0, failed: 1 }] });
+    const question = createCccPlanningSessionProgress({ toolNames: [], allowedKinds: ["decision_request", "acceptance_cases"],
+      completionAlternatives: [{ decision_request: 1 }, { acceptance_cases: 1 }], stop });
+    question.artifact("decision_request", "question", "complete");
+    expect(question.completed).toBe(true);
+  });
+  it("finishes research after twelve useful reads and durable evidence without a follow-up provider call", async () => {
+    const f = await factoryFixture("researcher");
+    const publication = { ...f.publication, allowedKinds: ["research_evidence"] as const,
+      additionalTools: () => createCccPlanningResearchTools({ open: f.open, ledger: f.options.ledger as never, artifacts: f.options.artifacts as never }) };
+    const session = await createCccPlanningSessionFactory({ ...f.options, resolveRole: async () => publication }).open(f.open);
+    const turns = [...Array.from({ length: 12 }, () => [{ name: "read", arguments: { path: "repository/base.txt" } }]),
+      [{ name: "ccc_submit_artifact", arguments: { kind: "research_evidence", contentSchema: "test.v1", content: { type: "text", text: "Repository facts: the admitted file exists. Public facts: none. Unknowns: none." }, status: "complete" } }]];
+    const result = await runScriptedPlanningLoop(f, session, turns);
+    expect(result.providerCalls).toBe(13);
+    expect(publication.publishSubmission).toHaveBeenCalledTimes(1);
+    expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kind: "session-summary", providerCalls: 13, artifactCount: 1, verdictCount: 0, completed: true,
+      tools: [{ name: "ccc_submit_artifact", succeeded: 1, failed: 0 }, { name: "read", succeeded: 12, failed: 0 }] }));
+    expect(f.dispose).toHaveBeenCalledTimes(1);
+    expect(f.listeners.size).toBe(0);
+  });
+  it("keeps invalid submission repairable and waits for every required output before completing", async () => {
+    const f = await factoryFixture("execution-planner");
+    const publication = { ...f.publication, allowedKinds: ["task_plan", "routing_plan"] as const };
+    const session = await createCccPlanningSessionFactory({ ...f.options, resolveRole: async () => publication }).open(f.open);
+    const submit = (kind: string, contentSchema = "test.v1") => ({ name: "ccc_submit_artifact", arguments: { kind, contentSchema, content: { type: "json", value: {} }, status: "complete" } });
+    const result = await runScriptedPlanningLoop(f, session, [[submit("task_plan", "wrong")], [submit("task_plan")], [submit("routing_plan")]]);
+    expect(result.providerCalls).toBe(3);
+    expect(publication.publishSubmission).toHaveBeenCalledTimes(2);
+    expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kind: "session-summary", artifactCount: 2, completed: true,
+      tools: [{ name: "ccc_submit_artifact", succeeded: 2, failed: 1 }] }));
+    expect(JSON.stringify(f.facts.mock.calls)).not.toContain("wrong");
+  });
+  it("finishes a durably published critic verdict without a follow-up provider call", async () => {
+    const f = await factoryFixture();
+    const session = await createCccPlanningSessionFactory(f.options).open(f.open);
+    const result = await runScriptedPlanningLoop(f, session, [[{ name: "ccc_submit_verdict", arguments: { verdict: "accept", findings: [] } }]]);
+    expect(result.providerCalls).toBe(1);
+    expect(f.publication.publishVerdict).toHaveBeenCalledTimes(1);
+    expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kind: "session-summary", verdictCount: 1, completed: true }));
+  });
+  it("does not reserve or run tools after a completed mixed batch and preserves external cancellation", async () => {
+    const f = await factoryFixture("designer-a");
+    const session = await createCccPlanningSessionFactory(f.options).open(f.open);
+    const submit = { name: "ccc_submit_artifact", arguments: { kind: "design_alternative", contentSchema: "test.v1", content: { type: "text", text: "Design" }, status: "complete" } };
+    const result = await runScriptedPlanningLoop(f, session, [[{ name: "read", arguments: { path: "repository/base.txt" } }, submit,
+      { name: "read", arguments: { path: "../forbidden" } }]]);
+    expect(result.providerCalls).toBe(1);
+    expect(vi.mocked(f.options.ledger.createCccPlanningAttemptController).mock.results[0]!.value.preDispatch).toHaveBeenCalledTimes(1);
+    expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kind: "session-summary", providerCalls: 1, completed: true,
+      tools: [{ name: "ccc_submit_artifact", succeeded: 1, failed: 0 }, { name: "read", succeeded: 1, failed: 0 }] }));
+    const cancelled = await factoryFixture("designer-a");
+    const controller = new AbortController();
+    vi.mocked(cancelled.publication.publishSubmission).mockImplementation(async () => { controller.abort(new Error("operator cancelled")); return { artifactKey: "published", digest: hash("published") }; });
+    const active = await createCccPlanningSessionFactory(cancelled.options).open({ ...cancelled.open, signal: controller.signal });
+    await expect(runScriptedPlanningLoop(cancelled, active, [[submit]])).rejects.toThrow("operator cancelled");
+    expect(cancelled.dispose).toHaveBeenCalledTimes(1);
+  });
+});
 describe("native bound session composition (card SF)", () => {
   it("refuses an absent CCC profile before resolving or writing a target", async () => {
     const f = await factoryFixture();

@@ -31,6 +31,8 @@ PostgreSQL fixtures require the exact `FUSION_PG_TEST_URL_BASE` pointing to an e
 
 Use the narrowest command that exercises the behavior you changed, then broaden before reporting completion.
 
+Request-to-code completion regressions use Pi 0.81.1's actual agent loop in `ccc-planning-session-factory.test.ts`, with scripted provider responses and acknowledged route receipts. They cover post-publication stop, mixed batches, rejected output, multi-output completion and cancellation. The PostgreSQL ledger test admits 30 read-only calls and refuses31 before spend; linked-writer11 and preflight3 tests remain separate. Exact named inventories track these cases. Scripted loops are offline proof and never substitute for installed live model execution.
+
 ```bash
 pnpm test              # gate suite + changed-only affected tests (bounded; never full-suite)
 pnpm test:gate         # merge gate: engine-core + focused CCC PRD safety + CI-shape

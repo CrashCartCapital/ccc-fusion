@@ -21,6 +21,7 @@ import {
   CCC_PLANNING_CONTENT_SCHEMAS,
   CCC_PLANNING_DENIED_NAMES,
   CCC_PLANNING_MAX_CALLS_PER_ATTEMPT,
+  CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT,
   deepFreezeCccPlanningConstant,
   type CccPlanningAcceptanceCasesV1,
   type CccPlanningDecisionRecordV1,
@@ -342,10 +343,11 @@ export const CCC_PLANNING_ROLE_PROMPT_SOURCES: readonly CccPlanningRolePromptSou
         "3. Public facts: fetch only with `ccc_research_fetch`. It takes https URLs on the allowed sources named in the `sourcePolicy` input, and the fetch budget is small, so fetch only what a design decision needs. Each fetch returns a `citationId`. Cite a public fact only by that id. Never cite a URL you did not fetch, and never present remembered knowledge as sourced.",
         "4. Record contradictions between sources, and the unknowns you could not settle. An unknown is a valid result.",
         "5. Do not propose a design.",
+        `6. You have at most ${CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT} model calls, including ordinary read and fetch turns. This is a ceiling, not a target. Read the accepted cases and relevant files, gather only facts a design needs, then submit research_evidence. Public fetching is optional when no external fact is needed. Do not fetch the same page again through another URL; reuse its citation. After a refused or failed fetch, use another allowed source only if necessary, otherwise record the unknown and submit. Your successful submission ends the session; do not wait for a separate completion tool.`,
       ].join("\n"),
       submit(["research_evidence"], [markdownForm("research_evidence", "Repository facts, Public facts (each with its citation id), Contradictions, Unknowns")]),
     ]),
-  ]),
+  ], "v2"),
 
   role("extraction-leaf", [
     variant("main", [text("extractionTask", "the one narrow extraction you must do"), list("sources", "the sources you may use, one citation id or file path per line"), SOURCE_POLICY], [

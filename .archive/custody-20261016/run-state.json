@@ -220,5 +220,21 @@
     "confirmedReceiptSha256": "e65e8549761428e0081e30eee13ddac2981c9f7cfcb9c853333c9e8d2f76ac0e",
     "status": "CONSUMED_TERMINAL_FAILED",
     "runId": "ccc-plan:ecc21d321d8e8e143de0813d"
+  },
+  "researchCompletionRepair": {
+    "status": "SOURCE_IMPLEMENTED_FOCUSED_PASS_CANONICAL_PENDING",
+    "report": "docs/plans/request-to-code-v3/research-completion-repair-2026-10-20.md",
+    "evidence": ".archive/custody-20261020/research-completion-repair",
+    "readOnlyCallsPerAttempt": 30,
+    "linkedWriterCallsPerAttempt": 11,
+    "preflightCallsPerAttempt": 3,
+    "focusedEngineAssertions": 63,
+    "corePolicyAssertions": 34,
+    "postgresLedgerAssertions": 34,
+    "liveExecution": "NOT_AUTHORIZED_FOR_CHANGED_RUNTIME",
+    "control": "BLOCKED",
+    "build": "BLOCKED_CHECKOUT_RETRY_EXHAUSTED",
+    "dashboard": "BLOCKED",
+    "main": "BLOCKED"
   }
 }

@@ -1,5 +1,10 @@
 # Locked PRD implementation checkpoint — 2026-10-16
 
+## 2026-10-20 — research completion and call-budget amendment (qualification pending)
+
+[The research completion repair](./research-completion-repair-2026-10-20.md) implements Ryan's autonomous repair and cap-review request. The read-only ledger allowance is30 actual calls per attempt, separate from linked-writer11 and preflight3, with the new counter in the policy digest. Native roles stop after durably publishing their complete declared output set; mixed batches cannot reserve more work afterward. Audit stores fixed tool/result counts, not conversations. Research promptv2 gives explicit completion guidance; artifact tools name exact content schemas. Focused engine63/core34/real-PG34 checks pass, plus session refactor/lint and package checks. Canonical, independent final-byte review and installed qualification are pending. Historical live spec `ecc21d...` remains failed and immutable; no new live run/certificate exists. Control, build, dashboard and main remain blocked.
+
+
 ## Current October 20 repaired live spec checkpoint
 
 See [the fresh repaired live spec](./repaired-live-spec-2026-10-20.md): human-confirmed run `ccc-plan:ecc21d321d8e8e143de0813d` passed admission/idempotency in 2,171/1,932ms, checked question/answer in 873/869ms, and revision 2 continuation beyond the old replay defect. It then failed research with `CCC_PLANNING_ITERATION_CAP`: 11 researcher calls, 41/1,536 total calls; all 41 have committed terminal receipts and none are unresolved. No research evidence/source verification/oracle/spec-ready certificate exists. Owned serve task1464/PID15310/58911 and PG12191/54860 are stopped; all 42 registered child starts have exits. Target Git custody is unchanged. The missing full pre-admission inventory is disclosed; ignored bookkeeping attribution is limited. V01 passes on this image; V02 FAIL, V03 PARTIAL, V04/V05 and main BLOCKED. No cap, route, source or authority expansion occurred. Older sections remain chronological evidence.

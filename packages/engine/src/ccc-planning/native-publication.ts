@@ -62,7 +62,12 @@ export function createNativeCccPlanningRoleResolver(deps: NativeCccPlanningPubli
     const inputs = await Promise.all(open.inputs.map((ref) => readCccPlanningStageArtifact({ run: open.run, artifacts: deps.artifacts }, ref)));
     const map = inputs.find((v) => v.record.envelope.kind === "requirement_map");
     const requirementIds = map ? (JSON.parse(map.text) as { requirements: { id: string }[] }).requirements.map((r) => r.id) : null;
-    return { systemPrompt: CCC_PLANNING_NATIVE_SYSTEM_PROMPT, promptDigest, promptVersion: identity.promptVersion,
+    // FNXC:CccPlanningCompletion 2026-10-20-14:20: Intent outputs are alternatives; spec decision records are one distinct artifact per objection, not one per kind.
+    const completionAlternatives = open.roleId === "intent-assessor" ? [{ acceptance_cases: 1 }, { decision_request: 1 }]
+      : open.roleId === "spec-author" ? [{ requirement_map: 1, final_prd: 1, technical_annex: 1,
+        ...(inputs.some((v) => v.record.envelope.kind === "objection") ? { decision_record: inputs.filter((v) => v.record.envelope.kind === "objection").length } : {}) }]
+      : undefined;
+    return { systemPrompt: CCC_PLANNING_NATIVE_SYSTEM_PROMPT, promptDigest, promptVersion: identity.promptVersion, completionAlternatives,
       allowedKinds, contentSchemas, requirementIds, reviewedPaths: null,
       publishSubmission: async (submission, context) => {
         const schema = SCHEMAS[submission.kind] ?? textSchema(submission.kind);

@@ -1,0 +1,574 @@
+diff --git a/packages/core/src/__tests__/ccc-planning-policy.test.ts b/packages/core/src/__tests__/ccc-planning-policy.test.ts
+index 99764f341..0e1c0ee7d 100644
+--- a/packages/core/src/__tests__/ccc-planning-policy.test.ts
++++ b/packages/core/src/__tests__/ccc-planning-policy.test.ts
+@@ -29,6 +29,7 @@ import {
+   CCC_PLANNING_DENIED_NAMES,
+   CCC_PLANNING_LINKED_WRITER_TOOLSET,
+   CCC_PLANNING_MAX_CALLS_PER_ATTEMPT,
++  CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT,
+   CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE,
+   CCC_PLANNING_MAX_REPAIR_CHUNKS,
+   CCC_PLANNING_MODEL_FAMILIES,
+@@ -335,6 +336,8 @@ describe("derived identifiers", () => {
+ describe("counters and the I2 source policy", () => {
+   it("pins the frozen counter values", () => {
+     expect(CCC_PLANNING_MAX_CALLS_PER_ATTEMPT).toBe(11);
++    expect(CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT).toBe(CCC_PLANNING_BUDGET_POLICY_V1.floor.perNodeCalls);
++    expect(cccPlanningPolicyDigestMaterial()).toMatchObject({ counters: { readOnlyMaxCallsPerAttempt: 30, maxCallsPerAttempt: 11 } });
+     expect(CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE).toBe(3);
+     expect(CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT).toBe(3);
+     expect(CCC_PLANNING_MAX_REPAIR_CHUNKS).toBe(4);
+diff --git a/packages/core/src/__tests__/postgres/ccc-planning-ledger.pg.test.ts b/packages/core/src/__tests__/postgres/ccc-planning-ledger.pg.test.ts
+index 8e3d204cc..90459158d 100644
+--- a/packages/core/src/__tests__/postgres/ccc-planning-ledger.pg.test.ts
++++ b/packages/core/src/__tests__/postgres/ccc-planning-ledger.pg.test.ts
+@@ -341,17 +341,17 @@ pgDescribe("ccc planning ledger (card L1, PostgreSQL)", () => {
+     `)) as unknown as Row[];
+   }
+ 
+-  it("admits pi-stream:11 in one turn key and refuses pi-stream:12 with iteration-cap", async () => {
++  it("admits thirty read-only calls and refuses call thirty-one before spend", async () => {
+     const run = await seedRun();
+-    for (let call = 1; call <= 11; call += 1) {
++    for (let call = 1; call <= 30; call += 1) {
+       const scope = await admit(request(run, SPEC_AUTHOR, 1, call));
+       expect(scope.attemptOrdinal).toBe(call);
+       await commit(scope);
+     }
+-    await expectLimit(admitCccPlanningDispatch(layer, request(run, SPEC_AUTHOR, 1, 12)), "iteration-cap");
+-    expect(await anchor(run.runId)).toMatchObject({ planning_spent: 11 });
++    await expectLimit(admitCccPlanningDispatch(layer, request(run, SPEC_AUTHOR, 1, 31)), "iteration-cap");
++    expect(await anchor(run.runId)).toMatchObject({ planning_spent: 30 });
+     const reserved = await events(run.runId, "ccc-planning:call:reserved");
+-    expect(reserved).toHaveLength(11);
++    expect(reserved).toHaveLength(30);
+     expect(Object.keys(reserved[0]!.metadata as Row).sort()).toEqual([
+       "attemptKey", "bindingHash", "dispatchKey", "fence", "lineageId", "modelId", "nodeAttemptOrdinal", "outcome", "phase",
+       "preflight", "promptDigest", "providerId", "revision", "roleId", "runId", "schema", "stageId", "toolsetDigest",
+diff --git a/packages/core/src/ccc-planning/policy.ts b/packages/core/src/ccc-planning/policy.ts
+index f375f9658..b6afc99f1 100644
+--- a/packages/core/src/ccc-planning/policy.ts
++++ b/packages/core/src/ccc-planning/policy.ts
+@@ -257,7 +257,9 @@ export function classifyCccModelIdentity(modelId: string):
+ 
+ // ---------------------------------------------------------------- counters and constants (section 2.9)
+ 
+-export const CCC_PLANNING_MAX_CALLS_PER_ATTEMPT = 11 as const;            // 1 initial + 10 feedback-processing calls
++export const CCC_PLANNING_MAX_CALLS_PER_ATTEMPT = 11 as const;            // linked writer; unchanged pending live build evidence
++/** FNXC:CccPlanningCalls 2026-10-20-14:20: Read/fetch turns are useful work, not repair iterations. Match one per-node budget estimate; total phase, time and lineage ceilings still compose. */
++export const CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT = 30 as const;
+ export const CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE = 3 as const; // counted at first reservation of a turn key
+ export const CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT = 3 as const;   // per preflight attempt (turn key)
+ export const CCC_PLANNING_MAX_REPAIR_CHUNKS = 4 as const;                 // one global epoch, shared planning + coding
+@@ -296,6 +298,7 @@ export function cccPlanningPolicyDigestMaterial(): Readonly<Record<string, unkno
+     sourcePolicy: CCC_PLANNING_SOURCE_POLICY_I2,
+     counters: {
+       maxCallsPerAttempt: CCC_PLANNING_MAX_CALLS_PER_ATTEMPT,
++      readOnlyMaxCallsPerAttempt: CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT,
+       maxDispatchAttemptsPerLineage: CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE,
+       preflightMaxCallsPerAttempt: CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT,
+       maxRepairChunks: CCC_PLANNING_MAX_REPAIR_CHUNKS,
+diff --git a/packages/core/src/task-store/ccc-planning-ops.ts b/packages/core/src/task-store/ccc-planning-ops.ts
+index 254aba577..90675c334 100644
+--- a/packages/core/src/task-store/ccc-planning-ops.ts
++++ b/packages/core/src/task-store/ccc-planning-ops.ts
+@@ -22,7 +22,7 @@ import { CccPlanningRefusal, cccPlanningRefusalFromDatabaseError, type CccPlanni
+ import {
+   CCC_PLANNING_AUDIT_STRING_MAX,
+   CCC_PLANNING_LAUNCH_HEADROOM_MS,
+-  CCC_PLANNING_MAX_CALLS_PER_ATTEMPT,
++  CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT,
+   CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE,
+   CCC_PLANNING_MAX_REPAIR_CHUNKS,
+   CCC_PLANNING_PREFLIGHT_LINEAGES,
+@@ -983,7 +983,7 @@ export async function admitCccPlanningDispatch(layer: AsyncDataLayer, request: C
+     if (turnCalls.length === 0 && dispatchAttempts(history, binding.lineageId) >= CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE) {
+       limit("dispatch-cap", `lineage ${binding.lineageId} has used ${CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE} dispatch attempts`);
+     }
+-    const cap = request.preflight ? CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT : CCC_PLANNING_MAX_CALLS_PER_ATTEMPT;
++    const cap = request.preflight ? CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT : CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT;
+     if (ordinal > cap || turnCalls.length >= cap) {
+       limit("iteration-cap", `turn ${request.turnKey} allows ${cap} calls; ${request.dispatchKey} refused`);
+     }
+diff --git a/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts b/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts
+index 5591dcb50..d596c4a27 100644
+--- a/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts
++++ b/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts
+@@ -34,6 +34,7 @@ describe("native planning publication", () => {
+   });
+   it("accepts decision context only as an exact subset of sealed inputs", async () => {
+     const f = await questionFixture();
++    expect(f.publication.completionAlternatives).toEqual([{ acceptance_cases: 1 }, { decision_request: 1 }]);
+     await expect(f.submit([f.ref])).resolves.toMatchObject({ artifactKey: "published" });
+     await expect(f.submit([])).resolves.toMatchObject({ artifactKey: "published" });
+     expect(f.publication.contentSchemas["ccc-planning.decision-request.v1"]!({ schema: "ccc-planning.decision-request.v1",
+diff --git a/packages/engine/src/__tests__/ccc-planning-prompts.test.ts b/packages/engine/src/__tests__/ccc-planning-prompts.test.ts
+index f68aae3e7..6a947dc9a 100644
+--- a/packages/engine/src/__tests__/ccc-planning-prompts.test.ts
++++ b/packages/engine/src/__tests__/ccc-planning-prompts.test.ts
+@@ -208,7 +208,7 @@ describe("ccc planning role prompts", () => {
+     for (const spec of POLICY_ROLES) {
+       const prompt = promptFor(spec.roleId);
+       expect(prompt.promptVersion, spec.roleId)
+-        .toBe(`ccc-planning.prompt.${spec.roleId}.${["intent-assessor", "verifier-author", "source-verifier", "preflight-writer"].includes(spec.roleId) ? "v2" : "v1"}`);
++        .toBe(`ccc-planning.prompt.${spec.roleId}.${["intent-assessor", "researcher", "verifier-author", "source-verifier", "preflight-writer"].includes(spec.roleId) ? "v2" : "v1"}`);
+       expect(prompt.digest, spec.roleId).toMatch(HEX64);
+     }
+     expect(new Set(CCC_PLANNING_PROMPT_TABLE.prompts.map((prompt) => prompt.digest)).size).toBe(ROLE_COUNT);
+@@ -356,6 +356,8 @@ describe("ccc planning role prompts", () => {
+       checked += 1;
+     }
+     expect(checked).toBe(Object.keys(expected).length);
++    expect(mainTemplate("researcher")).toContain("30 model calls");
++    expect(mainTemplate("researcher")).toContain("Do not fetch the same page again");
+     const sourceVerifier = mainTemplate("source-verifier");
+     expect(sourceVerifier).toContain("ccc-planning.source-verification.v1");
+     expect(sourceVerifier).toContain('"claims": []');
+diff --git a/packages/engine/src/__tests__/ccc-planning-session-factory.test.ts b/packages/engine/src/__tests__/ccc-planning-session-factory.test.ts
+index f4b91325a..cf377496e 100644
+--- a/packages/engine/src/__tests__/ccc-planning-session-factory.test.ts
++++ b/packages/engine/src/__tests__/ccc-planning-session-factory.test.ts
+@@ -3,6 +3,9 @@ import { execFileSync } from "node:child_process";
+ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
++import { fileURLToPath, pathToFileURL } from "node:url";
++import { realpathSync } from "node:fs";
++import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+ import { CccProviderAttemptLimitError, canonicalCccPrdJson, cccPlanningRole, decodeCccPlanningArtifactKey, type CccPlanningRunCustody } from "@fusion/core";
+ import { createCccPlanningRepositorySnapshot } from "../ccc-planning/repository-snapshot.js";
+@@ -11,6 +14,8 @@ import { cccPlanningSessionPromptDigest, createCccPlanningSessionFactory, type C
+ import type { AgentOptions } from "../pi.js";
+ import { createAgentSession } from "@earendil-works/pi-coding-agent";
+ import { CCC_WRITER_SHELL_PROFILE_TEMPLATE_SHA256, readCccConfinementOsBuild } from "../ccc-confinement/confined-shell.js";
++import { createCccPlanningResearchTools } from "../ccc-planning/stages/research.js";
++import { createCccPlanningSessionProgress } from "../ccc-planning/session-progress.js";
+ import { createCccProbeEchoTool } from "../ccc-confinement/probe-echo-tool.js";
+ // Real createFnAgent composition, with only provider/bootstrap I/O replaced. No host credentials or provider requests.
+ vi.mock("../custom-providers.js", () => ({ readCustomProviders: () => [{ id: "omniroute-pinned", name: "OmniRoute Pinned", apiType: "openai-compatible", baseUrl: "http://127.0.0.1:1/v1", modelSync: "disabled", models: [{ id: "minimax/MiniMax-M3", name: "M3" }] }] }));
+@@ -114,6 +119,8 @@ async function factoryFixture(roleId: CccPlanningSessionOpen["roleId"] = "accept
+   const prompt = vi.fn(async () => undefined);
+   const dispose = vi.fn(async () => undefined);
+   const abort = vi.fn(async () => undefined);
++  const state = { errorMessage: "" };
++  const listeners = new Set<(event: { type: string; toolName?: string; isError?: boolean }) => void>();
+   const publication: CccPlanningRolePublication = { systemPrompt: "sealed test role", promptDigest: hash(canonicalCccPrdJson({ systemPrompt: "sealed test role", prompt: "inspect" })), promptVersion: "test.v1",
+     allowedKinds: role.roleClass === "critic" ? [] : ["design_alternative"], contentSchemas: { "test.v1": () => [] }, requirementIds: null, reviewedPaths: ["base.txt"],
+     publishSubmission: vi.fn(async () => ({ artifactKey: "cccplan-r001-design-a-v01", digest: hash("published") })),
+@@ -124,12 +131,131 @@ async function factoryFixture(roleId: CccPlanningSessionOpen["roleId"] = "accept
+     artifacts: { readCccPlanningArtifact: vi.fn() }, resolveTarget: async () => ({ ...f, policyDigest: hash("policy") }),
+     resolveProvider: async () => "omniroute-pinned", resolveRole: async () => publication,
+     createStreamGuard: vi.fn(() => ({ observeDelta: () => ({ degenerate: false }), observeMessage: () => ({ degenerate: false }) })), providerPinCheck: vi.fn(), recordAttemptFact: facts,
+-    createAgent: vi.fn(async (o) => { agentOptions = o; return { session: { prompt, dispose, abort, model: { provider: o.defaultProvider, id: o.defaultModelId } } } as never; }),
++    createAgent: vi.fn(async (o) => { agentOptions = o; return { session: { prompt, dispose, abort, state, subscribe: (listener: (event: { type: string; toolName?: string; isError?: boolean }) => void) => { listeners.add(listener); return () => listeners.delete(listener); }, model: { provider: o.defaultProvider, id: o.defaultModelId } } } as never; }),
+   };
+   const open: CccPlanningSessionOpen = { run, stageId: role.stageId as CccPlanningSessionOpen["stageId"], roleId, lineageId: "lineage", nodeAttemptOrdinal: 1,
+     phase: role.phase as "planning", fence: { kind: "planning", workItemId: "w", runId: run.runId, attempt: 1, leaseOwner: "owner", originTaskId: run.planningTaskId }, inputs: [], readSnapshot: { kind: "admitted-base" }, signal };
+-  return { ...f, options, open, publication, facts, prompt, dispose, abort, getAgentOptions: () => agentOptions! };
++  return { ...f, options, open, publication, facts, prompt, dispose, abort, state, listeners, getAgentOptions: () => agentOptions! };
+ }
++
++const piDir = realpathSync(fileURLToPath(new URL("../../node_modules/@earendil-works/pi-coding-agent", import.meta.url)));
++const { agentLoop } = await import(pathToFileURL(join(piDir, "..", "pi-agent-core", "dist", "agent-loop.js")).href);
++const loopUsage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } };
++type ScriptedCall = { name: string; arguments: Record<string, unknown> };
++async function runScriptedPlanningLoop(f: Awaited<ReturnType<typeof factoryFixture>>, session: Awaited<ReturnType<ReturnType<typeof createCccPlanningSessionFactory>["open"]>>,
++  turns: readonly (readonly ScriptedCall[])[]) {
++  let providerCalls = 0;
++  const stop = new AbortController();
++  f.abort.mockImplementation(async () => { stop.abort(); });
++  f.prompt.mockImplementationOnce(async () => {
++    const options = f.getAgentOptions();
++    const binding = options.cccProviderAttemptBinding!;
++    const stream = async () => {
++      try {
++        await binding.controller.preDispatch({ providerId: session.binding.providerId, modelId: session.binding.modelId,
++          transport: "pi", turnKey: binding.turnKey, dispatchKey: `pi-stream:${providerCalls + 1}` });
++      } catch (error) {
++        // Match the native stream adapter: refused dispatch is an error event, never a rejected stream factory promise.
++        f.state.errorMessage = (error as Error).message;
++        const refused = createAssistantMessageEventStream();
++        queueMicrotask(() => { refused.push({ type: "error", reason: "error", error: { role: "assistant", content: [], api: "openai-completions",
++          provider: session.binding.providerId, model: session.binding.modelId, usage: loopUsage, stopReason: "error", errorMessage: f.state.errorMessage, timestamp: Date.now() } } as never); refused.end(); });
++        return refused;
++      }
++      providerCalls += 1;
++      const [family, ...model] = session.binding.modelId.split("/");
++      const route = { effectiveProvider: session.binding.providerId, effectiveModel: session.binding.modelId, usage: null, cost: { kind: "unknown", reason: "fixture" }, receiptSource: "none", omniRoute: { final: { provider: family, model: model.join("/") } } };
++      await binding.controller.reconcile({ binding: session.binding, attemptKey: `attempt-${providerCalls}`, controllerToken: "controller", taskId: run.planningTaskId,
++        turnKey: binding.turnKey, dispatchKey: `pi-stream:${providerCalls}`, outcome: "committed", observerId: "pi", evidenceDigest: hash("evidence"), effectiveRoute: route } as never);
++      const calls = turns[providerCalls - 1] ?? [];
++      const stopReason = calls.length ? "toolUse" : "stop";
++      const message = { role: "assistant", content: calls.length ? calls.map((call, i) => ({ type: "toolCall", id: `call-${providerCalls}-${i}`, ...call })) : [{ type: "text", text: "done" }],
++        api: "openai-completions", provider: "omniroute-pinned", model: "minimax/MiniMax-M3", usage: loopUsage, stopReason, timestamp: Date.now() };
++      const result = createAssistantMessageEventStream();
++      queueMicrotask(() => { result.push({ type: "done", reason: stopReason, message } as never); result.end(); });
++      return result;
++    };
++    for await (const event of agentLoop([{ role: "user", content: "inspect", timestamp: Date.now() }], { systemPrompt: "sealed test", messages: [], tools: options.customTools },
++      { model: { id: "minimax/MiniMax-M3", provider: "omniroute-pinned", api: "openai-completions" }, convertToLlm: (messages: unknown[]) => messages }, stop.signal, stream)) {
++      for (const listener of f.listeners) listener(event);
++    }
++  });
++  const result = await session.run("inspect");
++  return { providerCalls, result };
++}
++
++describe("planning completion through the real Pi loop", () => {
++  it("counts distinct required artifacts, supports intent alternatives and records only fixed diagnostic fields", () => {
++    const stop = vi.fn();
++    const progress = createCccPlanningSessionProgress({ toolNames: ["read"], allowedKinds: ["decision_record", "final_prd"],
++      completionAlternatives: [{ decision_record: 2, final_prd: 1 }], stop });
++    progress.artifact("decision_record", "one", "complete");
++    progress.artifact("decision_record", "one", "complete");
++    progress.artifact("final_prd", "prd", "complete");
++    expect(stop).not.toHaveBeenCalled();
++    progress.artifact("decision_record", "two", "complete");
++    expect(stop).toHaveBeenCalledTimes(1);
++    progress.observe({ type: "tool_execution_end", toolName: "outside/private/path", isError: true });
++    expect(progress.summary()).toEqual({ providerCalls: 0, artifactCount: 3, verdictCount: 0, completed: true,
++      tools: [{ name: "unissued", succeeded: 0, failed: 1 }] });
++    const question = createCccPlanningSessionProgress({ toolNames: [], allowedKinds: ["decision_request", "acceptance_cases"],
++      completionAlternatives: [{ decision_request: 1 }, { acceptance_cases: 1 }], stop });
++    question.artifact("decision_request", "question", "complete");
++    expect(question.completed).toBe(true);
++  });
++  it("finishes research after twelve useful reads and durable evidence without a follow-up provider call", async () => {
++    const f = await factoryFixture("researcher");
++    const publication = { ...f.publication, allowedKinds: ["research_evidence"] as const,
++      additionalTools: () => createCccPlanningResearchTools({ open: f.open, ledger: f.options.ledger as never, artifacts: f.options.artifacts as never }) };
++    const session = await createCccPlanningSessionFactory({ ...f.options, resolveRole: async () => publication }).open(f.open);
++    const turns = [...Array.from({ length: 12 }, () => [{ name: "read", arguments: { path: "repository/base.txt" } }]),
++      [{ name: "ccc_submit_artifact", arguments: { kind: "research_evidence", contentSchema: "test.v1", content: { type: "text", text: "Repository facts: the admitted file exists. Public facts: none. Unknowns: none." }, status: "complete" } }]];
++    const result = await runScriptedPlanningLoop(f, session, turns);
++    expect(result.providerCalls).toBe(13);
++    expect(publication.publishSubmission).toHaveBeenCalledTimes(1);
++    expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kind: "session-summary", providerCalls: 13, artifactCount: 1, verdictCount: 0, completed: true,
++      tools: [{ name: "ccc_submit_artifact", succeeded: 1, failed: 0 }, { name: "read", succeeded: 12, failed: 0 }] }));
++    expect(f.dispose).toHaveBeenCalledTimes(1);
++    expect(f.listeners.size).toBe(0);
++  });
++  it("keeps invalid submission repairable and waits for every required output before completing", async () => {
++    const f = await factoryFixture("execution-planner");
++    const publication = { ...f.publication, allowedKinds: ["task_plan", "routing_plan"] as const };
++    const session = await createCccPlanningSessionFactory({ ...f.options, resolveRole: async () => publication }).open(f.open);
++    const submit = (kind: string, contentSchema = "test.v1") => ({ name: "ccc_submit_artifact", arguments: { kind, contentSchema, content: { type: "json", value: {} }, status: "complete" } });
++    const result = await runScriptedPlanningLoop(f, session, [[submit("task_plan", "wrong")], [submit("task_plan")], [submit("routing_plan")]]);
++    expect(result.providerCalls).toBe(3);
++    expect(publication.publishSubmission).toHaveBeenCalledTimes(2);
++    expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kind: "session-summary", artifactCount: 2, completed: true,
++      tools: [{ name: "ccc_submit_artifact", succeeded: 2, failed: 1 }] }));
++    expect(JSON.stringify(f.facts.mock.calls)).not.toContain("wrong");
++  });
++  it("finishes a durably published critic verdict without a follow-up provider call", async () => {
++    const f = await factoryFixture();
++    const session = await createCccPlanningSessionFactory(f.options).open(f.open);
++    const result = await runScriptedPlanningLoop(f, session, [[{ name: "ccc_submit_verdict", arguments: { verdict: "accept", findings: [] } }]]);
++    expect(result.providerCalls).toBe(1);
++    expect(f.publication.publishVerdict).toHaveBeenCalledTimes(1);
++    expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kind: "session-summary", verdictCount: 1, completed: true }));
++  });
++  it("does not reserve or run tools after a completed mixed batch and preserves external cancellation", async () => {
++    const f = await factoryFixture("designer-a");
++    const session = await createCccPlanningSessionFactory(f.options).open(f.open);
++    const submit = { name: "ccc_submit_artifact", arguments: { kind: "design_alternative", contentSchema: "test.v1", content: { type: "text", text: "Design" }, status: "complete" } };
++    const result = await runScriptedPlanningLoop(f, session, [[{ name: "read", arguments: { path: "repository/base.txt" } }, submit,
++      { name: "read", arguments: { path: "../forbidden" } }]]);
++    expect(result.providerCalls).toBe(1);
++    expect(vi.mocked(f.options.ledger.createCccPlanningAttemptController).mock.results[0]!.value.preDispatch).toHaveBeenCalledTimes(1);
++    expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kind: "session-summary", providerCalls: 1, completed: true,
++      tools: [{ name: "ccc_submit_artifact", succeeded: 1, failed: 0 }, { name: "read", succeeded: 1, failed: 0 }] }));
++    const cancelled = await factoryFixture("designer-a");
++    const controller = new AbortController();
++    vi.mocked(cancelled.publication.publishSubmission).mockImplementation(async () => { controller.abort(new Error("operator cancelled")); return { artifactKey: "published", digest: hash("published") }; });
++    const active = await createCccPlanningSessionFactory(cancelled.options).open({ ...cancelled.open, signal: controller.signal });
++    await expect(runScriptedPlanningLoop(cancelled, active, [[submit]])).rejects.toThrow("operator cancelled");
++    expect(cancelled.dispose).toHaveBeenCalledTimes(1);
++  });
++});
+ describe("native bound session composition (card SF)", () => {
+   it("refuses an absent CCC profile before resolving or writing a target", async () => {
+     const f = await factoryFixture();
+diff --git a/packages/engine/src/__tests__/ccc-verdict-tool.test.ts b/packages/engine/src/__tests__/ccc-verdict-tool.test.ts
+index 2dc5a11b0..48f8e8b6c 100644
+--- a/packages/engine/src/__tests__/ccc-verdict-tool.test.ts
++++ b/packages/engine/src/__tests__/ccc-verdict-tool.test.ts
+@@ -138,6 +138,8 @@ describe("ccc_submit_artifact (card C2)", () => {
+   }
+ 
+   it("refuses a kind outside allowedKinds, an unknown contentSchema, validator problems and a bad status; positive control: an allowed json submission is recorded", async () => {
++    expect(artifactTool().tool.description).toContain("ccc-planning.acceptance-cases.v1");
++    expect(artifactTool().tool.description).toContain("text/markdown");
+     const valid = { kind: "acceptance_cases", contentSchema: "ccc-planning.acceptance-cases.v1", content: { type: "json", value: { cases: [] } }, status: "complete" };
+     const cases: Array<[unknown, RegExp]> = [
+       [{ ...valid, kind: "final_prd" }, /kind/],
+diff --git a/packages/engine/src/ccc-confinement/submit-artifact-tool.ts b/packages/engine/src/ccc-confinement/submit-artifact-tool.ts
+index c5f5ef768..3ef487813 100644
+--- a/packages/engine/src/ccc-confinement/submit-artifact-tool.ts
++++ b/packages/engine/src/ccc-confinement/submit-artifact-tool.ts
+@@ -75,7 +75,8 @@ export function createCccSubmitArtifactTool(i: Readonly<{ allowedKinds: readonly
+     name: "ccc_submit_artifact",
+     label: "Submit Planning Artifact",
+     description: "Submit one planning artifact of an allowed kind, with content that matches its content schema. "
+-      + "Use {type: \"json\", value} for structured content and {type: \"text\", text} for prose.",
++      + "Use {type: \"json\", value} for structured content and {type: \"text\", text} for prose. "
++      + `Available content schemas: ${schemaNames.join(", ")}.`,
+     executionMode: "sequential",
+     parameters: Type.Object({
+       kind: Type.Union(allowedKinds.map((name) => Type.Literal(name))),
+diff --git a/packages/engine/src/ccc-planning/native-composition.ts b/packages/engine/src/ccc-planning/native-composition.ts
+index 96b965244..6a08ec147 100644
+--- a/packages/engine/src/ccc-planning/native-composition.ts
++++ b/packages/engine/src/ccc-planning/native-composition.ts
+@@ -83,7 +83,9 @@ export async function createNativeCccPlanningComposition(input: Input) {
+       prepareSession: preflight.prepareSession, onAcknowledgedAttempt: preflight.onAcknowledgedAttempt,
+       recordAttemptFact: async (fact) => { await recordRunAuditEvent(input.layer, { taskId: run.planningTaskId, agentId: "ccc-planning-native",
+         runId: run.runId, domain: "process", mutationType: `ccc-planning:${fact.kind}`, target: fact.turnKey,
+-        metadata: { kind: fact.kind, ...(fact.elapsedMs === undefined ? {} : { elapsedMs: fact.elapsedMs }) } }); },
++        metadata: fact.kind === "session-summary" ? { kind: fact.kind, providerCalls: fact.providerCalls, artifactCount: fact.artifactCount,
++          verdictCount: fact.verdictCount, completed: fact.completed, tools: fact.tools }
++          : { kind: fact.kind, ...(fact.elapsedMs === undefined ? {} : { elapsedMs: fact.elapsedMs }) } }); },
+     });
+     return { receipt, preflight, sessions };
+   }
+diff --git a/packages/engine/src/ccc-planning/native-publication.ts b/packages/engine/src/ccc-planning/native-publication.ts
+index 805c1653b..dbd91ba7c 100644
+--- a/packages/engine/src/ccc-planning/native-publication.ts
++++ b/packages/engine/src/ccc-planning/native-publication.ts
+@@ -62,7 +62,12 @@ export function createNativeCccPlanningRoleResolver(deps: NativeCccPlanningPubli
+     const inputs = await Promise.all(open.inputs.map((ref) => readCccPlanningStageArtifact({ run: open.run, artifacts: deps.artifacts }, ref)));
+     const map = inputs.find((v) => v.record.envelope.kind === "requirement_map");
+     const requirementIds = map ? (JSON.parse(map.text) as { requirements: { id: string }[] }).requirements.map((r) => r.id) : null;
+-    return { systemPrompt: CCC_PLANNING_NATIVE_SYSTEM_PROMPT, promptDigest, promptVersion: identity.promptVersion,
++    // FNXC:CccPlanningCompletion 2026-10-20-14:20: Intent outputs are alternatives; spec decision records are one distinct artifact per objection, not one per kind.
++    const completionAlternatives = open.roleId === "intent-assessor" ? [{ acceptance_cases: 1 }, { decision_request: 1 }]
++      : open.roleId === "spec-author" ? [{ requirement_map: 1, final_prd: 1, technical_annex: 1,
++        ...(inputs.some((v) => v.record.envelope.kind === "objection") ? { decision_record: inputs.filter((v) => v.record.envelope.kind === "objection").length } : {}) }]
++      : undefined;
++    return { systemPrompt: CCC_PLANNING_NATIVE_SYSTEM_PROMPT, promptDigest, promptVersion: identity.promptVersion, completionAlternatives,
+       allowedKinds, contentSchemas, requirementIds, reviewedPaths: null,
+       publishSubmission: async (submission, context) => {
+         const schema = SCHEMAS[submission.kind] ?? textSchema(submission.kind);
+diff --git a/packages/engine/src/ccc-planning/roles.ts b/packages/engine/src/ccc-planning/roles.ts
+index 90fea355e..de886465a 100644
+--- a/packages/engine/src/ccc-planning/roles.ts
++++ b/packages/engine/src/ccc-planning/roles.ts
+@@ -21,6 +21,7 @@ import {
+   CCC_PLANNING_CONTENT_SCHEMAS,
+   CCC_PLANNING_DENIED_NAMES,
+   CCC_PLANNING_MAX_CALLS_PER_ATTEMPT,
++  CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT,
+   deepFreezeCccPlanningConstant,
+   type CccPlanningAcceptanceCasesV1,
+   type CccPlanningDecisionRecordV1,
+@@ -342,10 +343,11 @@ export const CCC_PLANNING_ROLE_PROMPT_SOURCES: readonly CccPlanningRolePromptSou
+         "3. Public facts: fetch only with `ccc_research_fetch`. It takes https URLs on the allowed sources named in the `sourcePolicy` input, and the fetch budget is small, so fetch only what a design decision needs. Each fetch returns a `citationId`. Cite a public fact only by that id. Never cite a URL you did not fetch, and never present remembered knowledge as sourced.",
+         "4. Record contradictions between sources, and the unknowns you could not settle. An unknown is a valid result.",
+         "5. Do not propose a design.",
++        `6. You have at most ${CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT} model calls, including ordinary read and fetch turns. This is a ceiling, not a target. Read the accepted cases and relevant files, gather only facts a design needs, then submit research_evidence. Public fetching is optional when no external fact is needed. Do not fetch the same page again through another URL; reuse its citation. After a refused or failed fetch, use another allowed source only if necessary, otherwise record the unknown and submit. Your successful submission ends the session; do not wait for a separate completion tool.`,
+       ].join("\n"),
+       submit(["research_evidence"], [markdownForm("research_evidence", "Repository facts, Public facts (each with its citation id), Contradictions, Unknowns")]),
+     ]),
+-  ]),
++  ], "v2"),
+ 
+   role("extraction-leaf", [
+     variant("main", [text("extractionTask", "the one narrow extraction you must do"), list("sources", "the sources you may use, one citation id or file path per line"), SOURCE_POLICY], [
+diff --git a/packages/engine/src/ccc-planning/session-factory.ts b/packages/engine/src/ccc-planning/session-factory.ts
+index 19f476055..23f28cb5d 100644
+--- a/packages/engine/src/ccc-planning/session-factory.ts
++++ b/packages/engine/src/ccc-planning/session-factory.ts
+@@ -17,6 +17,7 @@ import { CCC_FUSION_PROFILE } from "../cli-agent/ccc-subscription-policy.js";
+ import { createCccPlanningProviderAttemptBinding } from "./provider-binding.js";
+ import { createCccPlanningRepositorySnapshot } from "./repository-snapshot.js";
+ import { createCccPlanningPacketDirectory } from "./packet-dir.js";
++import { createCccPlanningSessionProgress, type CccPlanningCompletionSet, type CccPlanningSessionSummary } from "./session-progress.js";
+ export type CccPlanningSessionOpen = Parameters<CccPlanningSessionFactory["open"]>[0];
+ export type CccPlanningSessionSubmission = Readonly<{
+   kind: CccPlanningArtifactKind;
+@@ -35,6 +36,7 @@ export type CccPlanningRolePublication = Readonly<{
+   promptVersion: string;
+   acceptedPromptDigests?: readonly string[];
+   allowedKinds: readonly CccPlanningArtifactKind[];
++  completionAlternatives?: readonly CccPlanningCompletionSet[];
+   contentSchemas: Readonly<Record<string, (value: unknown) => readonly string[]>>;
+   requirementIds: readonly string[] | null;
+   reviewedPaths: readonly string[] | null;
+@@ -48,7 +50,7 @@ export type CccPlanningSessionAttemptFact = Readonly<{
+   runId: string;
+   turnKey: string;
+   elapsedMs?: number;
+-}>;
++}> | Readonly<{ kind: "session-summary"; runId: string; turnKey: string } & CccPlanningSessionSummary>;
+ export type CccPlanningSessionFactoryOptions = Readonly<{
+   profile: string;
+   scratchRoot: string;
+@@ -126,10 +128,12 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
+       let closing: Promise<void> | undefined;
+       let turnCount = 0;
+       let activeTurn = false;
++      let unsubscribe: (() => void) | undefined;
+       const close = (): Promise<void> => {
+         closing ??= (async () => {
+           closed = true;
+           input.signal.removeEventListener("abort", onAbort);
++          unsubscribe?.();
+           let failed = false;
+           let unconfirmed = false;
+           if (agent) {
+@@ -207,6 +211,7 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
+         let producer: CccPlanningArtifactProducer | null = null;
+         const submitted: CccPlanningArtifactRef[] = [];
+         let verdict: CccReviewVerdict | null = null;
++        let progress: ReturnType<typeof createCccPlanningSessionProgress>;
+         const context = (): CccPlanningSessionPublicationContext => {
+           if (closed || producer === null)
+             refuse("publication requires an acknowledged terminal receipt");
+@@ -216,30 +221,44 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
+         if (role.roleClass === "author" || role.roleClass === "researcher")
+           custom.push(createCccSubmitArtifactTool({
+             allowedKinds: publication.allowedKinds, contentSchemas: publication.contentSchemas,
+-            onSubmit: async (submission) => { const ref = await publication.publishSubmission(submission, context()); submitted.push(ref); return ref; },
++            onSubmit: async (submission) => { const ref = await publication.publishSubmission(submission, context()); submitted.push(ref);
++              if (!input.preflight) progress.artifact(submission.kind, ref.artifactKey, submission.status); return ref; },
+           }));
+         if (role.roleClass === "critic")
+           custom.push(createCccVerdictTool({ requirementIds: publication.requirementIds, artifactKeys: input.inputs.map((ref) => ref.artifactKey), reviewedPaths: publication.reviewedPaths,
+-            onVerdict: async (value) => { const ref = await publication.publishVerdict(value, context()); submitted.push(ref); verdict = value; return ref; },
++            onVerdict: async (value) => { const ref = await publication.publishVerdict(value, context()); submitted.push(ref); verdict = value;
++              if (!input.preflight) progress.verdict(); return ref; },
+           }));
+         const abortTurn = () => { void agent?.session.abort(); };
+         custom.push(...(publication.additionalTools?.(abortTurn) ?? []));
+         const names = cccPlanningSessionToolNames({ roleClass: role.roleClass, scopeKind: "planning", probe: input.preflight === true });
+         const confinedNames = names.filter((name) => ["bash", "edit", "find", "grep", "ls", "read", "write"].includes(name));
+         const baseTools = [...createCccConfinedSessionTools({ names: confinedNames, confinement, cwd: viewRoot, readRoots, deniedNames: CCC_PLANNING_DENIED_NAMES }), ...custom];
+-        const tools = [...(publication.transformTools?.(baseTools, abortTurn) ?? baseTools)];
++        const tools = [...(publication.transformTools?.(baseTools, abortTurn) ?? baseTools)].map((tool): ToolDefinition => ({ ...tool,
++          execute: async (...args) => {
++            if (!input.preflight && progress.completed) return { content: [{ type: "text", text: "Role output already recorded." }], details: undefined, terminate: true };
++            const result = await tool.execute(...args);
++            return !input.preflight && progress.completed ? { ...result, terminate: true } : result;
++          },
++        }));
+         const toolPolicy = buildCccSessionToolPolicy({ roleClass: role.roleClass, probe: input.preflight === true, readRoots, writeRoots, tools });
++        progress = createCccPlanningSessionProgress({ toolNames: toolPolicy.allowedTools, allowedKinds: publication.allowedKinds,
++          completionAlternatives: publication.completionAlternatives, stop: abortTurn });
+         const fields: Omit<CccPlanningRouteBinding, "bindingHash"> = { kind: "ccc-planning-route.v1", projectId: input.run.projectId, runId: input.run.runId, runRevision: input.run.revision,
+           taskId: input.run.planningTaskId, stageId: input.stageId, roleId: input.roleId, roleClass: role.roleClass, lineageId: input.lineageId, nodeAttemptOrdinal: input.nodeAttemptOrdinal, phase: input.phase,
+           providerId, modelId: role.modelId, transport: "pi", receiptAdapterId: "terminal-route-sse-comments.v1", toolsetDigest: toolPolicy.toolsetDigest, promptDigest: publication.promptDigest,
+           policyDigest: target.policyDigest, grantDigest: input.run.grantDigest };
+         const binding: CccPlanningRouteBinding = Object.freeze({ ...fields, bindingHash: cccPlanningBindingHash(fields) });
+         let dispatchLimit: CccProviderAttemptLimitError | undefined;
++        const completionStop = new Error("CCC_PLANNING_ROLE_OUTPUT_RECORDED");
++        let completionRefusedDispatch = false;
+         const nativeController = options.ledger.createCccPlanningAttemptController({ binding, turnKey, fence: input.fence, preflight: input.preflight === true });
+         const attemptBinding = createCccPlanningProviderAttemptBinding({ binding, turnKey, toolPolicy, controller: {
+             preDispatch: async (request) => {
++              // A mixed tool batch may contain earlier nonterminal reads. Refuse its follow-up before reservation, even if Pi continues after abort.
++              if (!input.preflight && progress.completed) { completionRefusedDispatch = true; throw completionStop; }
+               producer = null;
+-              try { return await nativeController.preDispatch(request); }
++              try { const permit = await nativeController.preDispatch(request); progress.reserved(); return permit; }
+               catch (error) { if (error instanceof CccProviderAttemptLimitError) dispatchLimit = error; throw error; }
+             },
+             reconcile: async (settlement) => {
+@@ -267,6 +286,7 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
+         agent = await (options.createAgent ?? createFnAgent)({ cwd: viewRoot, systemPrompt: publication.systemPrompt, tools: "readonly", customTools: tools,
+           profile: CCC_FUSION_PROFILE, subscriptionReady: true, defaultProvider: providerId, defaultModelId: role.modelId, taskId: input.run.planningTaskId,
+           cccProviderAttemptBinding: attemptBinding, cccConfinement: confinement, cccStreamGuard: options.createStreamGuard(), cccProviderPinCheck: options.providerPinCheck });
++        unsubscribe = agent.session.subscribe((event) => progress.observe(event));
+         input.signal.addEventListener("abort", onAbort, { once: true });
+         if (input.signal.aborted) {
+           await close();
+@@ -283,7 +303,11 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
+                 refuse("prompt digest mismatch");
+               turnCount += 1;
+               try { await promptSessionAndCheck(agent!.session, prompt); }
+-              catch (error) { input.signal.throwIfAborted(); throw dispatchLimit ?? error; }
++              catch (error) {
++                input.signal.throwIfAborted();
++                if (dispatchLimit) throw dispatchLimit;
++                if (error !== completionStop && !(completionRefusedDispatch && error instanceof Error && error.message === completionStop.message)) throw error;
++              }
+               input.signal.throwIfAborted();
+               if (dispatchLimit) throw dispatchLimit;
+               successful = true;
+@@ -291,8 +315,11 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
+             }
+             finally {
+               activeTurn = false;
+-              if (!successful || input.preflight !== true)
+-                await close();
++              try {
++                if (input.preflight !== true) await options.recordAttemptFact({ kind: "session-summary", runId: input.run.runId, turnKey, ...progress.summary() });
++              } finally {
++                if (!successful || input.preflight !== true) await close();
++              }
+             }
+           } });
+       }
+diff --git a/packages/engine/src/ccc-planning/session-progress.ts b/packages/engine/src/ccc-planning/session-progress.ts
+new file mode 100644
+index 000000000..a81d80437
+--- /dev/null
++++ b/packages/engine/src/ccc-planning/session-progress.ts
+@@ -0,0 +1,56 @@
++import type { CccPlanningArtifactKind, CccPlanningArtifactStatus } from "@fusion/core";
++
++export type CccPlanningCompletionSet = Readonly<Partial<Record<CccPlanningArtifactKind, number>>>;
++export type CccPlanningSessionSummary = Readonly<{
++  providerCalls: number;
++  artifactCount: number;
++  verdictCount: number;
++  completed: boolean;
++  tools: readonly Readonly<{ name: string; succeeded: number; failed: number }>[];
++}>;
++
++/** FNXC:CccPlanningCompletion 2026-10-20-14:20: A published role output ends the native loop; ordinary reads do not. Only fixed names/counts enter audit, never tool arguments, content or arbitrary errors. */
++export function createCccPlanningSessionProgress(input: Readonly<{
++  toolNames: readonly string[];
++  allowedKinds: readonly CccPlanningArtifactKind[];
++  completionAlternatives?: readonly CccPlanningCompletionSet[];
++  stop(): void;
++}>) {
++  const issued = new Set(input.toolNames);
++  const alternatives = input.completionAlternatives ?? [Object.fromEntries(input.allowedKinds.map((kind) => [kind, 1]))];
++  for (const set of alternatives) {
++    if (Object.keys(set).length === 0 && input.allowedKinds.length !== 0) throw new Error("empty planning completion set");
++    for (const [kind, count] of Object.entries(set)) {
++      if (!input.allowedKinds.includes(kind as CccPlanningArtifactKind) || !Number.isSafeInteger(count) || count < 1) throw new Error("invalid planning completion set");
++    }
++  }
++  const artifacts = new Map<CccPlanningArtifactKind, Set<string>>();
++  const tools = new Map<string, { succeeded: number; failed: number }>();
++  let providerCalls = 0;
++  let verdictCount = 0;
++  let completed = false;
++  const finish = () => { if (!completed) { completed = true; input.stop(); } };
++  return {
++    get completed() { return completed; },
++    reserved() { providerCalls += 1; },
++    artifact(kind: CccPlanningArtifactKind, artifactKey: string, status: CccPlanningArtifactStatus) {
++      const keys = artifacts.get(kind) ?? new Set<string>();
++      keys.add(artifactKey);
++      artifacts.set(kind, keys);
++      if (status !== "complete" || alternatives.some((set) => Object.entries(set).length > 0
++        && Object.entries(set).every(([required, count]) => (artifacts.get(required as CccPlanningArtifactKind)?.size ?? 0) >= count))) finish();
++    },
++    verdict() { verdictCount += 1; finish(); },
++    observe(event: Readonly<{ type: string; toolName?: string; isError?: boolean }>) {
++      if (event.type !== "tool_execution_end") return;
++      const name = issued.has(event.toolName ?? "") ? event.toolName! : "unissued";
++      const counts = tools.get(name) ?? { succeeded: 0, failed: 0 };
++      if (event.isError === true) counts.failed += 1; else counts.succeeded += 1;
++      tools.set(name, counts);
++    },
++    summary(): CccPlanningSessionSummary {
++      return { providerCalls, artifactCount: [...artifacts.values()].reduce((sum, keys) => sum + keys.size, 0), verdictCount, completed,
++        tools: [...tools].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([name, counts]) => ({ name, ...counts })) };
++    },
++  };
++}

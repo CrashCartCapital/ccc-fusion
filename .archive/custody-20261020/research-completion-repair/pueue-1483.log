@@ -1,0 +1,8 @@
+
+> @fusion/engine@0.73.0-beta.4 typecheck /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine
+> tsc --noEmit
+
+src/ccc-planning/roles.ts(24,3): error TS2724: '"@fusion/core"' has no exported member named 'CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT'. Did you mean 'CCC_PLANNING_MAX_CALLS_PER_ATTEMPT'?
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @fusion/engine@0.73.0-beta.4 typecheck: `tsc --noEmit`
+Exit status 2

@@ -1,0 +1,28 @@
+{
+  "phase": "red",
+  "scratch": "/private/tmp/ccc-research-completion-red-FtYwuW",
+  "startedAt": "2026-10-20T21:18:25.054Z",
+  "commands": [
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@fusion/core",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.pg.config.ts",
+        "src/__tests__/postgres/ccc-planning-ledger.pg.test.ts",
+        "--silent=passed-only",
+        "--reporter=dot"
+      ],
+      "exitCode": 1,
+      "elapsedMs": 4493,
+      "log": "/private/tmp/ccc-research-completion-red-FtYwuW/0.log"
+    }
+  ],
+  "port": 56318,
+  "postgresStopped": true,
+  "completedAt": "2026-10-20T21:18:30.397Z"
+}

@@ -1,0 +1,356 @@
+[
+  {
+    "id": 1473,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' exec vitest run src/__tests__/ccc-planning-session-factory.test.ts --project engine-default --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-red",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:17:46.870861-07:00",
+        "start": "2026-10-20T14:17:47.166059-07:00",
+        "end": "2026-10-20T14:18:04.112651-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1473.log",
+    "sha256": "8ba2204acd7e8bc42c4679d614bfb5f63923f98067106e4443a6b2b68fb1cfca"
+  },
+  {
+    "id": 1474,
+    "command": "env -i 'PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node .archive/custody-20261020/research-completion-repair/run-targeted-pg.mjs red",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-pg-red",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:18:24.700007-07:00",
+        "start": "2026-10-20T14:18:24.987965-07:00",
+        "end": "2026-10-20T14:18:30.426860-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1474.log",
+    "sha256": "333efbe1d988fdde8f3d2d9567734ec74453f89f36df21df72cc45cc18ea7012"
+  },
+  {
+    "id": 1475,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' exec vitest run src/__tests__/ccc-planning-session-factory.test.ts --project engine-default --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-red-valid",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:18:24.709054-07:00",
+        "start": "2026-10-20T14:18:30.432829-07:00",
+        "end": "2026-10-20T14:18:50.964376-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1475.log",
+    "sha256": "be801116ab224b25fc32a70f279a76c6b2dfed612520d8f5a91f68c24e787b43"
+  },
+  {
+    "id": 1476,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' exec vitest run src/__tests__/ccc-planning-session-factory.test.ts --project engine-default --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-green",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:20:09.111253-07:00",
+        "start": "2026-10-20T14:20:09.201768-07:00",
+        "end": "2026-10-20T14:20:33.059677-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1476.log",
+    "sha256": "38bcc143c7bbd63faf61f66f2645210b3afee3d427c08887d095d57998b3acb9"
+  },
+  {
+    "id": 1477,
+    "command": "env -i 'PATH=/opt/homebrew/opt/postgresql@16/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 node .archive/custody-20261020/research-completion-repair/run-targeted-pg.mjs green",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-pg-green",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:20:09.123058-07:00",
+        "start": "2026-10-20T14:20:33.066186-07:00",
+        "end": "2026-10-20T14:20:40.312134-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1477.log",
+    "sha256": "f0e9ef817e223b5487b69e82a2a384f4e819abb389d1ab789a14652fb7aa1b39"
+  },
+  {
+    "id": 1478,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' exec vitest run src/__tests__/ccc-verdict-tool.test.ts src/__tests__/ccc-planning-prompts.test.ts --project engine-default --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-prompt-red",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:20:40.401994-07:00",
+        "start": "2026-10-20T14:20:40.619262-07:00",
+        "end": "2026-10-20T14:20:45.454375-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1478.log",
+    "sha256": "3ef05be5e8927bfe308bf42c1d992d6966021385c5a9b1138571916d4cdbdff9"
+  },
+  {
+    "id": 1479,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' exec vitest run src/__tests__/ccc-planning-session-factory.test.ts src/__tests__/ccc-verdict-tool.test.ts src/__tests__/ccc-planning-prompts.test.ts src/__tests__/ccc-planning-native-publication.test.ts --project engine-default --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-green-completion",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:22:03.653258-07:00",
+        "start": "2026-10-20T14:22:03.947833-07:00",
+        "end": "2026-10-20T14:22:25.388051-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1479.log",
+    "sha256": "94fcd98bb3e1eb6c7b290fb34e0b32eb443d17aad2843082ef181645284d3a44"
+  },
+  {
+    "id": 1480,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' exec vitest run src/__tests__/ccc-planning-session-factory.test.ts src/__tests__/ccc-verdict-tool.test.ts src/__tests__/ccc-planning-prompts.test.ts src/__tests__/ccc-planning-native-publication.test.ts --project engine-default --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-final-focused",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:23:41.721149-07:00",
+        "start": "2026-10-20T14:23:41.756572-07:00",
+        "end": "2026-10-20T14:24:28.853463-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1480.log",
+    "sha256": "95dc66ed62e6a082aefb8a7ff7f3b7a05d8e9994e57f436fcebe1b6194a9c9a0"
+  },
+  {
+    "id": 1481,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/core' exec vitest run src/__tests__/ccc-planning-policy.test.ts --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-core-contract",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:23:41.734188-07:00",
+        "start": "2026-10-20T14:24:28.863249-07:00",
+        "end": "2026-10-20T14:24:29.773714-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1481.log",
+    "sha256": "f06595a760cda94ab85d7b160532eaa40d6c400405f64ccb7807665dbc934e39"
+  },
+  {
+    "id": 1482,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/core' typecheck",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-core-typecheck",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:24:01.697763-07:00",
+        "start": "2026-10-20T14:24:29.781691-07:00",
+        "end": "2026-10-20T14:24:38.239416-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1482.log",
+    "sha256": "4702e07a8cb1262d80650c45b2472759c8e0d056f3d9627e31ea1893a91b9595"
+  },
+  {
+    "id": 1483,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' typecheck",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-engine-typecheck",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:24:01.709975-07:00",
+        "start": "2026-10-20T14:24:38.244710-07:00",
+        "end": "2026-10-20T14:24:42.172519-07:00",
+        "result": {
+          "Failed": 2
+        }
+      }
+    },
+    "output": "pueue-1483.log",
+    "sha256": "dba31d54a800a705ef78b10bb22ea4f04f46782f1ec58444b27f81ca9df9a508"
+  },
+  {
+    "id": 1484,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@runfusion/fusion' typecheck",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-cli-typecheck",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:24:01.720451-07:00",
+        "start": "2026-10-20T14:24:42.179066-07:00",
+        "end": "2026-10-20T14:24:45.203159-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1484.log",
+    "sha256": "91632ba99b16f8a2ab696144b941aadcfc97f963cf33f4b2c971329c26c0ff9e"
+  },
+  {
+    "id": 1485,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' exec vitest run src/__tests__/ccc-planning-session-factory.test.ts src/__tests__/ccc-verdict-tool.test.ts src/__tests__/ccc-planning-prompts.test.ts src/__tests__/ccc-planning-native-publication.test.ts --project engine-default --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-focused",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:25:12.599538-07:00",
+        "start": "2026-10-20T14:25:12.678079-07:00",
+        "end": "2026-10-20T14:25:29.919248-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1485.log",
+    "sha256": "52e131b3f34b80ee2ec01b0d27de4edc4fe7d6121328341d532ea6f64d52fd06"
+  },
+  {
+    "id": 1486,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/core' build",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-core-build",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:25:12.608416-07:00",
+        "start": "2026-10-20T14:25:29.924679-07:00",
+        "end": "2026-10-20T14:25:37.499412-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1486.log",
+    "sha256": "2b08e3294f7fb9e312582d1582014dffcc90b58d90acfd120a7a55d3ece7e3c7"
+  },
+  {
+    "id": 1487,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' typecheck",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-engine-typecheck-built",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:26:26.590486-07:00",
+        "start": "2026-10-20T14:26:26.810101-07:00",
+        "end": "2026-10-20T14:26:33.179855-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1487.log",
+    "sha256": "e27a678569a204083613217db39e5315c988721e1f58e75111ae55f828d3676f"
+  },
+  {
+    "id": 1488,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' build",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-engine-build",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:26:26.600062-07:00",
+        "start": "2026-10-20T14:26:33.184636-07:00",
+        "end": "2026-10-20T14:26:39.850247-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1488.log",
+    "sha256": "d7d7f75488188869b8353710d26fc9a2e6531c8403bb98d91e97a87b070e5279"
+  },
+  {
+    "id": 1489,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@runfusion/fusion' build",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-cli-build",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:26:26.607658-07:00",
+        "start": "2026-10-20T14:26:39.854087-07:00",
+        "end": "2026-10-20T14:26:42.884399-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1489.log",
+    "sha256": "503dc7dd4d351eb9351ecdb54c11055e66e6d7d2caa46ade606fcfddd43f54f6"
+  },
+  {
+    "id": 1490,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm exec eslint packages/core/src/ccc-planning/policy.ts packages/core/src/task-store/ccc-planning-ops.ts packages/engine/src/ccc-planning/session-progress.ts packages/engine/src/ccc-planning/session-factory.ts packages/engine/src/ccc-planning/native-publication.ts packages/engine/src/ccc-planning/native-composition.ts packages/engine/src/ccc-planning/roles.ts packages/engine/src/ccc-confinement/submit-artifact-tool.ts packages/engine/src/__tests__/ccc-planning-session-factory.test.ts packages/engine/src/__tests__/ccc-planning-native-publication.test.ts packages/engine/src/__tests__/ccc-planning-prompts.test.ts packages/engine/src/__tests__/ccc-verdict-tool.test.ts packages/core/src/__tests__/ccc-planning-policy.test.ts packages/core/src/__tests__/postgres/ccc-planning-ledger.pg.test.ts",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-scoped-lint",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:26:26.615883-07:00",
+        "start": "2026-10-20T14:26:42.890523-07:00",
+        "end": "2026-10-20T14:26:44.103379-07:00",
+        "result": {
+          "Failed": 1
+        }
+      }
+    },
+    "output": "pueue-1490.log",
+    "sha256": "e67b3ff362e628de05aadd995bade36bbd8691bd51efc470cfda41d9fd6ff739"
+  },
+  {
+    "id": 1491,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm exec eslint packages/core/src/ccc-planning/policy.ts packages/core/src/task-store/ccc-planning-ops.ts packages/engine/src/ccc-planning/session-progress.ts packages/engine/src/ccc-planning/session-factory.ts packages/engine/src/ccc-planning/native-publication.ts packages/engine/src/ccc-planning/native-composition.ts packages/engine/src/ccc-planning/roles.ts packages/engine/src/ccc-confinement/submit-artifact-tool.ts",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-lint",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:28:31.800894-07:00",
+        "start": "2026-10-20T14:28:31.816729-07:00",
+        "end": "2026-10-20T14:28:33.342461-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1491.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "id": 1492,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 FUSION_PG_TEST_SKIP=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' exec vitest run src/__tests__/ccc-planning-session-factory.test.ts --project engine-default --silent=passed-only --reporter=dot",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-refactor",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:28:31.822849-07:00",
+        "start": "2026-10-20T14:28:33.347007-07:00",
+        "end": "2026-10-20T14:28:52.708766-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1492.log",
+    "sha256": "490479f3b4f3925314c728b7ff149c32ce8759b2c95fa29663e49092408076ff"
+  },
+  {
+    "id": 1493,
+    "command": "env -i 'PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME=/Users/ryanpappal LANG=C LC_ALL=C PI_OFFLINE=1 COREPACK_ENABLE_NETWORK=0 pnpm --filter '@fusion/engine' build",
+    "cwd": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "label": "ccc-r2c-research-final-engine-build",
+    "status": {
+      "Done": {
+        "enqueued_at": "2026-10-20T14:30:28.540767-07:00",
+        "start": "2026-10-20T14:30:28.597612-07:00",
+        "end": "2026-10-20T14:30:34.049752-07:00",
+        "result": "Success"
+      }
+    },
+    "output": "pueue-1493.log",
+    "sha256": "d7d7f75488188869b8353710d26fc9a2e6531c8403bb98d91e97a87b070e5279"
+  }
+]

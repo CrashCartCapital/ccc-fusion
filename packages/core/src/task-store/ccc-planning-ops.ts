@@ -22,7 +22,7 @@ import { CccPlanningRefusal, cccPlanningRefusalFromDatabaseError, type CccPlanni
 import {
   CCC_PLANNING_AUDIT_STRING_MAX,
   CCC_PLANNING_LAUNCH_HEADROOM_MS,
-  CCC_PLANNING_MAX_CALLS_PER_ATTEMPT,
+  CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT,
   CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE,
   CCC_PLANNING_MAX_REPAIR_CHUNKS,
   CCC_PLANNING_PREFLIGHT_LINEAGES,
@@ -983,7 +983,7 @@ export async function admitCccPlanningDispatch(layer: AsyncDataLayer, request: C
     if (turnCalls.length === 0 && dispatchAttempts(history, binding.lineageId) >= CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE) {
       limit("dispatch-cap", `lineage ${binding.lineageId} has used ${CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE} dispatch attempts`);
     }
-    const cap = request.preflight ? CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT : CCC_PLANNING_MAX_CALLS_PER_ATTEMPT;
+    const cap = request.preflight ? CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT : CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT;
     if (ordinal > cap || turnCalls.length >= cap) {
       limit("iteration-cap", `turn ${request.turnKey} allows ${cap} calls; ${request.dispatchKey} refused`);
     }

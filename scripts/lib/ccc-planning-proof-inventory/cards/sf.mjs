@@ -2,6 +2,11 @@
 const COMMAND = Object.freeze({ packageFilter: "@fusion/engine", project: "engine-default", config: null, files: Object.freeze(["src/__tests__/ccc-planning-session-factory.test.ts"]), platform: "darwin", needsPostgres: false, timeoutMs: 120_000 });
 export const TARGETED = Object.freeze([Object.freeze({ id: "sf-engine-session-factory", ...COMMAND, closure: "files", expectedNames: Object.freeze([]) })]);
 export const OFFLINE = Object.freeze([Object.freeze({ id: "sf-engine-session-factory-names", ...COMMAND, closure: "names", expectedNames: Object.freeze([
+  "planning completion through the real Pi loop > counts distinct required artifacts, supports intent alternatives and records only fixed diagnostic fields",
+  "planning completion through the real Pi loop > finishes research after twelve useful reads and durable evidence without a follow-up provider call",
+  "planning completion through the real Pi loop > keeps invalid submission repairable and waits for every required output before completing",
+  "planning completion through the real Pi loop > finishes a durably published critic verdict without a follow-up provider call",
+  "planning completion through the real Pi loop > does not reserve or run tools after a completed mixed batch and preserves external cancellation",
   "sealed planning sessions (card SF) > exports only regular admitted tracked files, excluding git configuration, ignored files and case-folded secret names",
   "sealed planning sessions (card SF) > reads the exact candidate commit and tree, and refuses a forged tree before creating a snapshot",
   "sealed planning sessions (card SF) > seals independent designer packets while the adversary receives both admitted designs",

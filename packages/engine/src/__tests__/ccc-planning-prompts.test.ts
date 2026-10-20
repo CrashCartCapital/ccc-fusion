@@ -208,7 +208,7 @@ describe("ccc planning role prompts", () => {
     for (const spec of POLICY_ROLES) {
       const prompt = promptFor(spec.roleId);
       expect(prompt.promptVersion, spec.roleId)
-        .toBe(`ccc-planning.prompt.${spec.roleId}.${["intent-assessor", "verifier-author", "source-verifier", "preflight-writer"].includes(spec.roleId) ? "v2" : "v1"}`);
+        .toBe(`ccc-planning.prompt.${spec.roleId}.${["intent-assessor", "researcher", "verifier-author", "source-verifier", "preflight-writer"].includes(spec.roleId) ? "v2" : "v1"}`);
       expect(prompt.digest, spec.roleId).toMatch(HEX64);
     }
     expect(new Set(CCC_PLANNING_PROMPT_TABLE.prompts.map((prompt) => prompt.digest)).size).toBe(ROLE_COUNT);
@@ -356,6 +356,8 @@ describe("ccc planning role prompts", () => {
       checked += 1;
     }
     expect(checked).toBe(Object.keys(expected).length);
+    expect(mainTemplate("researcher")).toContain("30 model calls");
+    expect(mainTemplate("researcher")).toContain("Do not fetch the same page again");
     const sourceVerifier = mainTemplate("source-verifier");
     expect(sourceVerifier).toContain("ccc-planning.source-verification.v1");
     expect(sourceVerifier).toContain('"claims": []');

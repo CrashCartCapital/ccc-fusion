@@ -1,0 +1,15 @@
+    [90m   |[39m                                             [31m^[39m
+    [90m142|[39m     [34mexpect[39m([34martifactTool[39m()[33m.[39mtool[33m.[39mdescription)[33m.[39m[34mtoContain[39m([32m"text/markdown"[39m)[33m;[39m
+    [90m143|[39m     const valid = { kind: "acceptance_cases", contentSchema: "ccc-plan…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m32 passed[39m[22m[90m (34)[39m
+[2m   Start at [22m 14:20:41
+[2m   Duration [22m 3.70s[2m (transform 2.43s, setup 221ms, import 3.89s, tests 145ms, environment 0ms)[22m
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/ccc-verdict-tool.test.ts src/__tests__/ccc-planning-prompts.test.ts --project engine-default --silent=passed-only --reporter=dot

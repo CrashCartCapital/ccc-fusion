@@ -1,0 +1,15 @@
+[31mThe latest test that might've caused the error is "[1mdoes not reserve or run tools after a completed mixed batch and preserves external cancellation[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m62 passed[39m[22m[90m (63)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 14:23:42
+[2m   Duration [22m 46.23s[2m (transform 5.22s, setup 182ms, import 9.67s, tests 42.55s, environment 0ms)[22m
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/ccc-planning-session-factory.test.ts src/__tests__/ccc-verdict-tool.test.ts src/__tests__/ccc-planning-prompts.test.ts src/__tests__/ccc-planning-native-publication.test.ts --project engine-default --silent=passed-only --reporter=dot

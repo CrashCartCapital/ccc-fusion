@@ -257,7 +257,9 @@ export function classifyCccModelIdentity(modelId: string):
 
 // ---------------------------------------------------------------- counters and constants (section 2.9)
 
-export const CCC_PLANNING_MAX_CALLS_PER_ATTEMPT = 11 as const;            // 1 initial + 10 feedback-processing calls
+export const CCC_PLANNING_MAX_CALLS_PER_ATTEMPT = 11 as const;            // linked writer; unchanged pending live build evidence
+/** FNXC:CccPlanningCalls 2026-10-20-14:20: Read/fetch turns are useful work, not repair iterations. Match one per-node budget estimate; total phase, time and lineage ceilings still compose. */
+export const CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT = 30 as const;
 export const CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE = 3 as const; // counted at first reservation of a turn key
 export const CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT = 3 as const;   // per preflight attempt (turn key)
 export const CCC_PLANNING_MAX_REPAIR_CHUNKS = 4 as const;                 // one global epoch, shared planning + coding
@@ -296,6 +298,7 @@ export function cccPlanningPolicyDigestMaterial(): Readonly<Record<string, unkno
     sourcePolicy: CCC_PLANNING_SOURCE_POLICY_I2,
     counters: {
       maxCallsPerAttempt: CCC_PLANNING_MAX_CALLS_PER_ATTEMPT,
+      readOnlyMaxCallsPerAttempt: CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT,
       maxDispatchAttemptsPerLineage: CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE,
       preflightMaxCallsPerAttempt: CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT,
       maxRepairChunks: CCC_PLANNING_MAX_REPAIR_CHUNKS,

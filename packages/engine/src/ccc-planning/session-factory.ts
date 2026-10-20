@@ -17,6 +17,7 @@ import { CCC_FUSION_PROFILE } from "../cli-agent/ccc-subscription-policy.js";
 import { createCccPlanningProviderAttemptBinding } from "./provider-binding.js";
 import { createCccPlanningRepositorySnapshot } from "./repository-snapshot.js";
 import { createCccPlanningPacketDirectory } from "./packet-dir.js";
+import { createCccPlanningSessionProgress, type CccPlanningCompletionSet, type CccPlanningSessionSummary } from "./session-progress.js";
 export type CccPlanningSessionOpen = Parameters<CccPlanningSessionFactory["open"]>[0];
 export type CccPlanningSessionSubmission = Readonly<{
   kind: CccPlanningArtifactKind;
@@ -35,6 +36,7 @@ export type CccPlanningRolePublication = Readonly<{
   promptVersion: string;
   acceptedPromptDigests?: readonly string[];
   allowedKinds: readonly CccPlanningArtifactKind[];
+  completionAlternatives?: readonly CccPlanningCompletionSet[];
   contentSchemas: Readonly<Record<string, (value: unknown) => readonly string[]>>;
   requirementIds: readonly string[] | null;
   reviewedPaths: readonly string[] | null;
@@ -48,7 +50,7 @@ export type CccPlanningSessionAttemptFact = Readonly<{
   runId: string;
   turnKey: string;
   elapsedMs?: number;
-}>;
+}> | Readonly<{ kind: "session-summary"; runId: string; turnKey: string } & CccPlanningSessionSummary>;
 export type CccPlanningSessionFactoryOptions = Readonly<{
   profile: string;
   scratchRoot: string;
@@ -126,10 +128,12 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
       let closing: Promise<void> | undefined;
       let turnCount = 0;
       let activeTurn = false;
+      let unsubscribe: (() => void) | undefined;
       const close = (): Promise<void> => {
         closing ??= (async () => {
           closed = true;
           input.signal.removeEventListener("abort", onAbort);
+          unsubscribe?.();
           let failed = false;
           let unconfirmed = false;
           if (agent) {
@@ -207,6 +211,10 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
         let producer: CccPlanningArtifactProducer | null = null;
         const submitted: CccPlanningArtifactRef[] = [];
         let verdict: CccReviewVerdict | null = null;
+        const abortTurn = () => { void agent?.session.abort(); };
+        const names = cccPlanningSessionToolNames({ roleClass: role.roleClass, scopeKind: "planning", probe: input.preflight === true });
+        const progress = createCccPlanningSessionProgress({ toolNames: names, allowedKinds: publication.allowedKinds,
+          completionAlternatives: publication.completionAlternatives, stop: abortTurn });
         const context = (): CccPlanningSessionPublicationContext => {
           if (closed || producer === null)
             refuse("publication requires an acknowledged terminal receipt");
@@ -216,18 +224,24 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
         if (role.roleClass === "author" || role.roleClass === "researcher")
           custom.push(createCccSubmitArtifactTool({
             allowedKinds: publication.allowedKinds, contentSchemas: publication.contentSchemas,
-            onSubmit: async (submission) => { const ref = await publication.publishSubmission(submission, context()); submitted.push(ref); return ref; },
+            onSubmit: async (submission) => { const ref = await publication.publishSubmission(submission, context()); submitted.push(ref);
+              if (!input.preflight) progress.artifact(submission.kind, ref.artifactKey, submission.status); return ref; },
           }));
         if (role.roleClass === "critic")
           custom.push(createCccVerdictTool({ requirementIds: publication.requirementIds, artifactKeys: input.inputs.map((ref) => ref.artifactKey), reviewedPaths: publication.reviewedPaths,
-            onVerdict: async (value) => { const ref = await publication.publishVerdict(value, context()); submitted.push(ref); verdict = value; return ref; },
+            onVerdict: async (value) => { const ref = await publication.publishVerdict(value, context()); submitted.push(ref); verdict = value;
+              if (!input.preflight) progress.verdict(); return ref; },
           }));
-        const abortTurn = () => { void agent?.session.abort(); };
         custom.push(...(publication.additionalTools?.(abortTurn) ?? []));
-        const names = cccPlanningSessionToolNames({ roleClass: role.roleClass, scopeKind: "planning", probe: input.preflight === true });
         const confinedNames = names.filter((name) => ["bash", "edit", "find", "grep", "ls", "read", "write"].includes(name));
         const baseTools = [...createCccConfinedSessionTools({ names: confinedNames, confinement, cwd: viewRoot, readRoots, deniedNames: CCC_PLANNING_DENIED_NAMES }), ...custom];
-        const tools = [...(publication.transformTools?.(baseTools, abortTurn) ?? baseTools)];
+        const tools = [...(publication.transformTools?.(baseTools, abortTurn) ?? baseTools)].map((tool): ToolDefinition => ({ ...tool,
+          execute: async (...args) => {
+            if (!input.preflight && progress.completed) return { content: [{ type: "text", text: "Role output already recorded." }], details: undefined, terminate: true };
+            const result = await tool.execute(...args);
+            return !input.preflight && progress.completed ? { ...result, terminate: true } : result;
+          },
+        }));
         const toolPolicy = buildCccSessionToolPolicy({ roleClass: role.roleClass, probe: input.preflight === true, readRoots, writeRoots, tools });
         const fields: Omit<CccPlanningRouteBinding, "bindingHash"> = { kind: "ccc-planning-route.v1", projectId: input.run.projectId, runId: input.run.runId, runRevision: input.run.revision,
           taskId: input.run.planningTaskId, stageId: input.stageId, roleId: input.roleId, roleClass: role.roleClass, lineageId: input.lineageId, nodeAttemptOrdinal: input.nodeAttemptOrdinal, phase: input.phase,
@@ -235,11 +249,15 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
           policyDigest: target.policyDigest, grantDigest: input.run.grantDigest };
         const binding: CccPlanningRouteBinding = Object.freeze({ ...fields, bindingHash: cccPlanningBindingHash(fields) });
         let dispatchLimit: CccProviderAttemptLimitError | undefined;
+        const completionStop = new Error("CCC_PLANNING_ROLE_OUTPUT_RECORDED");
+        let completionRefusedDispatch = false;
         const nativeController = options.ledger.createCccPlanningAttemptController({ binding, turnKey, fence: input.fence, preflight: input.preflight === true });
         const attemptBinding = createCccPlanningProviderAttemptBinding({ binding, turnKey, toolPolicy, controller: {
             preDispatch: async (request) => {
+              // A mixed tool batch may contain earlier nonterminal reads. Refuse its follow-up before reservation, even if Pi continues after abort.
+              if (!input.preflight && progress.completed) { completionRefusedDispatch = true; throw completionStop; }
               producer = null;
-              try { return await nativeController.preDispatch(request); }
+              try { const permit = await nativeController.preDispatch(request); progress.reserved(); return permit; }
               catch (error) { if (error instanceof CccProviderAttemptLimitError) dispatchLimit = error; throw error; }
             },
             reconcile: async (settlement) => {
@@ -267,6 +285,7 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
         agent = await (options.createAgent ?? createFnAgent)({ cwd: viewRoot, systemPrompt: publication.systemPrompt, tools: "readonly", customTools: tools,
           profile: CCC_FUSION_PROFILE, subscriptionReady: true, defaultProvider: providerId, defaultModelId: role.modelId, taskId: input.run.planningTaskId,
           cccProviderAttemptBinding: attemptBinding, cccConfinement: confinement, cccStreamGuard: options.createStreamGuard(), cccProviderPinCheck: options.providerPinCheck });
+        unsubscribe = agent.session.subscribe((event) => progress.observe(event));
         input.signal.addEventListener("abort", onAbort, { once: true });
         if (input.signal.aborted) {
           await close();
@@ -283,7 +302,11 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
                 refuse("prompt digest mismatch");
               turnCount += 1;
               try { await promptSessionAndCheck(agent!.session, prompt); }
-              catch (error) { input.signal.throwIfAborted(); throw dispatchLimit ?? error; }
+              catch (error) {
+                input.signal.throwIfAborted();
+                if (dispatchLimit) throw dispatchLimit;
+                if (error !== completionStop && !(completionRefusedDispatch && error instanceof Error && error.message === completionStop.message)) throw error;
+              }
               input.signal.throwIfAborted();
               if (dispatchLimit) throw dispatchLimit;
               successful = true;
@@ -291,8 +314,11 @@ export function createCccPlanningSessionFactory(options: CccPlanningSessionFacto
             }
             finally {
               activeTurn = false;
-              if (!successful || input.preflight !== true)
-                await close();
+              try {
+                if (input.preflight !== true) await options.recordAttemptFact({ kind: "session-summary", runId: input.run.runId, turnKey, ...progress.summary() });
+              } finally {
+                if (!successful || input.preflight !== true) await close();
+              }
             }
           } });
       }

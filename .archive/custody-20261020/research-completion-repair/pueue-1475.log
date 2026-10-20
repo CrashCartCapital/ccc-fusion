@@ -1,0 +1,15 @@
+    [90m   |[39m                                  [31m^[39m
+    [90m208|[39m     [34mexpect[39m(f[33m.[39mpublication[33m.[39mpublishVerdict)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m1[39m)[33m;[39m
+    [90m209|[39m     expect(f.facts).toHaveBeenCalledWith(expect.objectContaining({ kin…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m19 passed[39m[22m[90m (22)[39m
+[2m   Start at [22m 14:18:30
+[2m   Duration [22m 19.78s[2m (transform 2.24s, setup 55ms, import 4.77s, tests 14.83s, environment 0ms)[22m
+
+undefined
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/__tests__/ccc-planning-session-factory.test.ts --project engine-default --silent=passed-only --reporter=dot

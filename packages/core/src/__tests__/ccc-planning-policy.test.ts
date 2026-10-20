@@ -29,6 +29,7 @@ import {
   CCC_PLANNING_DENIED_NAMES,
   CCC_PLANNING_LINKED_WRITER_TOOLSET,
   CCC_PLANNING_MAX_CALLS_PER_ATTEMPT,
+  CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT,
   CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE,
   CCC_PLANNING_MAX_REPAIR_CHUNKS,
   CCC_PLANNING_MODEL_FAMILIES,
@@ -335,6 +336,8 @@ describe("derived identifiers", () => {
 describe("counters and the I2 source policy", () => {
   it("pins the frozen counter values", () => {
     expect(CCC_PLANNING_MAX_CALLS_PER_ATTEMPT).toBe(11);
+    expect(CCC_PLANNING_READ_ONLY_MAX_CALLS_PER_ATTEMPT).toBe(CCC_PLANNING_BUDGET_POLICY_V1.floor.perNodeCalls);
+    expect(cccPlanningPolicyDigestMaterial()).toMatchObject({ counters: { readOnlyMaxCallsPerAttempt: 30, maxCallsPerAttempt: 11 } });
     expect(CCC_PLANNING_MAX_DISPATCH_ATTEMPTS_PER_LINEAGE).toBe(3);
     expect(CCC_PLANNING_PREFLIGHT_MAX_CALLS_PER_ATTEMPT).toBe(3);
     expect(CCC_PLANNING_MAX_REPAIR_CHUNKS).toBe(4);

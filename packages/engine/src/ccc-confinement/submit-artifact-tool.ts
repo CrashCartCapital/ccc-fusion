@@ -75,7 +75,8 @@ export function createCccSubmitArtifactTool(i: Readonly<{ allowedKinds: readonly
     name: "ccc_submit_artifact",
     label: "Submit Planning Artifact",
     description: "Submit one planning artifact of an allowed kind, with content that matches its content schema. "
-      + "Use {type: \"json\", value} for structured content and {type: \"text\", text} for prose.",
+      + "Use {type: \"json\", value} for structured content and {type: \"text\", text} for prose. "
+      + `Available content schemas: ${schemaNames.join(", ")}.`,
     executionMode: "sequential",
     parameters: Type.Object({
       kind: Type.Union(allowedKinds.map((name) => Type.Literal(name))),

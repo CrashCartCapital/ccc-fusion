@@ -138,6 +138,8 @@ describe("ccc_submit_artifact (card C2)", () => {
   }
 
   it("refuses a kind outside allowedKinds, an unknown contentSchema, validator problems and a bad status; positive control: an allowed json submission is recorded", async () => {
+    expect(artifactTool().tool.description).toContain("ccc-planning.acceptance-cases.v1");
+    expect(artifactTool().tool.description).toContain("text/markdown");
     const valid = { kind: "acceptance_cases", contentSchema: "ccc-planning.acceptance-cases.v1", content: { type: "json", value: { cases: [] } }, status: "complete" };
     const cases: Array<[unknown, RegExp]> = [
       [{ ...valid, kind: "final_prd" }, /kind/],
