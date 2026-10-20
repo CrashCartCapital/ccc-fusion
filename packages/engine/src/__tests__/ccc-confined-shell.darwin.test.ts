@@ -1293,7 +1293,19 @@ describe.skipIf(process.platform !== "darwin")("CCC confined writer shell (Darwi
     expect(escaperPid).toBeGreaterThan(1);
     expect(fileSize(heartbeat)).toBeGreaterThan(0);
 
-    expect(await waitUntilNotAlive(escaperPid!, 2_000)).not.toBe("alive");
+    // FNXC:ConfinementProof 2026-10-19-11:53: Distinguish a scanner refusal from a surviving owned process without recording a potentially reused PID's command text.
+    const state = await waitUntilNotAlive(escaperPid!, 2_000);
+    const failureWitness = state !== "alive" ? "" : JSON.stringify({
+      pid: escaperPid,
+      state,
+      error: confined.error instanceof Error ? confined.error.message : null,
+      closure: confined.closure,
+      heartbeatBytes: fileSize(heartbeat),
+      ownsMarker: spawnSync("/bin/ps", ["-o", "args=", "-p", String(escaperPid)], {
+        encoding: "utf8",
+      }).stdout.includes(RUN_TOKEN),
+    });
+    expect(state, failureWitness).not.toBe("alive");
     const size = fileSize(heartbeat);
     await new Promise((resolveWait) => setTimeout(resolveWait, 400));
     expect(fileSize(heartbeat)).toBe(size);

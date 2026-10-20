@@ -1,0 +1,20 @@
+{
+  "canonicalJob": 1403,
+  "sourceHead": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
+  "result": "FAIL;1409pass/1fail/0skip;51groups;PGstopnull/network0",
+  "reportSha256": "277667b528d97db91a19bd84d947cc141bfd5bb9bb639e35cfc1762db295acd3",
+  "failingCheck": "kills a setsid escaper from outside the sandbox after the command freezes its reaper past a 2 s timeout",
+  "observed": "production controller lsof scan pid67491 SIGKILL; escaper still alive at assertion; exact root cause not established",
+  "testCleanup": "afterEach uses run-token ownership to kill recorded escapers; failed run did not retain an exact escaper PID, so independent final absence remains UNVERIFIED",
+  "isolatedJob1408": "PASS1targeted/56filtered, no timeout/assertion weakened; diagnostic message added only on failure; not full acceptance",
+  "idleLsofProbe": {
+    "sameProductionArgs": true,
+    "elapsedMs": 309,
+    "exit": 0,
+    "bytes": 503132,
+    "sawController": true
+  },
+  "qualificationJob1405": "FAILED; no immutable cache written",
+  "dependentQualification1407": "DID NOT RUN because canonical1403 failed",
+  "protectedActions": "BLOCKED; zero live product model calls or new grants; no build/main/dashboard"
+}

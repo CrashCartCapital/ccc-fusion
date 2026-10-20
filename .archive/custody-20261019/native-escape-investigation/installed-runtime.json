@@ -1,0 +1,39 @@
+{
+  "schema": "ccc-planning.installed-runtime.v1",
+  "source": {
+    "gitHead": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
+    "gitTree": "2d0fb7c37bb9e1e4dd830fd0ecfb751a70278d9a",
+    "workingTreeDirty": false,
+    "capturedBeforeBuild": true
+  },
+  "toolchain": {
+    "node": "v24.16.0",
+    "npm": "11.13.0",
+    "pnpm": "10.33.0"
+  },
+  "tarballPath": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/evidence/pack/runfusion-fusion-0.73.0-beta.4.tgz",
+  "tarballSha256": "b051ca5a08c0dd0b79681b3177ecaa365d0d7523290be13225eb3bff6ec00477",
+  "installedRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/@runfusion/fusion",
+  "packageName": "@runfusion/fusion",
+  "packageVersion": "0.73.0-beta.4",
+  "executablePath": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+  "executableSha256": "202bcf881df01218ab2d7c670542c59db185f01a9d88d4e6e546685501cd049f",
+  "distManifestSha256": "96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
+  "versionOutput": "0.73.0-beta.4",
+  "versionOutputSha256": "061e442b79755e85bd728e48be39343df6b9ddb7b2d50d2f5b2dc8391110dbd8",
+  "planCommand": {
+    "helpExitCode": 0,
+    "usageExitCode": 2
+  },
+  "piAi": {
+    "version": "0.81.1",
+    "shipping": "external",
+    "workspacePatch": "not_carried",
+    "keepaliveModelSource": "fusion-receipt-adapter",
+    "openaiCompletionsSha256": "5d44f9e2cb1538c4b37f4d0c27f3547559b1f484f2a587e11d664ca59fad0eba"
+  },
+  "runtimeBoundary": {
+    "fullInstalledRuntime": "daemon_process",
+    "sourceInProcessScheduler": "not_used"
+  }
+}

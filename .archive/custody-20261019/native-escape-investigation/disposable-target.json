@@ -1,0 +1,21 @@
+{
+  "schema": "ccc-planning.disposable-target-report.v1",
+  "scratchRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
+  "repositoryRealpath": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/target",
+  "baseCommit": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b",
+  "baseTree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+  "branch": "main",
+  "remotes": [],
+  "ownershipMarker": {
+    "path": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/owner.json",
+    "sha256": "8c84c289dc4bc2652462b25e55374b6c1a54a2e04674954d10f2ecf8fe9507db"
+  },
+  "postgres": {
+    "pid": 6228,
+    "port": 50656,
+    "dataDir": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/pg",
+    "databaseUrl": "postgresql://postgres@127.0.0.1:50656/fusion"
+  },
+  "projectRegistered": false,
+  "authorityConfirmed": false
+}
