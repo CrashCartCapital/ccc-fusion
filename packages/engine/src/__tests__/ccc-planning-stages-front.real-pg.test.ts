@@ -149,6 +149,17 @@ pgDescribe("front planning stages (ST1, PostgreSQL)", () => {
     expect(f.disposed()).toBe(calls);
   });
 
+  it("ST1 refuses unbound decision context from a custom session on publication and replay", async () => {
+    const f = await seed();
+    const question = { schema: "ccc-planning.decision-request.v1", question: "Which output?", options: ["stdout", "file"],
+      context: [{ ...f.requestRef, digest: "0".repeat(64) }] };
+    f.setScript(async () => [{ kind: "decision_request", content: question }]);
+    await expect(f.stages.intent(f.context("intent"))).rejects.toMatchObject({ code: "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID" });
+    const dispatched = f.opens.length;
+    await expect(f.stages.intent(f.context("intent"))).rejects.toMatchObject({ code: "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID" });
+    expect(f.opens).toHaveLength(dispatched);
+  });
+
   it("ST1 ambiguous intent parks on a durable question and does not skip it on replay", async () => {
     const f = await seed();
     f.setScript(async () => [{ kind: "decision_request", content: { schema: "ccc-planning.decision-request.v1", question: "Which output?", options: ["stdout", "file"], context: [] } }]);

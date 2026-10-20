@@ -1,0 +1,41 @@
+{
+  "sourceHead": "727243c8c49b0cff9c9e37e7cc14e951958cf243",
+  "red": [
+    {
+      "command": "pnpm --filter @fusion/engine exec vitest run src/__tests__/ccc-planning-native-publication.test.ts src/__tests__/ccc-planning-host.test.ts --project=engine-default --silent=passed-only --reporter=dot",
+      "exitCode": 1,
+      "tests": {
+        "failed": 4,
+        "passed": 48
+      },
+      "observedSignatures": [
+        "wrong digest and unknown key publication promises resolved instead of rejecting",
+        "contextSchemas accepted zero digest",
+        "REVISION_STALE became INTERNAL_ERROR"
+      ]
+    },
+    {
+      "command": "pnpm --filter @fusion/engine exec vitest run src/__tests__/ccc-planning-native-prompts.test.ts --project=engine-default --silent=passed-only --reporter=dot",
+      "exitCode": 1,
+      "tests": {
+        "failed": 2,
+        "passed": 3
+      },
+      "observedSignatures": [
+        "prompt contained64-zero digest",
+        "original request packet lacked reference"
+      ]
+    }
+  ],
+  "green": {
+    "command": "pnpm --filter @fusion/engine exec vitest run src/__tests__/ccc-planning-native-publication.test.ts src/__tests__/ccc-planning-native-prompts.test.ts src/__tests__/ccc-planning-prompts.test.ts src/__tests__/ccc-planning-host.test.ts src/__tests__/ccc-planning-native-technical-proof.test.ts --project=engine-default --silent=passed-only --reporter=dot",
+    "exitCode": 0,
+    "files": 5,
+    "tests": {
+      "passed": 88,
+      "failed": 0
+    },
+    "durationSeconds": 5.63
+  },
+  "note": "Condensed observations from tool output, not a reconstruction of full raw engine logs. PostgreSQL raw outputs and exact argv reports are separately retained."
+}

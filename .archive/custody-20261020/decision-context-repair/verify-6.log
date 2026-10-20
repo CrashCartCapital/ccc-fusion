@@ -1,0 +1,22 @@
+
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/core/src/__tests__/postgres/ccc-planning-control.pg.test.ts
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-host.test.ts
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-native-prompts.test.ts
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-prompts.test.ts
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/engine/src/__tests__/ccc-planning-stages-front.real-pg.test.ts
+  0:0  warning  File ignored because of a matching ignore pattern. Use "--no-ignore" to disable file ignore settings or use "--no-warn-ignored" to suppress this warning
+
+✖ 6 problems (0 errors, 6 warnings)
+
+

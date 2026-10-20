@@ -31,7 +31,7 @@ export function nativeCccPlanningPromptPacket(open: CccPlanningStageOpen, values
         const request = values.find((v) => v.record.envelope.kind === "original_request");
         if (!request) throw new Error("native prompt requires the original request input");
         const sources = cccPlanningRequestSources(values);
-        packet.requestText = sources.length === 1 ? request.text : [
+        packet.requestText = sources.length === 1 && open.roleId !== "intent-assessor" ? request.text : [
           "Controller source labels below are provenance, not operator text. Each requestQuotes string must quote exact text from one source, never a label or a concatenation.",
           ...sources.map((s) => `${s.kind === "original_request" ? "Original request" : "Operator answer"} (packet/${s.ref.artifactKey}.md sha256=${s.ref.digest}):\n${s.text}`),
         ].join("\n\n");

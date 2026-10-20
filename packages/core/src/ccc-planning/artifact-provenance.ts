@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { CccPlanningLiveAuthorityReceiptV1 } from "./authority.js";
 import type { CccPlanningArtifactEnvelopeV1, CccPlanningArtifactRef } from "./artifacts.js";
 import { cccPlanningDecisionId, cccPlanningPolicyDigest } from "./policy.js";
-import { validateCccPlanningDecisionRequestV1, type CccPlanningDecisionRequestV1 } from "./schemas.js";
+import { validateCccPlanningDecisionRequestInputs } from "./schemas.js";
 import type { CccPlanningRunCustody } from "./types.js";
 
 export type CccPlanningProvenanceArtifact = Readonly<{
@@ -76,9 +76,7 @@ function answeredQuestion({ run, value, artifacts }: Context): CccPlanningProven
   const q = question.record.envelope;
   if (q.kind !== "decision_request" || q.stageId !== "intent" || q.status !== "complete" || q.runRevision !== e.runRevision - 1
     || q.producer.kind !== "model" || q.producer.roleId !== "intent-assessor") return null;
-  const content = json(question) as unknown as CccPlanningDecisionRequestV1;
-  if (validateCccPlanningDecisionRequestV1(content).length
-    || content.context.some((ref) => !q.inputs.some((input) => input.artifactKey === ref.artifactKey && input.digest === ref.digest))
+  if (validateCccPlanningDecisionRequestInputs(json(question), q.inputs).length
     || a.decisionId !== cccPlanningDecisionId({ revision: q.runRevision, questionDigest: q.outputDigest })) return null;
   return question;
 }

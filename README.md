@@ -1,4 +1,4 @@
-> **CCC-Fusion qualification — 2026-10-20:** actual installed admission/idempotency passed. The live spec failed after an answer exposed an unbound context digest; active pause/cancel parked with one unknown provider outcome. Both live proofs remain unpassed, and source repair is in progress. Build/dashboard/main remain gated. See the [live-proof report](./docs/plans/request-to-code-v3/live-proof-2026-10-20.md).
+> **CCC-Fusion qualification — 2026-10-20:** the decision-context source repair removes the zero-digest prompt example and rejects unbound references before publication or answer mutation. Targeted engine/PostgreSQL checks pass; see [candidate validation and exact live blockers](./docs/plans/request-to-code-v3/decision-context-validation-2026-10-20.md). The preceding installed spec and active-control trials failed. Live spec/build acceptance, dashboard and main remain gated.
 
 <div align="center">
 

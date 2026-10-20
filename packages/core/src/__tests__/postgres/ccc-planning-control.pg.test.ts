@@ -19,6 +19,7 @@ import type { ResolvedBackend } from "../../postgres/backend-resolver.js";
 import { createConnectionSetFromUrl, type PostgresConnections } from "../../postgres/connection.js";
 import { createAsyncDataLayer, type AsyncDataLayer, type DbTransaction } from "../../postgres/data-layer.js";
 import { cccPlanningRuns, type CccPlanningRunInsert } from "../../postgres/schema/ccc-planning.js";
+import { publishCccPlanningArtifact } from "../../task-store/ccc-planning-artifact-ops.js";
 import {
   cccPlanningBindingHash,
   cccPlanningDecisionId,
@@ -271,7 +272,7 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
   const TASK_REVIEWER = { stageId: "g7", roleId: "task-reviewer", lineageId: "review:T-1" } as const;
 
   /** A controller-published decision_request in stage intent, under the planning work item's lease. */
-  async function publishQuestion(run: Run, revision = 1, override: { content?: string } = {}): Promise<{ key: string; digest: string; decisionId: string }> {
+  async function publishQuestion(run: Run, revision = 1, override: { content?: string; inputs?: readonly { artifactKey: string; digest: string }[] } = {}): Promise<{ key: string; digest: string; decisionId: string }> {
     const key = `cccplan-r${String(revision).padStart(3, "0")}-intent-question1-v01`;
     const content = override.content ?? JSON.stringify({ schema: "ccc-planning.decision-request.v1", question: "Which flag name?",
       options: ["--version", "-v"], context: [] });
@@ -279,7 +280,7 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
     const metadata = {
       schema: "ccc-planning.artifact-envelope.v1", artifactKey: key, runId: run.runId, runRevision: revision, stageId: "intent",
       slot: "question1", version: 1, kind: "decision_request", contentType: "application/json",
-      contentSchema: "ccc-planning.decision-request.v1", inputs: [],
+      contentSchema: "ccc-planning.decision-request.v1", inputs: override.inputs ?? [],
       producer: { kind: "controller", roleId: "controller", instanceId: "controller:1" },
       policy: { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" },
       outputDigest: digest, status: "complete",
@@ -299,8 +300,8 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
   }
 
   /** running -> awaiting_intent exactly as H1 leaves it: decision id set, work item held. */
-  async function seedAwaitingIntent(override: { content?: string } = {}): Promise<Run & { decisionId: string; questionKey: string }> {
-    const run = await seedRun();
+  async function seedAwaitingIntent(override: { run?: Run; content?: string; inputs?: readonly { artifactKey: string; digest: string }[] } = {}): Promise<Run & { decisionId: string; questionKey: string }> {
+    const run = override.run ?? await seedRun();
     const question = await publishQuestion(run, 1, override);
     await db.execute(sql`
       UPDATE project.ccc_planning_runs
@@ -335,6 +336,39 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
       await expectRefusal(inspectCccPlanningRun(layer, invalid.runId, undefined, { includeQuestionContent: true }), "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID");
     }
     expect((await inspectCccPlanningRun(layer, (await seedRun()).runId)).awaitingDecision).toBeNull();
+  });
+
+  async function seedContextQuestion(exact: boolean) {
+    const run = await seedRun({ state: "admitted" });
+    const request = await publishCccPlanningArtifact(runtimeLayer, { planningTaskId: run.taskId, runId: run.runId,
+      slot: { runRevision: 1, stageId: "admission", slot: "request", version: 1 }, kind: "original_request",
+      contentSchema: "ccc-planning.request.v1", content: { type: "text", bytes: Buffer.from("original request") }, inputs: [],
+      producer: { kind: "controller", roleId: "controller", instanceId: "fixture" },
+      policy: { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" },
+      status: "complete", fence: { kind: "admission" }, now: NOW });
+    const input = { artifactKey: request.key, digest: request.envelope.outputDigest };
+    await move(run, "running");
+    return seedAwaitingIntent({ run, inputs: [input], content: JSON.stringify({ schema: "ccc-planning.decision-request.v1",
+      question: "Lowercase or preserve?", options: ["lowercase", "preserve"], context: [{ ...input, digest: exact ? input.digest : "0".repeat(64) }] }) });
+  }
+
+  it.each(["display", "answer"])("refuses unbound decision context before %s while metadata and cancel remain usable", async (operation) => {
+    const run = await seedContextQuestion(false);
+    const before = await anchor(run);
+    const result = operation === "display" ? inspectCccPlanningRun(layer, run.runId, undefined, { includeQuestionContent: true })
+      : answerCccPlanningDecision(layer, { runId: run.runId, decisionId: run.decisionId, answer: "lowercase", actor: "ryan" });
+    await expectRefusal(result, "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID");
+    expect(await anchor(run)).toEqual(before);
+    expect(await workItem(run)).toMatchObject({ state: "held" });
+    expect(await events(run.runId, "ccc-planning:decision:answered")).toEqual([]);
+    expect((await inspectCccPlanningRun(layer, run.runId)).awaitingDecision).toMatchObject({ questionArtifactKey: run.questionKey });
+    await expect(requestCccPlanningControl(layer, { runId: run.runId, request: "cancel", actor: "ryan" })).resolves.toMatchObject({ controlSeq: 1 });
+  });
+
+  it("displays and answers a decision with context bound to an actual published input", async () => {
+    const run = await seedContextQuestion(true);
+    expect((await inspectCccPlanningRun(layer, run.runId, undefined, { includeQuestionContent: true })).awaitingDecision).toMatchObject({ question: "Lowercase or preserve?" });
+    await expect(answerCccPlanningDecision(layer, { runId: run.runId, decisionId: run.decisionId, answer: "lowercase", actor: "ryan" })).resolves.toMatchObject({ revision: 2, controlSeq: 1 });
   });
 
   async function anchor(run: Pick<Run, "runId" | "projectId">): Promise<Row> {

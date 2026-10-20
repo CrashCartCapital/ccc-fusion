@@ -3,12 +3,12 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
-  "status": "ACTIVE source-only repair after actual live trials: V01 pass; spec dfa52 failed after answer due bad decision context; control86d2 manual-required with one dispatched_unknown; no certificate",
+  "status": "SOURCE REPAIR IMPLEMENTED: focused engine88 and real-PG74 pass; package verification exit0; checkpoint pending canonical offline and independent final review. Installed/live outcomes unchanged.",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
   "operatorAuthorization": "Direct human confirmed renewed4e7f...spec/6db2...control. Both admitted under installed96b. Failed/manual runs preserved; no replay/reset or amended grant fabricated.",
   "active": [
-    "TDD decision-context guard repair under existing J02/J03 provenance design",
-    "investigate cancellation known-effect seam without weakening D45"
+    "canonical offline validation of clean repaired source",
+    "independent final diff review and cancellation contract analysis"
   ],
   "blocked": [
     {
@@ -75,5 +75,17 @@
     "definitions": "session-closeout-2026-10-16/queued-jobs.json",
     "noneExecuted": true
   },
-  "preparationReview": "Bulk helper closure AGY_TIMEOUT900s; UNVERIFIED, never executed. Use supported isolated CLI commands only; human must review exact new receipt scope."
+  "preparationReview": "Bulk helper closure AGY_TIMEOUT900s; UNVERIFIED, never executed. Use supported isolated CLI commands only; human must review exact new receipt scope.",
+  "sourceRepair": {
+    "date": "2026-10-20",
+    "zeroDigestExampleRemoved": true,
+    "intentPromptVersion": "v2",
+    "engineAssertions": 88,
+    "postgresAssertions": 74,
+    "packageVerification": "core/engine/CLI typecheck and build; scoped eslint exit0",
+    "offline": "PENDING",
+    "independentReview": "PENDING",
+    "installed": false,
+    "live": false
+  }
 }

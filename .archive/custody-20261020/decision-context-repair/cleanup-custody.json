@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-20T19:13:35.235Z",
+  "worktrees": 104,
+  "pruned": 0,
+  "removed": 0,
+  "reason": "Removal eligibility is not established for retained worktrees; no prune or deletion.",
+  "ownedPg": [
+    {
+      "dataDir": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/pg",
+      "postmasterPidFilePresent": false
+    },
+    {
+      "dataDir": "/private/tmp/ccc-decision-context-green-S0vM4K/pg",
+      "postmasterPidFilePresent": false
+    }
+  ],
+  "primary": {
+    "branch": "main",
+    "head": "e723a6098d9cf5c7f08f66dfe3a300ea6803399a",
+    "trackedClean": true,
+    "untrackedPreserved": [
+      ".agents/",
+      ".analysis-artifacts/",
+      ".archive/",
+      ".ensemble-out/",
+      ".opencode/",
+      "fusion-modification-report.txt"
+    ],
+    "cachedOriginComparison": {
+      "ahead": 5,
+      "behind": 23
+    },
+    "remoteFetched": false
+  }
+}

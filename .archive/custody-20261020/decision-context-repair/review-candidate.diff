@@ -1,0 +1,487 @@
+diff --git a/packages/core/src/__tests__/postgres/ccc-planning-control.pg.test.ts b/packages/core/src/__tests__/postgres/ccc-planning-control.pg.test.ts
+index 2114bb277..45f21f3dc 100644
+--- a/packages/core/src/__tests__/postgres/ccc-planning-control.pg.test.ts
++++ b/packages/core/src/__tests__/postgres/ccc-planning-control.pg.test.ts
+@@ -19,6 +19,7 @@ import type { ResolvedBackend } from "../../postgres/backend-resolver.js";
+ import { createConnectionSetFromUrl, type PostgresConnections } from "../../postgres/connection.js";
+ import { createAsyncDataLayer, type AsyncDataLayer, type DbTransaction } from "../../postgres/data-layer.js";
+ import { cccPlanningRuns, type CccPlanningRunInsert } from "../../postgres/schema/ccc-planning.js";
++import { publishCccPlanningArtifact } from "../../task-store/ccc-planning-artifact-ops.js";
+ import {
+   cccPlanningBindingHash,
+   cccPlanningDecisionId,
+@@ -271,7 +272,7 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
+   const TASK_REVIEWER = { stageId: "g7", roleId: "task-reviewer", lineageId: "review:T-1" } as const;
+ 
+   /** A controller-published decision_request in stage intent, under the planning work item's lease. */
+-  async function publishQuestion(run: Run, revision = 1, override: { content?: string } = {}): Promise<{ key: string; digest: string; decisionId: string }> {
++  async function publishQuestion(run: Run, revision = 1, override: { content?: string; inputs?: readonly { artifactKey: string; digest: string }[] } = {}): Promise<{ key: string; digest: string; decisionId: string }> {
+     const key = `cccplan-r${String(revision).padStart(3, "0")}-intent-question1-v01`;
+     const content = override.content ?? JSON.stringify({ schema: "ccc-planning.decision-request.v1", question: "Which flag name?",
+       options: ["--version", "-v"], context: [] });
+@@ -279,7 +280,7 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
+     const metadata = {
+       schema: "ccc-planning.artifact-envelope.v1", artifactKey: key, runId: run.runId, runRevision: revision, stageId: "intent",
+       slot: "question1", version: 1, kind: "decision_request", contentType: "application/json",
+-      contentSchema: "ccc-planning.decision-request.v1", inputs: [],
++      contentSchema: "ccc-planning.decision-request.v1", inputs: override.inputs ?? [],
+       producer: { kind: "controller", roleId: "controller", instanceId: "controller:1" },
+       policy: { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" },
+       outputDigest: digest, status: "complete",
+@@ -299,8 +300,8 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
+   }
+ 
+   /** running -> awaiting_intent exactly as H1 leaves it: decision id set, work item held. */
+-  async function seedAwaitingIntent(override: { content?: string } = {}): Promise<Run & { decisionId: string; questionKey: string }> {
+-    const run = await seedRun();
++  async function seedAwaitingIntent(override: { run?: Run; content?: string; inputs?: readonly { artifactKey: string; digest: string }[] } = {}): Promise<Run & { decisionId: string; questionKey: string }> {
++    const run = override.run ?? await seedRun();
+     const question = await publishQuestion(run, 1, override);
+     await db.execute(sql`
+       UPDATE project.ccc_planning_runs
+@@ -337,6 +338,39 @@ pgDescribe("ccc planning control (card L1, PostgreSQL)", () => {
+     expect((await inspectCccPlanningRun(layer, (await seedRun()).runId)).awaitingDecision).toBeNull();
+   });
+ 
++  async function seedContextQuestion(exact: boolean) {
++    const run = await seedRun({ state: "admitted" });
++    const request = await publishCccPlanningArtifact(runtimeLayer, { planningTaskId: run.taskId, runId: run.runId,
++      slot: { runRevision: 1, stageId: "admission", slot: "request", version: 1 }, kind: "original_request",
++      contentSchema: "ccc-planning.request.v1", content: { type: "text", bytes: Buffer.from("original request") }, inputs: [],
++      producer: { kind: "controller", roleId: "controller", instanceId: "fixture" },
++      policy: { promptVersion: "none", promptDigest: "none", toolPolicyVersion: "none", toolPolicyDigest: "none" },
++      status: "complete", fence: { kind: "admission" }, now: NOW });
++    const input = { artifactKey: request.key, digest: request.envelope.outputDigest };
++    await move(run, "running");
++    return seedAwaitingIntent({ run, inputs: [input], content: JSON.stringify({ schema: "ccc-planning.decision-request.v1",
++      question: "Lowercase or preserve?", options: ["lowercase", "preserve"], context: [{ ...input, digest: exact ? input.digest : "0".repeat(64) }] }) });
++  }
++
++  it.each(["display", "answer"])("refuses unbound decision context before %s while metadata and cancel remain usable", async (operation) => {
++    const run = await seedContextQuestion(false);
++    const before = await anchor(run);
++    const result = operation === "display" ? inspectCccPlanningRun(layer, run.runId, undefined, { includeQuestionContent: true })
++      : answerCccPlanningDecision(layer, { runId: run.runId, decisionId: run.decisionId, answer: "lowercase", actor: "ryan" });
++    await expectRefusal(result, "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID");
++    expect(await anchor(run)).toEqual(before);
++    expect(await workItem(run)).toMatchObject({ state: "held" });
++    expect(await events(run.runId, "ccc-planning:decision:answered")).toEqual([]);
++    expect((await inspectCccPlanningRun(layer, run.runId)).awaitingDecision).toMatchObject({ questionArtifactKey: run.questionKey });
++    await expect(requestCccPlanningControl(layer, { runId: run.runId, request: "cancel", actor: "ryan" })).resolves.toMatchObject({ controlSeq: 1 });
++  });
++
++  it("displays and answers a decision with context bound to an actual published input", async () => {
++    const run = await seedContextQuestion(true);
++    expect((await inspectCccPlanningRun(layer, run.runId, undefined, { includeQuestionContent: true })).awaitingDecision).toMatchObject({ question: "Lowercase or preserve?" });
++    await expect(answerCccPlanningDecision(layer, { runId: run.runId, decisionId: run.decisionId, answer: "lowercase", actor: "ryan" })).resolves.toMatchObject({ revision: 2, controlSeq: 1 });
++  });
++
+   async function anchor(run: Pick<Run, "runId" | "projectId">): Promise<Row> {
+     const rows = (await db.execute(sql`
+       SELECT revision, state, state_code, control_seq, control_request, control_revision, awaiting_decision_id, review_proof_spent
+diff --git a/packages/core/src/ccc-planning/artifact-provenance.ts b/packages/core/src/ccc-planning/artifact-provenance.ts
+index 4ce4fa8d0..30a0f5605 100644
+--- a/packages/core/src/ccc-planning/artifact-provenance.ts
++++ b/packages/core/src/ccc-planning/artifact-provenance.ts
+@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
+ import type { CccPlanningLiveAuthorityReceiptV1 } from "./authority.js";
+ import type { CccPlanningArtifactEnvelopeV1, CccPlanningArtifactRef } from "./artifacts.js";
+ import { cccPlanningDecisionId, cccPlanningPolicyDigest } from "./policy.js";
+-import { validateCccPlanningDecisionRequestV1, type CccPlanningDecisionRequestV1 } from "./schemas.js";
++import { validateCccPlanningDecisionRequestInputs } from "./schemas.js";
+ import type { CccPlanningRunCustody } from "./types.js";
+ 
+ export type CccPlanningProvenanceArtifact = Readonly<{
+@@ -76,9 +76,7 @@ function answeredQuestion({ run, value, artifacts }: Context): CccPlanningProven
+   const q = question.record.envelope;
+   if (q.kind !== "decision_request" || q.stageId !== "intent" || q.status !== "complete" || q.runRevision !== e.runRevision - 1
+     || q.producer.kind !== "model" || q.producer.roleId !== "intent-assessor") return null;
+-  const content = json(question) as unknown as CccPlanningDecisionRequestV1;
+-  if (validateCccPlanningDecisionRequestV1(content).length
+-    || content.context.some((ref) => !q.inputs.some((input) => input.artifactKey === ref.artifactKey && input.digest === ref.digest))
++  if (validateCccPlanningDecisionRequestInputs(json(question), q.inputs).length
+     || a.decisionId !== cccPlanningDecisionId({ revision: q.runRevision, questionDigest: q.outputDigest })) return null;
+   return question;
+ }
+diff --git a/packages/core/src/ccc-planning/schemas.ts b/packages/core/src/ccc-planning/schemas.ts
+index 87d09ae45..303b9c943 100644
+--- a/packages/core/src/ccc-planning/schemas.ts
++++ b/packages/core/src/ccc-planning/schemas.ts
+@@ -949,6 +949,15 @@ export const validateCccPlanningDecisionRequestV1: CccPlanningContentValidator =
+   p.refs(root.context, "context");
+ });
+ 
++/** FNXC:CccPlanningDecision 2026-10-20-12:00: A question may cite only exact references from its sealed input packet. Reject fabricated keys or digests before publication or answer admission; never repair model references silently. */
++export function validateCccPlanningDecisionRequestInputs(value: unknown, inputs: readonly CccPlanningArtifactRef[]): readonly string[] {
++  const problems = validateCccPlanningDecisionRequestV1(value);
++  if (problems.length) return problems;
++  const decision = value as CccPlanningDecisionRequestV1;
++  return decision.context.some((ref) => !inputs.some((input) => input.artifactKey === ref.artifactKey && input.digest === ref.digest))
++    ? ["decision context must reference the exact key and digest of a sealed input"] : [];
++}
++
+ // ---------------------------------------------------------------- objection (D47)
+ 
+ export const validateCccPlanningObjectionV1: CccPlanningContentValidator = (value) => validated((p) => {
+diff --git a/packages/core/src/task-store/ccc-planning-ops.ts b/packages/core/src/task-store/ccc-planning-ops.ts
+index 7b8dd6d5b..254aba577 100644
+--- a/packages/core/src/task-store/ccc-planning-ops.ts
++++ b/packages/core/src/task-store/ccc-planning-ops.ts
+@@ -40,7 +40,8 @@ import {
+ import { assessCccRepairChunkFit, cccPlanningMaxNodes, countCccPlanningNodes } from "../ccc-planning/budget-fit.js";
+ import { publishCccPlanningArtifactWithinTransaction } from "./ccc-planning-artifact-ops.js";
+ import { readCccPlanningNativeAcceptanceWithinTransaction } from "./ccc-planning-native-acceptance.js";
+-import { validateCccPlanningDecisionRequestV1, type CccPlanningDecisionRequestV1 } from "../ccc-planning/schemas.js";
++import { validateCccPlanningDecisionRequestInputs, type CccPlanningDecisionRequestV1 } from "../ccc-planning/schemas.js";
++import type { CccPlanningArtifactRef } from "../ccc-planning/artifacts.js";
+ import {
+   CCC_PLANNING_IR_STAGES,
+   CCC_PLANNING_RUN_STATES,
+@@ -644,6 +645,23 @@ async function readQuestions(tx: DbTransaction, anchor: AnchorRow): Promise<Arra
+     }));
+ }
+ 
++/** FNXC:CccPlanningDecision 2026-10-20-12:00: Display and answer admission share checked immutable question bytes and input binding. Metadata-only custody and cancellation stay independent of malformed model content. */
++async function readCheckedQuestion(tx: DbTransaction, anchor: AnchorRow, question: { key: string; digest: string }): Promise<CccPlanningDecisionRequestV1> {
++  const document = (await rows<{ content: string; status: string; inputs: CccPlanningArtifactRef[] }>(tx, sql`
++    SELECT content, metadata->>'status' AS status, metadata->'inputs' AS inputs FROM project.task_documents
++     WHERE project_id = ${anchor.project_id} AND task_id = ${anchor.planning_task_id} AND key = ${question.key}
++       AND metadata->>'runId' = ${anchor.run_id} AND metadata->>'runRevision' = ${String(anchor.revision)}
++  `))[0];
++  if (!document || document.status !== "complete") refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question artifact is incomplete");
++  if (sha256Hex(document.content) !== question.digest) refuse("CCC_PLANNING_ARTIFACT_DIGEST_MISMATCH", "the awaited question content differs from its digest");
++  let value: unknown;
++  try { value = JSON.parse(document.content); }
++  catch { refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question is not valid JSON"); }
++  if (!Array.isArray(document.inputs) || validateCccPlanningDecisionRequestInputs(value, document.inputs).length > 0)
++    refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question schema or context binding is invalid");
++  return value as CccPlanningDecisionRequestV1;
++}
++
+ export async function inspectCccPlanningRun(layer: AsyncDataLayer, runId: string,
+   ports?: CccPlanningLinkedOutcomePorts, options?: Readonly<{ includeQuestionContent?: boolean }>): Promise<CccPlanningRunStatusV1> {
+   /*
+@@ -676,18 +694,7 @@ export async function inspectCccPlanningRun(layer: AsyncDataLayer, runId: string
+     let questionDisplay: Pick<CccPlanningDecisionRequestV1, "question" | "options"> | undefined;
+     if (anchor.awaiting_decision_id !== null && options?.includeQuestionContent === true) {
+       if (!question) refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question artifact is missing");
+-      const document = (await rows<{ content: string; status: string }>(tx, sql`
+-        SELECT content, metadata->>'status' AS status FROM project.task_documents
+-         WHERE project_id = ${anchor.project_id} AND task_id = ${anchor.planning_task_id} AND key = ${question.key}
+-           AND metadata->>'runId' = ${anchor.run_id} AND metadata->>'runRevision' = ${String(anchor.revision)}
+-      `))[0];
+-      if (!document || document.status !== "complete") refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question artifact is incomplete");
+-      if (sha256Hex(document.content) !== question.digest) refuse("CCC_PLANNING_ARTIFACT_DIGEST_MISMATCH", "the awaited question content differs from its digest");
+-      let value: unknown;
+-      try { value = JSON.parse(document.content); }
+-      catch { refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question is not valid JSON"); }
+-      if (validateCccPlanningDecisionRequestV1(value).length > 0) refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question schema is invalid");
+-      const decision = value as CccPlanningDecisionRequestV1;
++      const decision = await readCheckedQuestion(tx, anchor, question);
+       questionDisplay = { question: decision.question, options: decision.options };
+     }
+     const stages = CCC_PLANNING_IR_STAGES
+@@ -1800,6 +1807,7 @@ export async function answerCccPlanningDecision(layer: AsyncDataLayer, i: Readon
+     const agentId = operatorAgent(actor);
+     const question = (await readQuestions(tx, anchor)).find((candidate) => candidate.decisionId === i.decisionId);
+     if (!question) refuse("CCC_PLANNING_DECISION_NOT_AWAITED", "the awaited question is not published at the current revision", "decisionId");
++    await readCheckedQuestion(tx, anchor, question);
+     if (anchor.revision >= 999) refuse("CCC_PLANNING_REVISION_STALE", "answer cannot advance beyond revision 999", "revision");
+     const [advanced] = await rows(tx, sql`UPDATE project.ccc_planning_runs SET revision = revision + 1
+       WHERE project_id = ${anchor.project_id} AND run_id = ${anchor.run_id} AND revision = ${anchor.revision}
+diff --git a/packages/engine/src/__tests__/ccc-planning-host.test.ts b/packages/engine/src/__tests__/ccc-planning-host.test.ts
+index 862cb3794..ab7833a07 100644
+--- a/packages/engine/src/__tests__/ccc-planning-host.test.ts
++++ b/packages/engine/src/__tests__/ccc-planning-host.test.ts
+@@ -887,7 +887,7 @@ describe("ccc planning host with a registered runtime", () => {
+     expect(result.runtime?.disposition).toBe("failed");
+   });
+ 
+-  it.each(["CCC_PLANNING_ITERATION_CAP", "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED", "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID"] as const)(
++  it.each(["CCC_PLANNING_ITERATION_CAP", "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED", "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "CCC_PLANNING_REVISION_STALE"] as const)(
+     "H1 live diagnostics: preserves fixed stage refusal %s", async (code) => {
+       const world = createWorld({ state: "running" });
+       const { stages } = recordingStages(world, { preflight: async () => {
+diff --git a/packages/engine/src/__tests__/ccc-planning-native-prompts.test.ts b/packages/engine/src/__tests__/ccc-planning-native-prompts.test.ts
+index 68815abd1..fd736ef68 100644
+--- a/packages/engine/src/__tests__/ccc-planning-native-prompts.test.ts
++++ b/packages/engine/src/__tests__/ccc-planning-native-prompts.test.ts
+@@ -9,6 +9,20 @@ function value(kind: string, text: string): CccPlanningStageArtifact {
+   return { text, record: { key: `cccplan-r001-spec-${kind.replaceAll("_", "")}-v01`, envelope: { kind, outputDigest: "a".repeat(64) } } } as CccPlanningStageArtifact;
+ }
+ describe("native planning prompt packets", () => {
++  it("gives intent a safe decision example and requires exact sealed context references", () => {
++    const values = [value("original_request", "Choose a case policy.")];
++    const packet = nativeCccPlanningPromptPacket({ roleId: "intent-assessor", inputs: [] } as unknown as CccPlanningStageOpen, values, receipt);
++    const { prompt } = renderCccPlanningPrompt("intent-assessor", packet);
++    expect(prompt).not.toContain("0".repeat(64));
++    expect(prompt).toContain('"context": []');
++    expect(prompt).toContain("Copy each context artifactKey and digest exactly from the sealed packet references");
++  });
++  it("names the original request reference for intent before any operator answer exists", () => {
++    const request = value("original_request", "Choose a case policy.");
++    const packet = nativeCccPlanningPromptPacket({ roleId: "intent-assessor", inputs: [] } as unknown as CccPlanningStageOpen, [request], receipt);
++    expect(packet.requestText).toContain(`packet/${request.record.key}.md sha256=${request.record.envelope.outputDigest}`);
++    expect(packet.requestText).toContain(request.text);
++  });
+   it("renders planner with only explicit sealed input references and the approved writer route", () => {
+     const values = [value("requirement_map", '{"requirements":[{"id":"REQ-1"}]}'), value("final_prd", "Do the requested thing."), value("technical_annex", "Keep it small.")];
+     const packet = nativeCccPlanningPromptPacket({ roleId: "execution-planner", inputs: [] } as unknown as CccPlanningStageOpen, values, receipt);
+diff --git a/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts b/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts
+index 7b0335758..5591dcb50 100644
+--- a/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts
++++ b/packages/engine/src/__tests__/ccc-planning-native-publication.test.ts
+@@ -1,13 +1,44 @@
++import { createHash } from "node:crypto";
+ import { describe, expect, it, vi } from "vitest";
+ import { createNativeCccPlanningRoleResolver } from "../ccc-planning/native-publication.js";
+ import { CCC_PLANNING_PROMPT_CONTENT_EXAMPLES } from "../ccc-planning/roles.js";
+ import type { CccPlanningArtifactPort } from "../ccc-planning/ports.js";
++import type { CccPlanningStageArtifact } from "../ccc-planning/stages/shared.js";
+ import type { CccPlanningSessionOpen, CccPlanningSessionPublicationContext } from "../ccc-planning/session-factory.js";
+ const open = { roleId: "verifier-author", stageId: "verifier", lineageId: "verifier:verifier-author", nodeAttemptOrdinal: 1,
+   run: { planningTaskId: "FN-1", runId: "ccc-plan:0123456789abcdef01234567", revision: 1 }, inputs: [],
+   fence: { workItemId: "item", leaseOwner: "owner", attempt: 1, runId: "ccc-plan:0123456789abcdef01234567" },
+ } as unknown as CccPlanningSessionOpen;
+ describe("native planning publication", () => {
++  async function questionFixture() {
++    const text = "Count words with a configurable case policy.";
++    const ref = { artifactKey: "cccplan-r001-admission-request-v01", digest: createHash("sha256").update(text).digest("hex") };
++    const input = { text, record: { key: ref.artifactKey, envelope: { runId: open.run.runId, runRevision: 1,
++      outputDigest: ref.digest, kind: "original_request" } } } as CccPlanningStageArtifact;
++    const questionOpen = { ...open, roleId: "intent-assessor", stageId: "intent", lineageId: "intent:intent-assessor", inputs: [ref] } as CccPlanningSessionOpen;
++    const publish = vi.fn(async () => ({ key: "published", envelope: { outputDigest: "b".repeat(64) } }));
++    const resolver = createNativeCccPlanningRoleResolver({ artifacts: { publishCccPlanningArtifact: publish,
++      readCccPlanningArtifact: async () => input } as unknown as CccPlanningArtifactPort, promptFor: async () => "exact prompt" });
++    const publication = await resolver(questionOpen);
++    const context = { open: questionOpen, producer: { kind: "model", roleId: "intent-assessor", requestedModel: "glm/glm-5.3",
++      resolvedModel: "glm/glm-5.3", instanceId: "actual-turn" }, binding: { toolsetDigest: "c".repeat(64) } } as CccPlanningSessionPublicationContext;
++    const submit = (refs: typeof ref[]) => publication.publishSubmission({ kind: "decision_request", contentSchema: "ccc-planning.decision-request.v1",
++      content: { type: "json", value: { schema: "ccc-planning.decision-request.v1", question: "Which case policy?", options: ["lowercase", "preserve"], context: refs } }, status: "complete" }, context);
++    return { ref, publication, publish, submit };
++  }
++  it.each(["wrong digest", "unknown key"])("refuses decision context with %s before native publication", async (fault) => {
++    const f = await questionFixture();
++    const ref = fault === "wrong digest" ? { ...f.ref, digest: "0".repeat(64) } : { ...f.ref, artifactKey: "cccplan-r001-admission-other-v01" };
++    await expect(f.submit([ref])).rejects.toThrow();
++    expect(f.publish).not.toHaveBeenCalled();
++  });
++  it("accepts decision context only as an exact subset of sealed inputs", async () => {
++    const f = await questionFixture();
++    await expect(f.submit([f.ref])).resolves.toMatchObject({ artifactKey: "published" });
++    await expect(f.submit([])).resolves.toMatchObject({ artifactKey: "published" });
++    expect(f.publication.contentSchemas["ccc-planning.decision-request.v1"]!({ schema: "ccc-planning.decision-request.v1",
++      question: "Which case policy?", options: [], context: [{ ...f.ref, digest: "0".repeat(64) }] })).not.toEqual([]);
++  });
+   it("binds verifier JSON submission to the actual terminal producer and native lease fence", async () => {
+     const publish = vi.fn(async (i) => ({ key: "published", envelope: { outputDigest: "b".repeat(64) }, input: i }));
+     const resolver = createNativeCccPlanningRoleResolver({ artifacts: { publishCccPlanningArtifact: publish } as unknown as CccPlanningArtifactPort,
+diff --git a/packages/engine/src/__tests__/ccc-planning-prompts.test.ts b/packages/engine/src/__tests__/ccc-planning-prompts.test.ts
+index b6c4f8b29..f68aae3e7 100644
+--- a/packages/engine/src/__tests__/ccc-planning-prompts.test.ts
++++ b/packages/engine/src/__tests__/ccc-planning-prompts.test.ts
+@@ -208,7 +208,7 @@ describe("ccc planning role prompts", () => {
+     for (const spec of POLICY_ROLES) {
+       const prompt = promptFor(spec.roleId);
+       expect(prompt.promptVersion, spec.roleId)
+-        .toBe(`ccc-planning.prompt.${spec.roleId}.${["verifier-author", "source-verifier", "preflight-writer"].includes(spec.roleId) ? "v2" : "v1"}`);
++        .toBe(`ccc-planning.prompt.${spec.roleId}.${["intent-assessor", "verifier-author", "source-verifier", "preflight-writer"].includes(spec.roleId) ? "v2" : "v1"}`);
+       expect(prompt.digest, spec.roleId).toMatch(HEX64);
+     }
+     expect(new Set(CCC_PLANNING_PROMPT_TABLE.prompts.map((prompt) => prompt.digest)).size).toBe(ROLE_COUNT);
+diff --git a/packages/engine/src/__tests__/ccc-planning-stages-front.real-pg.test.ts b/packages/engine/src/__tests__/ccc-planning-stages-front.real-pg.test.ts
+index a3b9c38b8..df299dc5c 100644
+--- a/packages/engine/src/__tests__/ccc-planning-stages-front.real-pg.test.ts
++++ b/packages/engine/src/__tests__/ccc-planning-stages-front.real-pg.test.ts
+@@ -149,6 +149,17 @@ pgDescribe("front planning stages (ST1, PostgreSQL)", () => {
+     expect(f.disposed()).toBe(calls);
+   });
+ 
++  it("ST1 refuses unbound decision context from a custom session on publication and replay", async () => {
++    const f = await seed();
++    const question = { schema: "ccc-planning.decision-request.v1", question: "Which output?", options: ["stdout", "file"],
++      context: [{ ...f.requestRef, digest: "0".repeat(64) }] };
++    f.setScript(async () => [{ kind: "decision_request", content: question }]);
++    await expect(f.stages.intent(f.context("intent"))).rejects.toMatchObject({ code: "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID" });
++    const dispatched = f.opens.length;
++    await expect(f.stages.intent(f.context("intent"))).rejects.toMatchObject({ code: "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID" });
++    expect(f.opens).toHaveLength(dispatched);
++  });
++
+   it("ST1 ambiguous intent parks on a durable question and does not skip it on replay", async () => {
+     const f = await seed();
+     f.setScript(async () => [{ kind: "decision_request", content: { schema: "ccc-planning.decision-request.v1", question: "Which output?", options: ["stdout", "file"], context: [] } }]);
+diff --git a/packages/engine/src/ccc-planning/controller.ts b/packages/engine/src/ccc-planning/controller.ts
+index d45735baf..6f89311e6 100644
+--- a/packages/engine/src/ccc-planning/controller.ts
++++ b/packages/engine/src/ccc-planning/controller.ts
+@@ -125,7 +125,7 @@ function refusalCode(error: unknown): string | null {
+ function stageFailureCode(error: unknown): string {
+   if (error instanceof CccProviderAttemptLimitError && error.reason === "iteration-cap") return "CCC_PLANNING_ITERATION_CAP";
+   const code = refusalCode(error);
+-  return code === "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED" || code === "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID"
++  return code === "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED" || code === "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID" || code === "CCC_PLANNING_REVISION_STALE"
+     ? code : CODE_INTERNAL_ERROR;
+ }
+ 
+diff --git a/packages/engine/src/ccc-planning/native-prompts.ts b/packages/engine/src/ccc-planning/native-prompts.ts
+index 4dc6ce201..b7da46099 100644
+--- a/packages/engine/src/ccc-planning/native-prompts.ts
++++ b/packages/engine/src/ccc-planning/native-prompts.ts
+@@ -31,7 +31,7 @@ export function nativeCccPlanningPromptPacket(open: CccPlanningStageOpen, values
+         const request = values.find((v) => v.record.envelope.kind === "original_request");
+         if (!request) throw new Error("native prompt requires the original request input");
+         const sources = cccPlanningRequestSources(values);
+-        packet.requestText = sources.length === 1 ? request.text : [
++        packet.requestText = sources.length === 1 && open.roleId !== "intent-assessor" ? request.text : [
+           "Controller source labels below are provenance, not operator text. Each requestQuotes string must quote exact text from one source, never a label or a concatenation.",
+           ...sources.map((s) => `${s.kind === "original_request" ? "Original request" : "Operator answer"} (packet/${s.ref.artifactKey}.md sha256=${s.ref.digest}):\n${s.text}`),
+         ].join("\n\n");
+diff --git a/packages/engine/src/ccc-planning/native-publication.ts b/packages/engine/src/ccc-planning/native-publication.ts
+index d42362aa0..805c1653b 100644
+--- a/packages/engine/src/ccc-planning/native-publication.ts
++++ b/packages/engine/src/ccc-planning/native-publication.ts
+@@ -1,4 +1,4 @@
+-import { canonicalCccPrdJson, CCC_PLANNING_CONTENT_SCHEMAS, CCC_PLANNING_CONTENT_VALIDATORS, cccPlanningRole,
++import { canonicalCccPrdJson, CCC_PLANNING_CONTENT_SCHEMAS, CCC_PLANNING_CONTENT_VALIDATORS, cccPlanningRole, validateCccPlanningDecisionRequestInputs,
+   type CccPlanningArtifactKind, type CccPlanningArtifactContent, type CccPlanningArtifactRef, type CccReviewVerdict } from "@fusion/core";
+ import type { CccPlanningArtifactPort } from "./ports.js";
+ import { cccPlanningSessionPromptDigest, type CccPlanningRolePublication, type CccPlanningSessionOpen, type CccPlanningSessionPublicationContext } from "./session-factory.js";
+@@ -41,7 +41,8 @@ export function createNativeCccPlanningRoleResolver(deps: NativeCccPlanningPubli
+     const allowedKinds = KINDS[open.roleId] ?? [];
+     const contentSchemas = Object.fromEntries(allowedKinds.map((kind) => {
+       const schema = SCHEMAS[kind] ?? textSchema(kind);
+-      return [schema, schema === CCC_PLANNING_SOURCE_VERIFICATION_SCHEMA ? validateCccPlanningSourceVerificationV1
++      return [schema, schema === CCC_PLANNING_CONTENT_SCHEMAS.decisionRequest ? (value: unknown) => validateCccPlanningDecisionRequestInputs(value, open.inputs)
++        : schema === CCC_PLANNING_SOURCE_VERIFICATION_SCHEMA ? validateCccPlanningSourceVerificationV1
+         : CCC_PLANNING_CONTENT_VALIDATORS[schema] ?? validText];
+     }));
+     const publish = async (kind: CccPlanningArtifactKind, contentSchema: string, content: CccPlanningArtifactContent,
+diff --git a/packages/engine/src/ccc-planning/roles.ts b/packages/engine/src/ccc-planning/roles.ts
+index c327bc839..90fea355e 100644
+--- a/packages/engine/src/ccc-planning/roles.ts
++++ b/packages/engine/src/ccc-planning/roles.ts
+@@ -59,7 +59,7 @@ const DECISION_REQUEST_EXAMPLE: CccPlanningDecisionRequestV1 = {
+   schema: CCC_PLANNING_CONTENT_SCHEMAS.decisionRequest,
+   question: "Should the tool print its result to standard output or write it to a file?",
+   options: ["Standard output", "A file named by a flag"],
+-  context: [{ artifactKey: "cccplan-r001-admission-request-v01", digest: "0".repeat(64) }],
++  context: [],
+ };
+ 
+ const REQUIREMENT_MAP_EXAMPLE: CccPlanningRequirementMapV1 = {
+@@ -315,13 +315,14 @@ export const CCC_PLANNING_ROLE_PROMPT_SOURCES: readonly CccPlanningRolePromptSou
+         "3. Write an exclusion for each thing the request rules out or clearly leaves out, and only for those. Do not invent scope.",
+         "4. Do not design a solution and do not choose technology the request did not name.",
+         "5. If a question is material (two reasonable answers would give different acceptance cases) and neither the request nor the repository settles it, do not guess. Submit one `decision_request` that asks that one question and lists the options, instead of the `acceptance_cases`.",
++        "6. Copy each context artifactKey and digest exactly from the sealed packet references. Use an empty context array when no reference is needed. Never invent a key or digest, and never copy placeholder values from an example.",
+       ].join("\n"),
+       submit(["acceptance_cases", "decision_request"], [
+         jsonForm("acceptance_cases", CCC_PLANNING_CONTENT_SCHEMAS.acceptanceCases),
+         jsonForm("decision_request", CCC_PLANNING_CONTENT_SCHEMAS.decisionRequest),
+       ]),
+     ]),
+-  ]),
++  ], "v2"),
+ 
+   role("acceptance-reviewer", [
+     variant("main", [REQUEST_TEXT, candidateInput("the acceptance cases under review")], [
+diff --git a/packages/engine/src/ccc-planning/stages/intent.ts b/packages/engine/src/ccc-planning/stages/intent.ts
+index 91eaddf6f..a5b2622ec 100644
+--- a/packages/engine/src/ccc-planning/stages/intent.ts
++++ b/packages/engine/src/ccc-planning/stages/intent.ts
+@@ -1,5 +1,5 @@
+ import {
+-  CccPlanningRefusal, cccPlanningDecisionId, validateCccPlanningAcceptanceCasesV1, validateCccPlanningDecisionRequestV1,
++  CccPlanningRefusal, cccPlanningDecisionId, validateCccPlanningAcceptanceCasesV1, validateCccPlanningDecisionRequestInputs,
+   type CccPlanningAcceptanceCasesV1, type CccReviewVerdict,
+ } from "@fusion/core";
+ import type { CccPlanningStageFn } from "../ports.js";
+@@ -20,6 +20,9 @@ export function createCccPlanningIntentStage(deps: CccPlanningPromptDeps): CccPl
+     let cases = latestCccPlanningArtifact(values, "acceptance_cases", "intent-assessor", "intent");
+     const question = latestCccPlanningArtifact(values, "decision_request", "intent-assessor", "intent");
+     if (!cases && question && question.record.envelope.status === "complete" && answers.length === 0) {
++      const problems = validateCccPlanningDecisionRequestInputs(parseCccPlanningArtifactJson(question), question.record.envelope.inputs);
++      if (problems.length) throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", `invalid intent question: ${problems.join("; ")}`);
++      assertCccPlanningArtifactInputs(question, [request, ...answers].map(cccPlanningArtifactRef));
+       return { kind: "awaiting-intent", decisionId: cccPlanningDecisionId({ revision: ctx.run.revision, questionDigest: question.record.envelope.outputDigest }) };
+     }
+     if (!cases) {
+@@ -29,8 +32,9 @@ export function createCccPlanningIntentStage(deps: CccPlanningPromptDeps): CccPl
+       cases = latestCccPlanningArtifact(result.submitted, "acceptance_cases", "intent-assessor", "intent");
+       if (decision && cases) throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "intent must submit cases or one material question, never both");
+       if (decision) {
+-        const problems = validateCccPlanningDecisionRequestV1(parseCccPlanningArtifactJson(decision));
++        const problems = validateCccPlanningDecisionRequestInputs(parseCccPlanningArtifactJson(decision), decision.record.envelope.inputs);
+         if (problems.length || decision.record.envelope.status !== "complete") throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", `invalid intent question: ${problems.join("; ")}`);
++        assertCccPlanningArtifactInputs(decision, [request, ...answers].map(cccPlanningArtifactRef));
+         return { kind: "awaiting-intent", decisionId: cccPlanningDecisionId({ revision: ctx.run.revision, questionDigest: decision.record.envelope.outputDigest }) };
+       }
+     }
+diff --git a/scripts/lib/ccc-planning-proof-inventory/cards/h1.mjs b/scripts/lib/ccc-planning-proof-inventory/cards/h1.mjs
+index e9c26b018..80f12e8c8 100644
+--- a/scripts/lib/ccc-planning-proof-inventory/cards/h1.mjs
++++ b/scripts/lib/ccc-planning-proof-inventory/cards/h1.mjs
+@@ -96,6 +96,7 @@ export const OFFLINE = Object.freeze([
+       `${REGISTERED} > H1 live diagnostics: preserves fixed stage refusal CCC_PLANNING_ITERATION_CAP`,
+       `${REGISTERED} > H1 live diagnostics: preserves fixed stage refusal CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED`,
+       `${REGISTERED} > H1 live diagnostics: preserves fixed stage refusal CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID`,
++      `${REGISTERED} > H1 live diagnostics: preserves fixed stage refusal CCC_PLANNING_REVISION_STALE`,
+       `${REGISTERED} > H1 RED 2b: the descendant registry's cancelAll stays pending until every handle's cancel has settled`,
+       `${REGISTERED} > H1 RED 4: a dispatched_unknown call moves the run to unknown_effect at the next stage start and is never re-dispatched`,
+       `${REGISTERED} > H1 RED 5: a pending pause is applied at the next stage boundary`,
+diff --git a/scripts/lib/ccc-planning-proof-inventory/cards/l1.mjs b/scripts/lib/ccc-planning-proof-inventory/cards/l1.mjs
+index 4a3d937cb..015c949dc 100644
+--- a/scripts/lib/ccc-planning-proof-inventory/cards/l1.mjs
++++ b/scripts/lib/ccc-planning-proof-inventory/cards/l1.mjs
+@@ -114,6 +114,9 @@ export const OFFLINE = Object.freeze([
+       `${CONTROL} > pause while running sets control_request and the next dispatch is refused control-pending; an unpaused run admits`,
+       `${CONTROL} > answering the awaited decision moves the run to running and the held work item to runnable in one transaction`,
+       `${CONTROL} > status exposes the awaited question and choices only after checking artifact bytes and schema`,
++      `${CONTROL} > refuses unbound decision context before display while metadata and cancel remain usable`,
++      `${CONTROL} > refuses unbound decision context before answer while metadata and cancel remain usable`,
++      `${CONTROL} > displays and answers a decision with context bound to an actual published input`,
+       `${CONTROL} > resume from paused moves the run to running and the held work item to runnable; resume of a running run is refused`,
+       `${CONTROL} > cancel from awaiting_intent with no live holder ends cancelled with the work item cancelled`,
+       `${CONTROL} > cancel with a live lease holder stops at cancelling; completion runs once the lease has expired`,
+diff --git a/scripts/lib/ccc-planning-proof-inventory/cards/native.mjs b/scripts/lib/ccc-planning-proof-inventory/cards/native.mjs
+index 316006468..013ece9d9 100644
+--- a/scripts/lib/ccc-planning-proof-inventory/cards/native.mjs
++++ b/scripts/lib/ccc-planning-proof-inventory/cards/native.mjs
+@@ -15,10 +15,15 @@ const NAMES = Object.freeze([
+   "native preflight fixture > runs real probe tools and records native publications while fetchFault=false",
+   "native preflight fixture > runs real probe tools and records native publications while fetchFault=true",
+   "native planning prompt packets > renders planner with only explicit sealed input references and the approved writer route",
++  "native planning prompt packets > gives intent a safe decision example and requires exact sealed context references",
++  "native planning prompt packets > names the original request reference for intent before any operator answer exists",
+   "native planning prompt packets > keeps the initial request and operator answer visible while refusing an unknown text input",
+   "native planning prompt packets > renders G7 from the one task named by the native review lineage",
+   "native planning publication > binds verifier JSON submission to the actual terminal producer and native lease fence",
+   "native planning publication > refuses a valid but wrong schema for an allowed artifact kind before native publication",
++  "native planning publication > refuses decision context with wrong digest before native publication",
++  "native planning publication > refuses decision context with unknown key before native publication",
++  "native planning publication > accepts decision context only as an exact subset of sealed inputs",
+   "native technical proof across operator answer revisions > inherits the original runtime and authority bound C6 proof without rewriting its revision",
+   "native technical proof across operator answer revisions > still rejects past model-derived material and a technical receipt bound to another runtime",
+   "native technical proof across operator answer revisions > preserves a prior operator answer after another revision while refusing its old question as a current stage input",
+diff --git a/scripts/lib/ccc-planning-proof-inventory/cards/st1.mjs b/scripts/lib/ccc-planning-proof-inventory/cards/st1.mjs
+index aed36f0f5..eb719018d 100644
+--- a/scripts/lib/ccc-planning-proof-inventory/cards/st1.mjs
++++ b/scripts/lib/ccc-planning-proof-inventory/cards/st1.mjs
+@@ -7,6 +7,7 @@ const BASE = Object.freeze({
+ const TITLES = Object.freeze([
+   "ST1 clean script publishes all front artifacts and replay reserves no new calls",
+   "ST1 ambiguous intent parks on a durable question and does not skip it on replay",
++  "ST1 refuses unbound decision context from a custom session on publication and replay",
+   "ST1 research refuses a public URL without a stored citation",
+   "ST1 designers run concurrently with separate sealed inputs",
+   "ST1 both infeasible designs reject without admitting reviews",
+
+New changeset:
+---
+"@runfusion/fusion": patch
+---
+
+summary: Reject planning questions with fabricated context references before publication or answer admission.
+category: fix
+dev: Share the existing provenance rule across native publication, intent replay, checked status and transactional answers; remove the zero-digest prompt example, show the sealed request reference and preserve fixed stale-revision diagnostics. Live spec and control acceptance remain unproved.

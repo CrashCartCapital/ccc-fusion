@@ -7,6 +7,7 @@ const BASE = Object.freeze({
 const TITLES = Object.freeze([
   "ST1 clean script publishes all front artifacts and replay reserves no new calls",
   "ST1 ambiguous intent parks on a durable question and does not skip it on replay",
+  "ST1 refuses unbound decision context from a custom session on publication and replay",
   "ST1 research refuses a public URL without a stored citation",
   "ST1 designers run concurrently with separate sealed inputs",
   "ST1 both infeasible designs reject without admitting reviews",

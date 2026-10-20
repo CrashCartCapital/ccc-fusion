@@ -1,8 +1,8 @@
 # Locked PRD implementation checkpoint — 2026-10-16
 
-## Current October20 executed-proof checkpoint
+## Current October20 source-repair checkpoint
 
-See [the actual installed proof](./live-proof-2026-10-20.md): V01 passes, spec dfa52 fails after answer on unbound context, control86d2 is manual-required with one dispatched_unknown. All owned services are stopped. The next source-only work follows [the focused repair plan](./decision-context-repair-2026-10-20.md); no new receipt prompt until a repaired candidate is proved and installed. All older sections below are chronological evidence.
+See [the repaired candidate validation](./decision-context-validation-2026-10-20.md): the zero-digest prompt example is removed and exact context binding is enforced before publication, display and answer mutation. Targeted checks pass; final source validation is recorded there. The [preceding actual installed proof](./live-proof-2026-10-20.md) remains failed/manual evidence: V01 passes, spec dfa52 failed after answer, control86d2 retains one dispatched_unknown. All owned services are stopped. No new receipt prompt until a repaired candidate is proved, installed and qualified. All older sections below are chronological evidence.
 
 Authority: `/Users/ryanpappal/01_VAULT/KnR-Vault/00_MAIN/02_Inbox/20261015-portfolio9/ccc-fusion/PRJ-HUM-CCCFusion-PRD-2026-10-16.md`, Decisions 1–2 and the operator's implementation request. The newer journeys and V00–V05 override older I2 deferrals. Work is confined to `agent/request-to-code-v3` in `.worktrees/request-to-code-v3`; primary `main` is not a writer or live build target.
 

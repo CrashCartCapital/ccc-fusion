@@ -4,7 +4,7 @@ This folder contains current direction plus older design and execution records. 
 
 ## Current target
 
-- [2026-10-20 installed live-proof report](./request-to-code-v3/live-proof-2026-10-20.md) is the current entry. V01 installed admission/idempotency passed; spec failed after answer because a model context digest was unbound, and active controls parked with one unknown provider outcome. Both live proofs remain unpassed. The [focused repair plan](./request-to-code-v3/decision-context-repair-2026-10-20.md) preserves strict provenance and cancellation guards. All owned services are stopped.
+- [2026-10-20 decision-context validation](./request-to-code-v3/decision-context-validation-2026-10-20.md) is the current entry. The source repair removes the zero-digest prompt example and enforces exact input binding before publication, display and answer mutation. Targeted checks pass; installed/live proof remains unproved. The [preceding installed trials](./request-to-code-v3/live-proof-2026-10-20.md) failed after answer and during active-control settlement. All owned services are stopped; build/dashboard/main gates remain.
 
 - [2026-10-20 live-admission checkpoint](./request-to-code-v3/live-admission-2026-10-20.md) records the earlier time-window attempt. Both operator-confirmed installed starts refused insufficient time headroom before DB/provider/worker effects; replacement receipts change only time fields and IDs. Their admission cutoff is October20,4:17pm PDT, with execution deadline10:37pm PDT. No live model trial or campaign certificate exists; build/dashboard/main gates remain.
 

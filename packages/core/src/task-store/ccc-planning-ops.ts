@@ -40,7 +40,8 @@ import {
 import { assessCccRepairChunkFit, cccPlanningMaxNodes, countCccPlanningNodes } from "../ccc-planning/budget-fit.js";
 import { publishCccPlanningArtifactWithinTransaction } from "./ccc-planning-artifact-ops.js";
 import { readCccPlanningNativeAcceptanceWithinTransaction } from "./ccc-planning-native-acceptance.js";
-import { validateCccPlanningDecisionRequestV1, type CccPlanningDecisionRequestV1 } from "../ccc-planning/schemas.js";
+import { validateCccPlanningDecisionRequestInputs, type CccPlanningDecisionRequestV1 } from "../ccc-planning/schemas.js";
+import type { CccPlanningArtifactRef } from "../ccc-planning/artifacts.js";
 import {
   CCC_PLANNING_IR_STAGES,
   CCC_PLANNING_RUN_STATES,
@@ -644,6 +645,23 @@ async function readQuestions(tx: DbTransaction, anchor: AnchorRow): Promise<Arra
     }));
 }
 
+/** FNXC:CccPlanningDecision 2026-10-20-12:00: Display and answer admission share checked immutable question bytes and input binding. Metadata-only custody and cancellation stay independent of malformed model content. */
+async function readCheckedQuestion(tx: DbTransaction, anchor: AnchorRow, question: { key: string; digest: string }): Promise<CccPlanningDecisionRequestV1> {
+  const document = (await rows<{ content: string; status: string; inputs: CccPlanningArtifactRef[] }>(tx, sql`
+    SELECT content, metadata->>'status' AS status, metadata->'inputs' AS inputs FROM project.task_documents
+     WHERE project_id = ${anchor.project_id} AND task_id = ${anchor.planning_task_id} AND key = ${question.key}
+       AND metadata->>'runId' = ${anchor.run_id} AND metadata->>'runRevision' = ${String(anchor.revision)}
+  `))[0];
+  if (!document || document.status !== "complete") refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question artifact is incomplete");
+  if (sha256Hex(document.content) !== question.digest) refuse("CCC_PLANNING_ARTIFACT_DIGEST_MISMATCH", "the awaited question content differs from its digest");
+  let value: unknown;
+  try { value = JSON.parse(document.content); }
+  catch { refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question is not valid JSON"); }
+  if (!Array.isArray(document.inputs) || validateCccPlanningDecisionRequestInputs(value, document.inputs).length > 0)
+    refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question schema or context binding is invalid");
+  return value as CccPlanningDecisionRequestV1;
+}
+
 export async function inspectCccPlanningRun(layer: AsyncDataLayer, runId: string,
   ports?: CccPlanningLinkedOutcomePorts, options?: Readonly<{ includeQuestionContent?: boolean }>): Promise<CccPlanningRunStatusV1> {
   /*
@@ -676,18 +694,7 @@ export async function inspectCccPlanningRun(layer: AsyncDataLayer, runId: string
     let questionDisplay: Pick<CccPlanningDecisionRequestV1, "question" | "options"> | undefined;
     if (anchor.awaiting_decision_id !== null && options?.includeQuestionContent === true) {
       if (!question) refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question artifact is missing");
-      const document = (await rows<{ content: string; status: string }>(tx, sql`
-        SELECT content, metadata->>'status' AS status FROM project.task_documents
-         WHERE project_id = ${anchor.project_id} AND task_id = ${anchor.planning_task_id} AND key = ${question.key}
-           AND metadata->>'runId' = ${anchor.run_id} AND metadata->>'runRevision' = ${String(anchor.revision)}
-      `))[0];
-      if (!document || document.status !== "complete") refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question artifact is incomplete");
-      if (sha256Hex(document.content) !== question.digest) refuse("CCC_PLANNING_ARTIFACT_DIGEST_MISMATCH", "the awaited question content differs from its digest");
-      let value: unknown;
-      try { value = JSON.parse(document.content); }
-      catch { refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question is not valid JSON"); }
-      if (validateCccPlanningDecisionRequestV1(value).length > 0) refuse("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "the awaited question schema is invalid");
-      const decision = value as CccPlanningDecisionRequestV1;
+      const decision = await readCheckedQuestion(tx, anchor, question);
       questionDisplay = { question: decision.question, options: decision.options };
     }
     const stages = CCC_PLANNING_IR_STAGES
@@ -1800,6 +1807,7 @@ export async function answerCccPlanningDecision(layer: AsyncDataLayer, i: Readon
     const agentId = operatorAgent(actor);
     const question = (await readQuestions(tx, anchor)).find((candidate) => candidate.decisionId === i.decisionId);
     if (!question) refuse("CCC_PLANNING_DECISION_NOT_AWAITED", "the awaited question is not published at the current revision", "decisionId");
+    await readCheckedQuestion(tx, anchor, question);
     if (anchor.revision >= 999) refuse("CCC_PLANNING_REVISION_STALE", "answer cannot advance beyond revision 999", "revision");
     const [advanced] = await rows(tx, sql`UPDATE project.ccc_planning_runs SET revision = revision + 1
       WHERE project_id = ${anchor.project_id} AND run_id = ${anchor.run_id} AND revision = ${anchor.revision}

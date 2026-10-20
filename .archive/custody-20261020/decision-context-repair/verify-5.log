@@ -1,0 +1,48 @@
+
+> @runfusion/fusion@0.73.0-beta.4 prebuild /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli
+> node ../../scripts/sync-fusion-skill-tools.mjs
+
+[sync-fusion-skill-tools] All generated docs are up to date (76 tools).
+
+> @runfusion/fusion@0.73.0-beta.4 build /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli
+> pnpm run build:tsup:serial
+
+
+> @runfusion/fusion@0.73.0-beta.4 build:tsup:serial /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli
+> tsx scripts/ensure-desktop-runtime.ts && cross-env FUSION_CLI_TSUP_CONFIG=cli tsup && cross-env FUSION_CLI_TSUP_CONFIG=proof-admission tsup && cross-env FUSION_CLI_TSUP_CONFIG=plugin-sdk tsup
+
+CLI Building entry: {"bin":"src/bin.ts","extension":"src/extension.ts","child-process-worker":"../engine/src/runtimes/child-process-worker.ts","ccc-route-receipt-adapter":"../engine/src/ccc-route-receipt-adapter.ts","ccc-prd-controller":"src/commands/prd.ts","ccc-gate2-runtime-host":"src/ccc-gate2-runtime-host.ts","ccc-planning-qualification":"src/commands/ccc-planning-qualification.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli/tsup.config.ts
+CLI Target: node22
+ESM Build start
+ESM dist/ccc-route-receipt-adapter.js  20.61 KB
+ESM dist/ccc-planning-qualification.js 12.76 MB
+ESM dist/ccc-prd-controller.js         13.36 MB
+ESM dist/child-process-worker.js       12.72 MB
+ESM dist/ccc-gate2-runtime-host.js     12.75 MB
+ESM dist/extension.js                  14.63 MB
+ESM dist/bin.js                        18.99 MB
+ESM ⚡️ Build success in 2357ms
+Copied PostgreSQL migrations to dist/migrations/
+Copied registry-manifest.json to dist/
+Copied dashboard client assets to dist/client/ (fast package mode)
+CLI fast package mode: skipped desktop ensure-build, bundled-plugin staging, and full plugin-sdk DTS. Set FUSION_CLI_FULL_PACKAGE=1 or use `pnpm build:full` for release packaging.
+CLI Building entry: {"ccc-campaign-proof-admission":"ccc-semantic-proof-host.mjs"}
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli/tsup.config.ts
+CLI Target: node22
+ESM Build start
+ESM dist/ccc-campaign-proof-admission.js 17.55 KB
+ESM ⚡️ Build success in 12ms
+CLI Building entry: {"plugin-sdk/index":"/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/plugin-sdk/src/index.ts"}
+CLI Using tsconfig: ../plugin-sdk/tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3/packages/cli/tsup.config.ts
+CLI Target: node22
+ESM Build start
+ESM dist/plugin-sdk/index.js 343.19 KB
+ESM ⚡️ Build success in 55ms
+

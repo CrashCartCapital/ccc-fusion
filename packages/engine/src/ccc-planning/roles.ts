@@ -59,7 +59,7 @@ const DECISION_REQUEST_EXAMPLE: CccPlanningDecisionRequestV1 = {
   schema: CCC_PLANNING_CONTENT_SCHEMAS.decisionRequest,
   question: "Should the tool print its result to standard output or write it to a file?",
   options: ["Standard output", "A file named by a flag"],
-  context: [{ artifactKey: "cccplan-r001-admission-request-v01", digest: "0".repeat(64) }],
+  context: [],
 };
 
 const REQUIREMENT_MAP_EXAMPLE: CccPlanningRequirementMapV1 = {
@@ -315,13 +315,14 @@ export const CCC_PLANNING_ROLE_PROMPT_SOURCES: readonly CccPlanningRolePromptSou
         "3. Write an exclusion for each thing the request rules out or clearly leaves out, and only for those. Do not invent scope.",
         "4. Do not design a solution and do not choose technology the request did not name.",
         "5. If a question is material (two reasonable answers would give different acceptance cases) and neither the request nor the repository settles it, do not guess. Submit one `decision_request` that asks that one question and lists the options, instead of the `acceptance_cases`.",
+        "6. Copy each context artifactKey and digest exactly from the sealed packet references. Use an empty context array when no reference is needed. Never invent a key or digest, and never copy placeholder values from an example.",
       ].join("\n"),
       submit(["acceptance_cases", "decision_request"], [
         jsonForm("acceptance_cases", CCC_PLANNING_CONTENT_SCHEMAS.acceptanceCases),
         jsonForm("decision_request", CCC_PLANNING_CONTENT_SCHEMAS.decisionRequest),
       ]),
     ]),
-  ]),
+  ], "v2"),
 
   role("acceptance-reviewer", [
     variant("main", [REQUEST_TEXT, candidateInput("the acceptance cases under review")], [

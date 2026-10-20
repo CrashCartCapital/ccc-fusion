@@ -96,6 +96,7 @@ export const OFFLINE = Object.freeze([
       `${REGISTERED} > H1 live diagnostics: preserves fixed stage refusal CCC_PLANNING_ITERATION_CAP`,
       `${REGISTERED} > H1 live diagnostics: preserves fixed stage refusal CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED`,
       `${REGISTERED} > H1 live diagnostics: preserves fixed stage refusal CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID`,
+      `${REGISTERED} > H1 live diagnostics: preserves fixed stage refusal CCC_PLANNING_REVISION_STALE`,
       `${REGISTERED} > H1 RED 2b: the descendant registry's cancelAll stays pending until every handle's cancel has settled`,
       `${REGISTERED} > H1 RED 4: a dispatched_unknown call moves the run to unknown_effect at the next stage start and is never re-dispatched`,
       `${REGISTERED} > H1 RED 5: a pending pause is applied at the next stage boundary`,

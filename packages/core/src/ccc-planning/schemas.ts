@@ -949,6 +949,15 @@ export const validateCccPlanningDecisionRequestV1: CccPlanningContentValidator =
   p.refs(root.context, "context");
 });
 
+/** FNXC:CccPlanningDecision 2026-10-20-12:00: A question may cite only exact references from its sealed input packet. Reject fabricated keys or digests before publication or answer admission; never repair model references silently. */
+export function validateCccPlanningDecisionRequestInputs(value: unknown, inputs: readonly CccPlanningArtifactRef[]): readonly string[] {
+  const problems = validateCccPlanningDecisionRequestV1(value);
+  if (problems.length) return problems;
+  const decision = value as CccPlanningDecisionRequestV1;
+  return decision.context.some((ref) => !inputs.some((input) => input.artifactKey === ref.artifactKey && input.digest === ref.digest))
+    ? ["decision context must reference the exact key and digest of a sealed input"] : [];
+}
+
 // ---------------------------------------------------------------- objection (D47)
 
 export const validateCccPlanningObjectionV1: CccPlanningContentValidator = (value) => validated((p) => {

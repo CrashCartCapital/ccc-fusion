@@ -1,0 +1,93 @@
+{
+  "startedAt": "2026-10-20T19:10:20.684Z",
+  "commands": [
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@fusion/core",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 2560
+    },
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@fusion/core",
+        "build"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 2184
+    },
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@fusion/engine",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 4034
+    },
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@fusion/engine",
+        "build"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 12462
+    },
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@runfusion/fusion",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 11367
+    },
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@runfusion/fusion",
+        "build"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 5720
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "eslint",
+        "packages/core/src/__tests__/postgres/ccc-planning-control.pg.test.ts",
+        "packages/core/src/ccc-planning/artifact-provenance.ts",
+        "packages/core/src/ccc-planning/schemas.ts",
+        "packages/core/src/task-store/ccc-planning-ops.ts",
+        "packages/engine/src/__tests__/ccc-planning-host.test.ts",
+        "packages/engine/src/__tests__/ccc-planning-native-prompts.test.ts",
+        "packages/engine/src/__tests__/ccc-planning-native-publication.test.ts",
+        "packages/engine/src/__tests__/ccc-planning-prompts.test.ts",
+        "packages/engine/src/__tests__/ccc-planning-stages-front.real-pg.test.ts",
+        "packages/engine/src/ccc-planning/controller.ts",
+        "packages/engine/src/ccc-planning/native-prompts.ts",
+        "packages/engine/src/ccc-planning/native-publication.ts",
+        "packages/engine/src/ccc-planning/roles.ts",
+        "packages/engine/src/ccc-planning/stages/intent.ts",
+        "scripts/lib/ccc-planning-proof-inventory/cards/h1.mjs",
+        "scripts/lib/ccc-planning-proof-inventory/cards/l1.mjs",
+        "scripts/lib/ccc-planning-proof-inventory/cards/native.mjs",
+        "scripts/lib/ccc-planning-proof-inventory/cards/st1.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 1884
+    }
+  ],
+  "completedAt": "2026-10-20T19:11:00.895Z"
+}

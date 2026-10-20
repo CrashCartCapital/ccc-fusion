@@ -1,0 +1,45 @@
+{
+  "phase": "green",
+  "scratch": "/private/tmp/ccc-decision-context-green-S0vM4K",
+  "startedAt": "2026-10-20T19:08:30.431Z",
+  "commands": [
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@fusion/core",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.pg.config.ts",
+        "src/__tests__/postgres/ccc-planning-control.pg.test.ts",
+        "--silent=passed-only",
+        "--reporter=dot"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 4667,
+      "log": "/private/tmp/ccc-decision-context-green-S0vM4K/0.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@fusion/engine",
+        "exec",
+        "vitest",
+        "run",
+        "src/__tests__/ccc-planning-stages-front.real-pg.test.ts",
+        "--project=engine-default",
+        "--silent=passed-only",
+        "--reporter=dot"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 7707,
+      "log": "/private/tmp/ccc-decision-context-green-S0vM4K/1.log"
+    }
+  ],
+  "port": 52098,
+  "postgresStopped": true,
+  "completedAt": "2026-10-20T19:08:43.633Z"
+}

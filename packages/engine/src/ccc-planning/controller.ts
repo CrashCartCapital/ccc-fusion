@@ -125,7 +125,7 @@ function refusalCode(error: unknown): string | null {
 function stageFailureCode(error: unknown): string {
   if (error instanceof CccProviderAttemptLimitError && error.reason === "iteration-cap") return "CCC_PLANNING_ITERATION_CAP";
   const code = refusalCode(error);
-  return code === "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED" || code === "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID"
+  return code === "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED" || code === "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID" || code === "CCC_PLANNING_REVISION_STALE"
     ? code : CODE_INTERNAL_ERROR;
 }
 

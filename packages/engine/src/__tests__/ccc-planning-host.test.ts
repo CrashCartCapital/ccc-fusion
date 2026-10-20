@@ -887,7 +887,7 @@ describe("ccc planning host with a registered runtime", () => {
     expect(result.runtime?.disposition).toBe("failed");
   });
 
-  it.each(["CCC_PLANNING_ITERATION_CAP", "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED", "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID"] as const)(
+  it.each(["CCC_PLANNING_ITERATION_CAP", "CCC_PLANNING_ARTIFACT_INPUT_UNPUBLISHED", "CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "CCC_PLANNING_REVISION_STALE"] as const)(
     "H1 live diagnostics: preserves fixed stage refusal %s", async (code) => {
       const world = createWorld({ state: "running" });
       const { stages } = recordingStages(world, { preflight: async () => {

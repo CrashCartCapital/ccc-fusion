@@ -9,6 +9,20 @@ function value(kind: string, text: string): CccPlanningStageArtifact {
   return { text, record: { key: `cccplan-r001-spec-${kind.replaceAll("_", "")}-v01`, envelope: { kind, outputDigest: "a".repeat(64) } } } as CccPlanningStageArtifact;
 }
 describe("native planning prompt packets", () => {
+  it("gives intent a safe decision example and requires exact sealed context references", () => {
+    const values = [value("original_request", "Choose a case policy.")];
+    const packet = nativeCccPlanningPromptPacket({ roleId: "intent-assessor", inputs: [] } as unknown as CccPlanningStageOpen, values, receipt);
+    const { prompt } = renderCccPlanningPrompt("intent-assessor", packet);
+    expect(prompt).not.toContain("0".repeat(64));
+    expect(prompt).toContain('"context": []');
+    expect(prompt).toContain("Copy each context artifactKey and digest exactly from the sealed packet references");
+  });
+  it("names the original request reference for intent before any operator answer exists", () => {
+    const request = value("original_request", "Choose a case policy.");
+    const packet = nativeCccPlanningPromptPacket({ roleId: "intent-assessor", inputs: [] } as unknown as CccPlanningStageOpen, [request], receipt);
+    expect(packet.requestText).toContain(`packet/${request.record.key}.md sha256=${request.record.envelope.outputDigest}`);
+    expect(packet.requestText).toContain(request.text);
+  });
   it("renders planner with only explicit sealed input references and the approved writer route", () => {
     const values = [value("requirement_map", '{"requirements":[{"id":"REQ-1"}]}'), value("final_prd", "Do the requested thing."), value("technical_annex", "Keep it small.")];
     const packet = nativeCccPlanningPromptPacket({ roleId: "execution-planner", inputs: [] } as unknown as CccPlanningStageOpen, values, receipt);

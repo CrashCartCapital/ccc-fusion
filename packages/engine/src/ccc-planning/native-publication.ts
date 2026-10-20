@@ -1,4 +1,4 @@
-import { canonicalCccPrdJson, CCC_PLANNING_CONTENT_SCHEMAS, CCC_PLANNING_CONTENT_VALIDATORS, cccPlanningRole,
+import { canonicalCccPrdJson, CCC_PLANNING_CONTENT_SCHEMAS, CCC_PLANNING_CONTENT_VALIDATORS, cccPlanningRole, validateCccPlanningDecisionRequestInputs,
   type CccPlanningArtifactKind, type CccPlanningArtifactContent, type CccPlanningArtifactRef, type CccReviewVerdict } from "@fusion/core";
 import type { CccPlanningArtifactPort } from "./ports.js";
 import { cccPlanningSessionPromptDigest, type CccPlanningRolePublication, type CccPlanningSessionOpen, type CccPlanningSessionPublicationContext } from "./session-factory.js";
@@ -41,7 +41,8 @@ export function createNativeCccPlanningRoleResolver(deps: NativeCccPlanningPubli
     const allowedKinds = KINDS[open.roleId] ?? [];
     const contentSchemas = Object.fromEntries(allowedKinds.map((kind) => {
       const schema = SCHEMAS[kind] ?? textSchema(kind);
-      return [schema, schema === CCC_PLANNING_SOURCE_VERIFICATION_SCHEMA ? validateCccPlanningSourceVerificationV1
+      return [schema, schema === CCC_PLANNING_CONTENT_SCHEMAS.decisionRequest ? (value: unknown) => validateCccPlanningDecisionRequestInputs(value, open.inputs)
+        : schema === CCC_PLANNING_SOURCE_VERIFICATION_SCHEMA ? validateCccPlanningSourceVerificationV1
         : CCC_PLANNING_CONTENT_VALIDATORS[schema] ?? validText];
     }));
     const publish = async (kind: CccPlanningArtifactKind, contentSchema: string, content: CccPlanningArtifactContent,

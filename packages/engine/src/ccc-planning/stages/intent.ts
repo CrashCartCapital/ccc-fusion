@@ -1,5 +1,5 @@
 import {
-  CccPlanningRefusal, cccPlanningDecisionId, validateCccPlanningAcceptanceCasesV1, validateCccPlanningDecisionRequestV1,
+  CccPlanningRefusal, cccPlanningDecisionId, validateCccPlanningAcceptanceCasesV1, validateCccPlanningDecisionRequestInputs,
   type CccPlanningAcceptanceCasesV1, type CccReviewVerdict,
 } from "@fusion/core";
 import type { CccPlanningStageFn } from "../ports.js";
@@ -20,6 +20,9 @@ export function createCccPlanningIntentStage(deps: CccPlanningPromptDeps): CccPl
     let cases = latestCccPlanningArtifact(values, "acceptance_cases", "intent-assessor", "intent");
     const question = latestCccPlanningArtifact(values, "decision_request", "intent-assessor", "intent");
     if (!cases && question && question.record.envelope.status === "complete" && answers.length === 0) {
+      const problems = validateCccPlanningDecisionRequestInputs(parseCccPlanningArtifactJson(question), question.record.envelope.inputs);
+      if (problems.length) throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", `invalid intent question: ${problems.join("; ")}`);
+      assertCccPlanningArtifactInputs(question, [request, ...answers].map(cccPlanningArtifactRef));
       return { kind: "awaiting-intent", decisionId: cccPlanningDecisionId({ revision: ctx.run.revision, questionDigest: question.record.envelope.outputDigest }) };
     }
     if (!cases) {
@@ -29,8 +32,9 @@ export function createCccPlanningIntentStage(deps: CccPlanningPromptDeps): CccPl
       cases = latestCccPlanningArtifact(result.submitted, "acceptance_cases", "intent-assessor", "intent");
       if (decision && cases) throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", "intent must submit cases or one material question, never both");
       if (decision) {
-        const problems = validateCccPlanningDecisionRequestV1(parseCccPlanningArtifactJson(decision));
+        const problems = validateCccPlanningDecisionRequestInputs(parseCccPlanningArtifactJson(decision), decision.record.envelope.inputs);
         if (problems.length || decision.record.envelope.status !== "complete") throw new CccPlanningRefusal("CCC_PLANNING_ARTIFACT_ENVELOPE_INVALID", `invalid intent question: ${problems.join("; ")}`);
+        assertCccPlanningArtifactInputs(decision, [request, ...answers].map(cccPlanningArtifactRef));
         return { kind: "awaiting-intent", decisionId: cccPlanningDecisionId({ revision: ctx.run.revision, questionDigest: decision.record.envelope.outputDigest }) };
       }
     }
