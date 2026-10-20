@@ -1,0 +1,701 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "name": "model",
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_f299c2f25a974c94",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/authority/negative-model.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "elapsedMs": 904,
+      "expectedCode": "CCC_PLANNING_REJECTED_MODEL_IDENTITY",
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_REJECTED_MODEL_IDENTITY\",\"detail\":\"glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3\",\"field\":\"models.glm53\"}\n",
+      "stderr": "refused: CCC_PLANNING_REJECTED_MODEL_IDENTITY: glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3 (field models.glm53)\n",
+      "value": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_REJECTED_MODEL_IDENTITY",
+        "detail": "glm/glm-5.3:latest is refused (floating-alias); this slot admits only glm/glm-5.3",
+        "field": "models.glm53"
+      },
+      "unchanged": true,
+      "passed": true
+    },
+    {
+      "name": "permission",
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_f299c2f25a974c94",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/authority/negative-permission.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "elapsedMs": 927,
+      "expectedCode": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_AUTHORITY_RECEIPT_INVALID\",\"detail\":\"must be \\\"live_execution\\\"\",\"field\":\"permittedProtectedActions[0].kind\"}\n",
+      "stderr": "refused: CCC_PLANNING_AUTHORITY_RECEIPT_INVALID: must be \"live_execution\" (field permittedProtectedActions[0].kind)\n",
+      "value": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+        "detail": "must be \"live_execution\"",
+        "field": "permittedProtectedActions[0].kind"
+      },
+      "unchanged": true,
+      "passed": true
+    },
+    {
+      "name": "budget",
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_f299c2f25a974c94",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/authority/negative-budget.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "elapsedMs": 903,
+      "expectedCode": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_AUTHORITY_RECEIPT_INVALID\",\"detail\":\"must be \\\"standard\\\" or \\\"large\\\"\",\"field\":\"budgetProfile\"}\n",
+      "stderr": "refused: CCC_PLANNING_AUTHORITY_RECEIPT_INVALID: must be \"standard\" or \"large\" (field budgetProfile)\n",
+      "value": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "CCC_PLANNING_AUTHORITY_RECEIPT_INVALID",
+        "detail": "must be \"standard\" or \"large\"",
+        "field": "budgetProfile"
+      },
+      "unchanged": true,
+      "passed": true
+    },
+    {
+      "name": "tamper",
+      "command": [
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+        "plan",
+        "start",
+        "--project",
+        "proj_f299c2f25a974c94",
+        "--request-file",
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/spec-request.md",
+        "--mode",
+        "spec",
+        "--budget-profile",
+        "standard",
+        "--authority-receipt",
+        "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/authority/negative-tamper.json",
+        "--confirm-authority",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "--json"
+      ],
+      "elapsedMs": 894,
+      "expectedCode": "G0_AUTHORITY_MISMATCH",
+      "exitCode": 1,
+      "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"G0_AUTHORITY_MISMATCH\",\"detail\":\"operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed\",\"field\":\"operatorConfirmation\"}\n",
+      "stderr": "refused: G0_AUTHORITY_MISMATCH: operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed (field operatorConfirmation)\n",
+      "value": {
+        "schema": "ccc-planning.cli.v1",
+        "kind": "refusal",
+        "code": "G0_AUTHORITY_MISMATCH",
+        "detail": "operatorConfirmation is not the digest of this receipt; the receipt changed after it was confirmed",
+        "field": "operatorConfirmation"
+      },
+      "unchanged": true,
+      "passed": true
+    }
+  ],
+  "before": {
+    "runs": "0",
+    "head": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b",
+    "branch": "refs/heads/main",
+    "headFile": {
+      "sha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+      "mode": 33188,
+      "size": 21,
+      "mtimeMs": 1792434204062.3987
+    },
+    "refs": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b refs/heads/main",
+    "status": "",
+    "home": [
+      [
+        ".cache",
+        16877,
+        96,
+        1792436123293.1426,
+        null
+      ],
+      [
+        ".cache/qmd",
+        16877,
+        96,
+        1792436123327.1309,
+        null
+      ],
+      [
+        ".cache/qmd/index.sqlite",
+        33188,
+        98304,
+        1792436123326.97,
+        "09c2ca4e17be71dd143ce6573ccdb45bd542b3f036bd45e70a1fa5ce6ad43d9b"
+      ],
+      [
+        ".config",
+        16877,
+        96,
+        1792436123292.3804,
+        null
+      ],
+      [
+        ".config/qmd",
+        16877,
+        96,
+        1792436123293.9155,
+        null
+      ],
+      [
+        ".config/qmd/index.yml",
+        33188,
+        419,
+        1792436123316.9558,
+        "f7b96a6000246a86103effc911f67e47c2b74c825d9785096a37a6bf1a1a1ee3"
+      ],
+      [
+        ".fusion",
+        16877,
+        96,
+        1792436124003.609,
+        null
+      ],
+      [
+        ".fusion/settings.json",
+        33152,
+        4966,
+        1792436124002.0564,
+        "ab468c2d662deabaf74832e2c19c34e3f30a6a58e3d4f944090ed329cea4098f"
+      ]
+    ],
+    "tmp": [
+      [
+        "fn-pkg-4zv1QJ",
+        16832,
+        96,
+        1792477402932.371,
+        null
+      ],
+      [
+        "fn-pkg-4zv1QJ/package.json",
+        33188,
+        109,
+        1792477402932.417,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-ERxpyU",
+        16832,
+        96,
+        1792436122473.83,
+        null
+      ],
+      [
+        "fn-pkg-ERxpyU/package.json",
+        33188,
+        109,
+        1792436122473.884,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-O2Z0an",
+        16832,
+        96,
+        1792436123785.582,
+        null
+      ],
+      [
+        "fn-pkg-O2Z0an/package.json",
+        33188,
+        109,
+        1792436123785.6274,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-P3N0VI",
+        16832,
+        96,
+        1792477339112.6086,
+        null
+      ],
+      [
+        "fn-pkg-P3N0VI/package.json",
+        33188,
+        109,
+        1792477339112.6755,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-RvDn53",
+        16832,
+        96,
+        1792477314587.0076,
+        null
+      ],
+      [
+        "fn-pkg-RvDn53/package.json",
+        33188,
+        109,
+        1792477314587.143,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-YLplZP",
+        16832,
+        96,
+        1792477293082.0864,
+        null
+      ],
+      [
+        "fn-pkg-YLplZP/package.json",
+        33188,
+        109,
+        1792477293082.1448,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-aaN6yh",
+        16832,
+        96,
+        1792477253978.444,
+        null
+      ],
+      [
+        "fn-pkg-aaN6yh/package.json",
+        33188,
+        109,
+        1792477253978.4895,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-lj3uLH",
+        16832,
+        96,
+        1792477271544.411,
+        null
+      ],
+      [
+        "fn-pkg-lj3uLH/package.json",
+        33188,
+        109,
+        1792477271544.4749,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-sFs3VR",
+        16832,
+        96,
+        1792436124668.3442,
+        null
+      ],
+      [
+        "fn-pkg-sFs3VR/package.json",
+        33188,
+        109,
+        1792436124668.3882,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ]
+    ],
+    "target": [
+      [
+        ".fusion",
+        16877,
+        160,
+        1792436123982.7053,
+        null
+      ],
+      [
+        ".fusion/memory",
+        16877,
+        160,
+        1792436123113.9854,
+        null
+      ],
+      [
+        ".fusion/memory/2026-10-19.md",
+        33188,
+        142,
+        1792436123113.5925,
+        "75483918997ebb53331aed3b7b6a663a18a48d256e6152539db866ebd80b0e48"
+      ],
+      [
+        ".fusion/memory/DREAMS.md",
+        33188,
+        112,
+        1792436123113.7007,
+        "4cfe8fa253732e4921c844153f279f621407f2ccc71dacb8c3177337faf7cecb"
+      ],
+      [
+        ".fusion/memory/MEMORY.md",
+        33188,
+        491,
+        1792436123113.8599,
+        "13e5bbe1a444a9e4d1f5c2355638e4ac693b6236d1f775fd1503af31c7f55e39"
+      ],
+      [
+        ".fusion/project.json",
+        33152,
+        79,
+        1792436123113.013,
+        "e0413edaec782de28265974af5bfa0f8eebb28560b54bb577d1cf84078af1b92"
+      ],
+      [
+        ".fusion/tasks",
+        16877,
+        64,
+        1792436123982.6938,
+        null
+      ],
+      [
+        ".gitignore",
+        33188,
+        14,
+        1792434204100.3186,
+        "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
+      ],
+      [
+        "README.md",
+        33188,
+        184,
+        1792434204100.1836,
+        "5d8f372b329d487801ccfbaac1d5dd89834c68fe66e16825beeeb95eff6e941d"
+      ],
+      [
+        "Taskfile.yml",
+        33188,
+        94,
+        1792434204100.412,
+        "f324178af850587f6870119c1c66e92f5a627ba4643ec3ffb311cd6b1d4dc4dd"
+      ],
+      [
+        "package.json",
+        33188,
+        173,
+        1792434204100.044,
+        "20c4f30f9cf7878870abc0104a2679de1f0e052259b6586bad8b89bc014b7efc"
+      ]
+    ]
+  },
+  "after": {
+    "runs": "0",
+    "head": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b",
+    "branch": "refs/heads/main",
+    "headFile": {
+      "sha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+      "mode": 33188,
+      "size": 21,
+      "mtimeMs": 1792434204062.3987
+    },
+    "refs": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b refs/heads/main",
+    "status": "",
+    "home": [
+      [
+        ".cache",
+        16877,
+        96,
+        1792436123293.1426,
+        null
+      ],
+      [
+        ".cache/qmd",
+        16877,
+        96,
+        1792436123327.1309,
+        null
+      ],
+      [
+        ".cache/qmd/index.sqlite",
+        33188,
+        98304,
+        1792436123326.97,
+        "09c2ca4e17be71dd143ce6573ccdb45bd542b3f036bd45e70a1fa5ce6ad43d9b"
+      ],
+      [
+        ".config",
+        16877,
+        96,
+        1792436123292.3804,
+        null
+      ],
+      [
+        ".config/qmd",
+        16877,
+        96,
+        1792436123293.9155,
+        null
+      ],
+      [
+        ".config/qmd/index.yml",
+        33188,
+        419,
+        1792436123316.9558,
+        "f7b96a6000246a86103effc911f67e47c2b74c825d9785096a37a6bf1a1a1ee3"
+      ],
+      [
+        ".fusion",
+        16877,
+        96,
+        1792436124003.609,
+        null
+      ],
+      [
+        ".fusion/settings.json",
+        33152,
+        4966,
+        1792436124002.0564,
+        "ab468c2d662deabaf74832e2c19c34e3f30a6a58e3d4f944090ed329cea4098f"
+      ]
+    ],
+    "tmp": [
+      [
+        "fn-pkg-4zv1QJ",
+        16832,
+        96,
+        1792477402932.371,
+        null
+      ],
+      [
+        "fn-pkg-4zv1QJ/package.json",
+        33188,
+        109,
+        1792477402932.417,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-ERxpyU",
+        16832,
+        96,
+        1792436122473.83,
+        null
+      ],
+      [
+        "fn-pkg-ERxpyU/package.json",
+        33188,
+        109,
+        1792436122473.884,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-O2Z0an",
+        16832,
+        96,
+        1792436123785.582,
+        null
+      ],
+      [
+        "fn-pkg-O2Z0an/package.json",
+        33188,
+        109,
+        1792436123785.6274,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-P3N0VI",
+        16832,
+        96,
+        1792477339112.6086,
+        null
+      ],
+      [
+        "fn-pkg-P3N0VI/package.json",
+        33188,
+        109,
+        1792477339112.6755,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-RvDn53",
+        16832,
+        96,
+        1792477314587.0076,
+        null
+      ],
+      [
+        "fn-pkg-RvDn53/package.json",
+        33188,
+        109,
+        1792477314587.143,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-YLplZP",
+        16832,
+        96,
+        1792477293082.0864,
+        null
+      ],
+      [
+        "fn-pkg-YLplZP/package.json",
+        33188,
+        109,
+        1792477293082.1448,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-aaN6yh",
+        16832,
+        96,
+        1792477253978.444,
+        null
+      ],
+      [
+        "fn-pkg-aaN6yh/package.json",
+        33188,
+        109,
+        1792477253978.4895,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-lj3uLH",
+        16832,
+        96,
+        1792477271544.411,
+        null
+      ],
+      [
+        "fn-pkg-lj3uLH/package.json",
+        33188,
+        109,
+        1792477271544.4749,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ],
+      [
+        "fn-pkg-sFs3VR",
+        16832,
+        96,
+        1792436124668.3442,
+        null
+      ],
+      [
+        "fn-pkg-sFs3VR/package.json",
+        33188,
+        109,
+        1792436124668.3882,
+        "09f0307415a9030f91cb459e34e6b2accf4c837b24887775b994149a5552f3b1"
+      ]
+    ],
+    "target": [
+      [
+        ".fusion",
+        16877,
+        160,
+        1792436123982.7053,
+        null
+      ],
+      [
+        ".fusion/memory",
+        16877,
+        160,
+        1792436123113.9854,
+        null
+      ],
+      [
+        ".fusion/memory/2026-10-19.md",
+        33188,
+        142,
+        1792436123113.5925,
+        "75483918997ebb53331aed3b7b6a663a18a48d256e6152539db866ebd80b0e48"
+      ],
+      [
+        ".fusion/memory/DREAMS.md",
+        33188,
+        112,
+        1792436123113.7007,
+        "4cfe8fa253732e4921c844153f279f621407f2ccc71dacb8c3177337faf7cecb"
+      ],
+      [
+        ".fusion/memory/MEMORY.md",
+        33188,
+        491,
+        1792436123113.8599,
+        "13e5bbe1a444a9e4d1f5c2355638e4ac693b6236d1f775fd1503af31c7f55e39"
+      ],
+      [
+        ".fusion/project.json",
+        33152,
+        79,
+        1792436123113.013,
+        "e0413edaec782de28265974af5bfa0f8eebb28560b54bb577d1cf84078af1b92"
+      ],
+      [
+        ".fusion/tasks",
+        16877,
+        64,
+        1792436123982.6938,
+        null
+      ],
+      [
+        ".gitignore",
+        33188,
+        14,
+        1792434204100.3186,
+        "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
+      ],
+      [
+        "README.md",
+        33188,
+        184,
+        1792434204100.1836,
+        "5d8f372b329d487801ccfbaac1d5dd89834c68fe66e16825beeeb95eff6e941d"
+      ],
+      [
+        "Taskfile.yml",
+        33188,
+        94,
+        1792434204100.412,
+        "f324178af850587f6870119c1c66e92f5a627ba4643ec3ffb311cd6b1d4dc4dd"
+      ],
+      [
+        "package.json",
+        33188,
+        173,
+        1792434204100.044,
+        "20c4f30f9cf7878870abc0104a2679de1f0e052259b6586bad8b89bc014b7efc"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-20T06:36:48.053Z",
+  "rows": [
+    {
+      "name": "spec",
+      "digest": "5817e376cbee6139b2125e3d355a4f36a5747a2a0c8ab17adc2224a21384b103",
+      "mode": 292,
+      "operatorConfirmationEmpty": true,
+      "canonical": true,
+      "requestFile": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/spec-request.md",
+      "deadlineAt": "2026-10-20T18:26:01.796Z"
+    },
+    {
+      "name": "control",
+      "digest": "d7b43eb4dacf7fe0132c7a0f51fbadb60457d8302347b3bac2bdf0e3ad50ded8",
+      "mode": 292,
+      "operatorConfirmationEmpty": true,
+      "canonical": true,
+      "requestFile": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/request.md",
+      "deadlineAt": "2026-10-20T18:26:01.796Z"
+    }
+  ],
+  "liveExecutionOccurred": false
+}

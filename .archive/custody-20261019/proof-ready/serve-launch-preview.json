@@ -1,0 +1,18 @@
+{
+  "executed": false,
+  "requires": "new typed spec/control receipt confirmation plus canonical1418 PASS",
+  "argv": [
+    "pueue",
+    "add",
+    "--group",
+    "ccc-r2c-live-20261016",
+    "--label",
+    "ccc-r2c-confirmed-clock-rescue",
+    "--working-directory",
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/target",
+    "--print-task-id",
+    "--",
+    "echo \"ccc-planning-serve-lane pid=$$\"; cd '/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/target' && exec /usr/bin/env -i PATH='/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin' HOME='/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/home' FUSION_HOME='/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/home/.fusion' DATABASE_URL='postgresql://postgres@127.0.0.1:50656/fusion' NO_COLOR=1 LANG=en_US.UTF-8 TMPDIR='/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/tmp' PI_OFFLINE=1 '/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn' serve --port 0 --host 127.0.0.1 --no-auto-register --project proj_f299c2f25a974c94"
+  ],
+  "cwd": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/target"
+}

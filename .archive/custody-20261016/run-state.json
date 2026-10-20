@@ -3,12 +3,12 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
-  "status": "ACTIVE 2026-10-19. Installed a520 image96b; serial native qualification1409 PASS7 and owning native1410 PASS57. Canonical1395 failed dated fixture (rescued);1403 failed intermittent lsof/escaper case. Diagnostic witness added without weakening assertions. Final canonical must pass before new live drafts/grants.",
+  "status": "ACTIVE; canonical1418 PASS51/51 1410 zero skip/network ownedPGstopnull; installed image96b qualified7; negative admissions4 PASS; real drafts unconfirmed; live trials need typed digests",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
   "operatorAuthorization": "Generic continuation authorizes source/install/preparation. Old typed receipts consumed and expired. New concrete runtime-bound digests REQUIRED before live execution. Native build retry remains exhausted.",
   "active": [
-    "final canonical offline proof on clean checkpoint",
-    "then supported isolated CLI setup, negative admissions and empty authority drafts"
+    "new typed spec/control receipt digests",
+    "then actual installed live spec and control trials"
   ],
   "blocked": [
     {
@@ -35,7 +35,7 @@
   },
   "oldManualPostgres": "91996/64471 STOPPED exactpg_ctl exit0",
   "proof": {
-    "offline": "1372PASS51/51 1408assertions skips0/network0 PGstopnull on clean4dfaa0b9a31a2f1a338d78549714662155b44173; reportSHA88958793cbe565fa94ab187b83aec7cf3ac8d648002af3979bf2ff2b2f404c1f",
+    "offline": "1418 PASS51/51 1410 assertions clean3c407d7; reportSHAf0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d; network0; PGstopnull",
     "installed": "Pueue1402 PASS a520; manifest96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
     "nativeQualification": "1405FAIL/no cache;1407dependencyfailed;1409PASS7 cache86b0d3a77336b181e10334433a278b472e1b90fbb1b6e6341eb1f6969c20dfb8; freshly generated, not copied",
     "actualModelRequests": "ZERO new product model requests during this continuation; no new grants/runIDs/campaign certificates",
@@ -45,19 +45,21 @@
       "ccc-plan:db49eca5529c5f0f84a95207"
     ],
     "proofCertificateIds": [],
-    "live": "spec170db I1FAILED INTERNAL_ERROR r2 afterresearch; answer926ms; control db49CANCELLED but activepause>36s FAIL; latest4df repair notinstalled/live",
+    "live": "Historical170db failedafterresearch; db49 cancelled but activepause>36s FAIL. New repairs now installed in96b; no new live execution or certificate.",
     "au2Rescue": "canonical1369 PASS10/10",
     "cbRescue": "canonical1369 PASS11/11",
     "activeControlRepair": "engine102/corePG48/CLI42 zero skips; typechecks/build/lint0; independent finalbyteACCEPT, installed/live pending",
     "currentOfflineAttempts": {
       "1395": "FAIL 1408pass/2expiredfixturefail; clock-only rescue a520",
       "1403": "FAIL 1409pass/1nativeescaperfail; lsof timedout; unknown root cause; source did not wrongly certify closure",
-      "1410": "57/57 full native file PASS after serialized7probe pass; no assertion/timeout changes"
-    }
+      "1410": "57/57 full native file PASS after serialized7probe pass; no assertion/timeout changes",
+      "1418": "PASS51/51 1410 assertions 0failed/skipped/nonloopback; clean3c407d7; no bounds/mapping weakened"
+    },
+    "currentInstalledNegativeAdmission": "4/4 PASS with unchanged bounded file/HEAD/ref snapshots and zero planning runs"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "Finish final canonical. Do not treat failed reports or a component pass as complete. Then prepare concrete empty receipts; operator typed digests before real models. Native build checkout gate remains exhausted.",
-  "details": "docs/plans/request-to-code-v3/resume-2026-10-19.md; prior session-closeout retained as history",
+  "next": "Accept exact new typed digests only after target/runtime/expiry recheck. No build checkout retry or dashboard/main delivery.",
+  "details": "docs/plans/request-to-code-v3/continuation-2026-10-19.md",
   "latestProductSourceHead": "97f7c076b9d2a0577255587ef67f9a6d244f2066",
   "documentationCheckpoint": "commit containing this run-state and session-closeout report; production bytes unchanged",
   "queuedFollowOnJobs": {

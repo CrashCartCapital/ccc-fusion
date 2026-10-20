@@ -1,0 +1,11 @@
+{
+  "projectId": "proj_f299c2f25a974c94",
+  "target": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/target",
+  "postgresPid": 6228,
+  "postgresPort": 50656,
+  "plugins": {
+    "dependencyGraph": "disabled; install activation API error",
+    "grok": "disabled; install activation API error"
+  },
+  "runtimeVerified": true
+}

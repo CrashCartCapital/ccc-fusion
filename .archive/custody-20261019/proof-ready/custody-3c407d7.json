@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-20T06:27:43.188Z",
+  "source": {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
+    "branch": "agent/request-to-code-v3",
+    "head": "3c407d722c2551a040ea28fa9b25daa59db2c422",
+    "status": "",
+    "installedBuildSource": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
+    "productionSource": "97f7c076b9d2a0577255587ef67f9a6d244f2066",
+    "parity": "PASS; only test diagnostics and evidence changed since installed source",
+    "delta": [
+      ".archive/custody-20261016/run-state.json",
+      ".archive/custody-20261019/native-escape-investigation/confinement-qualification.json",
+      ".archive/custody-20261019/native-escape-investigation/disposable-target.json",
+      ".archive/custody-20261019/native-escape-investigation/installed-runtime.json",
+      ".archive/custody-20261019/native-escape-investigation/interpretation.md",
+      ".archive/custody-20261019/native-escape-investigation/job-1405.log",
+      ".archive/custody-20261019/native-escape-investigation/job-1408.log",
+      ".archive/custody-20261019/native-escape-investigation/job-1409.log",
+      ".archive/custody-20261019/native-escape-investigation/job-1410.log",
+      ".archive/custody-20261019/native-escape-investigation/observations.json",
+      ".archive/custody-20261019/native-escape-investigation/offline-failed-report.json",
+      ".archive/custody-20261019/native-escape-investigation/x1-failed-results.json",
+      ".archive/custody-20261019/native-escape-investigation/x1-failed.log",
+      "packages/engine/src/__tests__/ccc-confined-shell.darwin.test.ts"
+    ]
+  },
+  "primary": {
+    "path": "/Users/ryanpappal/03_CODE/ccc-fusion",
+    "branch": "main",
+    "head": "e723a6098d9cf5c7f08f66dfe3a300ea6803399a",
+    "trackedStatus": ""
+  },
+  "worktrees": {
+    "count": 104,
+    "inventorySha256": "50ab774118a69367094c55a5174c4245289f4aa2713e02dbfc6d7b1924d0fdfe",
+    "removed": 0,
+    "pruned": 0,
+    "disposition": "Retain all. No fresh proof that another checkout is clean, unlocked, merged and has no unique work/open PR/external consumer."
+  }
+}

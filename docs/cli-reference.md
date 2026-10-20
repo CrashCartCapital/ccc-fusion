@@ -17,7 +17,7 @@ Workflow authors need a published CLI dry-run that validates the same IR contrac
 
 ## CCC request-to-code qualification branch
 
-This surface is implemented on `agent/request-to-code-v3`; it is not a claim that the globally installed CLI or complete product is qualified. See [the session closeout](./plans/request-to-code-v3/session-closeout-2026-10-16.md) for exact installed/source identities and live blockers. Dashboard work for this lane remains gated.
+This surface is implemented on `agent/request-to-code-v3`; it is not a claim that the globally installed CLI or complete product is qualified. See [the continuation report](./plans/request-to-code-v3/continuation-2026-10-19.md) for exact installed/source identities and live blockers. Dashboard work for this lane remains gated.
 
 ```text
 fn plan start --project ID --request-file PATH --mode spec|build --budget-profile standard|large --authority-receipt PATH --confirm-authority SHA256 [--actor NAME] [--json]
@@ -32,7 +32,7 @@ fn plan answer RUN_ID --question-id ID (--answer TEXT | --answer-file PATH) [--p
 
 When a decision is awaited, `status` includes its question and choices after checking the immutable artifact's digest and schema. Human output escapes control characters and shows the `answer` command; use the decision ID shown by the current revision. The `stages` labels describe artifact publication: `committed` means that stage has published artifacts, not that its full gate passed. Completed-run evidence is checked separately.
 
-Latest source confirms pause/cancel only after the recorded control sequence has confirmed descendant shutdown and released ownership. Resume reports the durable resumed state and may acquire a new lease. `CCC_PLANNING_CONTROL_PENDING` means the request was recorded but shutdown/release was not confirmed within the bounded wait, or a newer control superseded it; do not read that refusal as a successful pause/cancel. The prior installed package still exhibited an active-pause delay; the latest source behavior remains live-unproven.
+Latest source confirms pause/cancel only after the recorded control sequence has confirmed descendant shutdown and released ownership. Resume reports the durable resumed state and may acquire a new lease. `CCC_PLANNING_CONTROL_PENDING` means the request was recorded but shutdown/release was not confirmed within the bounded wait, or a newer control superseded it; do not read that refusal as a successful pause/cancel. An older installed package exhibited an active-pause delay. The repaired behavior is now installed and offline-proven; its actual active-control timing still needs the new live trial.
 
 ## Published agent extension workflow tools
 

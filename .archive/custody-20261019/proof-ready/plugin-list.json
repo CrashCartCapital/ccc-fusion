@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+    "plugin",
+    "list",
+    "--project",
+    "proj_f299c2f25a974c94"
+  ],
+  "elapsedMs": 20948,
+  "exitCode": 0,
+  "stdout": "\n  ID                  Name                    Version  State     Project Enabled\n  ─────────────────────────────────────────────────────────────────────\n  fusion-plugin-dependency-graph Dependency Graph         0.1.0    \u001b[31merror\u001b[0m no\n  fusion-plugin-grok-runtime Grok Runtime Plugin      0.2.0    \u001b[31merror\u001b[0m no\n\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 45ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 101ms\n"
+}

@@ -1,4 +1,4 @@
-> **CCC-Fusion qualification — 2026-10-16:** request-to-code remains incomplete and unmerged. Latest source passes 51 offline groups / 1,408 assertions; live spec failed after research, live build is blocked, and dashboard work remains gated. See the [session closeout](./docs/plans/request-to-code-v3/session-closeout-2026-10-16.md).
+> **CCC-Fusion qualification — 2026-10-19:** request-to-code remains incomplete and unmerged. The current installed image passed sandbox qualification and four CLI refusal probes; clean source passes 51 offline groups / 1,410 assertions. New live spec/control proofs need runtime-bound typed receipts; live build and dashboard remain blocked. See the [continuation report](./docs/plans/request-to-code-v3/continuation-2026-10-19.md).
 
 <div align="center">
 
