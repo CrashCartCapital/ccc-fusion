@@ -1,0 +1,5 @@
+2026-10-20 11:15:52.336 PDT [55799] LOG:  starting PostgreSQL 16.9 (Homebrew) on aarch64-apple-darwin24.4.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.3), 64-bit
+2026-10-20 11:15:52.336 PDT [55799] LOG:  listening on IPv4 address "127.0.0.1", port 50656
+2026-10-20 11:15:52.340 PDT [55799] FATAL:  postmaster became multithreaded during startup
+2026-10-20 11:15:52.340 PDT [55799] HINT:  Set the LC_ALL environment variable to a valid locale.
+2026-10-20 11:15:52.341 PDT [55799] LOG:  database system is shut down

@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-20T18:26:25.707Z",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+    "plan",
+    "status",
+    "ccc-plan:dfa52bddf27d762b5055d48d",
+    "--project",
+    "proj_f299c2f25a974c94",
+    "--json"
+  ],
+  "elapsedMs": 1709,
+  "exitCode": 0,
+  "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"status\",\"status\":{\"schema\":\"ccc-planning.run-status.v1\",\"runId\":\"ccc-plan:dfa52bddf27d762b5055d48d\",\"projectId\":\"proj_f299c2f25a974c94\",\"planningTaskId\":\"KB-001\",\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"roleProfile\":\"full-v2\",\"state\":\"failed\",\"stateCode\":\"CCC_PLANNING_INTERNAL_ERROR\",\"revision\":2,\"controlSeq\":1,\"deadlineAt\":\"2026-10-21T05:37:48.193Z\",\"pendingControl\":null,\"lastControl\":null,\"awaitingDecision\":null,\"budgets\":{\"planning\":{\"allocation\":1536,\"spent\":15,\"preflightSpent\":9},\"implementation\":{\"allocation\":0,\"transferred\":null,\"spent\":null},\"reviewProof\":{\"allocation\":0,\"spent\":0},\"researchFetches\":{\"allocation\":24,\"spent\":0},\"researchBytes\":{\"allocation\":16777216,\"spent\":0}},\"counters\":{\"repairEpochState\":\"unopened\",\"repairChunksUsed\":0,\"reviewEpochs\":0,\"stagnantEpochs\":0},\"stages\":[{\"stageId\":\"preflight\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"intent\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"research\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"design-review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"spec\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"plan\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"verifier\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"review\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"repair\",\"status\":\"pending\",\"artifactKeys\":[]},{\"stageId\":\"specready\",\"status\":\"pending\",\"artifactKeys\":[]}],\"unreconciled\":[],\"writerAttempts\":[],\"import\":null,\"executionAuthority\":null,\"notRun\":[]},\"state\":\"failed\",\"stateCode\":\"CCC_PLANNING_INTERNAL_ERROR\",\"nativeStateCode\":\"CCC_PLANNING_INTERNAL_ERROR\",\"revision\":2}\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 64ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 20ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 166ms\n"
+}

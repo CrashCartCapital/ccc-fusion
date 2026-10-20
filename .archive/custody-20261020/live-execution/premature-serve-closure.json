@@ -1,0 +1,22 @@
+{
+  "taskId": 1433,
+  "label": "ccc-r2c-confirmed-20261020-4e7fd025",
+  "status": {
+    "Done": {
+      "enqueued_at": "2026-10-20T11:16:24.337861-07:00",
+      "start": "2026-10-20T11:16:24.578920-07:00",
+      "end": "2026-10-20T11:16:26.401786-07:00",
+      "result": {
+        "Failed": 1
+      }
+    }
+  },
+  "pid": 56926,
+  "descendantsRemaining": 0,
+  "pgrepExitCode": 1,
+  "cause": "owned PostgreSQL restart failed locale initialization; serve exited before readiness",
+  "preservedLogLines": [
+    "ccc-planning-serve-lane pid=56926",
+    "Error: startup-factory: failed to initialize PostgreSQL schema backend: connect ECONNREFUSED 127.0.0.1:50656"
+  ]
+}

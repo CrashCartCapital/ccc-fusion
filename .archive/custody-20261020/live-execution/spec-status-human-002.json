@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-20T18:21:15.607Z",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+    "plan",
+    "status",
+    "ccc-plan:dfa52bddf27d762b5055d48d",
+    "--project",
+    "proj_f299c2f25a974c94"
+  ],
+  "elapsedMs": 896,
+  "exitCode": 0,
+  "stdout": "run ccc-plan:dfa52bddf27d762b5055d48d  project proj_f299c2f25a974c94  task KB-001\nstate awaiting_intent (CCC_PLANNING_AWAITING_INTENT)  mode spec  budget standard  revision 1  control 0\ndeadline 2026-10-21T05:37:48.193Z\nawaiting decision ccc-plan-decision-r001-37184c3ce4c217ad (question cccplan-r001-intent-8faabbe253da8f30c6dd-v01)\nquestion: \"For tokenize(text, options), should the default case behavior lowercase words or preserve their original case? The explicit options.caseSensitive override exists either way, and this default determines, for example, whether \\\"The\\\" and \\\"the\\\" are counted as one word or two in wordFrequency and in the CLI's top list.\"\nchoices: \"Lowercase words by default: \\\"The\\\" and \\\"the\\\" are the same word, so wordFrequency merges them and the CLI's top words are lowercase.\", \"Preserve case by default: \\\"The\\\" and \\\"the\\\" stay distinct words, so wordFrequency keeps separate counts and the CLI's top list shows original case.\"\nanswer with: fn plan answer ccc-plan:dfa52bddf27d762b5055d48d --question-id ccc-plan-decision-r001-37184c3ce4c217ad --answer <text> [--json]\nplanning 15/1536  implementation -/0  review and proof 0/0\nstages (artifact publication; gate completion is checked separately): preflight=committed intent=committed research=pending design=pending design-review=pending spec=pending plan=pending verifier=pending review=pending repair=pending specready=pending\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 35ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 84ms\n"
+}

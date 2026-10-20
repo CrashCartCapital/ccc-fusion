@@ -1,0 +1,9 @@
+{
+  "runId": "ccc-plan:dfa52bddf27d762b5055d48d",
+  "projectId": "proj_f299c2f25a974c94",
+  "sourceHead": "5e5627ffdb7ee55dae0252b3a9a653ae9a56f3ee",
+  "installedSource": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
+  "runtimeManifest": "96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
+  "admissionLatencyPass": true,
+  "idempotent": true
+}

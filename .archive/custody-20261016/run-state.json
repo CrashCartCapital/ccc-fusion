@@ -3,11 +3,12 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
-  "status": "2026-10-20 BLOCKED at actual installed admission: both operator-confirmed receipts passed parsing but lacked6h20m remaining; CLI refused before DB/provider/worker effects. Replacement time-window drafts unconfirmed.",
+  "status": "ACTIVE source-only repair after actual live trials: V01 pass; spec dfa52 failed after answer due bad decision context; control86d2 manual-required with one dispatched_unknown; no certificate",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
-  "operatorAuthorization": "Direct human confirmed5817...spec/d7b4...control and instructed live trials. Exact old grants preserved; actual starts refused time fit. Replacement4e7f...spec/6db2...control requires exact new human digests.",
+  "operatorAuthorization": "Direct human confirmed renewed4e7f...spec/6db2...control. Both admitted under installed96b. Failed/manual runs preserved; no replay/reset or amended grant fabricated.",
   "active": [
-    "Pending new exact typed digests for replacement time windows; no active services/queues"
+    "TDD decision-context guard repair under existing J02/J03 provenance design",
+    "investigate cancellation known-effect seam without weakening D45"
   ],
   "blocked": [
     {
@@ -24,24 +25,26 @@
     }
   ],
   "ownedPostgres": {
-    "status": "All owned clusters STOPPED; current6228/50656 pg_ctl0 and postmaster.pid absent; data/evidence retained",
-    "latestPid": 6228,
+    "status": "STOPPED58513/50656 pg_ctl0 and postmaster.pid absent; data retained",
+    "latestPid": 58513,
     "latestPort": 50656,
     "dataRetained": true
   },
   "serve": {
-    "status": "all task-owned serve lanes stopped, zero descendants"
+    "status": "STOPPED task1434 PID59036 loopback51898; descendants0. Premature1433 failed and descendants0."
   },
   "oldManualPostgres": "91996/64471 STOPPED exactpg_ctl exit0",
   "proof": {
     "offline": "1418 PASS51/51 1410 assertions clean3c407d7; reportSHAf0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d; network0; PGstopnull",
     "installed": "Pueue1402 PASS a520; manifest96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
     "nativeQualification": "1405FAIL/no cache;1407dependencyfailed;1409PASS7 cache86b0d3a77336b181e10334433a278b472e1b90fbb1b6e6341eb1f6969c20dfb8; freshly generated, not copied",
-    "actualModelRequests": "ZERO new product model requests during this continuation; no new grants/runIDs/campaign certificates",
+    "actualModelRequests": "25 dispatched reservations across new spec/control;24 terminal events,1 unknown provider outcome; all3 approved pins; no billable-request count inferred",
     "runIds": [
       "ccc-plan:22d2e7f17c794fab1a9ca2ae",
       "ccc-plan:170db2694fc5d3602585ec4b",
-      "ccc-plan:db49eca5529c5f0f84a95207"
+      "ccc-plan:db49eca5529c5f0f84a95207",
+      "ccc-plan:dfa52bddf27d762b5055d48d",
+      "ccc-plan:86d224dde723e99f67e25d2c"
     ],
     "proofCertificateIds": [],
     "live": "Historical170db failedafterresearch; db49 cancelled but activepause>36s FAIL. New repairs now installed in96b; no new live execution or certificate.",
@@ -55,11 +58,12 @@
       "1418": "PASS51/51 1410 assertions 0failed/skipped/nonloopback; clean3c407d7; no bounds/mapping weakened"
     },
     "currentInstalledNegativeAdmission": "4/4 PASS with unchanged bounded file/HEAD/ref snapshots and zero planning runs",
-    "latestInstalledStart": "2026-10-20 spec733ms/control734ms exit1 CCC_PLANNING_PLANNING_FIT_INSUFFICIENT; remaining~49m vs380m required; bounded state snapshots unchanged; DB stayed stopped"
+    "latestInstalledStart": "2026-10-20 spec733ms/control734ms exit1 CCC_PLANNING_PLANNING_FIT_INSUFFICIENT; remaining~49m vs380m required; bounded state snapshots unchanged; DB stayed stopped",
+    "latestLive": "Specdfa52 start2104/1979ms idempotentR1; question display896ms; answer1479ms R2 then INTERNAL_ERROR before more calls; control86d2 pause1843/cancel1838/dupcancel1836 pending; manual park262ms;25 dispatches24 terminal1unknown;0research/implementation;cert[]"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "Obtain exact replacement4e7f.../6db2... typed digests. Admission before2026-10-20T23:17:48Z with margin; execution deadline2026-10-21T05:37:48Z. Recheck identity/fit before owned PG restart. No source repair, checkout retry, dashboard or main promotion.",
-  "details": "docs/plans/request-to-code-v3/live-admission-2026-10-20.md",
+  "next": "Follow decision-context-repair-2026-10-20.md. No new live grant prompt until repaired source is committed/offline-proven/installed/qualified. Cancellation outcome remains unknown; build/dashboard/main gated.",
+  "details": "docs/plans/request-to-code-v3/live-proof-2026-10-20.md",
   "latestProductSourceHead": "97f7c076b9d2a0577255587ef67f9a6d244f2066",
   "documentationCheckpoint": "commit containing this run-state and session-closeout report; production bytes unchanged",
   "queuedFollowOnJobs": {

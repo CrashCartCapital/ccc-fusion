@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-20T18:35:18.348Z",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+    "plan",
+    "cancel",
+    "ccc-plan:86d224dde723e99f67e25d2c",
+    "--project",
+    "proj_f299c2f25a974c94",
+    "--actor",
+    "ryan-pappal",
+    "--reason",
+    "live-control-proof",
+    "--json"
+  ],
+  "elapsedMs": 1836,
+  "exitCode": 1,
+  "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"refusal\",\"code\":\"CCC_PLANNING_CONTROL_PENDING\",\"detail\":\"control recorded; settlement deadline elapsed\",\"runId\":\"ccc-plan:86d224dde723e99f67e25d2c\"}\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 37ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 84ms\nrefused: CCC_PLANNING_CONTROL_PENDING: control recorded; settlement deadline elapsed (run ccc-plan:86d224dde723e99f67e25d2c)\n"
+}

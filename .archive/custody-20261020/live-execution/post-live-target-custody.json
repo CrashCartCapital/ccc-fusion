@@ -1,0 +1,207 @@
+{
+  "at": "2026-10-20T18:38:08.425Z",
+  "before": {
+    "head": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b",
+    "tree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+    "branch": "refs/heads/main",
+    "headFileSha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+    "refs": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b refs/heads/main",
+    "status": "",
+    "target": [
+      [
+        ".fusion",
+        16877,
+        160,
+        1792436123982.7053,
+        null
+      ],
+      [
+        ".fusion/memory",
+        16877,
+        160,
+        1792436123113.9854,
+        null
+      ],
+      [
+        ".fusion/memory/2026-10-19.md",
+        33188,
+        142,
+        1792436123113.5925,
+        "75483918997ebb53331aed3b7b6a663a18a48d256e6152539db866ebd80b0e48"
+      ],
+      [
+        ".fusion/memory/DREAMS.md",
+        33188,
+        112,
+        1792436123113.7007,
+        "4cfe8fa253732e4921c844153f279f621407f2ccc71dacb8c3177337faf7cecb"
+      ],
+      [
+        ".fusion/memory/MEMORY.md",
+        33188,
+        491,
+        1792436123113.8599,
+        "13e5bbe1a444a9e4d1f5c2355638e4ac693b6236d1f775fd1503af31c7f55e39"
+      ],
+      [
+        ".fusion/project.json",
+        33152,
+        79,
+        1792436123113.013,
+        "e0413edaec782de28265974af5bfa0f8eebb28560b54bb577d1cf84078af1b92"
+      ],
+      [
+        ".fusion/tasks",
+        16877,
+        64,
+        1792436123982.6938,
+        null
+      ],
+      [
+        ".gitignore",
+        33188,
+        14,
+        1792434204100.3186,
+        "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
+      ],
+      [
+        "README.md",
+        33188,
+        184,
+        1792434204100.1836,
+        "5d8f372b329d487801ccfbaac1d5dd89834c68fe66e16825beeeb95eff6e941d"
+      ],
+      [
+        "Taskfile.yml",
+        33188,
+        94,
+        1792434204100.412,
+        "f324178af850587f6870119c1c66e92f5a627ba4643ec3ffb311cd6b1d4dc4dd"
+      ],
+      [
+        "package.json",
+        33188,
+        173,
+        1792434204100.044,
+        "20c4f30f9cf7878870abc0104a2679de1f0e052259b6586bad8b89bc014b7efc"
+      ]
+    ]
+  },
+  "after": {
+    "head": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b",
+    "tree": "577199f03fd1c02fe38187b85e73708f4ba073a0",
+    "branch": "refs/heads/main",
+    "headFileSha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+    "refs": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b refs/heads/main",
+    "status": "",
+    "target": [
+      [
+        ".fusion",
+        16877,
+        256,
+        1792520274856.5808,
+        null
+      ],
+      [
+        ".fusion/agents",
+        16877,
+        64,
+        1792520274856.5728,
+        null
+      ],
+      [
+        ".fusion/engine.lock",
+        33188,
+        0,
+        1792520274740.7144,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      [
+        ".fusion/engine.lock.lock",
+        16877,
+        64,
+        1792521356940,
+        null
+      ],
+      [
+        ".fusion/memory",
+        16877,
+        160,
+        1792436123113.9854,
+        null
+      ],
+      [
+        ".fusion/memory/2026-10-19.md",
+        33188,
+        142,
+        1792436123113.5925,
+        "75483918997ebb53331aed3b7b6a663a18a48d256e6152539db866ebd80b0e48"
+      ],
+      [
+        ".fusion/memory/DREAMS.md",
+        33188,
+        112,
+        1792436123113.7007,
+        "4cfe8fa253732e4921c844153f279f621407f2ccc71dacb8c3177337faf7cecb"
+      ],
+      [
+        ".fusion/memory/MEMORY.md",
+        33188,
+        491,
+        1792436123113.8599,
+        "13e5bbe1a444a9e4d1f5c2355638e4ac693b6236d1f775fd1503af31c7f55e39"
+      ],
+      [
+        ".fusion/project.json",
+        33152,
+        79,
+        1792520274733.8865,
+        "e0413edaec782de28265974af5bfa0f8eebb28560b54bb577d1cf84078af1b92"
+      ],
+      [
+        ".fusion/tasks",
+        16877,
+        64,
+        1792436123982.6938,
+        null
+      ],
+      [
+        ".gitignore",
+        33188,
+        14,
+        1792434204100.3186,
+        "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97"
+      ],
+      [
+        "README.md",
+        33188,
+        184,
+        1792434204100.1836,
+        "5d8f372b329d487801ccfbaac1d5dd89834c68fe66e16825beeeb95eff6e941d"
+      ],
+      [
+        "Taskfile.yml",
+        33188,
+        94,
+        1792434204100.412,
+        "f324178af850587f6870119c1c66e92f5a627ba4643ec3ffb311cd6b1d4dc4dd"
+      ],
+      [
+        "package.json",
+        33188,
+        173,
+        1792434204100.044,
+        "20c4f30f9cf7878870abc0104a2679de1f0e052259b6586bad8b89bc014b7efc"
+      ]
+    ]
+  },
+  "inventoryDifferences": [
+    ".fusion",
+    ".fusion/project.json",
+    ".fusion/agents",
+    ".fusion/engine.lock",
+    ".fusion/engine.lock.lock"
+  ],
+  "gitStateUnchanged": true,
+  "retainedSessionScratch": []
+}

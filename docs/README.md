@@ -20,6 +20,7 @@ For a full walkthrough (installation, onboarding, first task, and daily workflow
 
 | Guide | Description |
 |---|---|
+| [2026-10-20 Installed Live Proof](./plans/request-to-code-v3/live-proof-2026-10-20.md) | Current real spec/control failures, successful admission/answer components, exact evidence and source-repair plan |
 | [2026-10-20 Live Admission](./plans/request-to-code-v3/live-admission-2026-10-20.md) | Actual confirmed-start time-budget refusals, replacement authority windows and next live-proof steps |
 | [2026-10-19 Request-to-code Continuation](./plans/request-to-code-v3/continuation-2026-10-19.md) | October19 source/installed/offline evidence, live gates and retained resources |
 | [2026-10-16 Request-to-code Closeout](./plans/request-to-code-v3/session-closeout-2026-10-16.md) | Historical implementation, live failures and cleanup |

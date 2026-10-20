@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-20T18:27:36.528733+00:00",
+  "workItems": [
+    {
+      "id": "ccc-plan-86d224dde723e99f67e25d2c--work-item",
+      "runId": "ccc-plan:86d224dde723e99f67e25d2c",
+      "taskId": "KB-002",
+      "state": "manual-required",
+      "attempt": 1,
+      "leaseOwner": null,
+      "leaseExpiresAt": null,
+      "lastError": "ccc-permanent:[LONG_IDENTIFIER]",
+      "blockedReason": "ccc-permanent:[LONG_IDENTIFIER]",
+      "updatedAt": "2026-10-20T18:21:55.377Z"
+    },
+    {
+      "id": "ccc-plan-dfa52bddf27d762b5055d48d--work-item",
+      "runId": "ccc-plan:dfa52bddf27d762b5055d48d",
+      "taskId": "KB-001",
+      "state": "failed",
+      "attempt": 2,
+      "leaseOwner": null,
+      "leaseExpiresAt": null,
+      "lastError": "workflow-node-failed:preflight:ccc-planning-failed:CCC_PLANNING_INTERNAL_ERROR",
+      "blockedReason": null,
+      "updatedAt": "2026-10-20T18:23:29.091Z"
+    }
+  ],
+  "note": "Only work custody and bounded redacted failure fields; no prompt, provider response or raw session capture."
+}

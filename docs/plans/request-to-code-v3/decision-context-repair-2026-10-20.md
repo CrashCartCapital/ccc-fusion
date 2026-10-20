@@ -1,0 +1,14 @@
+# Decision context repair — 2026-10-20
+
+Scope: focused repair of the already approved J02/J03 provenance design. The real live proof accepted a decision whose context digest was64 zeros, then accepted its answer and failed the next revision. The existing core provenance rule already forbids this mismatch. No new product decision, provider permission or model/budget change is needed to enforce it earlier.
+
+1. Freeze the failed live evidence and stop owned services. Preserve terminal/manual run states, one unknown provider outcome, and immutable artifacts.
+2. RED through real native publication: a shaped decision with a context key/digest outside its sealed inputs must not publish. Include valid subset, wrong digest and unknown key cases. RED in core PostgreSQL: the same malformed awaited question must not display as checked or accept an answer/revision bump; metadata inspection and cancel remain usable. RED host diagnostic: a fixed provenance refusal must not become generic internal error.
+3. Add one shared schema-plus-input-binding validator using the same rule as existing answered-question provenance. Reuse it at native publication, intent-stage acceptance, explicit checked question display and answer admission. Keep default custody/control reads independent of model content. Do not auto-replace model digests or relax old-input provenance.
+4. GREEN the exact reproducers and owning files; preserve accepted valid question/answer paths. Keep fixed diagnostic codes only, with no arbitrary error/prompt text in run audit. Refactor shared checks only after GREEN.
+5. Update only owning proof-card test names, changeset and docs. Typecheck core/engine/CLI, build/lint the changed packages, independently review the final diff, commit bounded changes and run the closed canonical offline gate. Never use unit tests alone as acceptance.
+6. Only after a concrete repaired install and actual native qualification, prepare fresh live receipts. Do not prompt for speculative source/runtime bytes. Keep the separate cancellation outcome unknown until a compliant settlement design is established; do not mark an aborted unknown provider call as known merely to pass V03.
+
+Rejected approaches: silently correcting model digests would conceal provenance failure; allowing the bad answer as current input would weaken the invariant; replaying preflight does not repair the bad decision; rewriting/resuming the failed run would violate immutable custody. For cancellation, weakening D45 or inventing an upstream termination receipt is rejected. The target write baseline must also distinguish daemon bookkeeping from planning effects in the next live trial.
+
+Primary production surfaces: core schemas/artifact provenance/task-store question admission; engine native publication, intent stage and fixed host diagnostics. Tests own the actual live zero-digest reproduction. No native scanner, plugin, dependency or dashboard work is included in this bounded fix.

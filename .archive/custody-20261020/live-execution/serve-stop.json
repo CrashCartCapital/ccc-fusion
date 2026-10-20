@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-20T18:35:57.245Z",
+  "pueueTaskId": 1434,
+  "pid": 59036,
+  "port": 51898,
+  "stopped": true,
+  "descendantsRemaining": 0,
+  "ownership": "exact task label/status, PID command and stored start result checked"
+}

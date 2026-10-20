@@ -1,8 +1,12 @@
 # Locked PRD implementation checkpoint — 2026-10-16
 
+## Current October20 executed-proof checkpoint
+
+See [the actual installed proof](./live-proof-2026-10-20.md): V01 passes, spec dfa52 fails after answer on unbound context, control86d2 is manual-required with one dispatched_unknown. All owned services are stopped. The next source-only work follows [the focused repair plan](./decision-context-repair-2026-10-20.md); no new receipt prompt until a repaired candidate is proved and installed. All older sections below are chronological evidence.
+
 Authority: `/Users/ryanpappal/01_VAULT/KnR-Vault/00_MAIN/02_Inbox/20261015-portfolio9/ccc-fusion/PRJ-HUM-CCCFusion-PRD-2026-10-16.md`, Decisions 1–2 and the operator's implementation request. The newer journeys and V00–V05 override older I2 deferrals. Work is confined to `agent/request-to-code-v3` in `.worktrees/request-to-code-v3`; primary `main` is not a writer or live build target.
 
-## Current October20 admission checkpoint
+## October20 earlier admission checkpoint
 
 The operator supplied exact spec/control digests and authorized both live trials. Actual installed starts refused `CCC_PLANNING_PLANNING_FIT_INSUFFICIENT` in733/734ms: about49 minutes remained against the fixed380-minute minimum. Confirmations parsed correctly; the refusal occurred before runtime/provider/project/admission effects. Target/HEAD/refs/home/tmp snapshots match and owned PostgreSQL stayed stopped. No new product model calls, run IDs or campaign certificates exist. See [the detailed October20 checkpoint](./live-admission-2026-10-20.md) and `.archive/custody-20261020/live-admission/` for exact commands/output.
 

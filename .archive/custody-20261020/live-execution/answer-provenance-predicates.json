@@ -1,0 +1,76 @@
+{
+  "at": "2026-10-20T18:33:08.485Z",
+  "answer": {
+    "keys": [
+      "actor",
+      "answer",
+      "decisionId",
+      "schema"
+    ],
+    "schema": "ccc-planning.operator-answer.v1",
+    "decisionId": "ccc-plan-decision-r001-37184c3ce4c217ad",
+    "actor": "ryan-pappal",
+    "answerLength": 132,
+    "envelopeKeys": [
+      "kind",
+      "slot",
+      "fence",
+      "runId",
+      "inputs",
+      "policy",
+      "schema",
+      "status",
+      "stageId",
+      "version",
+      "producer",
+      "artifactKey",
+      "contentType",
+      "publishedAt",
+      "runRevision",
+      "outputDigest",
+      "contentSchema",
+      "identityDigest"
+    ],
+    "fence": {
+      "kind": "operator",
+      "controlSeq": 1,
+      "runRevision": 2
+    },
+    "producer": {
+      "kind": "operator",
+      "roleId": "operator",
+      "instanceId": "operator:1"
+    },
+    "revision": 2,
+    "inputs": [
+      {
+        "digest": "37184c3ce4c217adb8eec7ff92c4186059e70f94ff9a251f36400e77b83fc1d3",
+        "artifactKey": "cccplan-r001-intent-8faabbe253da8f30c6dd-v01"
+      }
+    ]
+  },
+  "question": {
+    "keys": [
+      "context",
+      "options",
+      "question",
+      "schema"
+    ],
+    "validationErrors": [],
+    "revision": 1,
+    "producerRole": "intent-assessor",
+    "inputs": [
+      {
+        "digest": "334ec61dd35ced47e44f4644b0b4c80363aa509eb9a8c49e545542e450d35be0",
+        "artifactKey": "cccplan-r001-admission-request-v01"
+      }
+    ],
+    "context": [
+      {
+        "artifactKey": "cccplan-r001-admission-request-v01",
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "computedDecisionId": "ccc-plan-decision-r001-37184c3ce4c217ad"
+  }
+}

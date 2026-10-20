@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-20T18:19:34.306Z",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+    "plan",
+    "status",
+    "ccc-plan:dfa52bddf27d762b5055d48d",
+    "--project",
+    "proj_f299c2f25a974c94"
+  ],
+  "elapsedMs": 837,
+  "exitCode": 0,
+  "stdout": "run ccc-plan:dfa52bddf27d762b5055d48d  project proj_f299c2f25a974c94  task KB-001\nstate running  mode spec  budget standard  revision 1  control 0\ndeadline 2026-10-21T05:37:48.193Z\nplanning 10/1536  implementation -/0  review and proof 0/0\nstages (artifact publication; gate completion is checked separately): preflight=committed intent=pending research=pending design=pending design-review=pending spec=pending plan=pending verifier=pending review=pending repair=pending specready=pending\nunreconciled dispatches: 1\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 35ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 10ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 82ms\n"
+}

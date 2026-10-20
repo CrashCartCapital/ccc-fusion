@@ -1,5 +1,7 @@
 # Live spec/control admission — 2026-10-20
 
+Current successor: [the executed October20 proof](./live-proof-2026-10-20.md). Renewed digests were confirmed and admitted; spec/control then exposed actual failures. This file retains the preceding checkpoint.
+
 Status: **BLOCKED before live model execution by the receipt time-budget gate.** The operator supplied the two exact digests and explicitly authorized the spec and control trials. Both confirmed receipts passed canonical receipt parsing. Actual installed CLI starts then refused with `CCC_PLANNING_PLANNING_FIT_INSUFFICIENT` because the remaining execution window could not satisfy the fixed minimum. No source or installed runtime was changed to clear that refusal.
 
 This supplements [the October19 continuation report](./continuation-2026-10-19.md), which records the original charge, implemented modules, offline proof and earlier live failures. The original locked PRD, sole integration branch, three exact model pins, disposable-target boundary, V00–V05 and no-merge/no-dashboard gates remain unchanged.

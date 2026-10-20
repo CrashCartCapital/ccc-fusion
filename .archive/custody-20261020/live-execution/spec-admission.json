@@ -1,0 +1,56 @@
+[
+  {
+    "at": "2026-10-20T18:18:52.223Z",
+    "command": [
+      "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+      "plan",
+      "start",
+      "--project",
+      "proj_f299c2f25a974c94",
+      "--request-file",
+      "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/spec-request.md",
+      "--mode",
+      "spec",
+      "--budget-profile",
+      "standard",
+      "--authority-receipt",
+      "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/authority/spec-20261020.confirmed.json",
+      "--confirm-authority",
+      "4e7fd025db0054b1cad57b50cdf59159784e78a76d0c06fca4c6e7b42ef9215a",
+      "--actor",
+      "ryan-pappal",
+      "--json"
+    ],
+    "elapsedMs": 2104,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"run_admitted\",\"runId\":\"ccc-plan:dfa52bddf27d762b5055d48d\",\"projectId\":\"proj_f299c2f25a974c94\",\"planningTaskId\":\"KB-001\",\"revision\":1,\"state\":\"admitted\",\"stateCode\":\"CCC_PLANNING_STATE_ADMITTED\",\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"policyDigest\":\"0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143\",\"deadlineAt\":\"2026-10-21T05:37:48.193Z\",\"receiptSha256\":\"f320a9a67ff9839de71fbe9e54b6ff4687d0b2bd6958f27e339c6cc61b14737e\",\"allocations\":{\"planning\":1536,\"implementation\":0,\"reviewProof\":0},\"plannedPlanningNodes\":14,\"nativeStateCode\":null}\n",
+    "stderr": "\u0000fnlvl=info\u0000[process-supervisor] spawned pid=60535 pgid=60535 command=ccc-confined-shell-git-exec-path\n\u0000fnlvl=info\u0000[process-supervisor] child pid=60535 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 36ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 10ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 84ms\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=60706 pgid=60706 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=60706 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=60707 pgid=60707 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=60707 exited naturally code=1 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=60708 pgid=60708 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=60708 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=60709 pgid=60709 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=60709 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=60710 pgid=60710 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=60710 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[process-supervisor] spawned pid=60711 pgid=60711 command=ccc-planning-g0-target\n\u0000fnlvl=info\u0000[process-supervisor] child pid=60711 exited naturally code=128 signal=null\n"
+  },
+  {
+    "at": "2026-10-20T18:18:54.204Z",
+    "command": [
+      "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+      "plan",
+      "start",
+      "--project",
+      "proj_f299c2f25a974c94",
+      "--request-file",
+      "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/request/spec-request.md",
+      "--mode",
+      "spec",
+      "--budget-profile",
+      "standard",
+      "--authority-receipt",
+      "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/authority/spec-20261020.confirmed.json",
+      "--confirm-authority",
+      "4e7fd025db0054b1cad57b50cdf59159784e78a76d0c06fca4c6e7b42ef9215a",
+      "--actor",
+      "ryan-pappal",
+      "--json"
+    ],
+    "elapsedMs": 1979,
+    "exitCode": 0,
+    "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"run_admitted\",\"runId\":\"ccc-plan:dfa52bddf27d762b5055d48d\",\"projectId\":\"proj_f299c2f25a974c94\",\"planningTaskId\":\"KB-001\",\"revision\":1,\"state\":\"running\",\"stateCode\":null,\"mode\":\"spec\",\"budgetProfile\":\"standard\",\"policyDigest\":\"0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143\",\"deadlineAt\":\"2026-10-21T05:37:48.193Z\",\"receiptSha256\":\"f320a9a67ff9839de71fbe9e54b6ff4687d0b2bd6958f27e339c6cc61b14737e\",\"allocations\":{\"planning\":1536,\"implementation\":0,\"reviewProof\":0},\"plannedPlanningNodes\":14,\"nativeStateCode\":null}\n",
+    "stderr": "\u0000fnlvl=info\u0000[process-supervisor] spawned pid=60752 pgid=60752 command=ccc-confined-shell-git-exec-path\n\u0000fnlvl=info\u0000[process-supervisor] child pid=60752 exited naturally code=0 signal=null\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 41ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 86ms\n"
+  }
+]

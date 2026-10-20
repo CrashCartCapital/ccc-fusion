@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-20T18:17:55.470Z",
+  "input": {
+    "executablePath": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+    "targetDir": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/target",
+    "home": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/home",
+    "tmpDir": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/tmp",
+    "pathEnv": "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "databaseUrl": "postgresql://postgres@127.0.0.1:50656/fusion",
+    "projectId": "proj_f299c2f25a974c94",
+    "group": "ccc-r2c-live-20261016",
+    "label": "ccc-r2c-confirmed-20261020-locale-c"
+  },
+  "runCountBefore": "0",
+  "pueueTaskId": 1434,
+  "port": 51898,
+  "pid": 59036
+}

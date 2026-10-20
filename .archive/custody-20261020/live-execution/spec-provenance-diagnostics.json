@@ -1,0 +1,204 @@
+{
+  "at": "2026-10-20T18:32:35.588Z",
+  "run": {
+    "runId": "ccc-plan:dfa52bddf27d762b5055d48d",
+    "projectId": "proj_f299c2f25a974c94",
+    "planningTaskId": "KB-001",
+    "mode": "spec",
+    "budgetProfile": "standard",
+    "revision": 2,
+    "grantDigest": "784e911378ad039d4633387db8b93ec4679bee5c63aad3d66699be78c96ccfc7",
+    "runtimeDistManifestSha256": "96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
+    "policyDigest": "0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143"
+  },
+  "rows": [
+    {
+      "key": "cccplan-r001-admission-receipt-v01",
+      "kind": "authority_receipt",
+      "revision": 1,
+      "stage": "admission",
+      "producerKind": "controller",
+      "producerRole": "controller",
+      "outputDigest": "f320a9a67ff9839de71fbe9e54b6ff4687d0b2bd6958f27e339c6cc61b14737e",
+      "actualDigest": "f320a9a67ff9839de71fbe9e54b6ff4687d0b2bd6958f27e339c6cc61b14737e",
+      "currentInputAllowed": true,
+      "technicalInherited": false
+    },
+    {
+      "key": "cccplan-r002-operator-answer1-v01",
+      "kind": "operator_answer",
+      "revision": 2,
+      "stage": "operator",
+      "producerKind": "operator",
+      "producerRole": "operator",
+      "outputDigest": "fd45aa540f7ae482cbe05c417b79a22becaccfce1eeeaa608c3f8aff72ae688b",
+      "actualDigest": "fd45aa540f7ae482cbe05c417b79a22becaccfce1eeeaa608c3f8aff72ae688b",
+      "currentInputAllowed": false,
+      "technicalInherited": false
+    },
+    {
+      "key": "cccplan-r001-preflight-qualification-v01",
+      "kind": "confinement_qualification",
+      "revision": 1,
+      "stage": "preflight",
+      "producerKind": "controller",
+      "producerRole": "controller",
+      "outputDigest": "717029c2d9ad36e3bb1e0844ee70d08a376f528cb17352f40ec5b553ccdbd38b",
+      "actualDigest": "717029c2d9ad36e3bb1e0844ee70d08a376f528cb17352f40ec5b553ccdbd38b",
+      "currentInputAllowed": true,
+      "technicalInherited": true
+    },
+    {
+      "key": "cccplan-r001-preflight-criticverdict-v01",
+      "kind": "model_receipt",
+      "revision": 1,
+      "stage": "preflight",
+      "producerKind": "model",
+      "producerRole": "preflight-critic",
+      "requestedModel": "minimax/MiniMax-M3",
+      "resolvedModel": "minimax/MiniMax-M3",
+      "outputDigest": "4b0414e68edf01f939172fa58a02e2092bd17393acbba5174390a431c567ddd3",
+      "actualDigest": "4b0414e68edf01f939172fa58a02e2092bd17393acbba5174390a431c567ddd3",
+      "currentInputAllowed": false,
+      "technicalInherited": false
+    },
+    {
+      "key": "cccplan-r001-admission-request-v01",
+      "kind": "original_request",
+      "revision": 1,
+      "stage": "admission",
+      "producerKind": "controller",
+      "producerRole": "controller",
+      "outputDigest": "334ec61dd35ced47e44f4644b0b4c80363aa509eb9a8c49e545542e450d35be0",
+      "actualDigest": "334ec61dd35ced47e44f4644b0b4c80363aa509eb9a8c49e545542e450d35be0",
+      "currentInputAllowed": true,
+      "technicalInherited": false
+    },
+    {
+      "key": "cccplan-r001-intent-8faabbe253da8f30c6dd-v01",
+      "kind": "decision_request",
+      "revision": 1,
+      "stage": "intent",
+      "producerKind": "model",
+      "producerRole": "intent-assessor",
+      "requestedModel": "glm/glm-5.3",
+      "resolvedModel": "glm/glm-5.3",
+      "outputDigest": "37184c3ce4c217adb8eec7ff92c4186059e70f94ff9a251f36400e77b83fc1d3",
+      "actualDigest": "37184c3ce4c217adb8eec7ff92c4186059e70f94ff9a251f36400e77b83fc1d3",
+      "currentInputAllowed": false,
+      "technicalInherited": false
+    },
+    {
+      "key": "cccplan-r001-preflight-fidelity-v01",
+      "kind": "tool_fidelity_receipt",
+      "revision": 1,
+      "stage": "preflight",
+      "producerKind": "controller",
+      "producerRole": "controller",
+      "outputDigest": "e80c552e35232dcb26636006de718020d7c40aa116fae89573f2486c1ee18509",
+      "actualDigest": "e80c552e35232dcb26636006de718020d7c40aa116fae89573f2486c1ee18509",
+      "currentInputAllowed": true,
+      "technicalInherited": true,
+      "schema": "ccc-tool-fidelity.v1",
+      "passed": true,
+      "preflightSpent": 9,
+      "lineages": [
+        {
+          "lineageId": "preflight:writer",
+          "keys": [
+            "lineageId",
+            "modelId",
+            "offeredToolsetDigest",
+            "providerId",
+            "results",
+            "settingsEntrySha256",
+            "toolsetDigest"
+          ],
+          "results": [
+            {
+              "passed": true
+            },
+            {
+              "passed": true
+            },
+            {
+              "passed": true
+            }
+          ]
+        },
+        {
+          "lineageId": "preflight:critic",
+          "keys": [
+            "lineageId",
+            "modelId",
+            "offeredToolsetDigest",
+            "providerId",
+            "results",
+            "settingsEntrySha256",
+            "toolsetDigest"
+          ],
+          "results": [
+            {
+              "passed": true
+            },
+            {
+              "passed": true
+            },
+            {
+              "passed": true
+            }
+          ]
+        },
+        {
+          "lineageId": "preflight:researcher",
+          "keys": [
+            "lineageId",
+            "modelId",
+            "offeredToolsetDigest",
+            "providerId",
+            "results",
+            "settingsEntrySha256",
+            "toolsetDigest"
+          ],
+          "results": [
+            {
+              "passed": true
+            },
+            {
+              "passed": true
+            },
+            {
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "technicalProof": {
+        "admittedBase": "6c804de51b70ec47a804d52ffafd8d7d60af6c1b",
+        "authority": {
+          "artifactKey": "cccplan-r001-admission-receipt-v01",
+          "digest": "f320a9a67ff9839de71fbe9e54b6ff4687d0b2bd6958f27e339c6cc61b14737e"
+        },
+        "grantDigest": "784e911378ad039d4633387db8b93ec4679bee5c63aad3d66699be78c96ccfc7",
+        "policyDigest": "0b732b2ee8d0abddcf73deb6ae2f59287a127540a33a6cabc52f2f9ba1ebf143",
+        "runId": "ccc-plan:dfa52bddf27d762b5055d48d",
+        "runtimeDistManifestSha256": "96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
+        "schema": "ccc-planning.native-technical-proof.v1",
+        "targetRepository": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/target"
+      }
+    },
+    {
+      "key": "cccplan-r001-admission-grant-v01",
+      "kind": "admission_grant",
+      "revision": 1,
+      "stage": "admission",
+      "producerKind": "controller",
+      "producerRole": "controller",
+      "outputDigest": "784e911378ad039d4633387db8b93ec4679bee5c63aad3d66699be78c96ccfc7",
+      "actualDigest": "784e911378ad039d4633387db8b93ec4679bee5c63aad3d66699be78c96ccfc7",
+      "currentInputAllowed": true,
+      "technicalInherited": false
+    }
+  ],
+  "readOnlyDatabaseSession": true
+}

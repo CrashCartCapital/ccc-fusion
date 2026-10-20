@@ -1,0 +1,166 @@
+{
+  "sourceHead": "5e5627ffdb7ee55dae0252b3a9a653ae9a56f3ee",
+  "installedRuntimeManifest": "96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
+  "files": [
+    {
+      "file": "answer-provenance-predicates.json",
+      "bytes": 1716,
+      "sha256": "cb4257a4dbe60bd315688643249754ce395a9bc9770c4b11ce673d00ad5af44d"
+    },
+    {
+      "file": "control-admission.json",
+      "bytes": 3751,
+      "sha256": "0d035d66b0dd76dfd01706eb89f55b35236beea5094de053d1aefd1a3a57f5ff"
+    },
+    {
+      "file": "control-cancel-after-pending-pause.json",
+      "bytes": 1690,
+      "sha256": "ed685221cff2c4d7cfa9b4b263117c7036b50c837b95579faf1391842c193d3f"
+    },
+    {
+      "file": "control-duplicate-cancel.json",
+      "bytes": 1690,
+      "sha256": "74ccf62cde4507a5a86ffc760a934dae7ab900eec1e3187226947e4480b81c87"
+    },
+    {
+      "file": "control-pause-before.json",
+      "bytes": 945,
+      "sha256": "5de5694f867a827b1a2733d339245f800b99a14f8b40a89e5d811e3dbef318ca"
+    },
+    {
+      "file": "control-pause.json",
+      "bytes": 1690,
+      "sha256": "b0bbcab5e2cff436634c41bd9f7563d9c430a4a3cd122aa9e6b5814719a46c19"
+    },
+    {
+      "file": "control-status-after-cancel.json",
+      "bytes": 3700,
+      "sha256": "a54f9b54bd30e6e3bd99c5b5d85b692907ee0fa258a4bfe233741b9b5c6b115e"
+    },
+    {
+      "file": "control-status-after-pause.json",
+      "bytes": 3698,
+      "sha256": "545c531610519f4fdfa1f461e20c481ce253884817a6352daa525d2db8237ec6"
+    },
+    {
+      "file": "current-missing-flags-refusal.json",
+      "bytes": 863,
+      "sha256": "026e36b5367e0989ef06b05ac0c39d63c860971335f78dc1e7d9699653b92b4a"
+    },
+    {
+      "file": "live-serve-lane.json",
+      "bytes": 764,
+      "sha256": "a3e90d91f60c208b7a48c5285bf5a9460e95a674bc2cd3eebe910cf9f53c930d"
+    },
+    {
+      "file": "owned-postgres-restart.json",
+      "bytes": 795,
+      "sha256": "1b97ba50a7e3401b69983fa397a89e9f7f89e42f6c13374d5ec88907baa71f6f"
+    },
+    {
+      "file": "owned-postgres-stop.json",
+      "bytes": 415,
+      "sha256": "24916d4fc5666950c1b77371f8082bdef4c13c08fc74ed8de0d5c645c4e7e2aa"
+    },
+    {
+      "file": "post-live-target-custody.json",
+      "bytes": 4870,
+      "sha256": "bcc3f692cb715431c1c4ba0a21fd91cdefcb56ce744302817765c10a3edc3ca3"
+    },
+    {
+      "file": "postgres-locale-failure.log",
+      "bytes": 528,
+      "sha256": "b6fc6b800f3a93349c68393cdbb81cfd0d2f370ee5a230db5c2da2cfbf57b7e7"
+    },
+    {
+      "file": "pre-live-custody.json",
+      "bytes": 3617,
+      "sha256": "a8d8cd495956f60b9625e284f394399945070035599d8f46cd57fcc0536ec08b"
+    },
+    {
+      "file": "premature-serve-closure.json",
+      "bytes": 665,
+      "sha256": "b74cfc46e763513f95622bd1e4fca582b55be6e47cfbabe393c0e4581d9d098e"
+    },
+    {
+      "file": "record-cli.mjs",
+      "bytes": 1295,
+      "sha256": "811ac18fedad61a3352d04a1ba403a7c7e2e237d589ea94d56ab53e62b72d629"
+    },
+    {
+      "file": "serve-start-failure.json",
+      "bytes": 120,
+      "sha256": "ee8c7191b57e15fca3ce35606e1d4d39b5991de94d1cd560470eaf78b3126725"
+    },
+    {
+      "file": "serve-stop.json",
+      "bytes": 230,
+      "sha256": "0f242844e1f74c900886e155eab77e38c312bf06313871fd7dffdcba493fbf09"
+    },
+    {
+      "file": "settlement-diagnostics.json",
+      "bytes": 36986,
+      "sha256": "98a9e9fb32e852eff0c5e2072b2fdc95824378c7e753817a242302b9aec8ced9"
+    },
+    {
+      "file": "spec-admission.json",
+      "bytes": 6389,
+      "sha256": "76fabcaa6e59887211afb46bbf3a034fa910080052fb8c38559e6e92e60f07e2"
+    },
+    {
+      "file": "spec-answer.json",
+      "bytes": 1812,
+      "sha256": "478808cb3a7247674c796f074b58cdd4d75aa79964e4f3d93354b487d26bd857"
+    },
+    {
+      "file": "spec-provenance-diagnostics.json",
+      "bytes": 6923,
+      "sha256": "11713e033dda3c95118d97b86dead5ef50db0aaab966e92225e25b09fa13db35"
+    },
+    {
+      "file": "spec-resume-terminal-refusal.json",
+      "bytes": 1646,
+      "sha256": "2d15e4859b9f789efc2501e8f65c9503b39b37d1be154b71e16e09b8b9186920"
+    },
+    {
+      "file": "spec-run.json",
+      "bytes": 359,
+      "sha256": "0e1879b39280034d8095a7e2e3a5d77b862f2c023c8d5975373ef4fc52557641"
+    },
+    {
+      "file": "spec-status-human-001.json",
+      "bytes": 1786,
+      "sha256": "51b9abb3fb2d237c175a3094dc1689917ac9f7b469a5433182a99d4fd2b98812"
+    },
+    {
+      "file": "spec-status-human-002.json",
+      "bytes": 2718,
+      "sha256": "243672c0f3ce56a2cf3091964126a3cbee04b5ad9df1311aab6a28ea34122d83"
+    },
+    {
+      "file": "spec-status-json-001.json",
+      "bytes": 3472,
+      "sha256": "b9ca32ad3bc2832021d9ccdf222f2f817ae00ac8ec1047dc1090a6be9f136466"
+    },
+    {
+      "file": "spec-status-json-002.json",
+      "bytes": 3233,
+      "sha256": "f55afdde7dfb4965ab19e3ff135cd1d3ec99678f0ab4b3eeb4ab219847e45d34"
+    },
+    {
+      "file": "work-item-diagnostics-001.json",
+      "bytes": 1036,
+      "sha256": "5ecae9592bd6b21089464748c3eaca7be92366cdaaa14702b894f5a64ecfd78f"
+    },
+    {
+      "file": "spec-20261020.confirmed.json",
+      "bytes": 2124,
+      "sha256": "2bf59f8b545fd2903d421b505724cbade893b21c4cd1d677e5a0dfe675b3c41a"
+    },
+    {
+      "file": "control-20261020.confirmed.json",
+      "bytes": 2127,
+      "sha256": "3a1b9b58a711109bdabdb09f6d5b3f7ef84f0c5f964b5dac6db4adf521e0cc3e"
+    }
+  ]
+}

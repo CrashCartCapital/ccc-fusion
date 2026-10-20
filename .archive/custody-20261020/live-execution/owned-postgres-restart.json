@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-20T18:17:28.504Z",
+  "command": [
+    "/opt/homebrew/opt/postgresql@16/bin/pg_ctl",
+    "-D",
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/pg",
+    "-l",
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/evidence/owned-postgres-restart-20261020-green.log",
+    "-o",
+    "-p 50656 -c listen_addresses=127.0.0.1 -c unix_socket_directories=",
+    "-w",
+    "start"
+  ],
+  "environment": {
+    "LANG": "C",
+    "LC_ALL": "C",
+    "HOME": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/home"
+  },
+  "exitCode": 0,
+  "stdout": "waiting for server to start.... done\nserver started\n",
+  "pid": 58513,
+  "port": 50656,
+  "dataDir": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/pg",
+  "verifiedProcessCommand": true
+}

@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-20T18:23:28.410Z",
+  "command": [
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/install/node_modules/.bin/fn",
+    "plan",
+    "answer",
+    "ccc-plan:dfa52bddf27d762b5055d48d",
+    "--question-id",
+    "ccc-plan-decision-r001-37184c3ce4c217ad",
+    "--answer",
+    "Lowercase words by default. options.caseSensitive defaults to false; preserve original case only when options.caseSensitive is true.",
+    "--actor",
+    "ryan-pappal",
+    "--json"
+  ],
+  "elapsedMs": 1479,
+  "exitCode": 0,
+  "stdout": "{\"schema\":\"ccc-planning.cli.v1\",\"kind\":\"answer_accepted\",\"runId\":\"ccc-plan:dfa52bddf27d762b5055d48d\",\"decisionId\":\"ccc-plan-decision-r001-37184c3ce4c217ad\",\"controlSeq\":1,\"answerArtifactKey\":\"cccplan-r002-operator-answer1-v01\",\"revision\":2,\"state\":\"running\",\"stateCode\":null,\"noop\":false}\n",
+  "stderr": "\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.schemaBackend: 38ms\n\u0000fnlvl=info\u0000[postgres-connection] external backend resolved (DATABASE_URL set): postgresql://postgres@127.0.0.1:50656/fusion\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.taskStore.construct: 11ms\n\u0000fnlvl=info\u0000[startup-factory] startup phase backend.factory.total: 83ms\n"
+}
