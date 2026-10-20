@@ -1,0 +1,41 @@
+{
+  "reviewedCandidateSha256": "a86d3a42a7b0ab8e94db4277a4d9c36e2299e4fc2172b678205e77574678a686",
+  "sourceCommit": "3c61a5da34121b2c521bc3885356b10f4097eec8",
+  "reviewer": "agy-bridge independent advisory review",
+  "effectiveModel": "gemini-3.8-flash-high",
+  "sourceRepair": {
+    "verdict": "ACCEPT",
+    "blockers": [],
+    "adopted": [
+      "Exact key/digest predicate remains unchanged from existing answer provenance.",
+      "Invalid legacy questions refuse answer mutation; metadata/control routing stay usable.",
+      "Nonempty context still depends on exact model transcription; rejection is safe and empty context is permitted."
+    ]
+  },
+  "controlDesign": {
+    "verdict": "existing active-stream abort cannot settle under current unknown-outcome rules",
+    "adopted": [
+      "An in-flight abort can create dispatched_unknown; D45 prevents acknowledging completed control while it remains unknown.",
+      "Known local descendant closure does not prove upstream termination.",
+      "Current manual-required state can retain pending control and make duplicate requests return pending rather than successful noop."
+    ],
+    "qualified": [
+      "The review's word permanently describes the current absence of reconciliation, not proof that a future evidence-backed reconciliation is impossible.",
+      "Cooperative safe points might avoid abort-induced ambiguity, but alone cannot guarantee the locked October16 J03 <=2000ms successful control requirement.",
+      "Operator attestation alone does not prove upstream termination. An evidence standard and explicit contract authority would be needed.",
+      "Relaxing D45 or fabricating a terminal receipt is rejected in this repair."
+    ]
+  },
+  "next": "Keep source-only fix bounded; report the unmet control contract. A compatible bounded cancellation/terminal-acknowledgement mechanism or explicitly revised settlement contract is required before a new active control proof can pass.",
+  "authority": "No review changes user authority or old failed/manual run state. No new live/model product execution occurred.",
+  "finalReviewedCandidateSha256": "b3be39fe265b7db06bcc00213152b041d91a0b21bce2ac6f4314ffe71bf105b7",
+  "finalSourceCommit": "587356b06279ecca5bafe6252bedbe07cfafae20",
+  "closure": {
+    "model": "gemini-3.8-flash-high",
+    "complete": true,
+    "verdict": "ACCEPT",
+    "productionBytesUnchanged": true,
+    "fixtureDelta": "Required options/context fields added to two positive questions; race/cancel assertions unchanged.",
+    "minorDisposition": "No option-membership restriction added: locked J03 intentionally accepts free-form answer text. Options are suggestions, not an answer enum; the reviewed fixture already supplies its suggested value."
+  }
+}

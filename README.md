@@ -1,4 +1,4 @@
-> **CCC-Fusion qualification — 2026-10-20:** the decision-context source repair removes the zero-digest prompt example and rejects unbound references before publication or answer mutation. Targeted engine/PostgreSQL checks pass; see [candidate validation and exact live blockers](./docs/plans/request-to-code-v3/decision-context-validation-2026-10-20.md). The preceding installed spec and active-control trials failed. Live spec/build acceptance, dashboard and main remain gated.
+> **CCC-Fusion qualification — 2026-10-20:** the decision-context source repair removes the zero-digest prompt example and rejects unbound references before publication or answer mutation. Independent review and the canonical offline gate pass: 51/51 groups, 1,420 assertions, zero failures/skips. See [candidate validation and exact live blockers](./docs/plans/request-to-code-v3/decision-context-validation-2026-10-20.md). The repaired source is not installed/live-proven; spec/build acceptance, dashboard and main remain gated.
 
 <div align="center">
 

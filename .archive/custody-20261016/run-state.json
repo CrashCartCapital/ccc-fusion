@@ -3,14 +3,19 @@
   "branch": "agent/request-to-code-v3",
   "worktree": "/Users/ryanpappal/03_CODE/ccc-fusion/.worktrees/request-to-code-v3",
   "installedCandidate": "a520148598da090ac0d1ba122b17c4d69ad8ed05",
-  "status": "SOURCE REPAIR and complete host question fixtures: engine88, realPG97 pass. First canonical3c61a5da3 failed only2 incomplete fixture assertions (1418pass/0skip); fixture corrected without production/assertion changes. Final canonical and review closure pending.",
+  "status": "SOURCE VALIDATED / MISSION PARTIAL: decision-context repair including zero-digest prompt example passes final independent review and clean587356b06 canonical51/51,1420assertions,0fail/skip/network; no repaired installed/live proof.",
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
   "operatorAuthorization": "Direct human confirmed renewed4e7f...spec/6db2...control. Both admitted under installed96b. Failed/manual runs preserved; no replay/reset or amended grant fabricated.",
-  "active": [
-    "canonical offline validation of clean repaired source",
-    "independent final diff review and cancellation contract analysis"
-  ],
+  "active": [],
   "blocked": [
+    {
+      "lane": "repaired live spec",
+      "gate": "new exact installed runtime, native qualification and runtime-bound typed receipt required before new run; old failed run remains terminal"
+    },
+    {
+      "lane": "active live control",
+      "gate": "active abort leaves dispatched_unknown; no implemented proven settlement that preserves truthful outcome and locked J03 successful controls <=2000ms"
+    },
     {
       "lane": "native build",
       "gate": "SafeExec checkout126 no usable TTY; authorized one retry exhausted; no equivalent HEAD-changing fallback"
@@ -35,7 +40,7 @@
   },
   "oldManualPostgres": "91996/64471 STOPPED exactpg_ctl exit0",
   "proof": {
-    "offline": "1418 PASS51/51 1410 assertions clean3c407d7; reportSHAf0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d; network0; PGstopnull",
+    "offline": "1451 PASS51/51 1420 assertions clean587356b06; reportSHAb73218ee6f5a31aca189f9e00cfbbd08c89b76c61f2de9c03e8734feadbcc453; network0; PGstopnull",
     "installed": "Pueue1402 PASS a520; manifest96b2c011772f570050ff28874a59e9c13a8937a36c727ec1f4a72a8b65310b65",
     "nativeQualification": "1405FAIL/no cache;1407dependencyfailed;1409PASS7 cache86b0d3a77336b181e10334433a278b472e1b90fbb1b6e6341eb1f6969c20dfb8; freshly generated, not copied",
     "actualModelRequests": "25 dispatched reservations across new spec/control;24 terminal events,1 unknown provider outcome; all3 approved pins; no billable-request count inferred",
@@ -59,10 +64,11 @@
     },
     "currentInstalledNegativeAdmission": "4/4 PASS with unchanged bounded file/HEAD/ref snapshots and zero planning runs",
     "latestInstalledStart": "2026-10-20 spec733ms/control734ms exit1 CCC_PLANNING_PLANNING_FIT_INSUFFICIENT; remaining~49m vs380m required; bounded state snapshots unchanged; DB stayed stopped",
-    "latestLive": "Specdfa52 start2104/1979ms idempotentR1; question display896ms; answer1479ms R2 then INTERNAL_ERROR before more calls; control86d2 pause1843/cancel1838/dupcancel1836 pending; manual park262ms;25 dispatches24 terminal1unknown;0research/implementation;cert[]"
+    "latestLive": "Specdfa52 start2104/1979ms idempotentR1; question display896ms; answer1479ms R2 then INTERNAL_ERROR before more calls; control86d2 pause1843/cancel1838/dupcancel1836 pending; manual park262ms;25 dispatches24 terminal1unknown;0research/implementation;cert[]",
+    "previousOffline": "1418 PASS51/51 1410 assertions clean3c407d7; reportSHAf0f0bddefe2341fb2c61697180a5f445ba188af026782c902f3a4e52d6e9c42d; network0; PGstopnull"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "Follow decision-context-repair-2026-10-20.md. No new live grant prompt until repaired source is committed/offline-proven/installed/qualified. Cancellation outcome remains unknown; build/dashboard/main gated.",
+  "next": "Prepare concrete repaired install/qualification before any new receipt prompt; design and prove bounded control settlement; preserve exhausted build gate and blocked dashboard/main.",
   "details": "docs/plans/request-to-code-v3/live-proof-2026-10-20.md",
   "latestProductSourceHead": "97f7c076b9d2a0577255587ef67f9a6d244f2066",
   "documentationCheckpoint": "commit containing this run-state and session-closeout report; production bytes unchanged",
@@ -83,9 +89,26 @@
     "engineAssertions": 88,
     "postgresAssertions": 97,
     "packageVerification": "core/engine/CLI typecheck and build; scoped eslint exit0",
-    "offline": "first run1448 FAIL2 incomplete host fixtures; corrected; final run pending",
-    "independentReview": "ACCEPT a86d3a42; fixture-only closure b3be39fe pending",
+    "offline": {
+      "taskId": 1451,
+      "passed": true,
+      "groups": 51,
+      "assertions": 1420,
+      "failed": 0,
+      "skipped": 0,
+      "nonLoopbackAttempts": 0,
+      "postgresStopError": null,
+      "report": "/tmp/ccc-planning-proof-gwCDvN/report.json",
+      "reportSha256": "b73218ee6f5a31aca189f9e00cfbbd08c89b76c61f2de9c03e8734feadbcc453"
+    },
+    "independentReview": {
+      "effectiveModel": "gemini-3.8-flash-high",
+      "verdict": "ACCEPT",
+      "finalCandidateSha256": "b3be39fe265b7db06bcc00213152b041d91a0b21bce2ac6f4314ffe71bf105b7"
+    },
     "installed": false,
-    "live": false
+    "live": false,
+    "sourceCommit": "3c61a5da34121b2c521bc3885356b10f4097eec8",
+    "validatedCandidate": "587356b06279ecca5bafe6252bedbe07cfafae20"
   }
 }

@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-20T19:49:33.536Z",
+  "branch": "agent/request-to-code-v3",
+  "validatedSource": "587356b06279ecca5bafe6252bedbe07cfafae20",
+  "reviewedDiffSha256": "b3be39fe265b7db06bcc00213152b041d91a0b21bce2ac6f4314ffe71bf105b7",
+  "postProofChanges": "documentation and evidence only",
+  "worktrees": 104,
+  "removed": 0,
+  "pruned": 0,
+  "liveProofPgPidFilePresent": false,
+  "canonicalOwnedPostgresStopError": null,
+  "implementationAgents": 0,
+  "liveTrialsAdded": 0,
+  "certificateIds": [],
+  "main": "e723a6098d9cf5c7f08f66dfe3a300ea6803399a unchanged; tracked-clean; unrelated untracked preserved"
+}
