@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-20T06:48:00.853Z",
+  "command": [
+    "/opt/homebrew/opt/postgresql@16/bin/pg_ctl",
+    "-D",
+    "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal/pg",
+    "-m",
+    "fast",
+    "-w",
+    "stop"
+  ],
+  "exitCode": 0,
+  "stdout": "waiting for server to shut down.... done\nserver stopped\n",
+  "pid": 6228,
+  "port": 50656,
+  "ownership": "exact postmaster.pid data path/port and process command checked",
+  "status": "STOPPED; data/evidence retained",
+  "postmasterPidFileAbsent": true,
+  "reason": "No live execution before the required typed receipt digests; queue/serve/model lanes idle"
+}

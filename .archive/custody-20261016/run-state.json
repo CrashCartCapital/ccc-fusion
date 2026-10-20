@@ -7,8 +7,7 @@
   "authorityRoot": "/private/tmp/ccc-planning-i2-20261019-clock-rescue-terminal",
   "operatorAuthorization": "Generic continuation authorizes source/install/preparation. Old typed receipts consumed and expired. New concrete runtime-bound digests REQUIRED before live execution. Native build retry remains exhausted.",
   "active": [
-    "new typed spec/control receipt digests",
-    "then actual installed live spec and control trials"
+    "pending exact typed spec/control receipt digests; no active queue/serve/model lanes"
   ],
   "blocked": [
     {
@@ -25,7 +24,7 @@
     }
   ],
   "ownedPostgres": {
-    "status": "owned running; retained prior79017/56926 stopped",
+    "status": "All owned clusters STOPPED; current6228/50656 pg_ctl0 and postmaster.pid absent; data/evidence retained",
     "latestPid": 6228,
     "latestPort": 50656,
     "dataRetained": true
@@ -58,7 +57,7 @@
     "currentInstalledNegativeAdmission": "4/4 PASS with unchanged bounded file/HEAD/ref snapshots and zero planning runs"
   },
   "workerPolicy": "all writers converged; no new worker spawns; critical component reviews recorded; effective review routesUNKNOWN",
-  "next": "Accept exact new typed digests only after target/runtime/expiry recheck. No build checkout retry or dashboard/main delivery.",
+  "next": "After exact typed digest receipt, recheck target/runtime/deadline and verify50656 free before starting only retained owned PG data. Record newPID. No build checkout retry, dashboard/main promotion, or old worker restart.",
   "details": "docs/plans/request-to-code-v3/continuation-2026-10-19.md",
   "latestProductSourceHead": "97f7c076b9d2a0577255587ef67f9a6d244f2066",
   "documentationCheckpoint": "commit containing this run-state and session-closeout report; production bytes unchanged",

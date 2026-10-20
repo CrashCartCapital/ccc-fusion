@@ -1,0 +1,14 @@
+{
+  "documentationEntryPoints": 7,
+  "localReportLinks": [
+    [
+      "./session-closeout-2026-10-16.md",
+      true
+    ]
+  ],
+  "sourceStatus": "",
+  "ownedActiveQueueTasks": [],
+  "operatorGate": "pending exact typed spec/control digests",
+  "productModelCallsThisContinuation": 0,
+  "campaignCertificates": []
+}
