@@ -1,0 +1,118 @@
+# CCC-Fusion fresh assessment — 2026-10-22
+
+Status: independent read-only assessment (repo-qualify `qualify` mode, with the operator's explicit exception allowing this documentation revision). No application source, tests, runtime configuration, dependency manifests, lockfiles, or generated instructions were changed. No tests, installs, live product runs, provider calls, PostgreSQL contact, or port-4040 contact were performed in this assessment.
+
+## Plain-English verdict
+
+CCC-Fusion is heading toward the right building blocks, but it is not yet the product the operator described on 2026-10-22, and no live run has ever proved the core promise. The integration candidate contains a real plain-request → multi-role ensemble → decided-spec artifacts → atomic campaign-import pipeline, plus unusually honest fail-closed safeguards. It has never completed live past the research stage, it is CLI-only (the opposite of the decided dashboard-plus-parity-CLI product), it has no approve-the-expanded-plan-once gate, it cannot create a greenfield repository, and it has no tested-PR-ready terminal state. Primary `main` has none of the ensemble at all. The route forward is to keep the integration planning core and the campaign safeguards, retarget them to the 2026-10-22 product (this assessment's companion PRD), and prove one live end-to-end delivery before widening scope.
+
+## Custody snapshot (verified 2026-10-22)
+
+| Item | Fact |
+|---|---|
+| Primary | `/Users/ryanpappal/03_CODE/ccc-fusion`, `main@21693ab7f546555d2dfaf48032031ef39e988db1` ("Install generated instruction roots"), 23 behind / 7 ahead of its upstream after `git fetch origin --prune`; untracked only: `.agents/`, `.analysis-artifacts/`, `.archive/`, `.ensemble-out/`, `.opencode/`, `fusion-modification-report.txt` |
+| Integration candidate | `.worktrees/request-to-code-v3`, `agent/request-to-code-v3@c81cddbf45201e8943bee275210b1675e55936e1` ("record qualified research repair and spec gate"), clean, 34 commits not on its upstream |
+| Divergence | `main...agent/request-to-code-v3` = 2 vs 131 commits; merge-base `e723a6098`; diff 1,057 files, +137,081/−2,311. Integration is a large unmerged candidate, not a formality to promote |
+| Remotes | `origin` = `CrashCartCapital/ccc-fusion`; `upstream` = `Runfusion/Fusion`, push `DISABLED` (matches Fusion procedures F01) |
+| Open PRs (CrashCartCapital) | 5 open, none for `agent/request-to-code-v3`: #103 round11 baseline, #79 Gate 3 docs, #78 sweep-guard, #50/#49 draft model/OSS admission. (An initial bare `gh pr list` returned upstream Runfusion PRs; corrected with `--repo CrashCartCapital/ccc-fusion`.) |
+| Worktrees | ~150 registered worktrees listed by `git worktree list --porcelain` (metadata only; no prohibited worktree entered). All preserved; none pruned, removed, or cleaned in this assessment |
+| Installed artifact | No `ccc-fusion`/`fusion` binary on PATH and no `node_modules/.bin/fusion` in primary on 2026-10-22. Installed evidence below refers to the dated 2026-10-20 offline install under `/private/tmp` on the integration candidate, not a currently installed operator default |
+| Canonical check | **Not run.** `task verify` = `pnpm verify:workspace` = lint + `test:full` + `build:full` (Taskfile, main). It writes build outputs into the checkout, omits typecheck/boot-smoke, and its PostgreSQL suites auto-skip when unarmed, so a green result on write-restricted divergent primary main would prove less than it appears. Repo-qualify permits recording this reason instead of running it. Current pass state of both candidates is therefore `UNVERIFIED`; all pass counts below are dated document claims. |
+| Code intelligence | Smart Tree hot search returned 0 files where matching content exists (absent/stale for this scope, not relied on). Broker GitNexus (exact returned `stack-core:gitnexus__list_repos`) holds only `rrk-20261002-ccc-fusion-cfbb1f0d-main`, indexed 2026-10-02 with empty `lastCommit` — matches neither candidate HEAD. GitNexus/Semble/repowise were not relied on; all cited bodies were opened natively. |
+
+Evidence attribution rule used throughout: `IMPLEMENTED` (present in code on the named candidate), `TESTED` (a named test exercises it), `MERGED`, `INSTALLED`, `LIVE-PROVEN`, `HUMAN-ACCEPTED`; otherwise `PARTIAL`, `BLOCKED`, `UNVERIFIED`, or `NOT OBSERVED`. A dated pass sentence in a document is a dated claim, not current proof.
+
+## What the operator can actually accomplish today
+
+- On **main@21693ab**: use inherited Fusion generic task flow (plain-language task → `PROMPT.md` → per-step plan/review/execute in worktrees, dashboard and `fn task` CLI) and the `fn prd` packet-campaign machinery (deterministic compile/validate, atomic PostgreSQL import, dependency dispatch) as substrate. The full PRD-to-campaign lane, high-parallel orchestration, domain orchestrators, empirical learning, OpenCode harness, terminal delivery agent, and installed/live proof are explicitly still targets (`docs/ccc-fusion-product.md:42-50`).
+- On **integration@c81cddb** (not merged, not the operator default): additionally, a CLI-only `fn plan` request-to-code pipeline exists in code — receipt-bound admission of a plain-markdown request, a linear 12-stage chain, 22 pinned roles over exactly 3 model IDs, blind dual design with cross-family critics and one `decision_record` per objection, an `awaiting_intent` question/answer loop, verifier/oracle artifacts, and a bridge into the atomic campaign importer.
+- **Not accomplishable today on either candidate:** submit a plain-language PRD in the dashboard and receive a tested PR-ready result; approve an expanded plan once and let it run; create a greenfield repo; or complete any live spec/build/delivery. The only live attempt on the predecessor installed image failed at research (`CCC_PLANNING_ITERATION_CAP`, 11/11 researcher calls, 41/1,536 total, no `research_evidence`, oracle, or certificate); the repaired image has never run live and its prepared receipt window closed unconfirmed on 2026-10-20.
+
+## October 20 checkpoint claim — verified
+
+Claim: "research-completion repair passed source and installed checks; live research completion unproven; control/build/dashboard/main promotion gated." **Confirmed as written** (`research-completion-qualified-2026-10-20.md:3,30-66,80-91`), with two sharpenings: (1) the "passed" half is scripted-provider/offline evidence on product commit `a976edbfa` (real Pi loop + confined tools, scripted provider only; real-PostgreSQL ledger cases), plus installed *refusal* paths only — positive admission on the repaired image was NOT RUN; (2) the nearest live attempt did not merely leave research "unproven," it **failed**. Current pass state was not re-run in this assessment (`UNVERIFIED`).
+
+## Architecture in one page (integration candidate)
+
+Monorepo (`pnpm@10.33.0`): `@fusion/core` (domain + PostgreSQL persistence) → `@fusion/engine` (planning/scheduler/executor/merger/recovery) → `@fusion/dashboard` (Express+React) and `@runfusion/fusion` (`fn` CLI + Pi extension). Verified identical importer line on main by the parent (`packages/core/src/ccc-prd/importer.ts:1996`, both candidates).
+
+```
+fn plan (integration only):  plain request -> G0 receipt admission
+  -> LINEAR chain: preflight -> intent -> research -> design -> design-review
+     -> spec -> plan -> verifier -> review -> repair -> specready -> [build: import]
+  -> import bridge -> fn prd campaign import (one atomic PG transaction)
+  -> campaign DAG (dependency-ready tasks, one writer per atomic scope, worktrees)
+  -> G7 per-task review + G8 final judge -> proof certificate
+  -> [NOT OBSERVED live] PR-ready delivery
+fn prd (both):  technical packet -> discover/freeze -> validate/compile (zero side effects)
+  -> preview --confirm -> atomic import -> approve-execution -> workers -> approve-merge
+generic tasks (both):  dashboard/CLI task -> triage/plan -> [plan review] -> scheduler -> executor -> merger
+```
+
+- Ensemble truth: 22 role IDs (`packages/core/src/ccc-planning/types.ts:122-127`), exactly `glm/glm-5.3`, `glm/glm-5.3-flash`, `minimax/MiniMax-M3` (`types.ts:120`). The often-quoted "14 roles / 1,269 calls" is only the fixed-counting subset used in budget arithmetic; per-leaf/probe/per-task nodes are additional and their fit inside the 1,536 standard allocation is uncomputed. Critics receive read/find/grep/ls tools as well as the verdict tool (`policy.ts:194`), wider than one architecture summary stated.
+- Complexity judgment: objection `decision_record`s (proposal/evidence/objection/discriminating observation/disposition) plus two design lenses (smallest-change vs most-independent) exist in opened code. No explicit complexity-budget rubric, simplification/de-scoping role, vote, or vision-fidelity scoring was observed in the opened policy/role bodies — the operator's "decide what complexity is worth it" is at best `PARTIAL`.
+- Persistence: PostgreSQL is the sole *execution-state* authority [IMPLEMENTED], but not sole truth overall — `.fusion/` identity/task mirrors, `agent-log.jsonl` outside PostgreSQL, artifact binaries on disk, settings and dashboard localStorage are parallel planes. Legacy SQLite is migration input only. No second scheduler/merger control plane was observed. The PRD should keep the qualified claim, not the unqualified one.
+- Two CLIs coexist on integration (parent/follow-up verified): `fn plan` (request-to-code front door, plain request) and `fn prd` (packet campaign; target + exact 40-hex base + literal REQ/AC grammar). They are bridged (planning imports via `importCccPrdBundle`); neither replaces the other, and no document crowns one as the product surface. `fn plan answer` accepts **both** spellings (`--decision/--value` canonical in the parser; `--question-id/--answer` aliases normalized pre-parse, `plan.ts:139-140`); residual drift is documentation/help wording only.
+- Controls: pause/cancel settlement is coded (ledgered `controlSeq`, stage-boundary application, cancel-descendants → flush → release) but live `BLOCKED` — one `dispatched_unknown` blocks completion indefinitely; no recovery mechanism exists yet. Dashboard planning surface is a mutation *guard* refusing edits to CLI-held tasks (409), not an intake/answer/approve surface.
+
+## What the tests actually prove (bodies opened)
+
+- Strongest: campaign import atomicity against real disposable PostgreSQL through the public `@fusion/core` surface — injected failure per writer rolls back, single-`DbTransaction` witness, restart reconciliation (`ccc-prd-import.pg.test.ts:428-493,526-593`). Present on both candidates.
+- Research completion repair: real Pi agent loop + real confined tools, **scripted provider only**, `createAgentSession` mocked file-wide in parts, fake receipt reconcile — proves completion/accounting wiring, not real-model behaviour (integration only).
+- Ledger caps: call 30 admitted / call 31 refused before spend on real PostgreSQL when armed; the harness **auto-skips** when PostgreSQL is unarmed, which is the practical skip channel (the quarantine ledger is empty on both candidates).
+- Built-CLI `prd` tests spawn the real built `bin.mjs` (good installed-shape evidence) but authoring consumes a deterministic fixture — no provider, no semantic-quality proof. Built-CLI freshness (stale `dist/`) is a documented past hazard and was not checked.
+- Dashboard: only the guard test above (fake store). No intake/approve-plan test exists.
+- Admission/answer "live-proven" labels in track reports rest on the dated live-evidence documents; the underlying `/private/tmp` bundles were not re-read in this assessment, so they are recorded here as **dated live-record claims, bundles `UNVERIFIED`**.
+
+Caps assessment: envelopes are finite and fail-closed; both demonstrated failures were envelope/accounting defects (11-call read cap; admission time-fit floor refusing ~49 min against a 380-min requirement), not runaway spend. The 30-call repair is reasonable arithmetic, unvalidated live. Writer cap (11) has never been exercised live. No runtime cap is relaxed by this documentation; recalibration requires a completed live run to measure against.
+
+## Goal-gap traceability matrix
+
+Operator goal (2026-10-22, primary direction): intake a plain-language PRD; a multi-headed ensemble/committee workshops it into architecture, frameworks, repo structure, and a step-by-step implementation+test+validation plan, with checks against over- and under-engineering and fidelity to the end vision; output a fully self-sufficient buildable PRD/spec; hand it to the autonomous coding engine to run start to finish. Decisions recorded verbatim in the companion PRD: dashboard for the human with a full-parity CLI for agents; approve the expanded plan once; greenfield + existing, done = tested PR-ready.
+
+| User outcome | Current behavior and evidence | Existing PRD/plan | Gap or conflict | Recommended disposition | Acceptance proof |
+|---|---|---|---|---|---|
+| Submit a plain-language PRD as the starting point | Main: task text or pre-formed packet. Integration: markdown request file + receipt/digest/project id [IMPLEMENTED code, integration; NOT OBSERVED main] | Oct 16 J01 (CLI receipt intake); product contract packet ingest | No dashboard PRD workshop intake; technical admission wraps the plain input | Retain `fn plan` request pipeline; add dashboard intake + parity CLI as Phase 2 (PRD J01/J07) | V01 |
+| Committee workshops design/architecture/plan | Blind dual design + cross-family critics + decision records [IMPLEMENTED code, integration; absent main] | CONTRACT FULL-v2 (22 roles, 3 pins) | Fixed linear pipeline, concurrency 1, 2 research hosts; not a general workshop | Retain core; generalize research policy + concurrency in phases; keep exact model identity, re-decide pool from live evidence | V02 |
+| Decide what complexity is worth it; stay true to vision | Objection dispositions + two design lenses [PARTIAL] | D47 objection handling | No complexity-budget/simplification/vision-fidelity judgment observed | Add explicit complexity-worth + vision-fidelity decision records to spec output (PRD J02) | V02 (must_reject: silently over-built spec) |
+| Output = comprehensive buildable PRD/spec, approved once | Machine artifacts + graph + oracle hash; build auto-advances; approval front-loaded as envelope digests | Oct 16 J02; CONTRACT D53 | No single human-readable expanded PRD as the approval artifact; no approve-once gate | Add Expanded PRD document + one approval binding its digest (PRD J02/J03); protected-action receipts remain separate | V02, V03 |
+| Autonomous build start-to-finish (existing repo) | Campaign substrate + confined writers specified; live build BLOCKED, no certificate | Oct 16 J04/V04 | Never completed live; coding repair NOT RUN in I2; writer cap unproven | Phase 1 live spec, then Phase 3 confined build on disposable target, then real-repo PR-ready | V04 |
+| Greenfield new-repo creation | `fn init` registers an existing directory only [NOT OBSERVED both] | No owning requirement | Must-have (2026-10-22) has no design at all | New Phase 4: scaffold/initial-commit journey feeding the same planning/build pipeline | V05 |
+| Done = tested PR-ready result | Integration done = `accepted` on disposable branch, landing NOT RUN; main done = auto-merge (generic) or future terminal agent | CONTRACT §4.5; product contract delivery target | Neither candidate defines PR-ready terminal state | Define PR-ready (branch + green required checks + review verdict, awaiting human merge) as product done; merge/install stay protected later work | V04, V05 |
+| Dashboard-first (human) + full-parity CLI (agents) | Integration: CLI-only planning, dashboard guard-only. Main: CLI framed as recovery | Pack line 43; Oct 8 J00 CLI-first order; Oct 16 J05 later | Both pack demotion and CLI-first sequencing superseded by 2026-10-22 decision | One journey, two equal surfaces over the same state machine (PRD J01/J06/J07) | V01, V06, V07 |
+| Pause/resume/cancel/restart honestly | Settlement coded; live BLOCKED with one `dispatched_unknown` | Oct 16 J03/V03 | Missing terminal-acknowledgement mechanism, not a tuning issue | Phase 1 design + proof before any build widening | V06 |
+| Safeguards (receipts, confinement, PG truth, data bounds) | Strong, fail-closed, best-tested part of the system | Product contract; CONTRACT D-series | Qualified PG claim needed; receipt UX placement conflicts with approve-once | Retain all safeguards; move plan approval after planning; keep protected receipts exact | V03, V06 + protection requirements |
+
+## Retain / simplify / change / defer / retire
+
+- **Retain:** PostgreSQL execution truth + atomic all-or-nothing import; proof-posture labels; one writer per atomic scope with isolated worktrees; cross-family critics with checked citations and oracle-before-build; exact receipts for protected effects; fail-closed controls and truthful terminal states; the integration planning core (stages, roles, ledger, confinement).
+- **Simplify:** the operator's approval experience (one plan approval instead of recurring per-runtime envelope digests for plan *content*); the CLI story (one canonical planning journey surface, `fn prd` demoted to campaign administration in docs); the authority map (this document set supersedes three competing "current" pointers).
+- **Change (requirements, not yet code):** dashboard intake/answer/approve/steer with CLI parity; Expanded PRD as first-class output; complexity-worth + vision-fidelity records; generalized research-source policy beyond two hosts (still allowlisted, checked, capped); PR-ready terminal definition; greenfield journey; control-settlement mechanism.
+- **Defer (explicit, not silently dropped):** merge/install as "done" (terminal delivery agent under frozen receipt); multi-repo/atomic cross-repo campaigns; empirical model/chunk learning beyond small attempt receipts; first-class OpenCode harness (benchmark first); concurrency scaling beyond measured ramps; knowledge advisor/vault Q&A.
+- **Retire as product requirements (keep as history/proof technique):** CLI-proof-before-dashboard sequencing; "CLI = recovery only"; disposable-only/no-landing as the product boundary; I2 slice freezes (2 hosts, concurrency 1, single synthetic request, coding-repair NOT RUN) as permanent behaviour. The three exact model pins are **not** retired or confirmed here: pin *discipline* (exact identity, no silent substitution, live re-probe) stays; the specific pool and any escalation ladder must be re-decided from live evidence (open decision in the PRD).
+
+## Stale and conflicting authority found
+
+- Fusion procedures F02 cite vault `00_MAIN/01_ActiveProjects/ccc-fusion/START-HERE-…-2026-08-11.md` and `PRJ-AI-ccc-fusion-PRD-v0.3.md`; on 2026-10-22 that whole directory is absent (verified by exact-path tests; no further vault hunting done). V0.3 is therefore cited in this set only as **quoted by the Oct 8 qualification, source `UNVERIFIED`** — an old locked requirement could not be inspected at source, which is itself a finding for the next lane.
+- Three "current" authorities coexisted: `docs/plans/README.md` → 2026-08-11 direction (main); Oct 8 qualification PRD v2 (`fn prd` world, one DECIDED sequencing journey, zero GREEN/ACCEPTED); Oct 16 vault PRD + `CONTRACT-v3.5.md` (`fn plan` world, frozen for I1/I2 dispatch only). This set establishes one active map (below) and marks the rest superseded or historical without rewriting their bodies.
+- Internal drift (documentation only; code is the superset): answer-flag spellings, `[--actor]`/`--reason` omissions between CONTRACT, PRD, help, and cli-reference. Picking one canonical spelling is assigned in the execution spec; both spellings work today.
+- README upstream marketing (production software factory, agent companies, auto-merge) overstates CCC state and is retracted by the fork section + product contract; this assessment follows the retractions.
+
+## Authority map (active from 2026-10-22)
+
+| Role | Document |
+|---|---|
+| Product PRD — what the operator gets, journeys, acceptance (canonical) | Vault `00_MAIN/01_ActiveProjects/_qualification/PRJ-ccc-fusion-PRD-2026-10-22.md` |
+| Dated assessment + evidence + this matrix | `docs/plans/request-to-code-v3/assessment-2026-10-22.md` (this file) |
+| Execution specification — technical design to satisfy the PRD | `docs/plans/request-to-code-v3/execution-spec-2026-10-22.md` |
+| Implementation plan — phases, dependencies, handoff | `docs/plans/request-to-code-v3/implementation-plan-2026-10-22.md` |
+| Superseded for product direction (history/evidence; safeguards carried forward where the PRD says so) | Oct 16 vault PRD `PRJ-HUM-CCCFusion-PRD-2026-10-16.md` (J01–J05/V00–V05 sequencing superseded; evidence retained); `CONTRACT-v3.5.md` (frozen I1/I2 implementation contract — remains the record of what was built, no longer the product target); Oct 8 qualification PRD v2 (superseded by the 2026-10-22 PRD); 2026-08-11 product direction as "current target" pointer in `docs/plans/README.md` (updated) |
+| Still binding safeguards | Repo instruction packs, protected-path/receipt rules, `docs/testing.md` discipline, product-contract proof posture. Generated roots (`AGENTS.md`, `CLAUDE.md`, packs) unchanged by this set; the pack line demoting the CLI is flagged for source-level regeneration by its owner, not hand-edited here. |
+
+## Limitations of this assessment
+
+Inspected: custody/Git/PR facts above; main `README.md`, `docs/ccc-fusion-product.md`, `docs/plans/README.md`, `CONCEPTS.md` in full; integration plan ledgers and proof docs listed in track reports; `CONTRACT-v3.5.md` in the sections track 1 enumerates (middle SQL/ledger/card sections outline-only); purposeful samples of code and test bodies (planning types/policy/roles/workflow, importer, plan/prd CLI, session-factory, ledger, import, built-CLI, dashboard guard tests); parent spot-checks (main importer line, `plan.ts` flag aliases, role-id list, CLI absence on main). Full track reports: `/tmp/ccc-fusion-assessment/track1-requirements.md`, `track2-architecture.md`, `track3-tests-proof.md` (session-local; key evidence is distilled above with file:line).
+
+Not verified: current test pass state of either candidate (nothing executed; `task verify` skipped for the reasons in the snapshot — so this report **cannot** claim success if all unit tests passed but the operator workflow failed, and says the opposite: the operator workflow has never completed live); Oct 20 `/private/tmp` evidence bundles byte-for-byte; `prd.test.ts` (5,069 lines) and ~100 further integration test bodies beyond titles; `scripts/lib/dashboard-curated-skiplist.json`; `docs/agents.md` beyond sampled sections; whether integration preserves main's frozen 81-name Wave-5 mapping; broker index freshness beyond the GitNexus listing (stale, not relied on — so no graph-impact claim in this set rests on an index); v0.3 at source (missing, see above). Main-only inspection would have missed the entire ensemble (integration-only) and integration-only inspection would have mislabeled it merged/installed; every claim here names its candidate to avoid both errors.
+
+Self-check against the assignment's failure cases: (1) unit-green ≠ operator success — verdict is driven by the missing live journey, not test counts; (2) stale index / old installed candidate / main-only traps — indexes checked and rejected, installed evidence dated and bounded, both candidates assessed; (3) no old "locked" requirement contradicting the 2026-10-22 goal is preserved silently — superseded items S1–S6 are named in track 1 and carried into the PRD's decisions log with sources.
