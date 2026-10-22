@@ -8,7 +8,7 @@ Companion to the canonical PRD: vault `00_MAIN/01_ActiveProjects/_qualification/
 2. PostgreSQL remains the sole execution-state authority. New surfaces (dashboard, approval, greenfield) write through existing PG task/work-item/artifact ops; filesystem artifacts stay projections/inputs.
 3. One journey, two surfaces: dashboard and CLI are two clients of the same run state machine and the same service functions. Neither surface gets private state or weaker safeguards.
 4. Approval moves, receipts stay: plan-*content* approval becomes one operator approval over the Expanded PRD digest (J03). Protected-effect receipts (push/PR/merge/money/credentials/external) remain exact, immutable, and separate.
-5. Fail closed, prove at the delivered interface: every phase ends at a PRD validator run through the installed candidate by a non-implementer; scripted-model tests are development aids, never validator substitutes.
+5. Fail closed, prove at the delivered interface: every phase ends at the phase-scoped validator slice named in the implementation plan, run through the installed candidate by a non-implementer. A `-part` slice is progress evidence only — it never satisfies the full PRD validator, never marks a journey GREEN, and the full validator must still run in the earliest phase where all of its prerequisites exist. Scripted-model tests are development aids, never validator substitutes.
 
 ## 2. Target flow
 
@@ -66,7 +66,7 @@ Controls (pause/resume/cancel/restart) act on the same PG run at every stage.
 
 ## 4. Verification requirements per phase
 
-Behaviour changes follow RED (named failing behaviour) → GREEN (smallest requirement-closing change) → refit, exact-file Vitest first (`pnpm --filter @fusion/<package> exec vitest run <file> --silent=passed-only --reporter=dot`), PostgreSQL suites only against owned disposable instances with skips treated as unproven, then the phase's PRD validator on the installed candidate. Unknown-surface regression: every shared-invariant fix proves every known calling path (dashboard + CLI + restart). Updates to `docs/testing.md` travel with any new surface/heavy-check path (named allowlist, no new constant sleep).
+Behaviour changes follow RED (named failing behaviour) → GREEN (smallest requirement-closing change) → refit, exact-file Vitest first (`pnpm --filter @fusion/<package> exec vitest run <file> --silent=passed-only --reporter=dot`), PostgreSQL suites only against owned disposable instances with skips treated as unproven, then the phase-scoped PRD validator slice on the installed candidate (full validator only where the implementation plan schedules it; `-part` results are recorded as partial evidence, never as a validator pass). Unknown-surface regression: every shared-invariant fix proves every known calling path (dashboard + CLI + restart). Updates to `docs/testing.md` travel with any new surface/heavy-check path (named allowlist, no new constant sleep).
 
 ## 5. Explicitly unchanged
 
