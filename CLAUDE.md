@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 6ea25b4d9e28b279 -->
+<!-- Build ID: c02f1bd58564cdd3 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -22,7 +22,7 @@ These governing bodies are supplied in this native instruction root before task 
 
 ### Claude runtime
 
-Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `9d8c13de2cf9f366223acdc3ffc2dbe3ac18b559569fd5d2fc07cd3147905650`.
+Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `676cf29bae87620f521fc4115140b758c4279041b52ed130692a2226797450dc`.
 
 These runtime rules apply only when the active host is Claude Code. A Claude model inside OpenCode, AGY CLI, or Muse does not activate Claude Code hooks, tool arguments, or worker rules. Other clients use the matching AGENTS runtime section.
 
@@ -30,7 +30,7 @@ These runtime rules apply only when the active host is Claude Code. A Claude mod
 
 - Verify Superpowers skill delivery from current native session context or hook evidence; configured SessionStart injection alone does not prove this session received it.
 - Claude's current checkpoint and warm-boot hooks use Hindsight `agent_ops`; all other memory reads and writes follow the shared purpose-bank registry in Memory Surface Reference and the live Hindsight Runtime SSOT.
-- Consultation mechanics and authority remain in Ensemble Consultation. Gemini uses configured direct `agy-bridge`; GPT/Codex uses the configured `codex-mcp-server` Hot or broker route. Discover exact tool identities and prefer `review` for permitted code review.
+- Consultation mechanics and authority remain in Ensemble Consultation. Prefer multicli for bounded questions/reviews and 2–6 independent jobs through the shared primary policy; retain configured direct `agy-bridge` for fallback/specialist sessions, never automatic replay after UNKNOWN. GPT/Codex uses the separately permitted configured `codex-mcp-server` Hot or broker route. Discover exact tool identities and prefer `review` for permitted code review.
 - Claude Code uses configured direct Hot alongside shared CCC MCPProxy delivery: `stack-core` → `broker-tools`, and `finance-cc` → `markets`. Retained `trading-readonly` groups are not additional default connections. MCP Server Reference and current client configuration own exact topology. Saved configuration does not prove a running session loaded it.
 
 ### Operating Posture
@@ -40,7 +40,7 @@ These runtime rules apply only when the active host is Claude Code. A Claude mod
 - For current custom hook/skill build status, use the **Hook Event Verification** guidance and live runtime config rather than older brainstorming notes.
 - For non-vault code repos, follow the shared **Git And Repo Management** autonomy gates; for `KnR-Vault`, follow the vault overlay's no-branch/no-routine-commit model.
 - When editing vault notes, use [[Skill-ObsidianMaster|Obsidian Master]].
-- For Claude Code subagent work, apply the shared **Parallel Work And Subagents** rules. When the main session is Opus or Fable and work divides into bounded independent slices, explicitly select Sonnet for routine workers, including routine review and verification: pass `model: "sonnet"` to the native Task/Agent tool when its current schema supports that field and value. Choose the subagent type for its task; omitting `model` or selecting an inherited model does not satisfy the Sonnet preference. Keep orchestration and the hardest, most comprehensive, or most consequential work in the parent; if a worker needs the parent tier, state the concrete reason and use a supported explicit selection. Treat 90/10 as a heuristic, not a quota; never invent arguments, split atomic work to match the ratio, or bypass parent-owned design, isolation, integration, conflict resolution, and proof.
+- For native Claude Code subagent work (separate from bounded multicli MCP consultation), apply the shared **Parallel Work And Subagents** rules. When the main session is Opus or Fable and work divides into bounded independent slices, explicitly select Sonnet for routine workers, including routine review and verification: pass `model: "sonnet"` to the native Task/Agent tool when its current schema supports that field and value. Choose the subagent type for its task; omitting `model` or selecting an inherited model does not satisfy the Sonnet preference. Keep orchestration and the hardest, most comprehensive, or most consequential work in the parent; if a worker needs the parent tier, state the concrete reason and use a supported explicit selection. Treat 90/10 as a heuristic, not a quota; never invent arguments, split atomic work to match the ratio, or bypass parent-owned design, isolation, integration, conflict resolution, and proof.
 - Before closing meaningful coding work, keep proof explicit.
 
 > **Extension point:** Project-specific Claude runtime layers go here.
@@ -191,7 +191,7 @@ Before MCP ToolSearch/discovery/calls await exact PK-MCP read; no dependent batc
 - PK-MEMORY: purpose-matched explicit Hindsight bank; admission not semantic fit; no current facts/positions/prices/credentials.
 - PK-OMNIROUTE: plan/subscription -> free -> non-metered -> metered; verify live models/combos.
 - PK-HOOKS: no PreToolUse/permission bypass; required unverified firing isn't approval; silent pass isn't automatic failure.
-- PK-CONSULT: explicit model/read-only sandbox for Codex MCP; agy-bridge delegate bounded Gemini, adversarial_review durable/high-value.
+- PK-CONSULT: multicli primary bounded consults (Ask-CLI; 2–6 Ask-CLI-Parallel), direct agy-bridge fallback/specialist; UNKNOWN=no automatic replay. Codex MCP explicit model/read-only sandbox; independent adversarial review for durable/high-value work.
 - PK-WORKFLOW: M2 Max runner CI; hosted GitHub needs per-repo Ryan go.
 - PK-RUNTIME-CLAUDE: live registration/probe proves hooks; else manual Hard Rules.
 - PK-RUNTIME-CODEX: incomplete menu proves no unavailability; native client rules.
@@ -208,13 +208,13 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~20463 B; read `packs/CLAUDE.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/CLAUDE.md/PK-DATA--data-handling.md`.
 - `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~6148 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
-- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20350 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
+- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19543 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5039 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
-- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~14571 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~20432 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
-- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3469 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
-- `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2480 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
+- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~18658 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~20456 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
+- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3721 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
+- `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/CLAUDE.md/PK-GOOGLE-JULES--remote-guidance.md`.
-- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~6460 B; read `packs/CLAUDE.md/PK-ADJUDICATION--autonomous-adjudication.md`.
+- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~6635 B; read `packs/CLAUDE.md/PK-ADJUDICATION--autonomous-adjudication.md`.
 - `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~2319 B; read `packs/CLAUDE.md/PK-PROJECT-LOCAL--ccc-fusion.md`.

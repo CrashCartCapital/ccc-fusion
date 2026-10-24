@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "6ea25b4d9e28b279",
+  "build_id": "c02f1bd58564cdd3",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -10,13 +10,13 @@
         "PK-PROJECT-LOCAL"
       ],
       "limit_bytes": 24185,
-      "measured_bytes": 5455,
+      "measured_bytes": 5770,
       "remaining_kernel_included": false
     }
   },
   "packs": [
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
         "AGENTS.md": 20463,
         "CLAUDE.md": 20463
@@ -64,7 +64,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -115,7 +115,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
         "AGENTS.md": 6148,
         "CLAUDE.md": 6148
@@ -174,16 +174,16 @@
       ]
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
-        "AGENTS.md": 20350,
-        "CLAUDE.md": 20350
+        "AGENTS.md": 19543,
+        "CLAUDE.md": 19543
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "c2ff9c2dc611fcf0812295b8dab0b5ca99875740d9c600050c70bf3f8cfd6f41",
-        "CLAUDE.md": "c2ff9c2dc611fcf0812295b8dab0b5ca99875740d9c600050c70bf3f8cfd6f41"
+        "AGENTS.md": "b7913f269302bf6d893b0ed7a2b92d473699d2477ad9bff856713762c48c2afc",
+        "CLAUDE.md": "b7913f269302bf6d893b0ed7a2b92d473699d2477ad9bff856713762c48c2afc"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -277,8 +277,8 @@
       ],
       "title": "MCP routing",
       "tokens_estimate": {
-        "AGENTS.md": 5088,
-        "CLAUDE.md": 5088
+        "AGENTS.md": 4886,
+        "CLAUDE.md": 4886
       },
       "tool_triggers": [
         "mcpproxy",
@@ -296,7 +296,7 @@
       ]
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
         "AGENTS.md": 5039,
         "CLAUDE.md": 5039
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -408,16 +408,16 @@
       ]
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
-        "AGENTS.md": 14518,
-        "CLAUDE.md": 14571
+        "AGENTS.md": 18663,
+        "CLAUDE.md": 18658
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "2ca86f9c5e3dc902c0ed6db1412e54c16ac564ea3ec54cf0e4dc4c303c630aac",
-        "CLAUDE.md": "8b38b94c6eb3cf2a871fd0a07b75d81612870e19d84ff81d4ed1d018e7ce298e"
+        "AGENTS.md": "0eb14a7694ce1a9b5b233555372ed3987c23e639d39f1852ed8f3a0db2d6198e",
+        "CLAUDE.md": "b3b7ce90541a8f7f1c59c884db862d06b32b10b9f6505b003089c0960966e3bd"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -464,8 +464,8 @@
       ],
       "title": "Consultation mechanics",
       "tokens_estimate": {
-        "AGENTS.md": 3630,
-        "CLAUDE.md": 3643
+        "AGENTS.md": 4666,
+        "CLAUDE.md": 4665
       },
       "tool_triggers": [
         "agy-bridge",
@@ -473,16 +473,16 @@
       ]
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
-        "AGENTS.md": 20432,
-        "CLAUDE.md": 20432
+        "AGENTS.md": 20456,
+        "CLAUDE.md": 20456
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "0f16091f318b14a9cc50e971b3f20a5e841a60ae38fde6d383c5befea3d19b05",
-        "CLAUDE.md": "0f16091f318b14a9cc50e971b3f20a5e841a60ae38fde6d383c5befea3d19b05"
+        "AGENTS.md": "382b9c1d67853bb52dd2fc3b49ae6c44590f11c83eb69b96e7d28f650283dd4b",
+        "CLAUDE.md": "382b9c1d67853bb52dd2fc3b49ae6c44590f11c83eb69b96e7d28f650283dd4b"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -515,22 +515,22 @@
       ],
       "title": "Workflow procedures",
       "tokens_estimate": {
-        "AGENTS.md": 5108,
-        "CLAUDE.md": 5108
+        "AGENTS.md": 5114,
+        "CLAUDE.md": 5114
       },
       "tool_triggers": []
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
-        "AGENTS.md": 3469,
-        "CLAUDE.md": 3469
+        "AGENTS.md": 3721,
+        "CLAUDE.md": 3721
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "9d8c13de2cf9f366223acdc3ffc2dbe3ac18b559569fd5d2fc07cd3147905650",
-        "CLAUDE.md": "9d8c13de2cf9f366223acdc3ffc2dbe3ac18b559569fd5d2fc07cd3147905650"
+        "AGENTS.md": "676cf29bae87620f521fc4115140b758c4279041b52ed130692a2226797450dc",
+        "CLAUDE.md": "676cf29bae87620f521fc4115140b758c4279041b52ed130692a2226797450dc"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -566,22 +566,22 @@
       ],
       "title": "Claude runtime",
       "tokens_estimate": {
-        "AGENTS.md": 868,
-        "CLAUDE.md": 868
+        "AGENTS.md": 931,
+        "CLAUDE.md": 931
       },
       "tool_triggers": []
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
-        "AGENTS.md": 2480,
-        "CLAUDE.md": 2480
+        "AGENTS.md": 2795,
+        "CLAUDE.md": 2795
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "65c8fc08794ddd23d52a49b7acea761f066b4c30adceb4558da4c4e1b072e7c5",
-        "CLAUDE.md": "65c8fc08794ddd23d52a49b7acea761f066b4c30adceb4558da4c4e1b072e7c5"
+        "AGENTS.md": "6aded1bb3cd11d24fdc953fc1868d5dfe65b736a5b4b207e2103cb8395b23592",
+        "CLAUDE.md": "6aded1bb3cd11d24fdc953fc1868d5dfe65b736a5b4b207e2103cb8395b23592"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -625,13 +625,13 @@
       ],
       "title": "Codex runtime",
       "tokens_estimate": {
-        "AGENTS.md": 620,
-        "CLAUDE.md": 620
+        "AGENTS.md": 699,
+        "CLAUDE.md": 699
       },
       "tool_triggers": []
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -688,16 +688,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
-        "AGENTS.md": 6460,
-        "CLAUDE.md": 6460
+        "AGENTS.md": 6635,
+        "CLAUDE.md": 6635
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "d9ef7807c06af9c05b943e6a708d2081504cec848657568e5765c7522695fba7",
-        "CLAUDE.md": "d9ef7807c06af9c05b943e6a708d2081504cec848657568e5765c7522695fba7"
+        "AGENTS.md": "83f0359dc7aa9dbd728884712036903b8d4dd7afbc5f16659f9ccd36f15697dd",
+        "CLAUDE.md": "83f0359dc7aa9dbd728884712036903b8d4dd7afbc5f16659f9ccd36f15697dd"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -741,13 +741,13 @@
       ],
       "title": "Project-enabled autonomous adjudication",
       "tokens_estimate": {
-        "AGENTS.md": 1615,
-        "CLAUDE.md": 1615
+        "AGENTS.md": 1659,
+        "CLAUDE.md": 1659
       },
       "tool_triggers": []
     },
     {
-      "build_id": "6ea25b4d9e28b279",
+      "build_id": "c02f1bd58564cdd3",
       "bytes_by_surface": {
         "AGENTS.md": 2319,
         "CLAUDE.md": 2319

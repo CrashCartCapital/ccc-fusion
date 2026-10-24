@@ -57,7 +57,7 @@ AtomicAgents = Python `atomic-agents`/import `atomic_agents`, never `agy-bridge`
 
 Lifecycle triggers;Ensemble Consultation owns lane mechanics/preamble/model guards/sandbox/stateful follow-up.
 
-Planning->`agy-bridge delegate` alternatives/assumptions;plan freeze/high risk->`agy-bridge adversarial_review`;tricky execution/repeat failures->atomic `delegate`. Gate-triggering durable artifact synthesis->freeze EXACT candidate->independent Ensemble Consultation semantic review->adjudicate/repair->repaired-candidate closure->deterministic verification->closeout. GPT/Codex: active runtime addendum AND Ensemble Consultation conditions. Skip simple reads/routine edits/direct-command facts.
+Planning/tricky execution: primary multicli; high-value: independent adversarial review. Ensemble Consultation governs direct AGY fallback/specialist and UNKNOWN. Gate-triggering durable artifact synthesis->freeze EXACT candidate->independent Ensemble Consultation semantic review->adjudicate/repair->repaired-candidate closure->deterministic verification->closeout. Runtime addenda bind; skip simple reads/routine edits/direct-command facts.
 
 ### Skill Discipline
 
@@ -76,7 +76,7 @@ Cues, not fixed catalog. Before MCP: MCP Server Reference discovery/exact names.
 |Fresh citations|Current-source research|Direct lookup/citation|
 |Verify before done|Verification/readiness|Smallest falsifiable proof command|
 |Evaluate before adoption|Tool/surface evaluation|Evidenced live-stack comparison|
-|Triangulate plan/execution|`agy-bridge delegate` / `adversarial_review` under Ensemble Consultation|Local evidence;explain skip|
+|Triangulate plan/execution|Primary multicli; direct agy-bridge fallback/specialist under Ensemble Consultation|Local evidence;explain skip|
 
 > **Extension point:** Project-specific workflow sources go here.
 
@@ -87,7 +87,7 @@ Only Codex; select the matching complete detail before its first dependent actio
 
 ### Codex Delegation Detail
 
-Delegation first loads codex-spec-orchestrator (overrides codex-model-router/Luna coding). Leaders gpt-6-astra supported task effort or gpt-6.1-sol max; gpt-6.1-sol workers task effort. Skill effort limits/caller support bind. Luna only skill-permitted read-only/non-coding, never coding/review/required proof; no parent auto-switch. Log declared/requested/effective model+effort; fixed roles win, supported configurable route. Mismatch/clamp stops; unknown effective proof UNVERIFIED. Parallel Work And Subagents: permissions/isolation/integration/proof; consultation separate.
+Native Codex children load codex-spec-orchestrator over codex-model-router; bounded MCP consults follow Ensemble Consultation. Never change parent/default. Leaders gpt-6-astra supported task effort or gpt-6.1-sol max; gpt-6.1-sol workers task effort. Skill effort limits/caller support bind. Luna only skill-permitted read-only/non-coding, never coding/review/required proof; no parent auto-switch. Log declared/requested/effective model+effort; fixed roles win, supported configurable route. Mismatch/clamp stops; unknown effective proof UNVERIFIED. Parallel Work And Subagents: permissions/isolation/integration/proof; consultation separate.
 
 ### Codex Hook And Checkpoint Detail
 
@@ -95,7 +95,7 @@ SessionStart/Stop/PreToolUse reliance needs `~/.codex/hooks.json`/current sessio
 
 ### Codex Consultation And OpenAI Detail
 
-Shell Risk Screening+sandbox/allow-deny. Ensemble Consultation: preamble/advisory/stateful follow-up/read-only sandbox/model-effort/skips. Direct agy-bridge delegate bounded Gemini/Antigravity, adversarial_review high-value; absent ROUTE_UNAVAILABLE/no retired/guessed fallback. GPT only allowed high-stakes codex-mcp-server, prefer review. Completion requires review/tests/proof. OpenAI official docs/Docs MCP; local/cloud distinct, imported assumptions labeled local design.
+Shell Risk Screening+sandbox/allow-deny bind. PK-CONSULT owns preamble/advisory/sandbox/models, primary multicli and direct agy-bridge delegate/adversarial_review fallback/specialist. Direct AGY absent=ROUTE_UNAVAILABLE; no guessed/retired route or UNKNOWN replay/substitution/fallback. GPT only permitted high-stakes codex-mcp-server, prefer review. Completion review/tests/proof; OpenAI official docs/Docs MCP. Local/cloud distinct; imported assumptions labeled local design.
 
 
 ### Fusion procedures

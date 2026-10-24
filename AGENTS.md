@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 6ea25b4d9e28b279 -->
+<!-- Build ID: c02f1bd58564cdd3 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -22,7 +22,7 @@ These governing bodies are supplied in this native instruction root before task 
 
 ### AGENTS client runtime
 
-Source pack: `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`; SHA-256: `65c8fc08794ddd23d52a49b7acea761f066b4c30adceb4558da4c4e1b072e7c5`.
+Source pack: `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`; SHA-256: `6aded1bb3cd11d24fdc953fc1868d5dfe65b736a5b4b207e2103cb8395b23592`.
 
 Native host selects Codex/OpenCode/AGY CLI/Muse, never model/provider/MCP/root; shared/project bind all. Unknown: safety/resolve first. PK-RUNTIME-CODEX=compatibility, not identity; local Codex proves no cloud delivery.
 
@@ -30,13 +30,13 @@ OpenCode/AGY CLI/Muse: native tools/routes/permissions/skills/worker schemas; pr
 
 ### Codex Only
 
-Before delegation/hook reliance/checkpoints/consultation/OpenAI work: successfully read matching PK-WORKFLOW Codex detail, else stop. Delegation first loads current codex-spec-orchestrator over codex-model-router.
+Before delegation/hook reliance/checkpoints/consultation/OpenAI work: successfully read matching PK-WORKFLOW Codex detail, else stop. Native Codex child dispatch first loads current codex-spec-orchestrator over codex-model-router; bounded MCP consultations follow PK-CONSULT multicli-first policy, without parent/default switches.
 
 Git/root gates bind. Luna skill-only read-only/noncoding, never code/review/proof; no parent auto-switch. Mismatch/clamp stop; unknown effective proof UNVERIFIED. Parallel permissions/isolation/integration/proof bind.
 
 PK-MCP: tool_search/retrieve_tools/call_tool_read,mcpproxy/stack-core/trading-readonly. Prove direct routes. quarantine_security visibility != authority; risk/managed-quarantine/scoped-tokens/explicit-unquarantine gates bind. No auto-upgrade/repoint/baseline-refresh/cutover. Never invent/enable /mcp/all; owner/runtime-proven isolated nonproduction only, else UNAVAILABLE.
 
-Prove live hooks; checkpoints authorized memory/project evidence only. Basic Memory retired/no restore/substitute; no assumed Claude hooks. Shell sandbox/allow-deny. Gemini=read-only direct agy-bridge delegate/adversarial_review; absent ROUTE_UNAVAILABLE/no fallback. GPT=allowed high-stakes-only codex-mcp-server. Completion review/tests/proof; local/cloud distinct/labeled.
+Prove live hooks; checkpoints authorized memory/project evidence only. Basic Memory retired/no restore/substitute; no assumed Claude hooks. Shell sandbox/allow-deny. Bounded consultations=PK-CONSULT multicli primary (one Ask-CLI; 2–6 Ask-CLI-Parallel); direct agy-bridge delegate/adversarial_review fallback/specialist only. No replay/fallback after UNKNOWN; absent direct AGY=ROUTE_UNAVAILABLE, never a guessed route. GPT=allowed high-stakes-only codex-mcp-server. Completion review/tests/proof; local/cloud distinct/labeled.
 
 ### OpenCode Only
 
@@ -44,7 +44,7 @@ Keep active launcher/profile/containment/plugins. Supported native dispatch/curr
 
 ### AGY CLI Only
 
-Authorized primary coding/research differs from read-only/preamble agy-bridge. Active CLI/loaded GEMINI/AGENTS/MCP; no old global/IDE/assumed Hot. Authorized scoped reversible reads/edits/tests proceed; protected/destructive/credential/runtime-approval gates bind. Plan/sandbox/prose proves observed scope only; no all-tools-read-only claims/invented worker-model args.
+Authorized primary coding/research differs from bounded multicli reader/web consultations and advisory/preamble agy-bridge. Active CLI/loaded GEMINI/AGENTS/MCP; no old global/IDE/assumed Hot. Authorized scoped reversible reads/edits/tests proceed; protected/destructive/credential/runtime-approval gates bind. Plan/sandbox/prose proves observed scope only; no all-tools-read-only claims/invented worker-model args.
 
 ### Muse Only
 
@@ -192,7 +192,7 @@ Before MCP ToolSearch/discovery/calls await exact PK-MCP read; no dependent batc
 - PK-MEMORY: purpose-matched explicit Hindsight bank; admission not semantic fit; no current facts/positions/prices/credentials.
 - PK-OMNIROUTE: plan/subscription -> free -> non-metered -> metered; verify live models/combos.
 - PK-HOOKS: no PreToolUse/permission bypass; required unverified firing isn't approval; silent pass isn't automatic failure.
-- PK-CONSULT: explicit model/read-only sandbox for Codex MCP; agy-bridge delegate bounded Gemini, adversarial_review durable/high-value.
+- PK-CONSULT: multicli primary bounded consults (Ask-CLI; 2–6 Ask-CLI-Parallel), direct agy-bridge fallback/specialist; UNKNOWN=no automatic replay. Codex MCP explicit model/read-only sandbox; independent adversarial review for durable/high-value work.
 - PK-WORKFLOW: M2 Max runner CI; hosted GitHub needs per-repo Ryan go.
 - PK-RUNTIME-CLAUDE: live registration/probe proves hooks; else manual Hard Rules.
 - PK-RUNTIME-CODEX: incomplete menu proves no unavailability; native client rules.
@@ -209,13 +209,13 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~20463 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/AGENTS.md/PK-DATA--data-handling.md`.
 - `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~6148 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
-- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20350 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
+- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19543 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5039 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
-- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~14518 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~20432 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
-- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3469 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
-- `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2480 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
+- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~18663 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~20456 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
+- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3721 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
+- `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.
-- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~6460 B; read `packs/AGENTS.md/PK-ADJUDICATION--autonomous-adjudication.md`.
+- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~6635 B; read `packs/AGENTS.md/PK-ADJUDICATION--autonomous-adjudication.md`.
 - `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~2319 B; read `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`.

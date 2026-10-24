@@ -19,12 +19,7 @@ Snapshot-mode rule: default/off builds do not emit `mcp-install-manifest.json`; 
 
 ### Control Plane Drift
 
-- MCP control plane means route, registry, proxy, and role-group truth, separate from capability selection. MCPJungle owns registration, role groups, enabled/disabled tools, and allowlists; use SSOT, live group reads, or emitted manifests before treating membership or counts as current.
-- Keep Claude Code, Codex, and interactive OpenCode on their configured direct Hot plus shared MCPProxy delivery. The current active broker aliases are `stack-core` → `broker-tools` and `finance-cc` → `markets`; `task-control` and `orchestration-control` broker entries are disabled. Retained legacy registry groups do not create extra default client connections. Do not replace the broker with direct broad MCPJungle routes unless a task explicitly asks and live files justify the policy/metadata loss. Verify the owner route map before changing a client.
-- Treat deployed broker identity, owner, version, port, data directory, and health endpoint as runtime facts. Verify them from the owner/runtime references above, the current health/API surface, active client config, and emitted manifests before relying on them. Do not `brew upgrade`, repoint, baseline-refresh, or copy candidate claims into live canon without exact version and cutover proof.
-- Treat `/mcp/all` as unsupported unless an owner/runtime snapshot explicitly proves an isolated, non-production route. Never invent or enable it, and never point it at a live broker; an absent or unsupported route is `UNAVAILABLE` and new access needs owner approval.
-- Catalog review is explicit but localized: keep changed tools quarantined and inspect `catalog_review`; review-required catalog state alone may coexist with transport readiness, while auth, annotation, transport, and policy failures still degrade readiness.
-- Health/drift: use the deployed broker's owner-documented tools/health endpoint, the exact deployed binary's `tools list` and `upstream list` when available, active client config, and emitted manifests. Do not trust generic status output alone; endpoint, version, and route identity are runtime facts rather than durable source claims.
+Follow **MCP Control Plane Guidance** in the same PK-MCP pack for registry ownership, full group reads, broker preservation, live identity/cutover proof, quarantine, `/mcp/all`, authenticated management, timeout layers and health evidence. These gates are not relaxed by tool selection. Active aliases remain `stack-core` → `broker-tools` and `finance-cc` → `markets`; `task-control` and `orchestration-control` broker entries are disabled, not extra connections.
 
 ### Client Route Policy
 
@@ -42,8 +37,9 @@ Table: Client route policy.
 
 | Surface | Use For | Not For |
 |---|---|---|
+| `multicli` | Primary bounded questions, analysis and reviews: Ask-CLI; 2–6 independent jobs: Ask-CLI-Parallel; List-CLI-Routes and Read-CLI-Records for evidence | Code/file writes through reader/web profiles, default changes, or automatic retry/fallback after UNKNOWN |
 | `codex-mcp-server` | Direct Hot `codex`; discover brokered `review` and other tools by exact name | General web, trading, credential, or Gemini work |
-| `agy-bridge` | Gemini/Antigravity consultation, delegation, adversarial review, consultant-assisted web lookup, and delegated code/file archaeology | GPT/Codex-family consultation, trading, credential lookups, primary web/research gathering, or local facts that direct tools can establish |
+| `agy-bridge` | Retained direct fallback or explicitly selected specialist/stateful Gemini consultation, adversarial review, web lookup and file archaeology under Ensemble Consultation | GPT/Codex-family consultation, trading, credential lookups, primary web/research gathering, or local facts that direct tools can establish |
 
 Detailed consultation behavior is owned by **Ensemble Consultation**: consultant preamble, advisory treatment, stateful follow-up, Codex MCP sandbox requirements, effort/model guardrails, and when to use atomic versus adversarial lanes. This MCP reference only names the route split and access surfaces.
 
@@ -54,7 +50,7 @@ The twelve proper homes are research, development, tasks, calendar-email, docume
 | Surface | Current role |
 |---|---|
 | `hot` | Direct supplement; tools also retain their proper homes |
-| `broker-tools` | Non-market delivery; excludes Hot and consumer-only AGY helpers |
+| `broker-tools` | Non-market delivery; multicli retained for compatibility when also enabled in Hot; consumer-only AGY helpers remain excluded |
 | `markets` | Public data and private account reads share delivery; privacy and action authority still differ |
 | `tasks` | PrimeTask whole-server grant preserves Ryan's choice; broker delivery names its present tools explicitly |
 | `paper-trading` | Fixed project opt-in contract; absent from default delivery |
@@ -81,7 +77,7 @@ Use brokered discovery when runtime MCP access is mediated by `mcpproxy`, Codex 
 
 Treat the read/write/destructive labels as a risk sanity check, not a substitute for the broker's returned `call_with`; visibility or discoverability does not grant authority, and destructive actions still require Shell Risk Screening approval discipline. Returned OmniRoute names may look prefixed (for example `stack-core:omniroute__omniroute_get_health`), but do not construct them; use exact returned names or live inventory, and treat route-changing/control actions (combo switching, budget/resilience changes, cache flushes, pricing sync, DB repair) as write/execute operations requiring explicit task intent.
 
-When direct `agy-bridge` is visible, Codex may call exact visible tools such as `agy_bridge__delegate`, `agy_bridge__adversarial_review`, and `agy_bridge__follow_up`. If the direct tools are absent, report `ROUTE_UNAVAILABLE`; do not use `mcp-run`, the retired `/v0/groups/agy/mcp` route, or guessed broker names such as `stack-core:delegate`. Use `follow_up` only after a prior call returns a `session_id`.
+Use multicli through actual loaded Hot identities when available, otherwise exact broker discovery; adding Hot membership alone does not prove client loading. Preserve broker delivery and direct AGY. When direct `agy-bridge` is visible and selected under Ensemble Consultation fallback/specialist rules, Codex may call exact visible tools such as `agy_bridge__delegate`, `agy_bridge__adversarial_review`, and `agy_bridge__follow_up`. If the direct tools are absent, report `ROUTE_UNAVAILABLE`; do not use `mcp-run`, the retired `/v0/groups/agy/mcp` route, or guessed broker names such as `stack-core:delegate`. Use `follow_up` only after a prior call returns a `session_id`.
 
 If `retrieve_tools` returns no candidates, refine once with a concrete server/action/tool term if known. If candidates fail with "tool not found," retry once with the exact returned name, then stop and report broker/index drift. If ranking or counts disagree, verify the current broker's documented tools-inventory endpoint when present, live group inventory, or local `mcpproxy upstream list`; `mcpproxy status -o json` can show `0` servers while upstreams are connected.
 
@@ -101,7 +97,7 @@ For any search/lookup/discovery/recall/code-navigation task, classify against th
 - **Web/papers/community:** Brave primary; Serper diversifies Google/news, roughly 1 per 4 Brave searches. Use Tavily once per web-search task, ideally Tavily Research for synthesis. Do not spend Tavily on extraction. Paper Search for papers, Reddit MCPs for community, Fetch Guard for URL reads.
 - **Vault/local corpus:** scoped direct reads/`rg` for live notes/files. qmd/mdidx/llm-wiki are retired references, not fallback recommendations; no replacement is chosen here. Respect protected/archive exclusions.
 - **Memory/session recall:** `agent-session-search` for prior chats/transcripts; Hindsight for purpose-banked experiential memory. Basic Memory is retired, with no automatic replacement. Treat recalled snippets as private and stale-prone; memory writes need explicit intent and destructive actions need explicit task authority.
-- **Consultation/review:** evidence first; `agy-bridge` for delegation or adversarial review; `codex-mcp-server` for allowed GPT/Codex review; consultants are advisory.
+- **Consultation/review:** evidence first; primary multicli Ask-CLI or Ask-CLI-Parallel for bounded independent jobs using admitted reader/explicit OpenCode web profiles; direct agy-bridge fallback/specialist per Ensemble Consultation; codex-mcp-server for separately permitted GPT/Codex review. Consults remain advisory; UNKNOWN forbids automatic replay/fallback.
 - **LLM compute/routing:** OmniRoute plus OmniRoute MCP for Ryan-paid/subscribed LLM compute, model/cost checks, and fallbacks; do not route Claude Code through OmniRoute until ToS concerns are resolved.
 - **Sensitive/special:** public and private `markets` tools share broker alias `finance-cc`, so classify each actual request. AgentSecrets authenticated calls, sandbox/browser tools, and declared execution lanes retain their own task authority and secret boundaries.
 
