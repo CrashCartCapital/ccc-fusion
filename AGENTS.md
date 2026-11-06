@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: d7ad1f52e2f24092 -->
+<!-- Build ID: a9e325f8ed52b2cd -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -120,6 +120,8 @@ Exclude archive/sunset/deprecated unless requested/required. Generate a live wor
 Protected rules/SSOT are canon; rediscover topology. Live files/SSOT outrank memory.
 
 ### Shell Risk Screening
+
+Independent checks: separate commands; piping: `set -o pipefail`. Quote globs/separators. Complex shell: write to file, then run.
 
 Delete/overwrite/permissions/remote-code/off-project: exact target/authority/narrow scope/available read-only preview; reversible archive/move/dry-run, no broad globs/cleanup/ambiguous vars. Non-vault Git/GitHub: Git And Repo Management; vault overrides. Screened reads/local build-test/narrow generated cleanup proceed. Broad/irreversible unclear scope/off-project/user-data/incomplete preview: ask. Unknown destruction/remote pipe-shell/mass permissions/equivalents without precise target/recovery: forbidden.
 

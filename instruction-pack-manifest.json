@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "d7ad1f52e2f24092",
+  "build_id": "a9e325f8ed52b2cd",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -16,7 +16,7 @@
   },
   "packs": [
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 20463,
         "CLAUDE.md": 20463
@@ -64,7 +64,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -115,7 +115,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 6148,
         "CLAUDE.md": 6148
@@ -174,7 +174,7 @@
       ]
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 19543,
         "CLAUDE.md": 19543
@@ -296,7 +296,7 @@
       ]
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 5039,
         "CLAUDE.md": 5039
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 18953,
         "CLAUDE.md": 18948
@@ -473,7 +473,7 @@
       ]
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 20456,
         "CLAUDE.md": 20456
@@ -521,7 +521,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 3721,
         "CLAUDE.md": 3721
@@ -572,7 +572,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 2795,
         "CLAUDE.md": 2795
@@ -631,7 +631,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -688,7 +688,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 6635,
         "CLAUDE.md": 6635
@@ -747,7 +747,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d7ad1f52e2f24092",
+      "build_id": "a9e325f8ed52b2cd",
       "bytes_by_surface": {
         "AGENTS.md": 2319,
         "CLAUDE.md": 2319
