@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: a9e325f8ed52b2cd -->
+<!-- Build ID: 3f1966259b4cd259 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -94,9 +94,11 @@ Route reliance requires target overlay AND current SSOT/runbook + narrow live pr
 
 Roots self-contain durable AI behavior/strategy/tools/skills/workflow/safety. Order: runtime safety > current user > roots > subtree > task SSOT > history. Root drift: stricter wins/flag. Hard Rule binds except higher safety/user override; Default yields to evidence; Conditional requires trigger; Reference informs.
 
+Use current user authorization for in-scope reads, reversible fixes, diagnostics and required review. Older procedural reapproval and agent-set counts yield. Current explicit limits, reserved actions, safety and enforced gates bind.
+
 Notes/source deletion: approval, prefer project archive. Core-note move/rename: explicit request. Redact project secrets/tokens to pointers/env vars. Project-protected access: explicit confirmation.
 
-Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible: state assumption/proceed. Revisable ambiguity: project ensemble/logged clean verdict/shadow go. Authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
+Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible: state assumption/proceed. For unresolved authority on revisable decisions, use enabled project adjudication and its shadow gate. Authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
 
 - Only unattended Ralph/Dagu/equivalent roots. Pre-dispatch/mutation, prove dependencies, paths, inputs, state handles, clean start, rollback, resume artifact, blockers; else halt `DEPENDENCY_OPEN`.
 - Enforced caps: Ralph inner loop 10; dispatcher 3 attempts/chunk/runtime 10; global repair 1 pass/4 chunks. Unenforced caps advisory—decompose/halt; never silently extend.
@@ -176,7 +178,7 @@ Non-trivial: PRD -> execution spec -> plan -> proof bundle. Behavior/bug/executi
 
 ## Error Recovery
 
-Diagnose before edit; report command/symptom/hypothesis/fix/state. Retry new evidence/isolated scope; two same-signature failures: stop/reframe/escalate or ensemble ask. Safety/routing/proof failure: reopen canon before retry. Drift/compaction: surviving rules/hypothesis/next experiment. Partial checkpoint: exact failing command/hypothesis/next step.
+Diagnose before edit; report command/symptom/hypothesis/fix/state. Stop unchanged retries. After two same-signature failures, diagnose a new cause or choose a check that could change the next action. Park if evidence or authority blocks progress. Safety/routing/proof failure: reopen canon before retry. Drift/compaction: surviving rules/hypothesis/next experiment. Partial checkpoint: exact failing command/hypothesis/next step.
 
 ## Domain Safety Rails
 
@@ -214,10 +216,10 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19543 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5039 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
-- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~18953 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~20456 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
+- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~18960 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~20470 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3721 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.
-- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~6635 B; read `packs/AGENTS.md/PK-ADJUDICATION--autonomous-adjudication.md`.
+- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~7103 B; read `packs/AGENTS.md/PK-ADJUDICATION--autonomous-adjudication.md`.
 - `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~2319 B; read `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`.

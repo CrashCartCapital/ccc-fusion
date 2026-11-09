@@ -57,7 +57,7 @@ AtomicAgents = Python `atomic-agents`/import `atomic_agents`, never `agy-bridge`
 
 Lifecycle triggers;Ensemble Consultation owns lane mechanics/preamble/model guards/sandbox/stateful follow-up.
 
-Planning/tricky execution: primary multicli; high-value: independent adversarial review. Ensemble Consultation governs direct AGY fallback/specialist and UNKNOWN. Gate-triggering durable artifact synthesis->freeze EXACT candidate->independent Ensemble Consultation semantic review->adjudicate/repair->repaired-candidate closure->deterministic verification->closeout. Runtime addenda bind; skip simple reads/routine edits/direct-command facts.
+Planning/tricky execution: primary multicli; high-value: independent adversarial review. Ensemble Consultation governs direct AGY fallback/specialist and UNKNOWN. Gate-triggering durable artifact synthesis->freeze EXACT candidate->independent Ensemble Consultation semantic review->adjudicate/repair->independent correction-only closure on exact repair->deterministic verification->closeout. Runtime addenda bind. Skip routine reads/edits and direct facts.
 
 ### Skill Discipline
 
