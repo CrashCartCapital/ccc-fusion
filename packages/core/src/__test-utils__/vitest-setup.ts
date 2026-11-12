@@ -12,7 +12,7 @@
  * case where workers are killed (SIGKILL) and never run their exit handlers.
  */
 
-import { afterEach, expect } from "vitest";
+import { afterAll, afterEach, expect } from "vitest";
 import { createRequire, syncBuiltinESMExports } from "node:module";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -33,6 +33,7 @@ import {
   resolveReservedPortsFromEnv,
   shouldRunPortProbe,
 } from "./port-probe-policy.js";
+import { hasPendingTestDatabases } from "./pg-test-db-registry.js";
 
 type FsModule = typeof import("node:fs");
 type FsPromisesModule = typeof import("node:fs/promises");
@@ -1302,6 +1303,23 @@ function removeSelfMintedWorkerRootWithRetry(
     }
   }
 }
+
+/*
+FNXC:PgTestDbLeak 2026-11-12:
+File-level backstop for per-test PostgreSQL databases. Fixtures register each
+database before creating it and unregister after a confirmed drop (see
+pg-test-db-registry.ts). Anything still registered when the file finishes was
+orphaned by a test/hook timeout, a setup failure, or a failed drop, so drop it
+here. Hooks registered from a setup file are registered first and `afterAll`
+hooks run in reverse (stack) order, so this runs AFTER the test file's own
+`afterAll` teardowns. The PostgreSQL client is loaded lazily and only when
+something is registered, so non-PostgreSQL files pay nothing.
+*/
+afterAll(async () => {
+  if (!hasPendingTestDatabases()) return;
+  const { dropRegisteredTestDatabases } = await import("./pg-test-db-cleanup.js");
+  await dropRegisteredTestDatabases();
+});
 
 export const __fusionWorkerRootCleanupTestHooks = {
   removeSelfMintedWorkerRootWithRetry,

@@ -113,6 +113,36 @@ export function publishPgTestAvailability(
   return false;
 }
 
+/** Upper bound on the PostgreSQL leak sweeps so they can never stall a run's start or exit. */
+const PG_LEAK_SWEEP_BUDGET_MS = 10_000;
+
+/**
+ * FNXC:PgTestDbLeak 2026-11-12:
+ * The PostgreSQL leak sweeps belong to the vitest MAIN process only. Vitest sets
+ * VITEST_WORKER_ID / VITEST_POOL_ID in every worker, so a test that calls
+ * `setup()` directly from inside a worker (vitest-teardown-worker-root-cleanup)
+ * stays hermetic and, crucially, can never drop a template that a sibling test
+ * in the same worker is using (the teardown treats `process.pid` as the run
+ * owner). `FUSION_PG_TEST_STALE_SWEEP=0` turns the sweeps off entirely.
+ */
+export function shouldRunPgLeakSweeps(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.FUSION_PG_TEST_STALE_SWEEP === "0") return false;
+  if (env.VITEST_WORKER_ID !== undefined || env.VITEST_POOL_ID !== undefined) return false;
+  return env[FUSION_PG_TEST_AVAILABLE_ENV] === "1";
+}
+
+async function withinBudget(work: Promise<unknown>, budgetMs: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    work.catch(() => {}),
+    new Promise<void>((resolveBudget) => {
+      timer = setTimeout(resolveBudget, budgetMs);
+      timer.unref?.();
+    }),
+  ]);
+  if (timer) clearTimeout(timer);
+}
+
 export default function setup(): () => Promise<void> {
   removeLegacyTopLevelHomeRoots();
   /*
@@ -147,7 +177,35 @@ export default function setup(): () => Promise<void> {
   */
   process.env.FUSION_PG_TEMPLATE_OWNER_PID = String(process.pid);
 
+  /*
+  FNXC:PgTestDbLeak 2026-11-12:
+  Start-of-run safety net: drop harness-marked test databases older than 24h
+  with no sessions (left by runs that were killed before their file-level
+  afterAll could run). Fire-and-forget here, awaited (bounded) in teardown, so
+  it never delays the first test. See pg-test-db-cleanup.ts for why this is
+  marker + age based rather than name based.
+  */
+  const runPgLeakSweeps = shouldRunPgLeakSweeps();
+  const staleSweep: Promise<unknown> = runPgLeakSweeps
+    ? import("./pg-test-db-cleanup.js").then((cleanup) => cleanup.sweepStaleTestDatabases())
+    : Promise.resolve();
+  staleSweep.catch(() => {});
+  const mainPid = process.pid;
+
   return async function teardown() {
+    if (runPgLeakSweeps) {
+      /*
+      End-of-run: every worker has finished, so the run's golden template and
+      any per-module template whose pid has exited are garbage. Previously they
+      survived until the NEXT run's start-of-run dead-pid sweep.
+      */
+      await withinBudget(
+        staleSweep.then(() => import("./pg-test-db-cleanup.js")).then((cleanup) =>
+          cleanup.dropFinishedRunTemplates({ ownerPid: mainPid }),
+        ),
+        PG_LEAK_SWEEP_BUDGET_MS,
+      );
+    }
     try {
       process.chdir(tmpdir());
     } catch {

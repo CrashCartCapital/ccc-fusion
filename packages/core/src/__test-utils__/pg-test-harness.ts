@@ -70,6 +70,18 @@ import {
   isPgTestAvailable,
   PG_TEST_URL_BASE,
 } from "./pg-test-availability.js";
+import {
+  dropTestDatabase,
+  isPidAlive,
+  parseTemplatePid,
+  SCHEMA_TEMPLATE_PREFIX,
+  testDatabaseMarkerSql,
+} from "./pg-test-db-cleanup.js";
+import {
+  registerTestDatabase,
+  trackTestDatabaseCreation,
+  unregisterTestDatabase,
+} from "./pg-test-db-registry.js";
 export {
   hasPsqlClient,
   probePsqlReady,
@@ -227,7 +239,6 @@ async function adminExecAsync(statement: string, timeoutMs = 15_000): Promise<vo
  * creation and copying always use disjoint sources; the dead-pid sweep keeps every
  * live sibling's template and reclaims only orphaned process-owned templates.
  */
-const SCHEMA_TEMPLATE_PREFIX = "fusion_schema_template";
 const schemaTemplateInstanceNonce = randomUUID().replace(/-/g, "").slice(0, 12);
 const schemaTemplateName = `${SCHEMA_TEMPLATE_PREFIX}_${process.pid}_${schemaTemplateInstanceNonce}`;
 
@@ -305,29 +316,11 @@ function goldenTemplateName(): string {
   return `${SCHEMA_TEMPLATE_PREFIX}_${goldenTemplateOwnerPid()}_golden${goldenTemplateRunToken()}`;
 }
 
-/** Extract the pid embedded in a template DB name, or null if it doesn't match. */
-function parseTemplatePid(dbName: string): number | null {
-  const match = new RegExp(`^${SCHEMA_TEMPLATE_PREFIX}_(\\d+)(?:_[a-z0-9]+)?$`).exec(dbName);
-  if (!match) return null;
-  const pid = Number.parseInt(match[1], 10);
-  return Number.isFinite(pid) ? pid : null;
-}
-
-/**
- * FNXC:PgTestTemplateDb 2026-07-16-17:40:
- * A template left behind by a crashed/finished process is only reclaimable if
- * its owning pid is gone. `process.kill(pid, 0)` probes liveness without
- * signalling: ESRCH => dead (sweepable); EPERM => alive under another user
- * (keep). Treat any non-ESRCH error as alive so we never drop a live template.
+/*
+ * `parseTemplatePid` / `isPidAlive` (dead-pid template liveness) moved to
+ * pg-test-db-cleanup.ts so the vitest main process can reuse them for its
+ * end-of-run template cleanup. Behaviour is unchanged.
  */
-function isPidAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    return (err as NodeJS.ErrnoException).code !== "ESRCH";
-  }
-}
 
 /**
  * Open a short-lived admin connection to the maintenance ("postgres") database
@@ -637,7 +630,38 @@ function ensureSchemaTemplate(): Promise<string> {
  *   high-core machines. Use it for shared-harness files that create a single
  *   database and do not exercise the per-module template lifecycle hooks.
  */
-export async function createTaskStoreForTest(options?: {
+export async function createTaskStoreForTest(
+  options?: CreateTaskStoreForTestOptions,
+): Promise<PgTestHarness> {
+  const dbName = uniqueDbName(options?.prefix ?? "fusion_test");
+  /*
+  FNXC:PgTestDbLeak 2026-11-12:
+  Register BEFORE `CREATE DATABASE` and track the creation promise. The caller's
+  own teardown only exists once this function RETURNS, so three paths used to
+  leak a database with nobody left to drop it: (1) setup throws after the
+  database exists (schema/pool/store.init failure), (2) the test times out while
+  this is still running and the late `h = await ...` lands after `afterEach` saw
+  `h === null`, (3) the drop in `teardown()` itself fails. (1) is handled here;
+  (2) and (3) leave the name registered and the file-level `afterAll` in
+  vitest-setup.ts drops it (waiting for a still-running creation first).
+  */
+  registerTestDatabase(dbName, PG_TEST_URL_BASE);
+  const creation = trackTestDatabaseCreation(buildPgTestHarness(dbName, options));
+  try {
+    return await creation;
+  } catch (error) {
+    try {
+      await dropTestDatabase(dbName, PG_TEST_URL_BASE);
+      unregisterTestDatabase(dbName);
+    } catch {
+      // Leave it registered so the file-level afterAll retries the drop.
+    }
+    throw error;
+  }
+}
+
+/** Options for {@link createTaskStoreForTest}. */
+export interface CreateTaskStoreForTestOptions {
   readonly poolMax?: number;
   readonly prefix?: string;
   readonly copyFromGolden?: boolean;
@@ -645,11 +669,16 @@ export async function createTaskStoreForTest(options?: {
   readonly teardownFault?: "store-close" | "remove-root-dir";
   /** Test-only diagnostic write fault; the original teardown error must survive it. */
   readonly diagnosticWriteFault?: boolean;
-}): Promise<PgTestHarness> {
+  /** Test-only fault thrown right after `CREATE DATABASE`, to prove the database is not leaked. */
+  readonly setupFault?: "after-create";
+}
+
+async function buildPgTestHarness(
+  dbName: string,
+  options: CreateTaskStoreForTestOptions | undefined,
+): Promise<PgTestHarness> {
   const poolMax = options?.poolMax ?? 5;
   const prefix = options?.prefix ?? "fusion_test";
-
-  const dbName = uniqueDbName(prefix);
 
   // FNXC:PgTestTemplateDb 2026-07-19-17:20:
   // Create the test database as a fast server-side copy of a pre-baked template.
@@ -688,6 +717,9 @@ export async function createTaskStoreForTest(options?: {
           `;
           await client.unsafe(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`).catch(() => {});
           await client.unsafe(`CREATE DATABASE "${dbName}" TEMPLATE "${template}"`);
+          // FNXC:PgTestDbLeak 2026-11-12: ownership marker for the stale-database
+          // sweep (pg-test-db-cleanup.ts). Best effort; never fail test setup on it.
+          await client.unsafe(testDatabaseMarkerSql(dbName)).catch(() => {});
         });
         lastError = undefined;
         break;
@@ -703,6 +735,9 @@ export async function createTaskStoreForTest(options?: {
     }
     if (lastError) throw lastError;
   });
+  if (options?.setupFault === "after-create") {
+    throw new Error("injected test setup failure after CREATE DATABASE");
+  }
   const testUrl = `${PG_TEST_URL_BASE}/${dbName}`;
 
   // The database already carries the full schema (copied from the template),
@@ -732,7 +767,16 @@ export async function createTaskStoreForTest(options?: {
 
   // Construct the TaskStore in backend mode.
   const store = new TaskStore(rootDir, undefined, { asyncLayer: layer });
-  await store.init();
+  try {
+    await store.init();
+  } catch (error) {
+    // The caller never receives a harness, so close what this call opened; the
+    // wrapper in createTaskStoreForTest drops the database.
+    await layer.close().catch(() => {});
+    await adminSql.end({ timeout: 1 }).catch(() => {});
+    await rm(rootDir, { recursive: true, force: true }).catch(() => {});
+    throw error;
+  }
 
   let tornDown = false;
   const teardown = async (): Promise<void> => {
@@ -769,6 +813,9 @@ export async function createTaskStoreForTest(options?: {
       // FNXC:PgTestHarness 2026-07-18-17:27: FORCE so open pool sockets cannot block drop after close races.
       // FNXC:PgTestHarnessTeardownStraggler 2026-09-02: terminate + retry, mirroring :637-659.
       await terminateBackendsAndDropDatabase(dbName);
+      // FNXC:PgTestDbLeak 2026-11-12: only a confirmed drop unregisters; a failed
+      // drop stays registered so the file-level afterAll retries it.
+      unregisterTestDatabase(dbName);
     } catch (error) {
       recordFailure("drop-database", error);
     }
