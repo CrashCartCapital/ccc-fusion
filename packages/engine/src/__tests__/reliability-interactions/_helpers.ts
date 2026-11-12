@@ -11,6 +11,12 @@ import {
 } from "@fusion/core";
 import { aiMergeTask } from "../../merger.js";
 import { SelfHealingManager } from "../../self-healing.js";
+import { dropTestDatabase, testDatabaseMarkerSql } from "../../../../core/src/__test-utils__/pg-test-db-cleanup.js";
+import {
+  registerTestDatabase,
+  trackTestDatabaseCreation,
+  unregisterTestDatabase,
+} from "../../../../core/src/__test-utils__/pg-test-db-registry.js";
 
 export const hasGit = spawnSync("git", ["--version"], { stdio: "pipe" }).status === 0;
 
@@ -146,12 +152,42 @@ export type PgLayerFixture = {
 export async function createPgLayer(): Promise<PgLayerFixture> {
   relDbCounter += 1;
   const dbName = `fusion_rel_${process.pid}_${relDbCounter}_${Math.random().toString(36).slice(2, 8)}`;
+  /*
+  FNXC:PgTestDbLeak 2026-11-12:
+  This fixture leaked ~320 `fusion_rel_*` databases. Three causes, all fixed
+  here: (1) cleanup() issued a plain `DROP DATABASE` right after closing the
+  pool, which PostgreSQL refuses while the just-closed backends are still
+  exiting ("being accessed by other users"), and the swallowed error left the
+  database behind - the drop now terminates sessions and uses WITH (FORCE) with
+  retry; (2) setup failures after CREATE (schema apply, pool) never returned a
+  handle, so nothing could drop the database - the wrapper below drops it;
+  (3) a test/hook timeout mid-creation orphaned the database - it is registered
+  before CREATE so the file-level afterAll in vitest-setup.ts drops it.
+  */
+  registerTestDatabase(dbName, PG_TEST_URL_BASE);
+  const creation = trackTestDatabaseCreation(provisionPgLayer(dbName));
+  try {
+    return await creation;
+  } catch (error) {
+    try {
+      await dropTestDatabase(dbName, PG_TEST_URL_BASE);
+      unregisterTestDatabase(dbName);
+    } catch {
+      // Stays registered; the file-level afterAll retries the drop.
+    }
+    throw error;
+  }
+}
+
+async function provisionPgLayer(dbName: string): Promise<PgLayerFixture> {
   try {
     await adminExecAsync(`DROP DATABASE IF EXISTS "${dbName}"`);
   } catch {
     // may not exist — safe to ignore
   }
   await adminExecAsync(`CREATE DATABASE "${dbName}"`);
+  // Ownership marker for the stale-database sweep (pg-test-db-cleanup.ts); best effort.
+  await adminExecAsync(testDatabaseMarkerSql(dbName)).catch(() => {});
   const testUrl = `${PG_TEST_URL_BASE}/${dbName}`;
   const backend: ResolvedBackend = {
     mode: "external",
@@ -160,8 +196,11 @@ export async function createPgLayer(): Promise<PgLayerFixture> {
     migrationUrlOverridden: false,
   };
   const schemaConn = await createConnectionSetFromUrl(backend, { poolMax: 1, connectTimeoutSeconds: 5 });
-  await applySchemaBaseline(schemaConn.migration);
-  await schemaConn.close();
+  try {
+    await applySchemaBaseline(schemaConn.migration);
+  } finally {
+    await schemaConn.close();
+  }
   const connections = await createConnectionSetFromUrl(backend, { poolMax: 5, connectTimeoutSeconds: 5 });
   const layer = createAsyncDataLayer(connections);
   return {
@@ -169,7 +208,12 @@ export async function createPgLayer(): Promise<PgLayerFixture> {
     dbName,
     cleanup: async () => {
       try { await layer.close(); } catch { /* best-effort */ }
-      try { await adminExecAsync(`DROP DATABASE IF EXISTS "${dbName}"`); } catch { /* best-effort */ }
+      try {
+        await dropTestDatabase(dbName, PG_TEST_URL_BASE);
+        unregisterTestDatabase(dbName);
+      } catch {
+        // Stays registered; the file-level afterAll retries the drop.
+      }
     },
   };
 }
@@ -185,18 +229,38 @@ export async function makePgTaskStore(): Promise<{
   cleanup: () => Promise<void>;
 }> {
   const rootDir = await mkdtemp(join(reliabilityTestTempParent(), "fusion-pg-store-"));
-  const pg = await createPgLayer();
+  let pg: PgLayerFixture;
+  try {
+    pg = await createPgLayer();
+  } catch (error) {
+    await rm(rootDir, { recursive: true, force: true });
+    throw error;
+  }
   const store = new TaskStore(rootDir, undefined, { asyncLayer: pg.layer });
-  await store.init();
+  // FNXC:PgTestDbLeak 2026-11-12: each step runs even when an earlier one throws,
+  // so a failing store.close()/init() can no longer skip the database drop.
+  const release = async (): Promise<void> => {
+    try {
+      await store.close();
+    } finally {
+      try {
+        await pg.cleanup();
+      } finally {
+        await rm(rootDir, { recursive: true, force: true });
+      }
+    }
+  };
+  try {
+    await store.init();
+  } catch (error) {
+    await release().catch(() => {});
+    throw error;
+  }
   return {
     rootDir,
     store,
     layer: pg.layer,
-    cleanup: async () => {
-      await store.close();
-      await pg.cleanup();
-      await rm(rootDir, { recursive: true, force: true });
-    },
+    cleanup: release,
   };
 }
 
