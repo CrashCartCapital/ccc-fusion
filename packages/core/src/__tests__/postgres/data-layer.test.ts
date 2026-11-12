@@ -109,7 +109,7 @@ interface TestLayer {
 async function setupFreshLayer(): Promise<TestLayer> {
   const dbName = uniqueDbName();
   try {
-    adminExec(`DROP DATABASE IF EXISTS "${dbName}"`);
+    adminExec(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
   } catch {
     // ignore — may not exist
   }
@@ -163,7 +163,7 @@ async function teardownLayer(ctx: TestLayer | null): Promise<void> {
     // best-effort
   }
   try {
-    adminExec(`DROP DATABASE IF EXISTS "${ctx.dbName}"`);
+    adminExec(`DROP DATABASE IF EXISTS "${ctx.dbName}" WITH (FORCE)`);
   } catch {
     // best-effort
   }
@@ -549,7 +549,7 @@ pgDescribe("AsyncDataLayer: interface stability and connectivity", () => {
       // best-effort
     }
     try {
-      adminExec(`DROP DATABASE IF EXISTS "${captured!.dbName}"`);
+      adminExec(`DROP DATABASE IF EXISTS "${captured!.dbName}" WITH (FORCE)`);
     } catch {
       // best-effort
     }

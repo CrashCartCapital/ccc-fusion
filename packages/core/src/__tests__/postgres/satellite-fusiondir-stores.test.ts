@@ -59,7 +59,7 @@ interface StoreTestCtx {
 
 async function setupCtx(): Promise<StoreTestCtx> {
   const dbName = uniqueDbName();
-  try { adminExec(`DROP DATABASE IF EXISTS "${dbName}"`); } catch { /* may not exist */ }
+  try { adminExec(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`); } catch { /* may not exist */ }
   adminExec(`CREATE DATABASE "${dbName}"`);
   const testUrl = `${PG_TEST_URL_BASE}/${dbName}`;
   const { createConnectionSetFromUrl } = await import("../../postgres/connection.js");
@@ -75,7 +75,7 @@ async function setupCtx(): Promise<StoreTestCtx> {
 async function teardownCtx(ctx: StoreTestCtx | null): Promise<void> {
   if (!ctx) return;
   try { await ctx.layer.close(); } catch { /* best-effort */ }
-  try { adminExec(`DROP DATABASE IF EXISTS "${ctx.dbName}"`); } catch { /* best-effort */ }
+  try { adminExec(`DROP DATABASE IF EXISTS "${ctx.dbName}" WITH (FORCE)`); } catch { /* best-effort */ }
 }
 
 /**

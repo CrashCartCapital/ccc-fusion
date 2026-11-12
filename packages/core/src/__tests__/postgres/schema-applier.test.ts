@@ -318,7 +318,7 @@ interface TestContext {
 async function setupFreshDb(): Promise<TestContext> {
   const dbName = uniqueDbName();
   try {
-    adminExec(`DROP DATABASE IF EXISTS "${dbName}"`);
+    adminExec(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
   } catch {
     // ignore — may not exist
   }
@@ -337,7 +337,7 @@ async function teardownDb(ctx: TestContext | null): Promise<void> {
     // best-effort
   }
   try {
-    adminExec(`DROP DATABASE IF EXISTS "${ctx.dbName}"`);
+    adminExec(`DROP DATABASE IF EXISTS "${ctx.dbName}" WITH (FORCE)`);
   } catch {
     // best-effort
   }

@@ -69,7 +69,7 @@ interface TestCtx {
 async function setupCtx(): Promise<TestCtx> {
   const dbName = uniqueDbName();
   try {
-    adminExec(`DROP DATABASE IF EXISTS "${dbName}"`);
+    adminExec(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
   } catch {
     // may not exist — ignore
   }
@@ -108,7 +108,7 @@ async function setupCtx(): Promise<TestCtx> {
       closed = true;
       await connections.close().catch(() => undefined);
       try {
-        adminExec(`DROP DATABASE IF EXISTS "${dbName}"`);
+        adminExec(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
       } catch {
         // best-effort
       }

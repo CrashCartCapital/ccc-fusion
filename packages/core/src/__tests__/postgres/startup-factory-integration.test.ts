@@ -124,7 +124,7 @@ pgDescribe("startup-factory: external PostgreSQL boot (integration)", () => {
   afterEach(async () => {
     if (dbName) {
       try {
-        adminExec(`DROP DATABASE IF EXISTS "${dbName}"`);
+        adminExec(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
       } catch {
         // best-effort
       }

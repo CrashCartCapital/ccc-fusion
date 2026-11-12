@@ -77,7 +77,7 @@ interface SecretTestCtx {
 async function setupCtx(): Promise<SecretTestCtx> {
   const dbName = uniqueDbName();
   try {
-    adminExec(`DROP DATABASE IF EXISTS "${dbName}"`);
+    adminExec(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
   } catch {
     // may not exist
   }
@@ -112,7 +112,7 @@ async function teardownCtx(ctx: SecretTestCtx | null): Promise<void> {
     // best-effort
   }
   try {
-    adminExec(`DROP DATABASE IF EXISTS "${ctx.dbName}"`);
+    adminExec(`DROP DATABASE IF EXISTS "${ctx.dbName}" WITH (FORCE)`);
   } catch {
     // best-effort
   }

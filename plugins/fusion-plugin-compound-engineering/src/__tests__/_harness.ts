@@ -47,7 +47,9 @@ afterAll(async () => {
   await connections?.close().catch(() => undefined);
   connections = null;
   if (!PG_AVAILABLE) return;
-  try { admin(`DROP DATABASE IF EXISTS ${dbName}`); } catch { /* best effort */ }
+  // FNXC:PgTestDbLeak 2026-11-12: WITH (FORCE) - the pool above may still be draining its
+  // backends, and a plain DROP then fails and (best effort) leaves the database behind.
+  try { admin(`DROP DATABASE IF EXISTS ${dbName} WITH (FORCE)`); } catch { /* best effort */ }
 });
 
 /**
