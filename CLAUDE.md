@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 3f1966259b4cd259 -->
+<!-- Build ID: b11ef5263d3a336b -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -212,7 +212,7 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~20463 B; read `packs/CLAUDE.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/CLAUDE.md/PK-DATA--data-handling.md`.
 - `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~6148 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
-- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19543 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
+- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19713 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5039 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~18955 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.

@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "3f1966259b4cd259",
+  "build_id": "b11ef5263d3a336b",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -16,7 +16,7 @@
   },
   "packs": [
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 20463,
         "CLAUDE.md": 20463
@@ -47,7 +47,7 @@
       "source_components": [
         {
           "component_id": "extended-reference",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-ExtendedReference.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-ExtendedReference.md",
           "version": 1
         }
       ],
@@ -64,7 +64,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -97,7 +97,7 @@
       "source_components": [
         {
           "component_id": "data-handling",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-DataHandling.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-DataHandling.md",
           "version": 1
         }
       ],
@@ -115,7 +115,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 6148,
         "CLAUDE.md": 6148
@@ -147,12 +147,12 @@
       "source_components": [
         {
           "component_id": "context-hygiene",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-ContextHygiene.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-ContextHygiene.md",
           "version": 1
         },
         {
           "component_id": "memory-surface-reference",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-MemorySurfaceReference.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-MemorySurfaceReference.md",
           "version": 1
         }
       ],
@@ -174,16 +174,16 @@
       ]
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
-        "AGENTS.md": 19543,
-        "CLAUDE.md": 19543
+        "AGENTS.md": 19713,
+        "CLAUDE.md": 19713
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "b7913f269302bf6d893b0ed7a2b92d473699d2477ad9bff856713762c48c2afc",
-        "CLAUDE.md": "b7913f269302bf6d893b0ed7a2b92d473699d2477ad9bff856713762c48c2afc"
+        "AGENTS.md": "0e4aa7d8350c027cfc085ea49e1bb668812c7ea6f02d73ead7b10711ab24e908",
+        "CLAUDE.md": "0e4aa7d8350c027cfc085ea49e1bb668812c7ea6f02d73ead7b10711ab24e908"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -259,12 +259,12 @@
       "source_components": [
         {
           "component_id": "mcp-server-reference",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-McpServerReference.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-McpServerReference.md",
           "version": 1
         },
         {
           "component_id": "mcp-control-plane-guidance",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-McpControlPlaneGuidance.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-McpControlPlaneGuidance.md",
           "version": 1
         }
       ],
@@ -277,8 +277,8 @@
       ],
       "title": "MCP routing",
       "tokens_estimate": {
-        "AGENTS.md": 4886,
-        "CLAUDE.md": 4886
+        "AGENTS.md": 4929,
+        "CLAUDE.md": 4929
       },
       "tool_triggers": [
         "mcpproxy",
@@ -296,7 +296,7 @@
       ]
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 5039,
         "CLAUDE.md": 5039
@@ -337,7 +337,7 @@
       "source_components": [
         {
           "component_id": "omniroute-integration-guidance",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-OmniRouteIntegrationGuidance.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-OmniRouteIntegrationGuidance.md",
           "version": 1
         }
       ],
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -387,7 +387,7 @@
       "source_components": [
         {
           "component_id": "hooks-reference",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-HooksReference.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-HooksReference.md",
           "version": 1
         }
       ],
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 18960,
         "CLAUDE.md": 18955
@@ -452,7 +452,7 @@
       "source_components": [
         {
           "component_id": "ensemble-consultation",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-EnsembleConsultation.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-EnsembleConsultation.md",
           "version": 1
         }
       ],
@@ -473,7 +473,7 @@
       ]
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 20470,
         "CLAUDE.md": 20470
@@ -502,7 +502,7 @@
       "source_components": [
         {
           "component_id": "workflow-recipes",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-WorkflowRecipes.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-WorkflowRecipes.md",
           "version": 1
         }
       ],
@@ -521,7 +521,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 3721,
         "CLAUDE.md": 3721
@@ -555,7 +555,7 @@
       "source_components": [
         {
           "component_id": "claude-runtime-addendum",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-ClaudeRuntimeAddendum.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-ClaudeRuntimeAddendum.md",
           "version": 1
         }
       ],
@@ -572,7 +572,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 2795,
         "CLAUDE.md": 2795
@@ -614,7 +614,7 @@
       "source_components": [
         {
           "component_id": "codex-runtime-addendum",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-CodexRuntimeAddendum.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-CodexRuntimeAddendum.md",
           "version": 1
         }
       ],
@@ -631,7 +631,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -671,7 +671,7 @@
       "source_components": [
         {
           "component_id": "google-jules-guidance",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-GoogleJulesGuidance.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-GoogleJulesGuidance.md",
           "version": 1
         }
       ],
@@ -688,7 +688,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 7103,
         "CLAUDE.md": 7103
@@ -726,7 +726,7 @@
       "source_components": [
         {
           "component_id": "autonomous-adjudication",
-          "source_path": "/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/components/_selected/Component-AutonomousAdjudication.md",
+          "source_path": "/Users/ryanpappal/03_CODE/ccc-mcp-adherence/data/guarded-fetch-surface/checked-recent/30_DEVSTACK/surface_system/components/_selected/Component-AutonomousAdjudication.md",
           "version": 1
         }
       ],
@@ -747,7 +747,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "3f1966259b4cd259",
+      "build_id": "b11ef5263d3a336b",
       "bytes_by_surface": {
         "AGENTS.md": 2319,
         "CLAUDE.md": 2319
