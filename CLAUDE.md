@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: b11ef5263d3a336b -->
+<!-- Build ID: 41c6d6f53d330486 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -216,7 +216,7 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5039 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~18955 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~20470 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~20469 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3721 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/CLAUDE.md/PK-GOOGLE-JULES--remote-guidance.md`.

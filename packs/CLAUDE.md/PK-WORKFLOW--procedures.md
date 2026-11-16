@@ -87,7 +87,7 @@ Only Codex; select the matching complete detail before its first dependent actio
 
 ### Codex Delegation Detail
 
-Native Codex children load codex-spec-orchestrator over codex-model-router; bounded MCP consults follow Ensemble Consultation. Never change parent/default. Leaders gpt-6-astra supported task effort or gpt-6.1-sol max; gpt-6.1-sol workers task effort. Skill effort limits/caller support bind. Luna only skill-permitted read-only/non-coding, never coding/review/required proof; no parent auto-switch. Log declared/requested/effective model+effort; fixed roles win, supported configurable route. Mismatch/clamp stops; unknown effective proof UNVERIFIED. Parallel Work And Subagents: permissions/isolation/integration/proof; consultation separate.
+Native Codex children load codex-spec-orchestrator over codex-model-router; bounded MCP consults follow Ensemble Consultation. Preserve chosen parent/default (fresh unchosen high-biased Sol/Astra). Route workers by risk: Sol/Astra ambiguity/review/proof, Terra bounded checkable cards, Luna rare read-only non-coding only (never coding/review/required proof; Spark forbidden). Skill/caller limits bind; fixed roles win, else configurable route. Log declared/requested/effective model+effort; mismatch/clamp stops; unknown effective proof UNVERIFIED. Parallel Work And Subagents: permissions/isolation/integration/proof; consultation separate.
 
 ### Codex Hook And Checkpoint Detail
 
