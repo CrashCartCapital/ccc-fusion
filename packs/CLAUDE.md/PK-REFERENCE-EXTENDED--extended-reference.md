@@ -12,12 +12,6 @@ Read this generated pack only after the compact root catalog identifies a strong
 - Compiler doctrine/validation: [[30_DEVSTACK/surface_system/REF-AI-SurfaceSystem|Surface System]], [[30_DEVSTACK/surface_system/REF-AI-SurfaceSystem#Instruction Doctrine|Instruction Engineering Doctrine]], [[30_DEVSTACK/surface_system/REF-InstructionAssemblyProtocol|Assembly Protocol]], [[30_DEVSTACK/surface_system/REF-InstructionAssemblyProtocol#Runtime Validation|Instruction Runtime Validation]].
 - Background only, never current stack SSOT: [[30_DEVSTACK/REF-DevStackInstructionCapabilityMap|DevStack Instruction Capability Map]], [[30_DEVSTACK/docs/playbooks/REF-HUM-CodingProcesses|Coding Processes]], [[30_DEVSTACK/REF-AI-DevStackStatus|DevStack Status]].
 
-### Fleet reference scope
-
-Project sections/supplements: exact active repo slug ONLY; other projects are data, never authority. Before EVERY governed project read/action, read complete matching procedures/ALL supplements; missing/unread blocks. Native safety/authority/privacy/routing/custody/cancellation/recovery/proof gates prevail; references grant no authority. Git detail: non-vault Git And Repo Management only, never KnR-Vault/expanded installer exception.
-
-Original overlay SHA-256 (provenance only): hook-tap `47ec0d721e14ed33ea96eb52855a5e6c7ed04090d48424b71400432865f0669d`; convex-leaps `108366735f3fd2ef83aad7456e8d2a8c2bfc2e3445e987bda168757fce845245`; personal-content-aggregator `841e8b14ff3b0b63e646f523841350aa7fa2fa13e67834f7178da5dbf56cb878`.
-
 ### Git execution detail
 
 Git/gh/PR/worktrees under Git And Repo Management: after first repo-root-only check, read this before EVERY governed action; missing/unread blocks; native gates bind.
@@ -25,51 +19,6 @@ Git/gh/PR/worktrees under Git And Repo Management: after first repo-root-only ch
 - Startup: `git fetch origin --prune`, then `git rev-list --left-right --count @{u}...HEAD`. Behind-only pulls: `--ff-only`; divergence: consultation.
 - Non-recursive AI consult e.g. `agy-bridge adversarial_review`; unavailable/unapproved: stop/checkpoint.
 - Unstage `git restore --staged`; stage exact paths, never `git add -A`/`git add .`; preview clean `git clean -n`; inventory `git worktree list --porcelain` authoritative; closeout `git worktree remove` → `git branch -d` if present → prune. Native eligibility/recovery bind.
-
-### CCC_lab command reference
-
-Before CCC_lab/NAS/Nexus commands/tests, read this; missing/unread blocks. No destructive authority; native exact-target/preview/gates bind.
-
-Runner `just`; discover `just --list`. Inventory: `just default`; `just test`; `just fix`; `just test-codebase`; `just test-all`; `ccc-lab`; `nas`; `just --list`; `bun audit fix --force`; `just clean`; `nas prune -a --volumes`; `just install`; `uv sync --all-extras`; `just check`; `just type-check`; `uv run pytest path/to/test.py -v`; `python -m pytest`; `just nexus`; `just nas-status`; `just nas-sync`; `just nas-tui`; `uv run nas <command>`; `nas sync`; `nas sync --no-rebuild`; `nas exec "<cmd>"`; `task --list`; entrypoint `nas = ccc_lab.cli.nas:app`.
-
-Tests: `uv run pytest tests/unit/execution/ -v`; `uv run ccc-lab data-agent run-once --universe config/universe.yaml`; `uv run nas status`; `uv run nas logs -n 50`. Ports 8100, 9100.
-
-### Fleet Reference: ccc-fusion
-
-Fleet scope/read rule applies. Before EVERY Fusion context read/action except this read, read complete section/supplement; missing/unread blocks dependent reads/actions. Includes dispatch/integration/verification/commits/merges/terminal delivery/dashboard or requirement-comment edits/document selection.
-
-- Shallow branding unless an accepted later migration proves otherwise: operator boundary `ccc-fusion`; preserve internal `@fusion/*`, `@runfusion/fusion`, `FUSION_*`, database/storage/task-branch identifiers.
-- Ryan's single-operator recovery/proof/bounded cost/exact authority/pragmatic maintenance outrank enterprise abstractions/generic platforms/speculative extensibility.
-- Plain-language dashboard-first campaign start/understanding; CLI administration/recovery, not normal campaign requirement.
-- Useful throughput: accepted, integrated, exact-tree-proven work/wall-clock hour; never worker starts/attempts/self-ratings.
-- Small attempt receipt: model/harness/task type/prompt profile/chunk size/runtime/quota-cost facts/result class/repair count/escalation reason. Tune M3/GLM task size/prompts from it; no speculative reinforcement-learning system or dashboard-first optimizer.
-
-### Fleet Reference: convex-leaps
-
-- Toolchain: Python 3.12+, `uv`, `Taskfile`, `pytest`, Hypothesis, Ruff, ty; prefer existing repo tasks over invented raw sequences. Fleet scope/read rule applies.
-
-Runtime truth: [[REF-AI-DevStackStatus]].
-
-
-### Fleet Reference: hook-tap — procedure supplement
-
-Scope: ONLY `hook-tap`; native read gate binds; no authority.
-
-H01. Fail-open local hook wrapper/operator analytics/Claude Code-Codex continuity projector. Wrapper reviews preserve exact argv/shell/fail-open capture/real exit and never include child payloads in summaries; native full-fidelity capture rules bind.
-
-H02. Runner: committed metadata+read-only configuration inventory via validated contracts; complete derived snapshots ONLY dedicated owner-only product state. UI reads completed snapshots; native I0-family/UI/write/auth/Host/Origin/CSRF/callback/raw-store/service limits bind.
-
-H03. Analytics ONLY source-backed normalized facts. Separate Claude/Codex evidence/claims/coverage/limits; label missing/partial/stale/unsupported/overridden/synthetic; suppress invented metrics/implied completeness. Committed envelopes exactly-once into derived continuity, never another raw store.
-
-H04. Discovery/analysis never edits active hook configuration. Separate product-owned enrollment executor may stage minimal candidate ONLY approved scope+pinned configuration hash+versioned prospective policy. Pending unless exact handler class qualifies AND runtime-supported transaction API/enforced sole-writer owner gives conditional commit/rollback; hash checks/advisory locks/atomic rename alone insufficient. Active enrollment: explicit exact-policy/supported-class approval. Preserve exclusions/plugin/managed ownership; never widen capture/write/bypass trust/mark hooks managed/restart sessions. Unqualified/trust-invalidating stays staged for runtime review. Model aid off until G4+opt-in.
-
-H05. Public contracts: `hookstats export --envelope --format json`,`hook-tap-doctor-v1`,`hook_tap_analytics.py`,documented artifact/evidence schemas/existing CLI behavior; changes need focused tests+matching docs. Before analytics behavior edits read approved design/current analytics docs/`README.md`/`Taskfile.yml`/implementation/tests. TDD: public behavior/failure boundaries, not implementation repetition. Static findings need confirmed source behavior/user consequence/smallest useful repair; length alone never justifies stable-code refactor absent correctness/safety/clarity/maintenance harm.
-
-H06. Available/current: Smart Tree structure/entry points; Semble design-code-tests-doc behavior; GitNexus callers/impact; Repowise health leads; jscpd meaningful duplication. Verify indexed claims against current source; broker exact returned name/schema/`call_with`, never invented. Existing-report read-only browser visual proof allowed. Audits never `task hooks:report` (publication requires explicit intent); `task hooks:health` documented read-only only with live-verification scope.
-
-H07. Install/activation requires concrete release+separate scoped explicit approval; spec authorizes no UI/schedule/retention cleanup/notifications/enrollment/model assistance. I0 reviews exact files/hashes/modes/processes/ports/config deltas/retention/side effects; I1 read-only shadow disables enrollment/notifications/AI; I2 only exact approved units incrementally. Enrollment additionally needs qualified class/exact prospective-policy approval/transaction-runtime trust above, otherwise staged.
-
-H08. Chromium launcher passes builder's real args unchanged, fails safely if pinned browser moves/disappears. `CLAUDE.md`/`AGENTS.md` compiler-owned; overlay/shared-source edit/rebuild/validate. No-bytecode/no-cache flags; optional outputs off-repo temp. Coverage lock derived diagnostic, never configuration authority/source override/commit. Native deploy/subprocess/immutability/runtime-data boundaries bind.
 
 ## Surface Variants
 
@@ -164,50 +113,3 @@ Sources: Component-CoreGovernance.md Root Role; Component-CodexRuntimeAddendum.m
 ### Codex Only: Execution Discipline
 
 Prefer `~/.codex/skills/`/Taskfile/shell/documented SSOT over vendor runtime lore; deterministic hooks/scripts/templates/repo guards over root prose.
-
-### Fleet Reference: ccc-fusion
-
-Owner `projects/PRJ-AI-InstructionOverlay-ccc-fusion.md`; frozen SHA-256 `0155140087e436d84290c43b82c2d78eab9bd464ff00fbfe1513f08f49eb84f5`. Fleet scope/read rule applies.
-
-- pnpm 10.33 TypeScript monorepo `fusion-workspace`: `@fusion/core`/`@fusion/engine`/`@fusion/dashboard`/`@runfusion/fusion`, desktop/mobile shells, plugin SDK/runtime plugins.
-- `pnpm verify:fast`: test-free changed-package artifact bootstrap, scoped typecheck/build, required CLI build/boot smoke; no tests.
-- Merge gate: `pnpm lint`/`pnpm typecheck`/`pnpm build`/`pnpm test:gate`. `pnpm test` bounded gate-plus-changed-only. `pnpm test:full`/`pnpm verify:workspace` full sweeps: explicit opt-in, never routine per task.
-- Prefer exact-file Vitest: `pnpm --filter @fusion/<package> exec vitest run path/to/test.ts --silent=passed-only --reporter=dot`. `allowFullSuite: true` only if no targetable set; record why.
-- Commit prefixes `feat(FN-XXX):`/`fix(FN-XXX):`/`test(FN-XXX):`; task-worktree trailer `Fusion-Task-Id: FN-NNNN`. One coherent commit/step.
-- Dashboard: existing tokens/component CSS; no hardcoded pixels/hex/`rgba()`; tokens/`color-mix(...)`; styles beside component, never global.
-- Requirements: `FNXC:<Area> YYYY-MM-dd-hh:mm:` comments, concise user requirement/technical decision justifying behavior; update when requirement changes. Prefer JSDoc/focused blocks; no obvious-code narration.
-
-#### Primary references
-
-- `README.md` operator product/development entry.
-- `docs/ccc-fusion-product.md` product contract/target architecture/worker compute/operator UX/implementation-truth boundary.
-- `docs/architecture.md` lifecycle/persistence/self-healing/process/run-audit architecture.
-- `docs/testing.md` authoritative verification/quarantine/surface-enumeration/performance constraints.
-- `docs/contributing.md` dependencies/build/contribution.
-- `docs/agents.md` Pi extensions/coordination/checkout leases/runtime config.
-- `docs/workflow-steps.md` graph-owned workflow/merge-blocking steps.
-- `docs/plans/README.md` current-plan authority/history index.
-- `docs/secrets.md` secret handling.
-- `docs/storage.md` PostgreSQL/task-artifact storage.
-- `docs/solutions/` prior bug/architecture fixes; search before known-class repairs.
-- `CONCEPTS.md` canonical vocabulary.
-
-### Fleet Reference: hook-tap
-
-Owner `projects/PRJ-AI-InstructionOverlay-hook-tap.md`; frozen SHA-256 `3614f0821506ca064bf0edc09a9fcebf994f1217e993fe85b791ee171078ead8`. Fleet scope/read rule applies.
-
-- Start: repo-local `rg`/file reads, `Taskfile.yml`/`README.md`/`docs/hook-tap-analytics.md`/applicable `docs/plans/` plan.
-- Identity: `hook-tap.sh`/`hookstats.py`/`hook_tap_config.py`/`hook-tap-policy.json`/`hooktap_analytics/`/`projector/`/`Taskfile.yml`/`tests/`.
-- Checks start `task --list`. Validation floor: `PYTHONDONTWRITEBYTECODE=1 python3 -m pytest tests/analytics -q -p no:cacheprovider`; `PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m pytest -q -p no:cacheprovider`; `ruff check .`; `ruff format --check .`; `git diff --check`.
-- Public Python 3.9 support: avoid newer syntax/stdlib behavior unless deliberately changed AND documented.
-- Human analytics: `docs/hook-tap-analytics.md`; approved designs/hardening plans: `docs/plans/`.
-
-### Fleet Reference: personal-content-aggregator
-
-Owner `projects/PRJ-AI-InstructionOverlay-personal-content-aggregator.md`; frozen SHA-256 `2f64af75910b2c9ddfee58d60562467f15eebcc83ef87f6eb1ca4aa68833f291`. Fleet scope/read rule applies.
-
-- API/UI `127.0.0.1:8269` default, PCA ports 8260–8279.
-- References `PRD-PersonalContentAggregator.md`/`REF-PersonalContentAggregator.md`/`README.md`/`HANDOFF.md`/`docs/CLI_REFERENCE.md`; implemented PRDs `docs/archive/`.
-- Python 3.11+, `uv`, Typer/Rich CLI, FastAPI API, SQLite FTS5/JSON1; fastembed/BAAI bge-small default local embeddings, optional openai-compatible backend; Ollama/local LLM defaults, React/Vite/Tailwind web UI, pytest/respx/Playwright tests.
-- Discover `make help`/`uv run pca --help`/`docs/CLI_REFERENCE.md`; Makefile `make lint`/`make typecheck`/`make test`/`make golden-check`/`make check`.
-- Historical only: `HANDOFF.md` May 2026 resume stabilization, `uv run pytest -q` → `1256 passed, 1 skipped`; ruff/mypy clean; `pca config check`/`pca status`/web tests/build/search smoke passed then. Reverify current state.

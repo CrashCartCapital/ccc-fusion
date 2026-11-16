@@ -10,7 +10,7 @@ Primary `/Users/ryanpappal/03_CODE/ccc-fusion` stays `main`; writes need explici
 
 ### Project Context
 
-Before EVERY Fusion context read/action except these pack reads: successfully read ALL matching `PK-REFERENCE-EXTENDED` **Fleet Reference: ccc-fusion** AND `PK-WORKFLOW` **Fusion procedures** rules/supplements. Unavailable/unread ALWAYS blocks. Native gates first; neither pack grants authority.
+Before every Fusion context read or action, read the complete [Fusion procedures](/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/projects/REF-AI-InstructionProcedures-ccc-fusion.md). This read is required. Unavailable or unread procedures block dependent work. Native gates apply first.
 
 Compile/validate: deterministic/ZERO side effects; import only explicit/revalidated/atomic, failure rolls back ALL records.
 
