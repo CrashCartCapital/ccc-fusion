@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "b92f013a1b67136e",
+  "build_id": "cffa2f73766b85fa",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -16,7 +16,7 @@
   },
   "packs": [
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 9315,
         "CLAUDE.md": 9315
@@ -64,7 +64,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -115,7 +115,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 9760,
         "CLAUDE.md": 9760
@@ -128,14 +128,13 @@
       },
       "dependencies": [],
       "domain_triggers": [
-        "memory",
         "session recall"
       ],
       "fallback": "Read the exact committed pack file when its strong trigger applies.",
       "filename": "PK-MEMORY--memory-surfaces.md",
       "instruction_priority": "reference",
       "instruction_strengths": [],
-      "load_reason_template": "memory; checkpoint; memory; session recall; Hindsight; agent-session-search; Basic Memory",
+      "load_reason_template": "memory; checkpoint; AI-Workspace; Ryan-Vault; KnR-Vault; session recall; Hindsight; agent-session-search; Basic Memory; KiwiFS; ai-workspace-sync",
       "negative_triggers": [],
       "pack_id": "PK-MEMORY",
       "parent_pack_id": null,
@@ -160,7 +159,10 @@
       "target_surface": "both",
       "task_triggers": [
         "memory",
-        "checkpoint"
+        "checkpoint",
+        "AI-Workspace",
+        "Ryan-Vault",
+        "KnR-Vault"
       ],
       "title": "Memory surfaces",
       "tokens_estimate": {
@@ -170,11 +172,13 @@
       "tool_triggers": [
         "Hindsight",
         "agent-session-search",
-        "Basic Memory"
+        "Basic Memory",
+        "KiwiFS",
+        "ai-workspace-sync"
       ]
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 19713,
         "CLAUDE.md": 19713
@@ -296,7 +300,7 @@
       ]
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 5039,
         "CLAUDE.md": 5039
@@ -358,7 +362,7 @@
       ]
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -408,7 +412,7 @@
       ]
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 18960,
         "CLAUDE.md": 18955
@@ -473,7 +477,7 @@
       ]
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 9852,
         "CLAUDE.md": 9852
@@ -521,7 +525,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 3721,
         "CLAUDE.md": 3721
@@ -572,7 +576,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 2795,
         "CLAUDE.md": 2795
@@ -631,7 +635,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -688,7 +692,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 7103,
         "CLAUDE.md": 7103
@@ -747,7 +751,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "b92f013a1b67136e",
+      "build_id": "cffa2f73766b85fa",
       "bytes_by_surface": {
         "AGENTS.md": 2327,
         "CLAUDE.md": 2327
