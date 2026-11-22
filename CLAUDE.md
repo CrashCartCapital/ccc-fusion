@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: de182143fd222def -->
+<!-- Build ID: db8f7ad24bc2065c -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -97,6 +97,8 @@ Notes/source deletion: approval, prefer project archive. Core-note move/rename: 
 
 Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible: state assumption/proceed. For unresolved authority on revisable decisions, use enabled project adjudication and its shadow gate. Authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
 
+Surfaces & retrieval (PrimeTask=tasks/status; `03_CODE/<repo>/docs/`=code-coupled docs): (1) `AI-Workspace` (`/Users/ryanpappal/AI-Workspace`, M5↔M2 Git/KiwiFS `:3333`): AI-centric Markdown — ground-truth ledgers, cross-repo specs/briefs/plans, research, decisions, bug/fix logs (`INDEX.md`, `RULES.md`; M5 sync via `ai-workspace-sync`); (2) `Hindsight` (M2 `:8888`, banks `agent_ops`/`projects`/`life`/`trading_research`): distilled source-linked lessons/preferences only; (3) `Ryan-Vault` (`/Users/ryanpappal/01_VAULT/Ryan-Vault`, 30m M2 read-only mirror excl. `Private/`): human notes (`Projects/`, `References/`) — skip `Private/`, inspect only the 6-field header before body read/search/index (`ai_read: open` to read; `ai_edit: open` + task auth to edit on M5; `ask` needs explicit go; `closed`/missing/malformed stops auto-access; no AI scratch); (4) `KnR-Vault` (`~/01_VAULT/KnR-Vault`): legacy read-only fallback (no routine writes outside `30_DEVSTACK/surface_system/` + `surface-roots`; `_secrets` opaque; `_KELSEY`/`.obsidian` need explicit confirmation per `VaultOverlay`; skip `_archive`/`99_ARCHIVE` unless task-necessary). Route tasks to PrimeTask, code to repo `docs/`, working docs to `AI-Workspace`, lessons to `Hindsight`, permitted human notes to `Ryan-Vault`, and unresolved history to scoped `KnR-Vault` (verify dates/evidence). Details: `PK-MEMORY`.
+
 - Only unattended Ralph/Dagu/equivalent roots. Pre-dispatch/mutation, prove dependencies, paths, inputs, state handles, clean start, rollback, resume artifact, blockers; else halt `DEPENDENCY_OPEN`.
 - Enforced caps: Ralph inner loop 10; dispatcher 3 attempts/chunk/runtime 10; global repair 1 pass/4 chunks. Unenforced caps advisory—decompose/halt; never silently extend.
 - Leaves exclude MCPJungle/OmniRoute/AgentSecrets/model-route/Hindsight-bank/provider failures; halt `PROVIDER_DRIFT`/`PROVIDER_BLOCKED`.
@@ -175,6 +177,8 @@ PK-REFERENCE-EXTENDED.
 
 Non-trivial: PRD -> execution spec -> plan -> proof bundle. Behavior/bug/execution TDD: RED named failure/signature; GREEN minimal passing requirement proof; REFACTOR preserve proof/rerun changed-risk check. Baseline [[30_DEVSTACK/docs/playbooks/REF-HUM-CodingProcesses]]. Autonomy needs clear spec/scoped blast radius. Non-vault Git gates worktrees/commits/feature pushes/green merges; vault overrides, no blanket permissions. Completion command/result/risk/unverified edges.
 
+No invented wait gates: unless the user explicitly requires it (or confirms a spec's time-gated requirement for this session), never block progress, implementation, install, or closeout on multi-hour/day/week soaks or observation windows. Prefer seconds-to-minutes proof: fault injection, simulated-clock/replay, bounded real-data slices, restart/restore/idempotency, invariants. Required long work (full suites, rebuilds, backtests), physical/external process times, and authority approvals are not wait gates. Never weaken proof or skip failures; label unproven long-horizon behavior as unverified post-install monitoring.
+
 ## Error Recovery
 
 Diagnose before edit; report command/symptom/hypothesis/fix/state. Stop unchanged retries. After two same-signature failures, diagnose a new cause or choose a check that could change the next action. Park if evidence or authority blocks progress. Safety/routing/proof failure: reopen canon before retry. Drift/compaction: surviving rules/hypothesis/next experiment. Partial checkpoint: exact failing command/hypothesis/next step.
@@ -211,12 +215,12 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 
 - `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~9315 B; read `packs/CLAUDE.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/CLAUDE.md/PK-DATA--data-handling.md`.
-- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~6148 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
+- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~10790 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19713 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5039 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~18955 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~9523 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~9852 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3721 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/CLAUDE.md/PK-GOOGLE-JULES--remote-guidance.md`.

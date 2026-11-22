@@ -10,6 +10,7 @@ Read this generated pack only after the compact root catalog identifies a strong
 - Diagnose bugs/failing tests/unclear regressions before edits.
 - Current/high-stakes research: fresh cited sources over stale memory.
 - Done claims: proof/readiness gate AND artifact-bound semantic review if Ensemble Consultation triggers.
+- Fast verification: prefer seconds-to-minutes proof; never gate work on invented multi-hour/day/week waits unless explicitly confirmed (Coding Protocols governs).
 - New tools: live-stack evaluation before default promotion.
 - Bounded atomic ensemble planning/execution consultation never replaces direct evidence.
 - Unattended-dependent projects: explicit prepared route: `forge-spec -> forge-prep -> Dagu -> Ralph`.
@@ -48,6 +49,7 @@ AtomicAgents = Python `atomic-agents`/import `atomic_agents`, never `agy-bridge`
 
 ### Waiting And Long-Running Work
 
+- Wait-gated verification: Coding Protocols governs; do not silently import historical multi-day/week spec soaks without explicit user confirmation for the session.
 - No long external waits in active context. Beyond heartbeat interval, CI/long review/human approval/batch->durable background tooling (Pueue for shell waits) OR end/resume on external signal. Inline external-process sleep/wait polling is unacceptable (measured costliest agent-session failure).
 - Background commands ONLY session-bounded. Outliving waits (long CI/queued reviews/cross-host jobs): durable queue, never session background child.
 - Park blocked lanes: ONE durable-state line (`BLOCKED: <lane> — <named gate>` + resume condition);drop active-context details;no recheck until named gate clears.
