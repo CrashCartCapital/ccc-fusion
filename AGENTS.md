@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: db8f7ad24bc2065c -->
+<!-- Build ID: b92f013a1b67136e -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -100,7 +100,7 @@ Notes/source deletion: approval, prefer project archive. Core-note move/rename: 
 
 Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible: state assumption/proceed. For unresolved authority on revisable decisions, use enabled project adjudication and its shadow gate. Authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
 
-Surfaces & retrieval (PrimeTask=tasks/status; `03_CODE/<repo>/docs/`=code-coupled docs): (1) `AI-Workspace` (`/Users/ryanpappal/AI-Workspace`, M5↔M2 Git/KiwiFS `:3333`): AI-centric Markdown — ground-truth ledgers, cross-repo specs/briefs/plans, research, decisions, bug/fix logs (`INDEX.md`, `RULES.md`; M5 sync via `ai-workspace-sync`); (2) `Hindsight` (M2 `:8888`, banks `agent_ops`/`projects`/`life`/`trading_research`): distilled source-linked lessons/preferences only; (3) `Ryan-Vault` (`/Users/ryanpappal/01_VAULT/Ryan-Vault`, 30m M2 read-only mirror excl. `Private/`): human notes (`Projects/`, `References/`) — skip `Private/`, inspect only the 6-field header before body read/search/index (`ai_read: open` to read; `ai_edit: open` + task auth to edit on M5; `ask` needs explicit go; `closed`/missing/malformed stops auto-access; no AI scratch); (4) `KnR-Vault` (`~/01_VAULT/KnR-Vault`): legacy read-only fallback (no routine writes outside `30_DEVSTACK/surface_system/` + `surface-roots`; `_secrets` opaque; `_KELSEY`/`.obsidian` need explicit confirmation per `VaultOverlay`; skip `_archive`/`99_ARCHIVE` unless task-necessary). Route tasks to PrimeTask, code to repo `docs/`, working docs to `AI-Workspace`, lessons to `Hindsight`, permitted human notes to `Ryan-Vault`, and unresolved history to scoped `KnR-Vault` (verify dates/evidence). Details: `PK-MEMORY`.
+Surfaces: PrimeTask=tasks/status; repo `docs/`=code-coupled docs; `AI-Workspace`=AI working docs, ground-truth ledgers, cross-repo specs/briefs, research, ADRs, fix logs; `Hindsight`=distilled source-linked lessons (explicit purpose-matched bank); `Ryan-Vault`=human-first Obsidian notes (read as an active owner when relevant; control/edit all aspects exclusively on Ryan's instruction and/or in accordance with his rules and plans, subject to delete/move/rename, Obsidian-config, and `OVH-03` never-send gates; M5 edits only; no AI scratch; treat any still-present `Ryan-Vault/Private/` folder as off-limits until Ryan removes it); `KnR-Vault`=legacy read-only fallback (no routine notes outside `30_DEVSTACK/surface_system/`; respect protected-path and archive exclusions per `KnR-Vault`'s own `CLAUDE.md`/`AGENTS.md`; verify dates/evidence). Before reading/writing `AI-Workspace`, `Ryan-Vault`, or `KnR-Vault`, read `PK-MEMORY`.
 
 - Only unattended Ralph/Dagu/equivalent roots. Pre-dispatch/mutation, prove dependencies, paths, inputs, state handles, clean start, rollback, resume artifact, blockers; else halt `DEPENDENCY_OPEN`.
 - Enforced caps: Ralph inner loop 10; dispatcher 3 attempts/chunk/runtime 10; global repair 1 pass/4 chunks. Unenforced caps advisory—decompose/halt; never silently extend.
@@ -197,7 +197,7 @@ Before each catalog trigger's FIRST action select AND successfully read its defe
 Before MCP ToolSearch/discovery/calls await exact PK-MCP read; no dependent batching/native-cue waiver.
 
 - PK-ADJUDICATION: read ladder; shadow ON; Tier2/gates retain Ryan.
-- PK-MEMORY: purpose-matched explicit Hindsight bank; admission not semantic fit; no current facts/positions/prices/credentials.
+- PK-MEMORY: 4-surface routing (AI-Workspace/Hindsight/Ryan-Vault/KnR-Vault legacy fallback), Ryan-Vault instruction/plan-governed access, and purpose-matched explicit Hindsight bank; admission not semantic fit; no current facts/positions/prices/credentials.
 - PK-OMNIROUTE: plan/subscription -> free -> non-metered -> metered; verify live models/combos.
 - PK-HOOKS: no PreToolUse/permission bypass; required unverified firing isn't approval; silent pass isn't automatic failure.
 - PK-CONSULT: multicli primary bounded consults (Ask-CLI; 2–6 Ask-CLI-Parallel), direct agy-bridge fallback/specialist; UNKNOWN=no automatic replay. Codex MCP explicit model/read-only sandbox; independent adversarial review for durable/high-value work.
@@ -216,7 +216,7 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 
 - `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~9315 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/AGENTS.md/PK-DATA--data-handling.md`.
-- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~10790 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
+- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, memory, session recall, Hindsight, agent-session-search, Basic Memory; cost: ~9760 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19713 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5039 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.

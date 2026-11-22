@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "db8f7ad24bc2065c",
+  "build_id": "b92f013a1b67136e",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -16,7 +16,7 @@
   },
   "packs": [
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 9315,
         "CLAUDE.md": 9315
@@ -64,7 +64,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -115,16 +115,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
-        "AGENTS.md": 10790,
-        "CLAUDE.md": 10790
+        "AGENTS.md": 9760,
+        "CLAUDE.md": 9760
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "9e2c938b26cd06178c9a9a9a3a0cd388bc5aaa2086a5b14a1a57ef84b2f6d5b8",
-        "CLAUDE.md": "9e2c938b26cd06178c9a9a9a3a0cd388bc5aaa2086a5b14a1a57ef84b2f6d5b8"
+        "AGENTS.md": "d7608825371d932f8843c5a796da457bf4b32f144ccd62fea2e73689140c54d2",
+        "CLAUDE.md": "d7608825371d932f8843c5a796da457bf4b32f144ccd62fea2e73689140c54d2"
       },
       "dependencies": [],
       "domain_triggers": [
@@ -164,8 +164,8 @@
       ],
       "title": "Memory surfaces",
       "tokens_estimate": {
-        "AGENTS.md": 2698,
-        "CLAUDE.md": 2698
+        "AGENTS.md": 2440,
+        "CLAUDE.md": 2440
       },
       "tool_triggers": [
         "Hindsight",
@@ -174,7 +174,7 @@
       ]
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 19713,
         "CLAUDE.md": 19713
@@ -296,7 +296,7 @@
       ]
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 5039,
         "CLAUDE.md": 5039
@@ -358,7 +358,7 @@
       ]
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 18960,
         "CLAUDE.md": 18955
@@ -473,7 +473,7 @@
       ]
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 9852,
         "CLAUDE.md": 9852
@@ -521,7 +521,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 3721,
         "CLAUDE.md": 3721
@@ -572,7 +572,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 2795,
         "CLAUDE.md": 2795
@@ -631,7 +631,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -688,7 +688,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 7103,
         "CLAUDE.md": 7103
@@ -747,7 +747,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "db8f7ad24bc2065c",
+      "build_id": "b92f013a1b67136e",
       "bytes_by_surface": {
         "AGENTS.md": 2327,
         "CLAUDE.md": 2327
