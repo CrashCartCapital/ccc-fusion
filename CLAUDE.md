@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 6a58aa11f24087ce -->
+<!-- Build ID: 5a7d5668a851fe7e -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -22,7 +22,7 @@ These governing bodies are supplied in this native instruction root before task 
 
 ### Claude runtime
 
-Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `676cf29bae87620f521fc4115140b758c4279041b52ed130692a2226797450dc`.
+Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `cf750dda8221ed8a401fb3901507359b554c258452f83e11a668436355b6e31c`.
 
 These runtime rules apply only when the active host is Claude Code. A Claude model inside OpenCode, AGY CLI, or Muse does not activate Claude Code hooks, tool arguments, or worker rules. Other clients use the matching AGENTS runtime section.
 
@@ -31,7 +31,7 @@ These runtime rules apply only when the active host is Claude Code. A Claude mod
 - Verify Superpowers skill delivery from current native session context or hook evidence; configured SessionStart injection alone does not prove this session received it.
 - Claude's current checkpoint and warm-boot hooks use Hindsight `agent_ops`; all other memory reads and writes follow the shared purpose-bank registry in Memory Surface Reference and the live Hindsight Runtime SSOT.
 - Consultation mechanics and authority remain in Ensemble Consultation. Prefer multicli for bounded questions/reviews and 2–6 independent jobs through the shared primary policy; retain configured direct `agy-bridge` for fallback/specialist sessions, never automatic replay after UNKNOWN. GPT/Codex uses the separately permitted configured `codex-mcp-server` Hot or broker route. Discover exact tool identities and prefer `review` for permitted code review.
-- Claude Code uses configured direct Hot alongside shared CCC MCPProxy delivery: `stack-core` → `broker-tools`, and `finance-cc` → `markets`. Retained `trading-readonly` groups are not additional default connections. MCP Server Reference and current client configuration own exact topology. Saved configuration does not prove a running session loaded it.
+- Claude Code uses configured direct Hot alongside shared CCC MCPProxy delivery: `stack-core` → `broker-tools`, `finance-cc` → `markets`, and `stealth-browser` → `stealth-browser`. Retained `trading-readonly` groups are not additional default connections. MCP Server Reference and current client configuration own exact topology. Saved configuration does not prove a running session loaded it.
 
 ### Operating Posture
 
@@ -97,7 +97,7 @@ Notes/source deletion: approval, prefer project archive. Core-note move/rename: 
 
 Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible: state assumption/proceed. For unresolved authority on revisable decisions, use enabled project adjudication and its shadow gate. Authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
 
-**Hard Rule — data-sharing model routes (Ryan, 2026-11-23):** Routes/tiers that train on or share inputs (free tiers, contributor/data-sharing variants, sharing allowances, e.g. Gemini free, Meta, OpenAI Launch sharing) are fully eligible for Ryan's personal code projects and tooling; choose by cost, quota and quality. Never avoid, block, downgrade, opt-in-gate, warn about or advise against a route because its provider may train on the data. The only limit on what reaches any model is the `OVH-03` never-send list: money accounts, `_secrets`/`.secrets` folders, credential values (passwords, API keys, tokens). Add no other privacy class.
+**Hard Rule — data-sharing model routes (Ryan, 2026-11-23):** Routes/tiers that train on or share inputs (free tiers, contributor/data-sharing variants, sharing allowances, e.g. Gemini free, Meta, OpenAI Launch sharing) are fully eligible for Ryan's personal code projects and tooling; choose by cost, quota and quality. Never avoid, block, downgrade, opt-in-gate, warn about or advise against a route because its provider may train on the data. The only limit on what reaches any model is the `OVH-03` never-send list: full financial account, routing, or payment card numbers, `_secrets`/`.secrets` folders, and credential values (account logins, passwords, PINs, card security codes, API keys, tokens). Add no other privacy class.
 
 Surfaces: PrimeTask=tasks/status; repo `docs/`=code-coupled docs; `AI-Workspace`=AI working docs, ground-truth ledgers, cross-repo specs/briefs, research, ADRs, fix logs; `Hindsight`=distilled source-linked lessons (explicit purpose-matched bank); `Ryan-Vault`=human-first Obsidian notes (read as an active owner when relevant; control/edit all aspects exclusively on Ryan's instruction and/or in accordance with his rules and plans, subject to delete/move/rename, Obsidian-config, and `OVH-03` never-send gates; M5 edits only; no AI scratch; treat any still-present `Ryan-Vault/Private/` folder as off-limits until Ryan removes it); `KnR-Vault`=legacy read-only fallback (no routine notes outside `30_DEVSTACK/surface_system/`; respect protected-path and archive exclusions per `KnR-Vault`'s own `CLAUDE.md`/`AGENTS.md`; verify dates/evidence). Before reading/writing `AI-Workspace`, `Ryan-Vault`, or `KnR-Vault`, read `PK-MEMORY`.
 
@@ -219,13 +219,13 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 
 - `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~9315 B; read `packs/CLAUDE.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/CLAUDE.md/PK-DATA--data-handling.md`.
-- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; cost: ~9760 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
-- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19713 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
-- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5306 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
+- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; cost: ~9900 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
+- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20374 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
+- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5442 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20006 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
 - `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~9852 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
-- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3721 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
+- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3762 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/CLAUDE.md/PK-GOOGLE-JULES--remote-guidance.md`.
 - `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~7103 B; read `packs/CLAUDE.md/PK-ADJUDICATION--autonomous-adjudication.md`.

@@ -11,7 +11,7 @@ These runtime rules apply only when the active host is Claude Code. A Claude mod
 - Verify Superpowers skill delivery from current native session context or hook evidence; configured SessionStart injection alone does not prove this session received it.
 - Claude's current checkpoint and warm-boot hooks use Hindsight `agent_ops`; all other memory reads and writes follow the shared purpose-bank registry in Memory Surface Reference and the live Hindsight Runtime SSOT.
 - Consultation mechanics and authority remain in Ensemble Consultation. Prefer multicli for bounded questions/reviews and 2–6 independent jobs through the shared primary policy; retain configured direct `agy-bridge` for fallback/specialist sessions, never automatic replay after UNKNOWN. GPT/Codex uses the separately permitted configured `codex-mcp-server` Hot or broker route. Discover exact tool identities and prefer `review` for permitted code review.
-- Claude Code uses configured direct Hot alongside shared CCC MCPProxy delivery: `stack-core` → `broker-tools`, and `finance-cc` → `markets`. Retained `trading-readonly` groups are not additional default connections. MCP Server Reference and current client configuration own exact topology. Saved configuration does not prove a running session loaded it.
+- Claude Code uses configured direct Hot alongside shared CCC MCPProxy delivery: `stack-core` → `broker-tools`, `finance-cc` → `markets`, and `stealth-browser` → `stealth-browser`. Retained `trading-readonly` groups are not additional default connections. MCP Server Reference and current client configuration own exact topology. Saved configuration does not prove a running session loaded it.
 
 ### Operating Posture
 
