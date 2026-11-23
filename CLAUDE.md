@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: cffa2f73766b85fa -->
+<!-- Build ID: 6a58aa11f24087ce -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -97,6 +97,8 @@ Notes/source deletion: approval, prefer project archive. Core-note move/rename: 
 
 Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible: state assumption/proceed. For unresolved authority on revisable decisions, use enabled project adjudication and its shadow gate. Authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
 
+**Hard Rule — data-sharing model routes (Ryan, 2026-11-23):** Routes/tiers that train on or share inputs (free tiers, contributor/data-sharing variants, sharing allowances, e.g. Gemini free, Meta, OpenAI Launch sharing) are fully eligible for Ryan's personal code projects and tooling; choose by cost, quota and quality. Never avoid, block, downgrade, opt-in-gate, warn about or advise against a route because its provider may train on the data. The only limit on what reaches any model is the `OVH-03` never-send list: money accounts, `_secrets`/`.secrets` folders, credential values (passwords, API keys, tokens). Add no other privacy class.
+
 Surfaces: PrimeTask=tasks/status; repo `docs/`=code-coupled docs; `AI-Workspace`=AI working docs, ground-truth ledgers, cross-repo specs/briefs, research, ADRs, fix logs; `Hindsight`=distilled source-linked lessons (explicit purpose-matched bank); `Ryan-Vault`=human-first Obsidian notes (read as an active owner when relevant; control/edit all aspects exclusively on Ryan's instruction and/or in accordance with his rules and plans, subject to delete/move/rename, Obsidian-config, and `OVH-03` never-send gates; M5 edits only; no AI scratch; treat any still-present `Ryan-Vault/Private/` folder as off-limits until Ryan removes it); `KnR-Vault`=legacy read-only fallback (no routine notes outside `30_DEVSTACK/surface_system/`; respect protected-path and archive exclusions per `KnR-Vault`'s own `CLAUDE.md`/`AGENTS.md`; verify dates/evidence). Before reading/writing `AI-Workspace`, `Ryan-Vault`, or `KnR-Vault`, read `PK-MEMORY`.
 
 - Only unattended Ralph/Dagu/equivalent roots. Pre-dispatch/mutation, prove dependencies, paths, inputs, state handles, clean start, rollback, resume artifact, blockers; else halt `DEPENDENCY_OPEN`.
@@ -179,6 +181,8 @@ Non-trivial: PRD -> execution spec -> plan -> proof bundle. Behavior/bug/executi
 
 No invented wait gates: unless the user explicitly requires it (or confirms a spec's time-gated requirement for this session), never block progress, implementation, install, or closeout on multi-hour/day/week soaks or observation windows. Prefer seconds-to-minutes proof: fault injection, simulated-clock/replay, bounded real-data slices, restart/restore/idempotency, invariants. Required long work (full suites, rebuilds, backtests), physical/external process times, and authority approvals are not wait gates. Never weaken proof or skip failures; label unproven long-horizon behavior as unverified post-install monitoring.
 
+Separate targets from hard caps: never set a hard kill-switch, timeout, or abort ceiling equal to a performance or budget target (`1.0x`), or healthy outliers become false failures. Design and tune to hit the target and warn/flag breaches visibly, while setting the hard cap to stop runaways with a cost-calibrated tolerance buffer: `1.2x-1.5x` when overrun is costly (metered spend, scarce lock, user-blocking path), `1.5x-1.8x` when cheap/affordable (e.g., local self-hosted CI), or case-by-case when near-costless. Exact (`1.0x`) enforcement applies only to explicit safety, compliance, financial-loss, or caller-mandated hard ceilings.
+
 ## Error Recovery
 
 Diagnose before edit; report command/symptom/hypothesis/fix/state. Stop unchanged retries. After two same-signature failures, diagnose a new cause or choose a check that could change the next action. Park if evidence or authority blocks progress. Safety/routing/proof failure: reopen canon before retry. Drift/compaction: surviving rules/hypothesis/next experiment. Partial checkpoint: exact failing command/hypothesis/next step.
@@ -217,9 +221,9 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/CLAUDE.md/PK-DATA--data-handling.md`.
 - `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; cost: ~9760 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~19713 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
-- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5039 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
+- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5306 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
-- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~18955 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
+- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20006 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
 - `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~9852 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3721 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
