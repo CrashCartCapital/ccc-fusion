@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 5a7d5668a851fe7e -->
+<!-- Build ID: 64d32b05ff234e69 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -221,7 +221,7 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference; cost: ~9315 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, analytics, data, trading; cost: ~1308 B; read `packs/AGENTS.md/PK-DATA--data-handling.md`.
 - `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; cost: ~9900 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
-- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20374 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
+- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20317 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5442 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20011 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
