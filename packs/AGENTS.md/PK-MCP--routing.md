@@ -100,7 +100,7 @@ For any search/lookup/discovery/recall/code-navigation task, classify against th
 - **Vault/local corpus:** scoped direct reads/`rg` for live notes/files. qmd/mdidx/llm-wiki are retired references, not fallback recommendations; no replacement is chosen here. Respect protected/archive exclusions.
 - **Memory/session recall:** `agent-session-search` for prior chats/transcripts; Hindsight for purpose-banked experiential memory. Basic Memory is retired, with no automatic replacement. Treat recalled snippets as private and stale-prone; memory writes need explicit intent and destructive actions need explicit task authority.
 - **Consultation/review:** evidence first; primary multicli Ask-CLI or Ask-CLI-Parallel for bounded independent jobs using admitted reader/explicit OpenCode web profiles; direct agy-bridge fallback/specialist per Ensemble Consultation; codex-mcp-server for separately permitted GPT/Codex review. Consults remain advisory; UNKNOWN forbids automatic replay/fallback.
-- **LLM compute/routing:** OmniRoute plus OmniRoute MCP for Ryan-paid/subscribed LLM compute, model/cost checks, and fallbacks; do not route Claude Code through OmniRoute until ToS concerns are resolved.
+- **LLM compute/routing & decisions:** OmniRoute + OmniRoute MCP for compute/cost/fallbacks (no Claude Code via OmniRoute until ToS resolved); `ccc-decisions` (`decide`/`decide_status` via `stack-core`, skill `ccc-decisions`) for calibrated judgments.
 - **Sensitive/special:** public and private `markets` tools share broker alias `finance-cc`, so classify each actual request. AgentSecrets authenticated calls, sandbox/browser tools, and declared execution lanes retain their own task authority and secret boundaries.
 
 ### Protocol Grounding

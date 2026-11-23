@@ -26,6 +26,7 @@ Dagu/Ralph guidance: execution lanes only, never ordinary search/tool selection.
 - Dagu outer: dependency order/approvals/retries/parent-child visibility/persistent state/crash resume. Critical path prefers deterministic commands;agents/harnesses reason/route/prepare, but commands/artifacts/receipts/gates prove.
 - Ralph: Dagu-selected bounded leaf loop within chosen work unit;emits review events/proof.
 - AtomicAgents inner typed LLM/programming layer, never Dagu/Ralph/Taskfile/Pueue/approvals/proof replacement.
+- Decisions primitive (`ccc-decisions` / `decide`): calibrated boolean/choice/score judgments via local OmniRoute `/v1/decisions` (`gemini/gemini-decision-1`, free-first -> paid fallback); prefer over `AtomicAgents` or prompt-and-parse LLM loops whenever a bounded calibrated decision suffices (load skill `ccc-decisions`).
 
 ### AtomicAgents Framework Boundary
 
@@ -38,6 +39,14 @@ AtomicAgents = Python `atomic-agents`/import `atomic_agents`, never `agy-bridge`
 - Model may propose/classify/adjudicate/draft. Deterministic code owns paths/tool risk/sensitivity/approvals/broker-tool names/credentials/commands/writes/proof commands. Schemas structure, no authority.
 - No broad MCP catalog wrapping. Start ONE synthetic OR allowlisted read-only tool;BEFORE expansion prove transport/auth/schema snapshots/risk classification/refusal/timeouts/audit logs/drift handling.
 - Promotion requires schema/refusal/provider-route proof, source-labeled context, non-durable chat history, observability, source-labeled proof bundle.
+
+### Decisions Primitive Boundary (`ccc-decisions`)
+
+`ccc-decisions` = local Python SDK (`ccc_decisions`: `DecisionClient`, `AsyncDecisionClient`, `retune`), shell CLI (`decide` / `omni-decide`), and brokered MCP (`stack-core` `ccc-decisions__decide`, `ccc-decisions__decide_status` via `call_tool_read`), backed by local OmniRoute `/v1/decisions` (`gemini/gemini-decision-1`). Load skill `ccc-decisions` for full API, exit codes, and patterns.
+
+- Prefer `ccc-decisions` over `AtomicAgents` or prompt-and-parse chat calls for calibrated yes/no gates, multi-way routing/classification, graded scoring/ranking, JSONL batch triage, offline threshold tuning (`retune`), and multimodal (image/PDF/audio/video) checks.
+- Use `AtomicAgents` (or bare Instructor) for typed multi-field structured generation, extraction, or prose review packets; use `typesafe-ai` only when specifically targeting TypeSafe's hosted Jev API.
+- Cost/safety: `auto` profile runs free Gemini first with one paid fallback (`omni-decide-paid`, monthly cap); `OVH-03` never-send applies; MCP is fail-closed (never keyless; local media paths refused unless `DECIDE_ALLOWED_MEDIA_ROOTS` is set — inline data and public HTTPS URLs work); deterministic code still owns side effects, approvals, and file paths.
 
 ### Parallel Work And Subagents
 

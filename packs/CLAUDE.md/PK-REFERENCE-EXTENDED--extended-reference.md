@@ -62,10 +62,11 @@ Truth anchors: [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]
 - Agnix `agnix validate`: instruction quality.
 - Pueue `pueue`: durable background shell queue, never DAG/proof engine.
 - Worktrunk `wt`: worktree/change helper where permitted.
+- Decisions CLI `decide` / `omni-decide`: calibrated boolean/choice/score gates, batch triage, and offline `retune` via local OmniRoute `/v1/decisions` (skill `ccc-decisions`).
 
 #### Active Stack Surfaces
 
-- oMLX/OmniRoute/Ollama-oMLX shim inference/routing: MCP/OmniRoute rules + live health/models first.
+- oMLX/OmniRoute/Ollama-oMLX shim inference/routing (plus OmniRoute `/v1/decisions` via `ccc-decisions`): MCP/OmniRoute rules + live health/models first.
 - Dagu/Ralph Orchestrator prepared unattended execution only if named by project/overlay; Workflow Recipes selects lane.
 - GitHub Actions/repo-scoped M2 Max PR/branch runners: read `docs/ci-runtime.md`, verify live runner/executor; global rules in M2 standard.
 - Runtime hooks/shell-risk/market-data/checkpoint/broker-drift guards: Hook Event Verification + live config before diagnosis.
