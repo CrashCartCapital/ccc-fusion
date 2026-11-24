@@ -89,6 +89,14 @@ Cues, not fixed catalog. Before MCP: MCP Server Reference discovery/exact names.
 |Evaluate before adoption|Tool/surface evaluation|Evidenced live-stack comparison|
 |Triangulate plan/execution|Primary multicli; direct agy-bridge fallback/specialist under Ensemble Consultation|Local evidence;explain skip|
 
+### Storage & Scratch Lifecycle
+
+- **Preflight:** Before VMs, DB backups, bulk ingests, or multi-worktree runs (`>=2 GB` expected), check `df -k /System/Volumes/Data`. Target floor: `>=80 GB` free; hard stop for Ryan approval: `<30 GB` free or `<2.5x` expected peak.
+- **Placement:** Keep agent workspaces, worktrees, `.venv`, VMs, and scratch outside iCloud-synced directories (`~/Documents`, `~/Desktop`, `~/Library/Mobile Documents`).
+- **Ownership & Concurrency:** Create per-run scratch dirs (`$TMPDIR/agent-scratch/<owner>-<ts>-<pid>-<rand>`), write `.agent-scratch.json` (`owner_agent`, `pid`, `pid_start_time`, `created_at`, `ttl_hours`, `custody_class`: `ephemeral|evidence|rollback`), and hold a shared `flock` on `.agent-scratch.lock` (or heartbeat lease for detached queue handoffs) while active.
+- **Release & Custody:** On pass, retain compact proof receipts and delete expanded scratch in `finally`/`trap EXIT`. On failure/cancellation, compact or prune raw venvs/images and keep bounded logs (`ttl_hours: 72`). Never delete `rollback` dirs or unmarked paths; automated cleaners may touch only unlocked, dead-PID, expired `.agent-scratch.json` dirs via 48-72h quarantine.
+- **Tool Caches:** Disposable local-wheel tests must pass `--no-cache` or use a run-local `UV_CACHE_DIR` rather than polluting `~/Library/Caches/uv/archive-v0`.
+
 > **Extension point:** Project-specific workflow sources go here.
 
 
