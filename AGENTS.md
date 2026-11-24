@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 71d0df4f03d4d99e -->
+<!-- Build ID: dd3f0900ae5a2693 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -135,7 +135,7 @@ rm -rf: exact narrow project-local/named scratch+preview+necessity, else ask/rev
 
 macOS plutil non-raw extract overwrites unless -o -: preserve/copy, inspect -o -. -lint proves syntax, not launchd validity.
 
-Storage hygiene: before writes/clones/backups/VMs expected >=2 GB, check `df -k /System/Volumes/Data` (warn <80 GB free; stop and ask Ryan <30 GB). Never put repos, worktrees, venvs, VMs, or scratch inside iCloud-synced paths (`~/Documents`, `~/Desktop`). Isolate/disable `uv` cache for disposable local wheel tests, mark multi-step scratch with `.agent-scratch.json`, and remove owned scratch on exit (see `PK-WORKFLOW`).
+Storage hygiene: before writes/clones/backups/VMs expected >=2 GB, check `df -k /System/Volumes/Data` (warn <80 GB free; stop and ask Ryan <30 GB). Never put repos, worktrees, venvs, VMs, artifact/run dirs, or scratch inside iCloud-synced paths (`~/Documents` incl. `~/Documents/Codex`, `~/Desktop`); use `~/03_CODE/_codex-workspaces` or `$TMPDIR/agent-scratch`. Isolate/disable `uv` cache for disposable local wheel tests, mark multi-step scratch with `.agent-scratch.json`, and remove owned scratch on exit (see `PK-WORKFLOW`).
 
 ### Git And Repo Management
 
@@ -236,7 +236,7 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, OmniRoute, omniroute; cost: ~5835 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20011 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~12800 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research; cost: ~12970 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3762 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.
