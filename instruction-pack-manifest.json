@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "d5f8a33c63a53924",
+  "build_id": "f0ee07cec11e730b",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -16,7 +16,7 @@
   },
   "packs": [
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 9545,
         "CLAUDE.md": 9545
@@ -64,7 +64,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -115,7 +115,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 9900,
         "CLAUDE.md": 9900
@@ -178,7 +178,7 @@
       ]
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 20365,
         "CLAUDE.md": 20365
@@ -300,7 +300,7 @@
       ]
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 5835,
         "CLAUDE.md": 5835
@@ -362,7 +362,7 @@
       ]
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -412,7 +412,7 @@
       ]
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 20011,
         "CLAUDE.md": 20006
@@ -420,8 +420,8 @@
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "0d53c1051e19c15836b7292d220510290b0994e3a46fab6eb782357c650c5ec5",
-        "CLAUDE.md": "071d25b8f9a9c856bf71f873c98b49b7335091e84cd04c973e5cf40c1f9e575a"
+        "AGENTS.md": "d7c298b2458674134af572bad924f23f5fe8246fc1bad2b4612140207780069a",
+        "CLAUDE.md": "fab31c86bfa768636e94a078f7b05488c831f2057090e6405e013974bd5d1e0c"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -477,7 +477,7 @@
       ]
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 11451,
         "CLAUDE.md": 11451
@@ -525,7 +525,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 3762,
         "CLAUDE.md": 3762
@@ -576,7 +576,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 2795,
         "CLAUDE.md": 2795
@@ -635,7 +635,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -692,16 +692,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
-        "AGENTS.md": 7103,
-        "CLAUDE.md": 7103
+        "AGENTS.md": 9026,
+        "CLAUDE.md": 9026
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "e83135d50159c9bd9f7dff3eaf6501bf2118e71e5508865c80ea89dc2e546450",
-        "CLAUDE.md": "e83135d50159c9bd9f7dff3eaf6501bf2118e71e5508865c80ea89dc2e546450"
+        "AGENTS.md": "96c3a6f234583cfcc4272b27152080dbce51817134ac1bc12b1d800bea3f9b76",
+        "CLAUDE.md": "96c3a6f234583cfcc4272b27152080dbce51817134ac1bc12b1d800bea3f9b76"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -723,6 +723,7 @@
         "adjudication ladder",
         "decision packet",
         "Tier 2",
+        "Tier 3",
         "shadow mode"
       ],
       "safety_critical": true,
@@ -745,13 +746,13 @@
       ],
       "title": "Project-enabled autonomous adjudication",
       "tokens_estimate": {
-        "AGENTS.md": 1776,
-        "CLAUDE.md": 1776
+        "AGENTS.md": 2257,
+        "CLAUDE.md": 2257
       },
       "tool_triggers": []
     },
     {
-      "build_id": "d5f8a33c63a53924",
+      "build_id": "f0ee07cec11e730b",
       "bytes_by_surface": {
         "AGENTS.md": 2327,
         "CLAUDE.md": 2327

@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: d5f8a33c63a53924 -->
+<!-- Build ID: f0ee07cec11e730b -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -95,7 +95,7 @@ Use current user authorization for in-scope reads, reversible fixes, diagnostics
 
 Notes/source deletion: approval, prefer project archive. Core-note move/rename: explicit request. Redact project secrets/tokens to pointers/env vars. Project-protected access: explicit confirmation.
 
-Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible: state assumption/proceed. For unresolved authority on revisable decisions, use enabled project adjudication and its shadow gate. Authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
+Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible and in-scope read-only account lookups: state assumption/proceed. For unresolved authority on revisable decisions or bounded mid-run envelope tweaks, use enabled project adjudication (PK-ADJUDICATION). Outward account writes/authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
 
 **Hard Rule — data-sharing model routes (Ryan, 2026-11-23):** Routes/tiers that train on or share inputs (free tiers, contributor/data-sharing variants, sharing allowances, e.g. Gemini free, Meta, OpenAI Launch sharing) are fully eligible for Ryan's personal code projects and tooling; choose by cost, quota and quality. Never avoid, block, downgrade, opt-in-gate, warn about or advise against a route because its provider may train on the data. The only limit on what reaches any model is the `OVH-03` never-send list: full financial account, routing, or payment card numbers, `_secrets`/`.secrets` folders, and credential values (account logins, passwords, PINs, card security codes, API keys, tokens). Add no other privacy class.
 
@@ -177,11 +177,20 @@ PK-REFERENCE-EXTENDED.
 
 ## Coding Protocols
 
-Non-trivial: PRD -> execution spec -> plan -> proof bundle. Behavior/bug/execution TDD: RED named failure/signature; GREEN minimal passing requirement proof; REFACTOR preserve proof/rerun changed-risk check. Baseline [[30_DEVSTACK/docs/playbooks/REF-HUM-CodingProcesses]]. Autonomy needs clear spec/scoped blast radius. Non-vault Git gates worktrees/commits/feature pushes/green merges; vault overrides, no blanket permissions. Completion command/result/risk/unverified edges.
+Non-trivial: PRD -> execution spec -> plan -> proof bundle. Behavior/bug/execution TDD: RED named failure/signature; GREEN minimal passing requirement proof; REFACTOR preserve proof/rerun changed-risk check. Baseline [[30_DEVSTACK/docs/playbooks/REF-HUM-CodingProcesses]]. Autonomy needs clear spec/scoped blast radius. Non-vault Git allows autonomous worktrees, commits, feature/agent pushes, and green PR merges under outcome-based Git rules (never blanket-gated); vault overrides. Completion command/result/risk/unverified edges.
 
 No invented wait gates: unless the user explicitly requires it (or confirms a spec's time-gated requirement for this session), never block progress, implementation, install, or closeout on multi-hour/day/week soaks or observation windows. Prefer seconds-to-minutes proof: fault injection, simulated-clock/replay, bounded real-data slices, restart/restore/idempotency, invariants. Required long work (full suites, rebuilds, backtests), physical/external process times, and authority approvals are not wait gates. Never weaken proof or skip failures; label unproven long-horizon behavior as unverified post-install monitoring.
 
 Separate targets from hard caps: never set a hard kill-switch, timeout, or abort ceiling equal to a performance or budget target (`1.0x`), or healthy outliers become false failures. Design and tune to hit the target and warn/flag breaches visibly, while setting the hard cap to stop runaways with a cost-calibrated tolerance buffer: `1.2x-1.5x` when overrun is costly (metered spend, scarce lock, user-blocking path), `1.5x-1.8x` when cheap/affordable (e.g., local self-hosted CI), or case-by-case when near-costless. Exact (`1.0x`) enforcement applies only to explicit safety, compliance, financial-loss, or caller-mandated hard ceilings.
+
+Done means closed out: applies to work that changed code or a live setup, unless the user set an earlier stop (plan only, review only, leave it unmerged). Proof alone is not done. The request for the work covers its routine closeout; do it without asking step by step. Do what applies:
+
+1. Git, this task only: merge under the Git rules (no CI means consult, not skip). Remove this task's merged branches and clean worktrees. Fast-forward the local default branch when safe. Never touch another session's work.
+2. Installs: install the merged commit and verify it only on machines where an install is approved for this work, by the user or by the existing rules. Keep a rollback copy. Under "Not done", list each machine that needs an install to complete this task and still lacks approval.
+3. Records: update what this work made stale (repo docs, the owning note and status, memory), each under its owner's rules.
+4. Leftovers: on machines this task touched, archive or Trash (never rm) what this task created and no longer needs: scratch, temp files, superseded builds and packages, test state. Keep evidence, rollback copies and anything shared or in use.
+
+Open with "Done." or "Not done: <what and why>". List what stayed open, with reasons. Optional ideas are not "next" and do not block Done. Existing reserved and consult gates win. Ask for the specific action and keep going on the rest. Once a gate clears, finish closeout without re-asking. Vault no-commit rules are unchanged.
 
 ## Error Recovery
 
@@ -199,7 +208,7 @@ Before each catalog trigger's FIRST action select AND successfully read its defe
 
 Before MCP ToolSearch/discovery/calls await exact PK-MCP read; no dependent batching/native-cue waiver.
 
-- PK-ADJUDICATION: read ladder; shadow ON; Tier2/gates retain Ryan.
+- PK-ADJUDICATION: read 4-tier ladder; shadow OFF; Tier1/2 AI-judge-gated, Tier3/gates retain Ryan.
 - PK-MEMORY: 4-surface routing (AI-Workspace/Hindsight/Ryan-Vault/KnR-Vault legacy fallback), Ryan-Vault instruction/plan-governed access, and purpose-matched explicit Hindsight bank; admission not semantic fit; no current facts/positions/prices/credentials.
 - PK-OMNIROUTE: plan/subscription -> free -> non-metered -> metered; verify live models/combos.
 - PK-HOOKS: no PreToolUse/permission bypass; required unverified firing isn't approval; silent pass isn't automatic failure.
@@ -228,5 +237,5 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3762 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/CLAUDE.md/PK-GOOGLE-JULES--remote-guidance.md`.
-- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~7103 B; read `packs/CLAUDE.md/PK-ADJUDICATION--autonomous-adjudication.md`.
+- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~9026 B; read `packs/CLAUDE.md/PK-ADJUDICATION--autonomous-adjudication.md`.
 - `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~2327 B; read `packs/CLAUDE.md/PK-PROJECT-LOCAL--ccc-fusion.md`.
