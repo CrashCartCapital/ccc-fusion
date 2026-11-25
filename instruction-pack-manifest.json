@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "dd3f0900ae5a2693",
+  "build_id": "5d29aafd245782a9",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -16,7 +16,7 @@
   },
   "packs": [
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 9545,
         "CLAUDE.md": 9545
@@ -33,7 +33,7 @@
       "filename": "PK-REFERENCE-EXTENDED--extended-reference.md",
       "instruction_priority": "reference",
       "instruction_strengths": [],
-      "load_reason_template": "reference",
+      "load_reason_template": "reference; glossary; worktree; vault note formatting",
       "negative_triggers": [
         "routine"
       ],
@@ -54,7 +54,10 @@
       "status": "active",
       "target_surface": "both",
       "task_triggers": [
-        "reference"
+        "reference",
+        "glossary",
+        "worktree",
+        "vault note formatting"
       ],
       "title": "Extended reference",
       "tokens_estimate": {
@@ -64,7 +67,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -79,13 +82,16 @@
       "domain_triggers": [
         "analytics",
         "data",
-        "trading"
+        "trading",
+        "DuckDB",
+        "Parquet",
+        "Polars"
       ],
       "fallback": "Read the exact committed pack file when its strong trigger applies.",
       "filename": "PK-DATA--data-handling.md",
       "instruction_priority": "domain",
       "instruction_strengths": [],
-      "load_reason_template": "analytics; data pipeline; analytics; data; trading",
+      "load_reason_template": "analytics; data pipeline; backtest; analytics; data; trading; DuckDB; Parquet; Polars",
       "negative_triggers": [],
       "pack_id": "PK-DATA",
       "parent_pack_id": null,
@@ -105,7 +111,8 @@
       "target_surface": "both",
       "task_triggers": [
         "analytics",
-        "data pipeline"
+        "data pipeline",
+        "backtest"
       ],
       "title": "Data handling",
       "tokens_estimate": {
@@ -115,7 +122,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 9900,
         "CLAUDE.md": 9900
@@ -178,7 +185,7 @@
       ]
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 20365,
         "CLAUDE.md": 20365
@@ -300,16 +307,16 @@
       ]
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
-        "AGENTS.md": 5835,
-        "CLAUDE.md": 5835
+        "AGENTS.md": 5993,
+        "CLAUDE.md": 5993
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "5bf3e903b88bde9c5739fac3f93120664fd99b7eac579f017d490a471d9ac5d7",
-        "CLAUDE.md": "5bf3e903b88bde9c5739fac3f93120664fd99b7eac579f017d490a471d9ac5d7"
+        "AGENTS.md": "3d5a058c36a9fec46281a9762f5365f5c8e3dc3a78c4d9f825fb2dc6ba26e9eb",
+        "CLAUDE.md": "3d5a058c36a9fec46281a9762f5365f5c8e3dc3a78c4d9f825fb2dc6ba26e9eb"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -317,7 +324,7 @@
       "filename": "PK-OMNIROUTE--integration.md",
       "instruction_priority": "tool",
       "instruction_strengths": [],
-      "load_reason_template": "OmniRoute; model routing; OmniRoute; omniroute",
+      "load_reason_template": "OmniRoute; model routing; ccc-decisions; OmniRoute; omniroute; ccc-decisions; omniroute_list_combos; OMNIROUTE_URL",
       "negative_triggers": [],
       "pack_id": "PK-OMNIROUTE",
       "parent_pack_id": null,
@@ -349,20 +356,24 @@
       "target_surface": "both",
       "task_triggers": [
         "OmniRoute",
-        "model routing"
+        "model routing",
+        "ccc-decisions"
       ],
       "title": "OmniRoute integration",
       "tokens_estimate": {
-        "AGENTS.md": 1459,
-        "CLAUDE.md": 1459
+        "AGENTS.md": 1499,
+        "CLAUDE.md": 1499
       },
       "tool_triggers": [
         "OmniRoute",
-        "omniroute"
+        "omniroute",
+        "ccc-decisions",
+        "omniroute_list_combos",
+        "OMNIROUTE_URL"
       ]
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -412,7 +423,7 @@
       ]
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 20011,
         "CLAUDE.md": 20006
@@ -477,24 +488,27 @@
       ]
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
-        "AGENTS.md": 12970,
-        "CLAUDE.md": 12970
+        "AGENTS.md": 13227,
+        "CLAUDE.md": 13227
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "ad3fd9c27870ea1e2ae3617b83c394a6c20839e706e48aa5febbb93378dec2a9",
-        "CLAUDE.md": "ad3fd9c27870ea1e2ae3617b83c394a6c20839e706e48aa5febbb93378dec2a9"
+        "AGENTS.md": "4a06a32b1b2ca151b3cd346d1ed4bb5ab5f2d749af6d1433addb41116fb58296",
+        "CLAUDE.md": "4a06a32b1b2ca151b3cd346d1ed4bb5ab5f2d749af6d1433addb41116fb58296"
       },
       "dependencies": [],
-      "domain_triggers": [],
+      "domain_triggers": [
+        "ci-runtime.md",
+        "agent-scratch"
+      ],
       "fallback": "Read the exact committed pack file when its strong trigger applies.",
       "filename": "PK-WORKFLOW--procedures.md",
       "instruction_priority": "task",
       "instruction_strengths": [],
-      "load_reason_template": "plan; debug; research",
+      "load_reason_template": "plan; debug; research; M2 runner; Cronstable; Dagu; Pueue; AtomicAgents; ci-runtime.md; agent-scratch",
       "negative_triggers": [],
       "pack_id": "PK-WORKFLOW",
       "parent_pack_id": null,
@@ -515,17 +529,22 @@
       "task_triggers": [
         "plan",
         "debug",
-        "research"
+        "research",
+        "M2 runner",
+        "Cronstable",
+        "Dagu",
+        "Pueue",
+        "AtomicAgents"
       ],
       "title": "Workflow procedures",
       "tokens_estimate": {
-        "AGENTS.md": 3243,
-        "CLAUDE.md": 3243
+        "AGENTS.md": 3307,
+        "CLAUDE.md": 3307
       },
       "tool_triggers": []
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 3762,
         "CLAUDE.md": 3762
@@ -576,7 +595,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 2795,
         "CLAUDE.md": 2795
@@ -635,7 +654,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -692,7 +711,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 9026,
         "CLAUDE.md": 9026
@@ -752,7 +771,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "dd3f0900ae5a2693",
+      "build_id": "5d29aafd245782a9",
       "bytes_by_surface": {
         "AGENTS.md": 2327,
         "CLAUDE.md": 2327

@@ -13,19 +13,18 @@ Read this generated pack only after the compact root catalog identifies a strong
 - Fast verification: prefer seconds-to-minutes proof; never gate work on invented multi-hour/day/week waits unless explicitly confirmed (Coding Protocols governs).
 - New tools: live-stack evaluation before default promotion.
 - Bounded atomic ensemble planning/execution consultation never replaces direct evidence.
-- Unattended-dependent projects: explicit prepared route: `forge-spec -> forge-prep -> Dagu -> Ralph`.
+- Unattended-dependent projects: explicit prepared route with frozen spec, deterministic commands, and Cronstable/Hermes/Dagu as appropriate.
 
 ### Execution Lanes
 
-Dagu/Ralph guidance: execution lanes only, never ordinary search/tool selection.
+Dagu guidance: execution lane only, never ordinary search/tool selection.
 
-- Dagu/Ralph tools/CLIs, not current skills;installation never justifies retired-skill revival.
 - Taskfile repo command floor: existing `task verify`/`task lint`/`task test`/repo task before raw shell.
 - **Hard Rule** CrashCartCapital CI defaults to dedicated repo-scoped M2 Max self-hosted registrations. Actions may dispatch/report. Pre-push new/changed workflows: inspect EVERY `runs-on` value AND live repo runner inventory. Hosted fails without Ryan's explicit per-repo authorization. New repos before first push: register exact M2 runner AND create `docs/ci-runtime.md`, OR keep CI disabled. Completion names actual runner EACH job;current availability ≠ reboot persistence. Canon: [[30_DEVSTACK/config/REF-HUM-GitHubActionsM2RunnerStandard|GitHub Actions M2 Runner Standard]].
+- **Cronstable (`:8770`, loopback-only) + `launchd`** (always-on on M2 Max) for recurring clock-driven deterministic scripts, batch jobs, and daemons; **M2 Hermes cron/webhooks** for conversational, assistant, watchdog (`[SILENT]`), and webhook-triggered jobs; **on-demand Dagu** (`dagu` skill) for multi-step dependency graphs (`type: graph`) and human `approval:` gates; **Pueue** for ad-hoc local `>30s` shell jobs.
 - Pueue durable background shell jobs: outlive terminals/obey local concurrency;never DAG/retry/cron/proof/agent-loop engine.
 - Dagu outer: dependency order/approvals/retries/parent-child visibility/persistent state/crash resume. Critical path prefers deterministic commands;agents/harnesses reason/route/prepare, but commands/artifacts/receipts/gates prove.
-- Ralph: Dagu-selected bounded leaf loop within chosen work unit;emits review events/proof.
-- AtomicAgents inner typed LLM/programming layer, never Dagu/Ralph/Taskfile/Pueue/approvals/proof replacement.
+- AtomicAgents inner typed LLM/programming layer, never Dagu/Taskfile/Pueue/approvals/proof replacement.
 - Decisions primitive (`ccc-decisions` / `decide`): calibrated boolean/choice/score judgments via local OmniRoute `/v1/decisions` (`gemini/gemini-decision-1`, free-first -> paid fallback); prefer over `AtomicAgents` or prompt-and-parse LLM loops whenever a bounded calibrated decision suffices (load skill `ccc-decisions`).
 
 ### AtomicAgents Framework Boundary
