@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "5d29aafd245782a9",
+  "build_id": "a1056f79c3567554",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -16,16 +16,16 @@
   },
   "packs": [
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
-        "AGENTS.md": 9545,
-        "CLAUDE.md": 9545
+        "AGENTS.md": 9729,
+        "CLAUDE.md": 9729
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "fab25bc1dfb207aee78cc551791a8b32793e7034cdec092df583d4d60634f0e5",
-        "CLAUDE.md": "fab25bc1dfb207aee78cc551791a8b32793e7034cdec092df583d4d60634f0e5"
+        "AGENTS.md": "33c3687c3da9810aa91d5d2d7a9fb3a81e7d90182d97e94a593616215f1f60e2",
+        "CLAUDE.md": "33c3687c3da9810aa91d5d2d7a9fb3a81e7d90182d97e94a593616215f1f60e2"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -61,13 +61,13 @@
       ],
       "title": "Extended reference",
       "tokens_estimate": {
-        "AGENTS.md": 2387,
-        "CLAUDE.md": 2387
+        "AGENTS.md": 2433,
+        "CLAUDE.md": 2433
       },
       "tool_triggers": []
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 1308,
         "CLAUDE.md": 1308
@@ -122,16 +122,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
-        "AGENTS.md": 9900,
-        "CLAUDE.md": 9900
+        "AGENTS.md": 9838,
+        "CLAUDE.md": 9838
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "dc82a8f69fe28cf9bb36c62406f76b68362d8fbf22523a757271d025751892a1",
-        "CLAUDE.md": "dc82a8f69fe28cf9bb36c62406f76b68362d8fbf22523a757271d025751892a1"
+        "AGENTS.md": "949155b754429484acbd69a51cdf24b8e9cc15c91027fc2aafe9120c2c6ed299",
+        "CLAUDE.md": "949155b754429484acbd69a51cdf24b8e9cc15c91027fc2aafe9120c2c6ed299"
       },
       "dependencies": [],
       "domain_triggers": [
@@ -173,8 +173,8 @@
       ],
       "title": "Memory surfaces",
       "tokens_estimate": {
-        "AGENTS.md": 2475,
-        "CLAUDE.md": 2475
+        "AGENTS.md": 2460,
+        "CLAUDE.md": 2460
       },
       "tool_triggers": [
         "Hindsight",
@@ -185,7 +185,7 @@
       ]
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 20365,
         "CLAUDE.md": 20365
@@ -307,7 +307,7 @@
       ]
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 5993,
         "CLAUDE.md": 5993
@@ -373,7 +373,7 @@
       ]
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 4111,
         "CLAUDE.md": 4111
@@ -423,7 +423,7 @@
       ]
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 20011,
         "CLAUDE.md": 20006
@@ -488,7 +488,7 @@
       ]
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 13227,
         "CLAUDE.md": 13227
@@ -544,16 +544,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
-        "AGENTS.md": 3762,
-        "CLAUDE.md": 3762
+        "AGENTS.md": 3909,
+        "CLAUDE.md": 3909
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "cf750dda8221ed8a401fb3901507359b554c258452f83e11a668436355b6e31c",
-        "CLAUDE.md": "cf750dda8221ed8a401fb3901507359b554c258452f83e11a668436355b6e31c"
+        "AGENTS.md": "0999575981f4e7817b036a1008c74c134f6e52d05510757f694c46ac874b66ba",
+        "CLAUDE.md": "0999575981f4e7817b036a1008c74c134f6e52d05510757f694c46ac874b66ba"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -589,13 +589,13 @@
       ],
       "title": "Claude runtime",
       "tokens_estimate": {
-        "AGENTS.md": 941,
-        "CLAUDE.md": 941
+        "AGENTS.md": 978,
+        "CLAUDE.md": 978
       },
       "tool_triggers": []
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 2795,
         "CLAUDE.md": 2795
@@ -654,7 +654,7 @@
       "tool_triggers": []
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 6578,
         "CLAUDE.md": 6578
@@ -711,16 +711,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
-        "AGENTS.md": 9026,
-        "CLAUDE.md": 9026
+        "AGENTS.md": 12178,
+        "CLAUDE.md": 12178
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "96c3a6f234583cfcc4272b27152080dbce51817134ac1bc12b1d800bea3f9b76",
-        "CLAUDE.md": "96c3a6f234583cfcc4272b27152080dbce51817134ac1bc12b1d800bea3f9b76"
+        "AGENTS.md": "5861e2f085ece4257857515cb0fb7e676dfb7d4f1b8da2aaece4cc6d4f953ba4",
+        "CLAUDE.md": "5861e2f085ece4257857515cb0fb7e676dfb7d4f1b8da2aaece4cc6d4f953ba4"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -765,13 +765,13 @@
       ],
       "title": "Project-enabled autonomous adjudication",
       "tokens_estimate": {
-        "AGENTS.md": 2257,
-        "CLAUDE.md": 2257
+        "AGENTS.md": 3045,
+        "CLAUDE.md": 3045
       },
       "tool_triggers": []
     },
     {
-      "build_id": "5d29aafd245782a9",
+      "build_id": "a1056f79c3567554",
       "bytes_by_surface": {
         "AGENTS.md": 2327,
         "CLAUDE.md": 2327

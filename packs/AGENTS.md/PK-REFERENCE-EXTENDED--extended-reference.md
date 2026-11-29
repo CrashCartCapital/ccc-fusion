@@ -76,9 +76,11 @@ Truth anchors: [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]
 
 ### Deferred Note Formatting
 
-Sources: Component-VaultOverlay.md Vault Note Rules/Component-NoteRules.md Content; kernel requires read before note edits.
+For human notes in `~/01_VAULT/Ryan-Vault/`, read `~/01_VAULT/Ryan-Vault/261115-Vault rules for agents.md` and the matching `Templates/` file before authoring. Apply those rules from any working directory. Run `~/.local/bin/vault-check` on each touched note and inspect the rendered result.
 
-- Vault/Obsidian notes, instruction sources, vault-rendered Markdown: prefixes `PRJ-`/`FLX-`/`REF-`/`THESIS-`/`TPL-`/`KB-`; new-note domains `ccc`/`dev`/`sanctuary`/`clinical`/`meta`.
+The following conventions apply to KnR-Vault notes and Surface instruction sources.
+
+- Prefixes `PRJ-`/`FLX-`/`REF-`/`THESIS-`/`TPL-`/`KB-`; new-note domains `ccc`/`dev`/`sanctuary`/`clinical`/`meta`.
 - `type: report` retired: AI outputs → `REF-`/`FLX-`, raw originals → `_sources/`. Preserve existing `type: moc`; no new default until note-type SSOT refresh.
 - `30_DEVSTACK/` routed/user-facing notes: HUM filenames; dense/admin/runtime/catalog: AI. Applicable forms `REF-HUM-*`/`REF-AI-*`/`MOC-HUM-*`/`PRJ-AI-*`/`BASE-HUM-*`/`BASE-AI-*`.
 - `30_DEVSTACK/` HUM bodies through [[Skill-ObsidianMaster]]. `_surfaces/` Bases explicitly `BASE-HUM-*`/`BASE-AI-*`; [[Skill-ObsidianBases]] stashed/reference only unless reinstalled.

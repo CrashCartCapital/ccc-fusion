@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 5d29aafd245782a9 -->
+<!-- Build ID: a1056f79c3567554 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -22,14 +22,14 @@ These governing bodies are supplied in this native instruction root before task 
 
 ### Claude runtime
 
-Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `cf750dda8221ed8a401fb3901507359b554c258452f83e11a668436355b6e31c`.
+Source pack: `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`; SHA-256: `0999575981f4e7817b036a1008c74c134f6e52d05510757f694c46ac874b66ba`.
 
 These runtime rules apply only when the active host is Claude Code. A Claude model inside OpenCode, AGY CLI, or Muse does not activate Claude Code hooks, tool arguments, or worker rules. Other clients use the matching AGENTS runtime section.
 
 ### Discipline and Continuity
 
 - Verify Superpowers skill delivery from current native session context or hook evidence; configured SessionStart injection alone does not prove this session received it.
-- Claude's current checkpoint and warm-boot hooks use Hindsight `agent_ops`; all other memory reads and writes follow the shared purpose-bank registry in Memory Surface Reference and the live Hindsight Runtime SSOT.
+- Claude warm boot reads the local summary for the exact project and working directory. Automatic Hindsight warm-boot recall is retired. The continuity projector delivers admitted candidates to the purpose-matched bank. Follow Memory Surface Reference and the Hindsight Runtime SSOT for deliberate memory operations and verify the live hook before relying on it.
 - Consultation mechanics and authority remain in Ensemble Consultation. Prefer multicli for bounded questions/reviews and 2–6 independent jobs through the shared primary policy; retain configured direct `agy-bridge` for fallback/specialist sessions, never automatic replay after UNKNOWN. GPT/Codex uses the separately permitted configured `codex-mcp-server` Hot or broker route. Discover exact tool identities and prefer `review` for permitted code review.
 - Claude Code uses configured direct Hot alongside shared CCC MCPProxy delivery: `stack-core` → `broker-tools`, `finance-cc` → `markets`, and `stealth-browser` → `stealth-browser`. Retained `trading-readonly` groups are not additional default connections. MCP Server Reference and current client configuration own exact topology. Saved configuration does not prove a running session loaded it.
 
@@ -96,6 +96,8 @@ Use current user authorization for in-scope reads, reversible fixes, diagnostics
 Notes/source deletion: approval, prefer project archive. Core-note move/rename: explicit request. Redact project secrets/tokens to pointers/env vars. Project-protected access: explicit confirmation.
 
 Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible and in-scope read-only account lookups: state assumption/proceed. For unresolved authority on revisable decisions or bounded mid-run envelope tweaks, use enabled project adjudication (PK-ADJUDICATION). Outward account writes/authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
+
+**Hard Rule — unattended runs hold, never park (Ryan 2026-11-28, `ADR-20261128`):** A run is unattended when launched to proceed without Ryan's interaction; delegated work inherits its parent's mode. In one, never block on an interactive question tool or prompt, and never write a blocking question step into a worker prompt; settle known Ryan-only questions before launch when Ryan is present. Mid-run: finish all authorized and independent work; do not re-gate work authorized at launch or gate by habit; hold reserved or materially uncertain-authority actions and list them once at the end with a recommendation. Holding is not bypassing: never clear an enforced gate, tool refusal or reserved action by moving the state it checks, forcing, or switching tools; record it, diagnose the cause, remedy the underlying condition, then rerun the original check. A delete is reversible only with a verified restorable copy of everything it removes, including uncommitted, untracked and ignored files; a filename list is not a copy; without a copy, Ryan decides. Supervisors act at the first idle check-in: remove only gates no rule, tool or reserved action requires, redirect to independent work or do it; never repeat an unchanged blocked report, and if nothing independent remains, record one handoff and stop polling. Lane halts, proof requirements and enforced gates still bind. Detail: PK-ADJUDICATION.
 
 **Hard Rule — data-sharing model routes (Ryan, 2026-11-23):** Routes/tiers that train on or share inputs (free tiers, contributor/data-sharing variants, sharing allowances, e.g. Gemini free, Meta, OpenAI Launch sharing) are fully eligible for Ryan's personal code projects and tooling; choose by cost, quota and quality. Never avoid, block, downgrade, opt-in-gate, warn about or advise against a route because its provider may train on the data. The only limit on what reaches any model is the `OVH-03` never-send list: full financial account, routing, or payment card numbers, `_secrets`/`.secrets` folders, and credential values (account logins, passwords, PINs, card security codes, API keys, tokens). Add no other privacy class.
 
@@ -192,7 +194,7 @@ Done means closed out: applies to work that changed code or a live setup, unless
 3. Records: update what this work made stale (repo docs, the owning note and status, memory), each under its owner's rules.
 4. Leftovers: on machines this task touched, archive or Trash (never rm) what this task created and no longer needs: scratch, temp files, superseded builds and packages, test state. Keep evidence, rollback copies and anything shared or in use.
 
-Open with "Done." or "Not done: <what and why>". List what stayed open, with reasons. Optional ideas are not "next" and do not block Done. Existing reserved and consult gates win. Ask for the specific action and keep going on the rest. Once a gate clears, finish closeout without re-asking. Vault no-commit rules are unchanged.
+Open with "Done." or "Not done." State what remains open and why. Optional ideas do not block completion. Existing reserved and consult gates win. Ask for the specific action and keep going on the rest. Once a gate clears, finish closeout without re-asking. Vault no-commit rules are unchanged.
 
 Primary DevStack & preferences (prospective; existing repo conventions win): ~/01_VAULT/Ryan-Vault/Systems/DevStack/ + machine ground truth (index: ~/AI-Workspace/ground-truth/devstack/engineering-defaults.md); AI gap-fill defaults: ~/AI-Workspace/ground-truth/devstack/ai-secondary-preferences.md.
 
@@ -230,16 +232,16 @@ The permanent kernel remains authoritative for safety. Use the deterministic `su
 Basic safe routing stays in the kernel; use direct evidence first, `agy-bridge` for Gemini consultation, and `codex-mcp-server` only under its read-only consultation policy.
 Claude, Codex, and remote workers that cannot invoke the selector may match the same strong triggers from this catalog and read committed pack files directly. Only an unavailable non-safety reference pack may degrade to kernel-only; unavailable safety or required non-reference packs fail closed, and risky work stays blocked when declared safety context is unavailable.
 
-- `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference, glossary, worktree, vault note formatting; cost: ~9545 B; read `packs/CLAUDE.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
+- `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference, glossary, worktree, vault note formatting; cost: ~9729 B; read `packs/CLAUDE.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, backtest, analytics, data, trading, DuckDB, Parquet, Polars; cost: ~1308 B; read `packs/CLAUDE.md/PK-DATA--data-handling.md`.
-- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; cost: ~9900 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
+- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; cost: ~9838 B; read `packs/CLAUDE.md/PK-MEMORY--memory-surfaces.md`.
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20365 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, ccc-decisions, OmniRoute, omniroute, ccc-decisions, omniroute_list_combos, OMNIROUTE_URL; cost: ~5993 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20006 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
 - `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research, M2 runner, Cronstable, Dagu, Pueue, AtomicAgents, ci-runtime.md, agent-scratch; cost: ~13227 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
-- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3762 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
+- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3909 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/CLAUDE.md/PK-GOOGLE-JULES--remote-guidance.md`.
-- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~9026 B; read `packs/CLAUDE.md/PK-ADJUDICATION--autonomous-adjudication.md`.
+- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~12178 B; read `packs/CLAUDE.md/PK-ADJUDICATION--autonomous-adjudication.md`.
 - `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~2327 B; read `packs/CLAUDE.md/PK-PROJECT-LOCAL--ccc-fusion.md`.
