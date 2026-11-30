@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: a1056f79c3567554 -->
+<!-- Build ID: 1a73633af0b51806 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -233,14 +233,14 @@ The permanent kernel remains authoritative for safety. Use the deterministic `su
 Basic safe routing stays in the kernel; use direct evidence first, `agy-bridge` for Gemini consultation, and `codex-mcp-server` only under its read-only consultation policy.
 Claude, Codex, and remote workers that cannot invoke the selector may match the same strong triggers from this catalog and read committed pack files directly. Only an unavailable non-safety reference pack may degrade to kernel-only; unavailable safety or required non-reference packs fail closed, and risky work stays blocked when declared safety context is unavailable.
 
-- `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference, glossary, worktree, vault note formatting; cost: ~9729 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
+- `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference, glossary, worktree, vault note formatting; cost: ~9806 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
 - `PK-DATA` — Data handling; trigger: analytics, data pipeline, backtest, analytics, data, trading, DuckDB, Parquet, Polars; cost: ~1308 B; read `packs/AGENTS.md/PK-DATA--data-handling.md`.
 - `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; cost: ~9838 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20365 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, ccc-decisions, OmniRoute, omniroute, ccc-decisions, omniroute_list_combos, OMNIROUTE_URL; cost: ~5993 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
 - `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20011 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research, M2 runner, Cronstable, Dagu, Pueue, AtomicAgents, ci-runtime.md, agent-scratch; cost: ~13227 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research, M2 runner, Cronstable, Dagu, Pueue, AtomicAgents, ci-runtime.md, agent-scratch; cost: ~14420 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3909 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
 - `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.

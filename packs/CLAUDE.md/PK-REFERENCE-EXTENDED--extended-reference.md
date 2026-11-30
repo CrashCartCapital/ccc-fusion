@@ -60,7 +60,7 @@ Truth anchors: [[00_MAIN/00_RyanSSOT/REF-HUM-RyanFinalStackSSOT|Ryan Stack SSOT]
 - Taskfile `task`: project tasks; discover `task --list`.
 - SafeExec shell shim: advisory; Shell Risk Screening binds.
 - Agnix `agnix validate`: instruction quality.
-- Pueue `pueue`: durable background shell queue, never DAG/proof engine.
+- Pueue `pueue`: durable local shell queue for long/parallel jobs and campaigns (skill `pueue-conductor`); never cron/proof; never print task `envs`.
 - Worktrunk `wt`: worktree/change helper where permitted.
 - Decisions CLI `decide` / `omni-decide`: calibrated boolean/choice/score gates, batch triage, and offline `retune` via local OmniRoute `/v1/decisions` (skill `ccc-decisions`).
 
