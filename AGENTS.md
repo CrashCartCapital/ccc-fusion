@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: 38bd20344511b13c -->
+<!-- Build ID: d04850f3cdd807d8 -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -239,7 +239,7 @@ Claude, Codex, and remote workers that cannot invoke the selector may match the 
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20365 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, ccc-decisions, OmniRoute, omniroute, ccc-decisions, omniroute_list_combos, OMNIROUTE_URL; cost: ~5993 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
-- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20011 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
+- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20325 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
 - `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research, M2 runner, Cronstable, Dagu, Pueue, AtomicAgents, ci-runtime.md, agent-scratch; cost: ~14760 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3909 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
