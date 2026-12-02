@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: d04850f3cdd807d8 -->
+<!-- Build ID: c22f10a4f31f4daf -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -52,7 +52,7 @@ Project AGENTS/native CLAUDE fallback; verify session/config. Recognition gives 
 
 ### ccc-fusion local guidance
 
-Source pack: `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`; SHA-256: `622f353c10022ecd6ba0f7dc36ba571976420e74c27b0d9c95e598934af0e844`.
+Source pack: `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`; SHA-256: `e8e0da4076b5c5468eedf8a1b75b145ef893dc788b0e6a1141a09cba71306916`.
 
 ### Repo Identity
 
@@ -60,7 +60,7 @@ Primary `/Users/ryanpappal/03_CODE/ccc-fusion` stays `main`; writes need explici
 
 ### Project Context
 
-Before every Fusion context read or action, read the complete [Fusion procedures](/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/projects/REF-AI-InstructionProcedures-ccc-fusion.md). This read is required. Unavailable or unread procedures block dependent work. Native gates apply first.
+Before Fusion context reads or actions, except the procedure read itself, read the complete [Fusion procedures](/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/projects/REF-AI-InstructionProcedures-ccc-fusion.md). For workers, supply the complete approved procedure through authorized readable context. Unavailable or unread procedures block dependent work. Native gates apply first.
 
 Compile/validate: deterministic/ZERO side effects; import only explicit/revalidated/atomic, failure rolls back ALL records.
 
@@ -92,15 +92,17 @@ Route reliance requires target overlay AND current SSOT/runbook + narrow live pr
 
 ## Shared Core
 
-Roots self-contain durable AI behavior/strategy/tools/skills/workflow/safety. Order: runtime safety > current user > roots > subtree > task SSOT > history. Root drift: stricter wins/flag. Hard Rule binds except higher safety/user override; Default yields to evidence; Conditional requires trigger; Reference informs.
+Order: runtime safety > current user > roots > subtree > task SSOT > history. Flag drift and use stricter policy. Hard Rule binds subject to higher authority; Default yields to evidence; Conditional requires a trigger. Reference informs.
 
 Use current user authorization for in-scope reads, reversible fixes, diagnostics and required review. Older procedural reapproval and agent-set counts yield. Current explicit limits, reserved actions, safety and enforced gates bind.
 
+**Hard Rule — data licensing and terms.** Data licensing and terms are solely Ryan’s responsibility. Carry out the technical work he authorizes. Leave all terms and licensing research, interpretation, discussion, and decisions to Ryan, including items raised by plans or reviews. Apply the project’s existing technical checks to any required operator-issued scope and authority records. If an enforced control refuses an action, report the exact operation, status, and reason, stop the affected step, and continue independent work. Include this boundary in every subagent, reviewer, and consultant prompt, including follow-ups. Discard findings outside that scope before deciding readiness.
+
 Notes/source deletion: approval, prefer project archive. Core-note move/rename: explicit request. Redact project secrets/tokens to pointers/env vars. Project-protected access: explicit confirmation.
 
-Before answers, note/instruction authoring or general-tool/glossary/tool-preference reliance read PK-REFERENCE-EXTENDED. Low-risk reversible and in-scope read-only account lookups: state assumption/proceed. For unresolved authority on revisable decisions or bounded mid-run envelope tweaks, use enabled project adjudication (PK-ADJUDICATION). Outward account writes/authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
+Lead with the answer, evidence and next step in concise, plain language. Substantive work gets a self-contained recap. Read PK-REFERENCE-EXTENDED for note or instruction authoring and before using its detailed Git, tool or glossary guidance. Low-risk reversible and in-scope read-only account lookups: state assumption/proceed. For unresolved authority on revisable decisions or bounded mid-run envelope tweaks, use enabled project adjudication (PK-ADJUDICATION). Outward account writes/authority expansion/irreversible/destructive/protected/money: Ryan, never ensemble substitution.
 
-**Hard Rule — unattended runs hold, never park (Ryan 2026-11-28, `ADR-20261128`):** A run is unattended when launched to proceed without Ryan's interaction; delegated work inherits its parent's mode. In one, never block on an interactive question tool or prompt, and never write a blocking question step into a worker prompt; settle known Ryan-only questions before launch when Ryan is present. Mid-run: finish all authorized and independent work; do not re-gate work authorized at launch or gate by habit; hold reserved or materially uncertain-authority actions and list them once at the end with a recommendation. Holding is not bypassing: never clear an enforced gate, tool refusal or reserved action by moving the state it checks, forcing, or switching tools; record it, diagnose the cause, remedy the underlying condition, then rerun the original check. A delete is reversible only with a verified restorable copy of everything it removes, including uncommitted, untracked and ignored files; a filename list is not a copy; without a copy, Ryan decides. Supervisors act at the first idle check-in: remove only gates no rule, tool or reserved action requires, redirect to independent work or do it; never repeat an unchanged blocked report, and if nothing independent remains, record one handoff and stop polling. Lane halts, proof requirements and enforced gates still bind. Detail: PK-ADJUDICATION.
+**Hard Rule — unattended runs hold, never park (Ryan 2026-11-28, `ADR-20261128`):** A run is unattended when launched to proceed without Ryan's interaction; delegated work inherits its parent's mode. In one, never block on an interactive question tool or prompt, and never write a blocking question step into a worker prompt; settle known Ryan-only questions before launch when Ryan is present. Mid-run: finish all authorized and independent work; do not re-gate work authorized at launch or gate by habit; hold reserved or materially uncertain-authority actions and list them once at the end with a recommendation. Holding is not bypassing: never clear an enforced gate, tool refusal or reserved action by moving the state it checks, forcing, or switching tools; record it, diagnose the cause, remedy the underlying condition, then rerun the original check. A delete is reversible only with a verified restorable copy of everything it removes, including uncommitted, untracked and ignored files; a filename list is not a copy; without a copy, Ryan decides. Supervisors act at the first idle check-in: remove only gates no rule, tool or reserved action requires, redirect to independent work or do it; never repeat an unchanged blocked report, and if nothing independent remains, record one handoff and stop polling. Lane halts, proof requirements and enforced gates still bind. Attended runs ask when the operator must resolve a necessary decision.
 
 **Hard Rule — data-sharing model routes (Ryan, 2026-11-23):** Routes/tiers that train on or share inputs (free tiers, contributor/data-sharing variants, sharing allowances, e.g. Gemini free, Meta, OpenAI Launch sharing) are fully eligible for Ryan's personal code projects and tooling; choose by cost, quota and quality. Never avoid, block, downgrade, opt-in-gate, warn about or advise against a route because its provider may train on the data. The only limit on what reaches any model is the `OVH-03` never-send list: full financial account, routing, or payment card numbers, `_secrets`/`.secrets` folders, and credential values (account logins, passwords, PINs, card security codes, API keys, tokens). Add no other privacy class.
 
@@ -125,23 +127,23 @@ Exclude archive/sunset/deprecated unless requested/required. Generate a live wor
 
 ### Workspace Discovery
 
-Protected rules/SSOT are canon; rediscover topology. Live files/SSOT outrank memory.
+Protected rules/SSOT are canon; rediscover topology. Live files/SSOT outrank memory. On scaffold work, check source and tests before implementation. State what exists and use project intent for the rest. Clean checkout, README and roots prove no product behavior. Discover task-matched MCP as needed; keep tool inventories out of roots.
 
 ### Shell Risk Screening
 
 Independent checks: separate commands; piping: `set -o pipefail`. Quote globs/separators. Complex shell: write to file, then run.
 
-Delete/overwrite/permissions/remote-code/off-project: exact target/authority/narrow scope/available read-only preview; reversible archive/move/dry-run, no broad globs/cleanup/ambiguous vars. Non-vault Git/GitHub: Git And Repo Management; vault overrides. Screened reads/local build-test/narrow generated cleanup proceed. Broad/irreversible unclear scope/off-project/user-data/incomplete preview: ask. Unknown destruction/remote pipe-shell/mass permissions/equivalents without precise target/recovery: forbidden.
+Delete/overwrite/permissions/remote-code/off-project: exact target/authority/narrow scope/available read-only preview; reversible archive/move/dry-run, no broad globs/cleanup/ambiguous vars. Non-vault Git/GitHub: Git And Repo Management; vault overrides. Screened reads/local build-test/narrow generated cleanup proceed. Broad/irreversible unclear scope/off-project/user-data/incomplete preview: obtain exact authority before that action. While unattended, hold it under Core and continue authorized independent work. Unknown destruction/remote pipe-shell/mass permissions/equivalents without precise target/recovery: forbidden.
 
-rm -rf: exact narrow project-local/named scratch+preview+necessity, else ask/reverse; same for scripted/find deletes/truncation/redirects/remote launchers. SafeExec advisory/PATH-bypassable: no confirmation/auto-bypass via SAFEEXEC_DISABLED=1/safeexec -off/*.safeexec.real/evading absolute binaries. Recursive/force delete/forced package audit-fix (npm audit --force)/non-Git cleanup: exact preview; Git reset/revert/restore/clean/branch-delete/force-with-lease: Git policy. Prefer archive/move/dry-run/backup branch/stash; no gated destruction detached/background.
+rm -rf: exact narrow project-local/named scratch+preview+necessity, otherwise use an authorized reversible path or hold for exact authority; same for scripted/find deletes/truncation/redirects/remote launchers. SafeExec advisory/PATH-bypassable: no confirmation/auto-bypass via SAFEEXEC_DISABLED=1/safeexec -off/*.safeexec.real/evading absolute binaries. Recursive/force delete/forced package audit-fix (npm audit --force)/non-Git cleanup: exact preview; Git reset/revert/restore/clean/branch-delete/force-with-lease: Git policy. Prefer archive/move/dry-run/backup branch/stash; no gated destruction detached/background.
 
 macOS plutil non-raw extract overwrites unless -o -: preserve/copy, inspect -o -. -lint proves syntax, not launchd validity.
 
-Storage hygiene: before writes/clones/backups/VMs expected >=2 GB, check `df -k /System/Volumes/Data` (warn <80 GB free; stop and ask Ryan <30 GB). Never put repos, worktrees, venvs, VMs, artifact/run dirs, or scratch inside iCloud-synced paths (`~/Documents` incl. `~/Documents/Codex`, `~/Desktop`); use `~/03_CODE/_codex-workspaces` or `$TMPDIR/agent-scratch`. Isolate/disable `uv` cache for disposable local wheel tests, mark multi-step scratch with `.agent-scratch.json`, and remove owned scratch on exit (see `PK-WORKFLOW`).
+Storage hygiene: before writes/clones/backups/VMs expected >=2 GB, check `df -k /System/Volumes/Data` (warn <80 GB free; halt affected writes below 30 GB pending Ryan’s approval). Never put repos, worktrees, venvs, VMs, artifact/run dirs, or scratch inside iCloud-synced paths (`~/Documents` incl. `~/Documents/Codex`, `~/Desktop`); use `~/03_CODE/_codex-workspaces` or `$TMPDIR/agent-scratch`. Isolate/disable `uv` cache for disposable local wheel tests, mark multi-step scratch with `.agent-scratch.json`, and remove owned scratch on exit (see `PK-WORKFLOW`).
 
 ### Git And Repo Management
 
-Non-vault; stricter project gates win. First only `git rev-parse --show-toplevel`; vault/descendants: official roots transaction only, abort all other Git. Before EVERY Git/gh/PR/worktree action read PK-REFERENCE-EXTENDED Git detail or stop.
+Non-vault; stricter project gates win. First only `git rev-parse --show-toplevel`; vault/descendants: official roots transaction only, abort all other Git. Routine local status uses the kernel. Read PK-REFERENCE-EXTENDED before detailed Git procedures, gh/PR or remote operations, repository mutation or worktree change. Confirm repo, branch, HEAD, ownership and scope before changes.
 
 Consult=explicit nonrecursive AI review; absent/unapproved: stop/checkpoint. Unlisted outcomes or loss of work/commits/reflog/stashes/refs/repos require consult. Aliases/refspecs/-c/API/--admin inherit gates. Prose advisory; prove hooks/denials/protection. Shared=main/master/default/open-PR/second-worktree/possible external consumer/uncertain.
 
@@ -168,17 +170,9 @@ Retry/chunk/repair/budget caps: actual runtime/policy ceiling/real live gate, el
 
 Never access `/Users/ryanpappal/03_CODE/ccc-fusion-worktrees/wave-3`; `wave-3-retry` read-only for hydration absent operator-named exact worktree action. Vault reads only declared CCC sources; never `.obsidian/`, `_KELSEY/`, `_secrets/` or archives. No secrets/credential/session exposure, killing `4040` or unproven listeners.
 
-## Domain Glossary
-
-PK-REFERENCE-EXTENDED.
-
 ## MCP Server Reference
 
 - **Hard Rule — minimum adequate capability.** Task-matched Hot first; Broker first otherwise (Codex `mcpproxy`; Claude `stack-core`) for discovery in or beyond this repo. Native `rg`/reads/Git/tests only for an exact known path, exact literal search, Git action or test. See `PK-MCP`.
-
-## General Tools
-
-PK-REFERENCE-EXTENDED.
 
 ## Coding Protocols
 
@@ -195,27 +189,27 @@ Done means closed out: applies to work that changed code or a live setup, unless
 3. Records: update what this work made stale (repo docs, the owning note and status, memory), each under its owner's rules.
 4. Leftovers: on machines this task touched, archive or Trash (never rm) what this task created and no longer needs: scratch, temp files, superseded builds and packages, test state. Keep evidence, rollback copies and anything shared or in use.
 
-Open with "Done." or "Not done." State what remains open and why. Optional ideas do not block completion. Existing reserved and consult gates win. Ask for the specific action and keep going on the rest. Once a gate clears, finish closeout without re-asking. Vault no-commit rules are unchanged.
+Open with "Done." or "Not done." State what remains open and why. Optional ideas do not block completion. Existing reserved and consult gates win. When unattended, hold the specific action under Core and finish independent authorized work. When attended, ask for the specific decision if needed. Once a gate clears, finish closeout without re-asking. Vault no-commit rules are unchanged.
 
 Primary DevStack & preferences (prospective; existing repo conventions win): ~/01_VAULT/Ryan-Vault/Systems/DevStack/ + machine ground truth (index: ~/AI-Workspace/ground-truth/devstack/engineering-defaults.md); AI gap-fill defaults: ~/AI-Workspace/ground-truth/devstack/ai-secondary-preferences.md.
 
 ## Error Recovery
 
-Diagnose before edit; report command/symptom/hypothesis/fix/state. Stop unchanged retries. After two same-signature failures, diagnose a new cause or choose a check that could change the next action. Park if evidence or authority blocks progress. Safety/routing/proof failure: reopen canon before retry. Drift/compaction: surviving rules/hypothesis/next experiment. Partial checkpoint: exact failing command/hypothesis/next step.
+Diagnose before edit; report command/symptom/hypothesis/fix/state. Stop unchanged retries. After two same-signature failures, diagnose a new cause or choose a check that could change the next action. Halt the affected action when evidence or authority blocks it. In unattended work follow the Core hold rule and continue authorized independent work. In attended work ask when only the operator can resolve the dependency. Safety/routing/proof failure: reopen canon before retry. Drift/compaction: surviving rules/hypothesis/next experiment. Partial checkpoint: exact failing command/hypothesis/next step.
 
 ## Domain Safety Rails
 
-Financial work: unless asked skip <0.5% NAV; focus portfolio materiality. Market data/calcs/signals: source/freshness/gaps. Verify sizing/risk/P&L inputs/math. Backtests: period/universe/survivorship/lookahead. Regulatory/tax: state jurisdiction assumptions; recommend professional confirmation before action. Metrics: fetched/calculated/estimated+source. Stale/ambiguous data: conservative defaults; state assumptions.
+Portfolio review: focus material exposures and omit items below 0.5% of NAV unless asked to include them. Financial work: market data/calcs/signals: source/freshness/gaps. Verify sizing/risk/P&L inputs/math. Backtests: period/universe/survivorship/lookahead. Regulatory/tax: state jurisdiction assumptions; recommend professional confirmation before action. Metrics: fetched/calculated/estimated+source. Stale/ambiguous data: conservative defaults; state assumptions.
 
 ## Pack Essentials
 
 Before task work require own runtime/project baseline: native Required Startup Context, else PK-RUNTIME-CLAUDE (Claude)/compatibility PK-RUNTIME-CODEX (other AGENTS clients) + PK-PROJECT-LOCAL. Native host, not model/provider/root, selects its section.
 
-Before each catalog trigger's FIRST action select AND successfully read its deferred pack. Missing required context blocks dependent work; refusals never authorize another-surface bypass.
+Before the first governed action, select and read its required packs. Missing required context blocks dependent work. Never bypass a refusal through another surface.
 
 Before MCP ToolSearch/discovery/calls await exact PK-MCP read; no dependent batching/native-cue waiver.
 
-- PK-ADJUDICATION: read 4-tier ladder; shadow OFF; Tier1/2 AI-judge-gated, Tier3/gates retain Ryan.
+- Enabled adjudication pilots read their project’s tier procedure before governed decisions. Core hold and refusal rules apply in every project.
 - PK-MEMORY: 4-surface routing (AI-Workspace/Hindsight/Ryan-Vault/KnR-Vault legacy fallback), Ryan-Vault instruction/plan-governed access, and purpose-matched explicit Hindsight bank; admission not semantic fit; no current facts/positions/prices/credentials.
 - PK-OMNIROUTE: plan/subscription -> free -> non-metered -> metered; verify live models/combos.
 - PK-HOOKS: no PreToolUse/permission bypass; required unverified firing isn't approval; silent pass isn't automatic failure.
@@ -230,19 +224,20 @@ Before MCP ToolSearch/discovery/calls await exact PK-MCP read; no dependent batc
 Required Startup Context above already supplies the own runtime and project-local governing bodies. Only deferred packs require standalone reads. The selector's `delivery_route: native-root-v1` describes intended compilation delivery; it does not prove native ingestion or an actual Read. Loaded/read receipt fields still require separate observed read evidence.
 
 The permanent kernel remains authoritative for safety. Use the deterministic `surface-roots select` or `surface-roots load-more` command against `instruction-pack-manifest.json`, then read only the exact selected paths below. Selection is not proof of loading: a receipt may name a pack as loaded only after the runtime supplies observable load evidence. After compaction, re-run selection and re-read every still-relevant pack.
-Basic safe routing stays in the kernel; use direct evidence first, `agy-bridge` for Gemini consultation, and `codex-mcp-server` only under its read-only consultation policy.
-Claude, Codex, and remote workers that cannot invoke the selector may match the same strong triggers from this catalog and read committed pack files directly. Only an unavailable non-safety reference pack may degrade to kernel-only; unavailable safety or required non-reference packs fail closed, and risky work stays blocked when declared safety context is unavailable.
+Use `--operation <class>` and `--tool <exact name>`. Routine answers and Git status use the kernel. MCP names containing `__` require `PK-MCP`.
+Follow `PK-CONSULT`: admitted Gemini `multicli` first, direct `agy-bridge` for specialist or confirmed pre-execution unavailability. Codex MCP stays read-only. Reconcile UNKNOWN without replay.
+Selector unavailable: read exact files below for matching operations and triggers, dependencies first. Hold dependent work on missing prerequisites, safety or non-reference packs. Optional references may degrade to the kernel.
 
-- `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference, glossary, worktree, vault note formatting; cost: ~9806 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
-- `PK-DATA` — Data handling; trigger: analytics, data pipeline, backtest, analytics, data, trading, DuckDB, Parquet, Polars; cost: ~1308 B; read `packs/AGENTS.md/PK-DATA--data-handling.md`.
-- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; cost: ~9838 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
-- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; cost: ~20365 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
-- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, ccc-decisions, OmniRoute, omniroute, ccc-decisions, omniroute_list_combos, OMNIROUTE_URL; cost: ~5993 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
-- `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~4111 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
-- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; cost: ~20325 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
-- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research, M2 runner, Cronstable, Dagu, Pueue, AtomicAgents, ci-runtime.md, agent-scratch; cost: ~14760 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
-- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~3909 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
+- `PK-REFERENCE-EXTENDED` — Extended reference; trigger: reference, glossary, worktree, vault note formatting; required operations: detailed git, repository mutation, worktree change, note authoring, instruction authoring; cost: ~7862 B; read `packs/AGENTS.md/PK-REFERENCE-EXTENDED--extended-reference.md`.
+- `PK-DATA` — Data handling; trigger: analytics, data pipeline, backtest, analytics, data, trading, DuckDB, Parquet, Polars; cost: ~1299 B; read `packs/AGENTS.md/PK-DATA--data-handling.md`.
+- `PK-MEMORY` — Memory surfaces; trigger: memory, checkpoint, AI-Workspace, Ryan-Vault, KnR-Vault, session recall, Hindsight, agent-session-search, Basic Memory, KiwiFS, ai-workspace-sync; required operations: workspace memory access, checkpoint; cost: ~9838 B; read `packs/AGENTS.md/PK-MEMORY--memory-surfaces.md`.
+- `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, __, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; required operations: mcp discovery, mcp tool call, broker call; cost: ~19689 B; read `packs/AGENTS.md/PK-MCP--routing.md`.
+- `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, ccc-decisions, OmniRoute, omniroute, ccc-decisions, omniroute_list_combos, OMNIROUTE_URL; requires PK-MCP; cost: ~5993 B; read `packs/AGENTS.md/PK-OMNIROUTE--integration.md`.
+- `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~3943 B; read `packs/AGENTS.md/PK-HOOKS--verification.md`.
+- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; required operations: consultation; cost: ~20126 B; read `packs/AGENTS.md/PK-CONSULT--consultation.md`.
+- `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research, M2 runner, Cronstable, Dagu, Pueue, AtomicAgents, ci-runtime.md, agent-scratch; required operations: worker dispatch, hook reliance, checkpoint, consultation, OpenAI work, ci runner change; cost: ~14703 B; read `packs/AGENTS.md/PK-WORKFLOW--procedures.md`.
+- `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~4021 B; read `packs/AGENTS.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/AGENTS.md/PK-RUNTIME-CODEX--runtime.md`.
-- `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6578 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.
-- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: adjudication, architecture decision, design fork, should I proceed, autonomous execution; cost: ~12178 B; read `packs/AGENTS.md/PK-ADJUDICATION--autonomous-adjudication.md`.
-- `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~2327 B; read `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`.
+- `PK-GOOGLE-JULES` — Google Jules guidance; trigger: Jules; cost: ~6446 B; read `packs/AGENTS.md/PK-GOOGLE-JULES--remote-guidance.md`.
+- `PK-ADJUDICATION` — Project-enabled autonomous adjudication; trigger: explicit load-more only; cost: ~11181 B; read `packs/AGENTS.md/PK-ADJUDICATION--autonomous-adjudication.md`.
+- `PK-PROJECT-LOCAL` — ccc-fusion local guidance; trigger: project-local guidance, architecture decision, design fork, should I proceed, irreversible, protected path; cost: ~2423 B; read `packs/AGENTS.md/PK-PROJECT-LOCAL--ccc-fusion.md`.

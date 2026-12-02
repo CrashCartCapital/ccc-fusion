@@ -16,7 +16,7 @@ These runtime rules apply only when the active host is Claude Code. A Claude mod
 ### Operating Posture
 
 - Treat memory, hooks, skills, and local configs as separate layers, not reasons to let root instructions drift from runtime truth.
-- On laptop Claude, `shell-risk-screener` (PreToolUse `Bash`) and `protected-path-guard` / C1 (PreToolUse `Read|Glob|Grep|Write|Edit|MultiEdit`) count as enforced gates only after current live configuration or a narrow runtime probe confirms their registrations and deny behavior. Never assume these hooks exist across hosts or sessions; when unverified, absent, or unhealthy, treat their constraints as manual Hard Rules and do not claim the runtime enforces them.
+- On laptop Claude, `shell-risk-screener` (PreToolUse `Bash`) and `protected-path-guard` / C1 (PreToolUse `Read|Glob|Grep|Write|Edit|MultiEdit`) count as enforced gates only after current native evidence confirms both registration and deny behavior. Configuration establishes registration and intent. A supported narrow runtime probe or an existing exact-session denial can prove enforcement. Never assume these hooks exist across hosts or sessions; when unverified, absent, or unhealthy, treat their constraints as manual Hard Rules and do not claim the runtime enforces them.
 - For current custom hook/skill build status, use the **Hook Event Verification** guidance and live runtime config rather than older brainstorming notes.
 - For non-vault code repos, follow the shared **Git And Repo Management** autonomy gates; for `KnR-Vault`, follow the vault overlay's no-branch/no-routine-commit model.
 - When editing vault notes, use [[Skill-ObsidianMaster|Obsidian Master]].

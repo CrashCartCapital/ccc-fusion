@@ -1,6 +1,6 @@
 {
   "artifact": "instruction-pack-manifest",
-  "build_id": "d04850f3cdd807d8",
+  "build_id": "c22f10a4f31f4daf",
   "native_startup_window_by_surface": {
     "AGENTS.md": {
       "enforcement": "hard",
@@ -10,22 +10,22 @@
         "PK-PROJECT-LOCAL"
       ],
       "limit_bytes": 24185,
-      "measured_bytes": 5778,
+      "measured_bytes": 5874,
       "remaining_kernel_included": false
     }
   },
   "packs": [
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 9806,
-        "CLAUDE.md": 9806
+        "AGENTS.md": 7862,
+        "CLAUDE.md": 7926
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "f68255a4352b955062cebfa814ece03e4ae4d3c3250a424563a5645fd55307af",
-        "CLAUDE.md": "f68255a4352b955062cebfa814ece03e4ae4d3c3250a424563a5645fd55307af"
+        "AGENTS.md": "571500259ec6edb283ca5203d705537e965f024746e99225aa72fb2c38081415",
+        "CLAUDE.md": "68e02e72620b3683f1995b0d8f078219cc2350c9b6464d6b0bf0abffd3147e0a"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -34,13 +34,17 @@
       "instruction_priority": "reference",
       "instruction_strengths": [],
       "load_reason_template": "reference; glossary; worktree; vault note formatting",
-      "negative_triggers": [
-        "routine"
-      ],
+      "negative_triggers": [],
       "pack_id": "PK-REFERENCE-EXTENDED",
       "parent_pack_id": null,
       "remote_policy": "Committed pack is readable by remote workers; only an unavailable non-safety reference pack may degrade to kernel-only, while unavailable safety or required non-reference packs fail closed.",
-      "required_for_operations": [],
+      "required_for_operations": [
+        "detailed git",
+        "repository mutation",
+        "worktree change",
+        "note authoring",
+        "instruction authoring"
+      ],
       "required_tokens": [],
       "safety_critical": false,
       "schema_version": 1,
@@ -61,22 +65,22 @@
       ],
       "title": "Extended reference",
       "tokens_estimate": {
-        "AGENTS.md": 2452,
-        "CLAUDE.md": 2452
+        "AGENTS.md": 1966,
+        "CLAUDE.md": 1982
       },
       "tool_triggers": []
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 1308,
-        "CLAUDE.md": 1308
+        "AGENTS.md": 1299,
+        "CLAUDE.md": 1299
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "b315ad1ab7e51f646bb39e9b14dd1d8b8a56534626143540221635456ad145ce",
-        "CLAUDE.md": "b315ad1ab7e51f646bb39e9b14dd1d8b8a56534626143540221635456ad145ce"
+        "AGENTS.md": "96f606e4747b1e03585bdbde60128b359060231ecc40d374d813934875cd0765",
+        "CLAUDE.md": "96f606e4747b1e03585bdbde60128b359060231ecc40d374d813934875cd0765"
       },
       "dependencies": [],
       "domain_triggers": [
@@ -116,13 +120,13 @@
       ],
       "title": "Data handling",
       "tokens_estimate": {
-        "AGENTS.md": 327,
-        "CLAUDE.md": 327
+        "AGENTS.md": 325,
+        "CLAUDE.md": 325
       },
       "tool_triggers": []
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
         "AGENTS.md": 9838,
         "CLAUDE.md": 9838
@@ -146,7 +150,10 @@
       "pack_id": "PK-MEMORY",
       "parent_pack_id": null,
       "remote_policy": "Committed pack is readable by remote workers; only an unavailable non-safety reference pack may degrade to kernel-only, while unavailable safety or required non-reference packs fail closed.",
-      "required_for_operations": [],
+      "required_for_operations": [
+        "workspace memory access",
+        "checkpoint"
+      ],
       "required_tokens": [],
       "safety_critical": false,
       "schema_version": 1,
@@ -185,16 +192,16 @@
       ]
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 20365,
-        "CLAUDE.md": 20365
+        "AGENTS.md": 19689,
+        "CLAUDE.md": 19689
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "b6a3ed05e499ed0344c83cabeb5e558e6db62b5205c8fc9b9e4c39d55321ab3d",
-        "CLAUDE.md": "b6a3ed05e499ed0344c83cabeb5e558e6db62b5205c8fc9b9e4c39d55321ab3d"
+        "AGENTS.md": "a74961ca21a0d27ee647b9ffe2bc3748fea40d6842e14688d6b8927593a6466b",
+        "CLAUDE.md": "a74961ca21a0d27ee647b9ffe2bc3748fea40d6842e14688d6b8927593a6466b"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -202,12 +209,16 @@
       "filename": "PK-MCP--routing.md",
       "instruction_priority": "tool",
       "instruction_strengths": [],
-      "load_reason_template": "MCP broker; MCP discovery; tool routing; mcpproxy; MCPJungle; tool_search; retrieve_tools; call_tool_read; call_tool_write; call_tool_destructive; code search; repo search; code archaeology; find the function; which file",
+      "load_reason_template": "MCP broker; MCP discovery; tool routing; __; mcpproxy; MCPJungle; tool_search; retrieve_tools; call_tool_read; call_tool_write; call_tool_destructive; code search; repo search; code archaeology; find the function; which file",
       "negative_triggers": [],
       "pack_id": "PK-MCP",
       "parent_pack_id": null,
       "remote_policy": "Committed pack is readable by remote workers; only an unavailable non-safety reference pack may degrade to kernel-only, while unavailable safety or required non-reference packs fail closed.",
-      "required_for_operations": [],
+      "required_for_operations": [
+        "mcp discovery",
+        "mcp tool call",
+        "broker call"
+      ],
       "required_tokens": [
         "Smart Tree",
         "Brave",
@@ -288,10 +299,11 @@
       ],
       "title": "MCP routing",
       "tokens_estimate": {
-        "AGENTS.md": 5092,
-        "CLAUDE.md": 5092
+        "AGENTS.md": 4923,
+        "CLAUDE.md": 4923
       },
       "tool_triggers": [
+        "__",
         "mcpproxy",
         "MCPJungle",
         "tool_search",
@@ -307,7 +319,7 @@
       ]
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
         "AGENTS.md": 5993,
         "CLAUDE.md": 5993
@@ -318,7 +330,9 @@
         "AGENTS.md": "3d5a058c36a9fec46281a9762f5365f5c8e3dc3a78c4d9f825fb2dc6ba26e9eb",
         "CLAUDE.md": "3d5a058c36a9fec46281a9762f5365f5c8e3dc3a78c4d9f825fb2dc6ba26e9eb"
       },
-      "dependencies": [],
+      "dependencies": [
+        "PK-MCP"
+      ],
       "domain_triggers": [],
       "fallback": "Read the exact committed pack file when its strong trigger applies.",
       "filename": "PK-OMNIROUTE--integration.md",
@@ -373,16 +387,16 @@
       ]
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 4111,
-        "CLAUDE.md": 4111
+        "AGENTS.md": 3943,
+        "CLAUDE.md": 3943
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "adaa8cb0bb1d0c2795c2173ca82a73acdab26dca9e1853892ebdfad0aaa5b40d",
-        "CLAUDE.md": "adaa8cb0bb1d0c2795c2173ca82a73acdab26dca9e1853892ebdfad0aaa5b40d"
+        "AGENTS.md": "791c6cd15ec2748083ec4aea456958101f6587426a7c283b3b5d2c2e01ec7af5",
+        "CLAUDE.md": "791c6cd15ec2748083ec4aea456958101f6587426a7c283b3b5d2c2e01ec7af5"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -414,8 +428,8 @@
       ],
       "title": "Hook verification",
       "tokens_estimate": {
-        "AGENTS.md": 1028,
-        "CLAUDE.md": 1028
+        "AGENTS.md": 986,
+        "CLAUDE.md": 986
       },
       "tool_triggers": [
         "hooks",
@@ -423,16 +437,16 @@
       ]
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 20325,
-        "CLAUDE.md": 20320
+        "AGENTS.md": 20126,
+        "CLAUDE.md": 20114
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "0efb39b2213db4bc6c5a0abd4bee4ffbf13b44328a39ac47e9bbbf97b0a6189c",
-        "CLAUDE.md": "e2ab908ad29f8f975171dee26c4df314a28a3aaf2a9de6234bb76890bb8a48b4"
+        "AGENTS.md": "a54f92ccf4b3d18934d69554586bf0657581f67a6586a8226ac1f346b21c7ac6",
+        "CLAUDE.md": "36abc3e2ca46784d7e3f3534d54bbb8bd10822b6bee6982e8b344b2cb182ee65"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -445,7 +459,9 @@
       "pack_id": "PK-CONSULT",
       "parent_pack_id": null,
       "remote_policy": "Committed pack is readable by remote workers; only an unavailable non-safety reference pack may degrade to kernel-only, while unavailable safety or required non-reference packs fail closed.",
-      "required_for_operations": [],
+      "required_for_operations": [
+        "consultation"
+      ],
       "required_tokens": [
         "agy-bridge",
         "codex-model-router",
@@ -479,8 +495,8 @@
       ],
       "title": "Consultation mechanics",
       "tokens_estimate": {
-        "AGENTS.md": 5082,
-        "CLAUDE.md": 5080
+        "AGENTS.md": 5032,
+        "CLAUDE.md": 5029
       },
       "tool_triggers": [
         "agy-bridge",
@@ -488,16 +504,16 @@
       ]
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 14760,
-        "CLAUDE.md": 14760
+        "AGENTS.md": 14703,
+        "CLAUDE.md": 14703
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "422e5bcbdceafa29850f7959fe246c6f520142224650437f7b935acfcb75f14a",
-        "CLAUDE.md": "422e5bcbdceafa29850f7959fe246c6f520142224650437f7b935acfcb75f14a"
+        "AGENTS.md": "5a96cd1732158082cefb950a71395d6670a0fa83c3fa2f0cb53d75038d4871f5",
+        "CLAUDE.md": "5a96cd1732158082cefb950a71395d6670a0fa83c3fa2f0cb53d75038d4871f5"
       },
       "dependencies": [],
       "domain_triggers": [
@@ -513,7 +529,14 @@
       "pack_id": "PK-WORKFLOW",
       "parent_pack_id": null,
       "remote_policy": "Committed pack is readable by remote workers; only an unavailable non-safety reference pack may degrade to kernel-only, while unavailable safety or required non-reference packs fail closed.",
-      "required_for_operations": [],
+      "required_for_operations": [
+        "worker dispatch",
+        "hook reliance",
+        "checkpoint",
+        "consultation",
+        "OpenAI work",
+        "ci runner change"
+      ],
       "required_tokens": [],
       "safety_critical": false,
       "schema_version": 1,
@@ -538,22 +561,22 @@
       ],
       "title": "Workflow procedures",
       "tokens_estimate": {
-        "AGENTS.md": 3690,
-        "CLAUDE.md": 3690
+        "AGENTS.md": 3676,
+        "CLAUDE.md": 3676
       },
       "tool_triggers": []
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 3909,
-        "CLAUDE.md": 3909
+        "AGENTS.md": 4021,
+        "CLAUDE.md": 4021
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "0999575981f4e7817b036a1008c74c134f6e52d05510757f694c46ac874b66ba",
-        "CLAUDE.md": "0999575981f4e7817b036a1008c74c134f6e52d05510757f694c46ac874b66ba"
+        "AGENTS.md": "26ae9bdc4cd1b201875e1e67ac54cea85dc78052810f4df7aa6ca7580aabb2ae",
+        "CLAUDE.md": "26ae9bdc4cd1b201875e1e67ac54cea85dc78052810f4df7aa6ca7580aabb2ae"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -589,13 +612,13 @@
       ],
       "title": "Claude runtime",
       "tokens_estimate": {
-        "AGENTS.md": 978,
-        "CLAUDE.md": 978
+        "AGENTS.md": 1006,
+        "CLAUDE.md": 1006
       },
       "tool_triggers": []
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
         "AGENTS.md": 2795,
         "CLAUDE.md": 2795
@@ -654,16 +677,16 @@
       "tool_triggers": []
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 6578,
-        "CLAUDE.md": 6578
+        "AGENTS.md": 6446,
+        "CLAUDE.md": 6446
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "bd96f64a3bb7aa45deb623b59d9a4e2f7c464c2e17e3088fd9695421d53c9e58",
-        "CLAUDE.md": "bd96f64a3bb7aa45deb623b59d9a4e2f7c464c2e17e3088fd9695421d53c9e58"
+        "AGENTS.md": "bf0cdef1477c99b54171eef6684be969ebc515e5013d45fb4cbad87c48b7ca8e",
+        "CLAUDE.md": "bf0cdef1477c99b54171eef6684be969ebc515e5013d45fb4cbad87c48b7ca8e"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -705,39 +728,35 @@
       ],
       "title": "Google Jules guidance",
       "tokens_estimate": {
-        "AGENTS.md": 1645,
-        "CLAUDE.md": 1645
+        "AGENTS.md": 1612,
+        "CLAUDE.md": 1612
       },
       "tool_triggers": []
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 12178,
-        "CLAUDE.md": 12178
+        "AGENTS.md": 11181,
+        "CLAUDE.md": 11181
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "5861e2f085ece4257857515cb0fb7e676dfb7d4f1b8da2aaece4cc6d4f953ba4",
-        "CLAUDE.md": "5861e2f085ece4257857515cb0fb7e676dfb7d4f1b8da2aaece4cc6d4f953ba4"
+        "AGENTS.md": "b04f9bddaf2ee886c26103767022e18e1971f72d7ef425baa8e07c1beeaf2aaa",
+        "CLAUDE.md": "b04f9bddaf2ee886c26103767022e18e1971f72d7ef425baa8e07c1beeaf2aaa"
       },
       "dependencies": [],
       "domain_triggers": [],
       "fallback": "Read the exact committed pack file when its strong trigger applies.",
       "filename": "PK-ADJUDICATION--autonomous-adjudication.md",
-      "instruction_priority": "safety",
+      "instruction_priority": "reference",
       "instruction_strengths": [],
-      "load_reason_template": "adjudication; architecture decision; design fork; should I proceed; autonomous execution",
+      "load_reason_template": "Project-enabled autonomous adjudication",
       "negative_triggers": [],
       "pack_id": "PK-ADJUDICATION",
       "parent_pack_id": null,
       "remote_policy": "Committed pack is readable by remote workers; only an unavailable non-safety reference pack may degrade to kernel-only, while unavailable safety or required non-reference packs fail closed.",
-      "required_for_operations": [
-        "adjudication",
-        "architecture decision",
-        "autonomous execution"
-      ],
+      "required_for_operations": [],
       "required_tokens": [
         "adjudication ladder",
         "decision packet",
@@ -745,7 +764,7 @@
         "Tier 3",
         "shadow mode"
       ],
-      "safety_critical": true,
+      "safety_critical": false,
       "schema_version": 1,
       "source_components": [
         {
@@ -756,31 +775,25 @@
       ],
       "status": "active",
       "target_surface": "both",
-      "task_triggers": [
-        "adjudication",
-        "architecture decision",
-        "design fork",
-        "should I proceed",
-        "autonomous execution"
-      ],
+      "task_triggers": [],
       "title": "Project-enabled autonomous adjudication",
       "tokens_estimate": {
-        "AGENTS.md": 3045,
-        "CLAUDE.md": 3045
+        "AGENTS.md": 2796,
+        "CLAUDE.md": 2796
       },
       "tool_triggers": []
     },
     {
-      "build_id": "d04850f3cdd807d8",
+      "build_id": "c22f10a4f31f4daf",
       "bytes_by_surface": {
-        "AGENTS.md": 2327,
-        "CLAUDE.md": 2327
+        "AGENTS.md": 2423,
+        "CLAUDE.md": 2423
       },
       "compaction_policy": "Re-read the root catalog and exact pack after compaction when still relevant.",
       "conflicts": [],
       "content_hashes": {
-        "AGENTS.md": "622f353c10022ecd6ba0f7dc36ba571976420e74c27b0d9c95e598934af0e844",
-        "CLAUDE.md": "622f353c10022ecd6ba0f7dc36ba571976420e74c27b0d9c95e598934af0e844"
+        "AGENTS.md": "e8e0da4076b5c5468eedf8a1b75b145ef893dc788b0e6a1141a09cba71306916",
+        "CLAUDE.md": "e8e0da4076b5c5468eedf8a1b75b145ef893dc788b0e6a1141a09cba71306916"
       },
       "dependencies": [],
       "domain_triggers": [],
@@ -810,8 +823,8 @@
       ],
       "title": "ccc-fusion local guidance",
       "tokens_estimate": {
-        "AGENTS.md": 582,
-        "CLAUDE.md": 582
+        "AGENTS.md": 606,
+        "CLAUDE.md": 606
       },
       "tool_triggers": []
     }

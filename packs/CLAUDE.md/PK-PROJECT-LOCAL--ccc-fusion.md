@@ -10,7 +10,7 @@ Primary `/Users/ryanpappal/03_CODE/ccc-fusion` stays `main`; writes need explici
 
 ### Project Context
 
-Before every Fusion context read or action, read the complete [Fusion procedures](/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/projects/REF-AI-InstructionProcedures-ccc-fusion.md). This read is required. Unavailable or unread procedures block dependent work. Native gates apply first.
+Before Fusion context reads or actions, except the procedure read itself, read the complete [Fusion procedures](/Users/ryanpappal/01_VAULT/KnR-Vault/30_DEVSTACK/surface_system/projects/REF-AI-InstructionProcedures-ccc-fusion.md). For workers, supply the complete approved procedure through authorized readable context. Unavailable or unread procedures block dependent work. Native gates apply first.
 
 Compile/validate: deterministic/ZERO side effects; import only explicit/revalidated/atomic, failure rolls back ALL records.
 

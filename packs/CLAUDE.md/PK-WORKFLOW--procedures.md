@@ -59,9 +59,9 @@ AtomicAgents = Python `atomic-agents`/import `atomic_agents`, never `agy-bridge`
 ### Waiting And Long-Running Work
 
 - Wait-gated verification: Coding Protocols governs; do not silently import historical multi-day/week spec soaks without explicit user confirmation for the session.
-- No long external waits in active context. Beyond heartbeat interval, CI/long review/human approval/batch->durable background tooling (Pueue for shell waits) OR end/resume on external signal. Inline external-process sleep/wait polling is unacceptable (measured costliest agent-session failure). Wait on a Pueue task or whole group with ONE backgrounded helper `wait`; raw `pueue wait` exits 0 for a failed or missing task, so read the result back; never sleep/status loops, a waiter per task, or a watcher-only subagent.
+- For long CI, reviews and batch jobs use durable tooling (Pueue for shell waits) or resume on a supported completion signal. Keep independent work moving during waits. Inline external-process sleep/wait polling is unacceptable (measured costliest agent-session failure). Wait on a Pueue task or whole group with ONE backgrounded helper `wait`; raw `pueue wait` exits 0 for a failed or missing task, so read the result back; never sleep/status loops, a waiter per task, or a watcher-only subagent.
 - Background commands ONLY session-bounded. Outliving jobs (long CI/queued reviews/cross-host jobs): durable queue, never session background child (a backgrounded wait on a queued job is fine).
-- Park blocked lanes: ONE durable-state line (`BLOCKED: <lane> — <named gate>` + resume condition);drop active-context details;no recheck until named gate clears.
+- Keep real lane halts and proof gates in force. When unattended, hold the affected action and finish independent authorized work under Core; give the gate and resume condition once at closeout. When attended, ask only when progress depends on Ryan.
 - Long campaigns: checkpoint milestones (accepted card/pushed PR/installed release), not closeout-only;abrupt stop checkpoint at most ONE lane stale.
 
 ### Consultation Integration Points
@@ -72,9 +72,7 @@ Planning/tricky execution: primary multicli; high-value: independent adversarial
 
 ### Skill Discipline
 
-Process>investigation>implementation>coordination. Before invoking verify skill exists in current runtime-injected list.
-
-User-named OR clear available-skill match under active runtime policy: load/read current instructions BEFORE acting;relevant references only, no adjacent-skill broadening. Obvious skill unavailable/irrelevant/blocked: brief reason. Roots dispatch, never static catalog.
+Process > investigation > implementation > coordination. Use the native-loader then Skill Router flow in the root for user-named or clearly matching skills. Read the current skill and relevant references before dependent work. If unavailable or blocked, name the exact gap.
 
 ### Skill Dispatch
 
