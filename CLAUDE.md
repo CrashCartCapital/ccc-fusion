@@ -8,7 +8,7 @@
 
 <!-- Source canon: 30_DEVSTACK/surface_system -->
 
-<!-- Build ID: c22f10a4f31f4daf -->
+<!-- Build ID: 0120f0a6a22c710c -->
 
 <!-- Regenerate with: surface-roots build -->
 
@@ -233,7 +233,7 @@ Selector unavailable: read exact files below for matching operations and trigger
 - `PK-MCP` — MCP routing; trigger: MCP broker, MCP discovery, tool routing, __, mcpproxy, MCPJungle, tool_search, retrieve_tools, call_tool_read, call_tool_write, call_tool_destructive, code search, repo search, code archaeology, find the function, which file; required operations: mcp discovery, mcp tool call, broker call; cost: ~19689 B; read `packs/CLAUDE.md/PK-MCP--routing.md`.
 - `PK-OMNIROUTE` — OmniRoute integration; trigger: OmniRoute, model routing, ccc-decisions, OmniRoute, omniroute, ccc-decisions, omniroute_list_combos, OMNIROUTE_URL; requires PK-MCP; cost: ~5993 B; read `packs/CLAUDE.md/PK-OMNIROUTE--integration.md`.
 - `PK-HOOKS` — Hook verification; trigger: hook verification, runtime hooks, hooks, SafeExec; cost: ~3943 B; read `packs/CLAUDE.md/PK-HOOKS--verification.md`.
-- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; required operations: consultation; cost: ~20114 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
+- `PK-CONSULT` — Consultation mechanics; trigger: consultation, review, agy-bridge, codex-mcp-server; required operations: consultation; cost: ~20329 B; read `packs/CLAUDE.md/PK-CONSULT--consultation.md`.
 - `PK-WORKFLOW` — Workflow procedures; trigger: plan, debug, research, M2 runner, Cronstable, Dagu, Pueue, AtomicAgents, ci-runtime.md, agent-scratch; required operations: worker dispatch, hook reliance, checkpoint, consultation, OpenAI work, ci runner change; cost: ~14703 B; read `packs/CLAUDE.md/PK-WORKFLOW--procedures.md`.
 - `PK-RUNTIME-CLAUDE` — Claude runtime; trigger: Claude runtime; cost: ~4021 B; read `packs/CLAUDE.md/PK-RUNTIME-CLAUDE--runtime.md`.
 - `PK-RUNTIME-CODEX` — Codex runtime; trigger: Codex runtime; cost: ~2795 B; read `packs/CLAUDE.md/PK-RUNTIME-CODEX--runtime.md`.
