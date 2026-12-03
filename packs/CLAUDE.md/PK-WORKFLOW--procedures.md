@@ -7,6 +7,7 @@ Read this generated pack only after the compact root catalog identifies a strong
 ### Operating Principles
 
 - Freeze ambiguous feature/architecture design before implementation.
+- Hour-1 live feasibility probe: run a narrow read-only/disposable smoke probe on any live external dependency (site, DB, API, NAS, export) in the first hour before multi-slice scaffolding.
 - Diagnose bugs/failing tests/unclear regressions before edits.
 - Current/high-stakes research: fresh cited sources over stale memory.
 - Done claims: proof/readiness gate AND artifact-bound semantic review if Ensemble Consultation triggers.
@@ -68,7 +69,7 @@ AtomicAgents = Python `atomic-agents`/import `atomic_agents`, never `agy-bridge`
 
 Lifecycle triggers;Ensemble Consultation owns lane mechanics/preamble/model guards/sandbox/stateful follow-up.
 
-Planning/tricky execution: primary multicli; high-value: independent adversarial review. Ensemble Consultation governs direct AGY fallback/specialist and UNKNOWN. Gate-triggering durable artifact synthesis->freeze EXACT candidate->independent Ensemble Consultation semantic review->adjudicate/repair->independent correction-only closure on exact repair->deterministic verification->closeout. Runtime addenda bind. Skip routine reads/edits and direct facts.
+Planning/tricky execution: primary `multicli` (Claude/Codex) or direct `agy-bridge` (Gemini); high-value: independent adversarial review. Ensemble Consultation governs lane split, specialist routing, and UNKNOWN. Gate-triggering durable artifact synthesis->freeze EXACT candidate->independent Ensemble Consultation semantic review->adjudicate/repair->independent correction-only closure on exact repair->deterministic verification->closeout. Runtime addenda bind. Skip routine reads/edits and direct facts.
 
 ### Skill Discipline
 
@@ -85,7 +86,7 @@ Cues, not fixed catalog. Before MCP: MCP Server Reference discovery/exact names.
 |Fresh citations|Current-source research|Direct lookup/citation|
 |Verify before done|Verification/readiness|Smallest falsifiable proof command|
 |Evaluate before adoption|Tool/surface evaluation|Evidenced live-stack comparison|
-|Triangulate plan/execution|Primary multicli; direct agy-bridge fallback/specialist under Ensemble Consultation|Local evidence;explain skip|
+|Triangulate plan/execution|`multicli` primary (Claude/Codex); direct `agy-bridge` primary (Gemini) under Ensemble Consultation|Local evidence;explain skip|
 
 ### Storage & Scratch Lifecycle
 
@@ -112,4 +113,4 @@ SessionStart/Stop/PreToolUse reliance needs `~/.codex/hooks.json`/current sessio
 
 ### Codex Consultation And OpenAI Detail
 
-Shell Risk Screening+sandbox/allow-deny bind. PK-CONSULT owns preamble/advisory/sandbox/models, primary multicli and direct agy-bridge delegate/adversarial_review fallback/specialist. Direct AGY absent=ROUTE_UNAVAILABLE; no guessed/retired route or UNKNOWN replay/substitution/fallback. GPT only permitted high-stakes codex-mcp-server, prefer review. Completion review/tests/proof; OpenAI official docs/Docs MCP. Local/cloud distinct; imported assumptions labeled local design.
+Shell Risk Screening+sandbox/allow-deny bind. PK-CONSULT owns preamble/advisory/sandbox/models: `multicli` primary (Claude/Codex) and direct `agy-bridge` (`delegate`/`adversarial_review`) primary (Gemini). Direct AGY absent=ROUTE_UNAVAILABLE; no guessed/retired route or UNKNOWN replay/substitution/fallback. GPT only permitted high-stakes codex-mcp-server, prefer review. Completion review/tests/proof; OpenAI official docs/Docs MCP. Local/cloud distinct; imported assumptions labeled local design.
