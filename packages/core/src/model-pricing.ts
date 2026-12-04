@@ -28,7 +28,7 @@
  * The date the rates in {@link MODEL_PRICING} were last verified, ISO-8601.
  * Bump this whenever you edit a rate. Surfaced in the UI as "prices as of".
  */
-export const pricingAsOf = "2026-07-16";
+export const pricingAsOf = "2026-12-04";
 
 /**
  * Pricing entries older than this (relative to a caller-supplied `now`) are
@@ -405,6 +405,14 @@ export const MODEL_PRICING: Readonly<Record<string, ModelPricing>> = {
   },
 
   // ── MiniMax ─────────────────────────────────────────────────────────
+  // M4 list-rate estimate; Go billed spend and allowance are gateway receipt fields.
+  "minimax:minimax-m4": {
+    inputPer1M: 0.8,
+    outputPer1M: 3.1,
+    cacheReadPer1M: 0.05,
+    cacheWritePer1M: 0.8,
+    source: "platform.minimax.io/docs/pricing/overview.md",
+  },
   // Standard pay-as-you-go ≤512k tier; no M3 cache-write row → cacheWrite = input rate.
   "minimax:minimax-m3": {
     inputPer1M: 0.3,

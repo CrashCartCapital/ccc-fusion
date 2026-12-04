@@ -336,7 +336,7 @@ export function HermesRuntimeCard() {
         <input
           id="hermes-model"
           type="text"
-          placeholder={t("hermes.modelPlaceholder", "e.g. claude-sonnet-4-5, MiniMax-M3")}
+          placeholder={t("hermes.modelPlaceholder", "e.g. claude-sonnet-4-5, MiniMax-M4")}
           value={settings.model}
           disabled={!!settings.profile}
           onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}

@@ -133,6 +133,21 @@ describe("model-pricing", () => {
     }
   });
 
+  it("estimates MiniMax M4 list cost separately from historical M3 rates", () => {
+    const usage = { ...ZERO, inputTokens: 1_000_000, outputTokens: 200_000 };
+    const native = costFor(usage, { provider: "minimax", model: "MiniMax-M4" });
+    expect(native.unavailable).toBe(false);
+    expect(native.usd).toBeCloseTo(1.42, 4);
+    expect(lookupPricing({ provider: "minimax", model: "MiniMax-M4" })?.cacheReadPer1M).toBe(0.05);
+    expect(costFor(usage, { provider: "minimax", model: "MiniMax-M3" }).usd).toBeCloseTo(0.54, 4);
+
+    const go = costFor(usage, { provider: "opencode-go", model: "minimax-m4" });
+    expect(go.unavailable).toBe(false);
+    // This static table estimates list cost. Go incremental spend and allowance
+    // consumption belong to the gateway's billing receipt.
+    expect(go.usd).toBeCloseTo(1.42, 4);
+  });
+
   it("returns unavailable + null usd for an unknown model (never guesses)", () => {
     const result = costFor(
       { ...ZERO, inputTokens: 1_000_000 },

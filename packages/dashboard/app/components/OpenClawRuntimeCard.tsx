@@ -305,7 +305,7 @@ export function OpenClawRuntimeCard() {
         <input
           id="openclaw-model"
           type="text"
-          placeholder={t("openclaw.modelPlaceholder", "e.g. anthropic/claude-haiku-4-5, minimax/MiniMax-M3")}
+          placeholder={t("openclaw.modelPlaceholder", "e.g. anthropic/claude-haiku-4-5, minimax/MiniMax-M4")}
           value={settings.model}
           onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
         />
